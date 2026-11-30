@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { summarizeClicks } from "@/lib/admin-clicks";
 
-type EventRow = { kind: string; name: string; detail: Record<string, unknown>; path: string | null; created_at: string; user_id: string | null };
+type EventRow = { id: string; kind: string; name: string; detail: Record<string, unknown>; path: string | null; created_at: string; user_id: string | null };
 
 /** Supabase 一次最多回 1000 筆，所以分頁讀；最多 20 頁（2 萬筆），再多就只看最近的 */
 const PAGE = 1000;
@@ -19,14 +19,20 @@ export async function GET(req: NextRequest) {
   const since = new Date();
   since.setDate(since.getDate() - days);
 
+  // 讀的時候大家還在用 App：新的事件會把後面幾頁往後擠，同一筆就會被讀到兩次。
+  // 所以只讀「開始讀的那一刻」以前的，再用 id 擋掉重複的（兩台機器的時鐘可能差幾秒）
+  const until = new Date().toISOString();
+
   const supabase = createSupabaseAdmin();
   const all: EventRow[] = [];
+  const seen = new Set<string>();
   let truncated = false;
   for (let page = 0; page < MAX_PAGES; page++) {
     const { data, error } = await supabase
       .from("app_events")
-      .select("kind, name, detail, path, created_at, user_id")
+      .select("id, kind, name, detail, path, created_at, user_id")
       .gte("created_at", since.toISOString())
+      .lte("created_at", until)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .range(page * PAGE, page * PAGE + PAGE - 1);
@@ -35,7 +41,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "讀不到資料" }, { status: 500 });
     }
     const rows = (data ?? []) as EventRow[];
-    all.push(...rows);
+    for (const r of rows) {
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      all.push(r);
+    }
     if (rows.length < PAGE) break;
     if (page === MAX_PAGES - 1) truncated = true;
   }
