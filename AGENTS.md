@@ -379,6 +379,12 @@ stack works well for auth + meal/diary CRUD:
   (`menuMentions`: the question must contain a feature's label/keyword; not in book-practice threads).
 - **Click tracking** (`trackEvent` → `app_events`): `home_category {key}`, `menu_open {id, from: search|category|all|ask|nav,
   category?}`, `nav_tab {tab}`. Compare before/after with these — nothing recorded which feature was opened before.
+  They are shown in 後台 → 使用與錯誤 → 「首頁點擊」 (`summarizeClicks` in `src/lib/admin-clicks.ts`, pure + tested; names come
+  from the menu registry): people who opened the app / pressed a category / opened a feature / did nothing else (only
+  `app_open`), clicks per category and feature, features nobody opened, where features were opened from, bottom tabs.
+  **Admins are left out** (`profiles.is_admin`) and the section never counts anything before `CLICK_TRACKING_START`
+  (the compass went live 2026-11-30 10:00 Taipei — earlier days have no click events, so everyone would look idle).
+  `/api/admin/telemetry` reads `app_events` in pages of 1000 (Supabase's default cap per request — a bigger `.limit()` doesn't raise it).
 - **Adding a feature**: add a `MenuId` + `MENU_ITEMS` entry (+ `keywords` people might say), put it in exactly one
   category (a test checks), add its action in `menuActions`. Don't add another `NavCard` to the home screen and don't
   add feature rows to 我的 (它只放資料和設定).

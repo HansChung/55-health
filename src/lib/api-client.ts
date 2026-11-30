@@ -1032,6 +1032,10 @@ export interface AdminTelemetry {
   usage: { name: string; count: number; users: number }[];
   top_errors: { message: string; count: number }[];
   recent_errors: { name: string; message: string; path: string | null; at: string }[];
+  /** 事件太多、只讀到最近的一部分 */
+  truncated?: boolean;
+  /** 首頁點擊（羅盤類別、打開功能、下面的分頁）；舊版 API 沒有 */
+  clicks?: import("@/lib/admin-clicks").ClickStats;
 }
 
 /** IoT 居家感測裝置 */
