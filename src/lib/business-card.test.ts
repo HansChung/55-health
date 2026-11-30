@@ -13,6 +13,8 @@ import {
   lineAddHref,
   normalizeCardInput,
   normalizeLineId,
+  isLineLink,
+  pickLineLink,
   slugFromBytes,
   telHref,
   toPublicCard,
@@ -62,6 +64,26 @@ describe("LINE / phone links", () => {
     expect(lineAddHref("meiyu")).toBe("https://line.me/ti/p/~meiyu");
     expect(lineAddHref("@shop")).toBe("https://line.me/R/ti/p/%40shop");
     expect(lineAddHref("https://lin.ee/abc")).toBe("https://lin.ee/abc");
+  });
+
+  it("從 LINE 複製出來的一整句只留網址", () => {
+    const invite = "王美玉邀請您加入好友，請點選以下連結 https://line.me/ti/p/AbCd-123_x 加入";
+    expect(pickLineLink(invite)).toBe("https://line.me/ti/p/AbCd-123_x");
+    expect(pickLineLink("（https://lin.ee/abc）")).toBe("https://lin.ee/abc");
+    expect(pickLineLink("meiyu0815")).toBe("meiyu0815");
+    // 不是 LINE 的網址不挑（之後會被擋下來）
+    expect(pickLineLink("看這個 https://evil.example/line.me/ti/p/x")).toBe("看這個 https://evil.example/line.me/ti/p/x");
+    expect(normalizeLineId("看這個 https://evil.example/line.me/ti/p/x")).toBeNull();
+    expect(normalizeLineId(invite)).toBe("https://line.me/ti/p/AbCd-123_x");
+    // 一整句超過欄位上限也收得下
+    const long = `${"很長的邀請文字".repeat(20)} https://line.me/ti/p/AbCdEf`;
+    expect(normalizeCardInput({ line_id: long, show_line: true })).toMatchObject({ line_id: "https://line.me/ti/p/AbCdEf", show_line: true });
+  });
+
+  it("分得出連結和 ID", () => {
+    expect(isLineLink("https://line.me/ti/p/AbCdEf")).toBe(true);
+    expect(isLineLink("meiyu0815")).toBe(false);
+    expect(isLineLink("@shop")).toBe(false);
   });
 
   it("dials digits only", () => {
@@ -122,6 +144,7 @@ describe("public card", () => {
     expect(v).toContain("NICKNAME:美玉阿姨");
     expect(v).toContain("退休老師\\, 喜歡爬山\\; 也愛唱歌");
     expect(v).toContain("URL:https://nuan55.com/c/abcdefghijkm");
+    expect(v).toContain("（從暖暖數位名片存的）");
     expect(v).not.toContain("TEL");
     expect(v).not.toContain("EMAIL");
     expect(v.startsWith("BEGIN:VCARD\r\n")).toBe(true);

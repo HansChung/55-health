@@ -488,6 +488,17 @@ stack works well for auth + meal/diary CRUD:
   page background is the theme's `paper`. Without the SQL, `withDesign` in `business-card-server.ts` sees the missing
   column (42703 / PGRST204), retries without `theme, layout` and skips them for 5 minutes — cards keep working in the
   default look and a chosen look just isn't saved.
+- **2026-12 強化（依市場調查；no SQL）**: in Taiwan "taking a card" mostly means adding LINE, and the card is handed over
+  face to face. ① 「📱 當面給對方掃」 opens a full-screen white QR (name + QR `min(100%, 50vh, 420px)`, Screen Wake Lock while
+  open; outer scroller + inner `margin:auto` so 320×640 + large font starts from the top instead of clipping the name).
+  ② LINE: the field takes the personal **add-friend link** (LINE → 主頁 → 加入好友 → 行動條碼 → 複製連結); `pickLineLink` keeps
+  only the line.me／lin.ee URL when a whole invitation sentence is pasted (client `onValue` and server, before the 80-char
+  limit); a bare ID still works but shows a warning when shared (the owner must enable 「允許利用 ID 加入好友」, and
+  `line.me/ti/p/~ID` is not an officially documented format). On the card 「加我 LINE」 is the first contact button.
+  ③ 「存到手機通訊錄」 has a line saying what to press next, and the vCard NOTE ends with 「（從暖暖數位名片存的）」.
+  ④ The share page always shows a 165 anti-scam line. **Not done on purpose**: vCard `PHOTO` embedding (iOS／Android import
+  is reported flaky — needs real-device tests first), Wallet passes, NFC, view statistics. Next candidate: a 名片夾 for
+  received cards (needs a table).
 - Without the SQL: `GET /api/business-card` answers 503 (screen says 「還在準備中」) and `/c/<slug>` says the card isn't
   public. The local `supabase` CLI binary is killed by macOS on the dev Mac (exit 137), so the SQL was checked in a
   plain `postgres:16-alpine` container with stub `auth.users` / `storage.buckets`.

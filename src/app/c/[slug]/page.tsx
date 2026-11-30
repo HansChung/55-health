@@ -44,6 +44,10 @@ export default async function BusinessCardPage({ params }: Props) {
         {card ? (
           <>
             <BusinessCardView card={card} />
+            {/* 名片連結會被轉傳，也可能有人做假的：每張名片下面都提醒一次 */}
+            <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.7, padding: "0 4px" }}>
+              🛡️ 名片只是讓你認識這個人。有人拿名片要你<b>匯款、投資、給驗證碼</b>，先不要照做，打 <a href="tel:165" style={{ color: "inherit", fontWeight: 800 }}>165</a> 問問看。
+            </div>
             <a href="/?open=business-card" className="btn-ghost" style={{ textDecoration: "none" }}>📇 我也想做一張數位名片</a>
           </>
         ) : (

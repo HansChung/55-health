@@ -1,6 +1,6 @@
 // ────────────────────────────────────────────────
 // 數位名片的樣子：分享頁 /c/<slug> 和 App 裡的預覽共用（預覽看到的＝別人看到的）
-// 只顯示公開的聯絡方式（PublicBusinessCard 裡沒公開的是 null）
+// 只顯示公開的聯絡方式（PublicBusinessCard 裡沒公開的是 null）；「加我 LINE」排最前面（台灣收到名片最常做的事是加 LINE）
 // 樣子：配色（CARD_THEMES）× 直式／橫式（橫式像紙本名片：照片在左、字在右）
 // ────────────────────────────────────────────────
 
@@ -122,21 +122,26 @@ export function BusinessCardView({ card, preview }: { card: PublicBusinessCard; 
       {hasContact && (
         <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={heading}>聯絡我</div>
-          {card.phone && (
-            <a href={telHref(card.phone)} style={contactBtn}><span aria-hidden="true" style={{ fontSize: 28 }}>📞</span><ContactText action="打電話給我" value={card.phone} /></a>
-          )}
           {card.line_id && (
             <a href={lineAddHref(card.line_id)} target="_blank" rel="noopener noreferrer" style={{ ...contactBtn, background: "#06C755", borderColor: "#06C755", color: "#fff" }}>
               <span aria-hidden="true" style={{ fontSize: 28 }}>💬</span><ContactText action="加我 LINE" value={/^https:/.test(card.line_id) ? undefined : `ID：${card.line_id}`} />
             </a>
           )}
+          {card.phone && (
+            <a href={telHref(card.phone)} style={contactBtn}><span aria-hidden="true" style={{ fontSize: 28 }}>📞</span><ContactText action="打電話給我" value={card.phone} /></a>
+          )}
           {card.email && (
             <a href={`mailto:${card.email}`} style={contactBtn}><span aria-hidden="true" style={{ fontSize: 28 }}>✉️</span><ContactText action="寄 Email 給我" value={card.email} /></a>
           )}
           {!preview && (
-            <a href={`${cardSharePath(card.slug)}/vcard`} style={{ ...contactBtn, fontSize: "var(--fs-base)", borderStyle: "dashed" }}>
-              <span aria-hidden="true" style={{ fontSize: 28 }}>📇</span><ContactText action="存到手機通訊錄" />
-            </a>
+            <>
+              <a href={`${cardSharePath(card.slug)}/vcard`} style={{ ...contactBtn, fontSize: "var(--fs-base)", borderStyle: "dashed" }}>
+                <span aria-hidden="true" style={{ fontSize: 28 }}>📇</span><ContactText action="存到手機通訊錄" />
+              </a>
+              <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-3)", lineHeight: 1.6 }}>
+                按了以後手機會問要不要加入聯絡人，再按一次「儲存」或「加入聯絡人」就好了。
+              </div>
+            </>
           )}
         </div>
       )}
