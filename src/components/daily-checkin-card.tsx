@@ -30,9 +30,12 @@ const cardStyle: React.CSSProperties = {
 export function DailyCheckinCard({
   settings,
   onSaved,
+  only,
 }: {
   settings: NotificationSettings | null | undefined;
   onSaved: (profile: ProfileData) => void;
+  /** 首頁分兩個位置放：active＝已經在用的（按鈕／今天報過了，放最上面）；offer＝還沒設定過的詢問（放羅盤下面）。不給就兩種都顯示 */
+  only?: "active" | "offer";
 }) {
   const toast = useToast();
   const raw = settings?.daily_checkin;
@@ -54,6 +57,7 @@ export function DailyCheckinCard({
 
   // 說過「不用了」：不再出現
   if (raw && !setting.on) return null;
+  if (only === (raw ? "offer" : "active")) return null;
 
   const save = async (on: boolean) => {
     setBusy(true);

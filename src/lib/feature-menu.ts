@@ -1,7 +1,8 @@
 // ────────────────────────────────────────────────
-// 功能目錄：「功能」分頁（生活羅盤＋全部功能清單）和首頁「常用」都從這裡讀（名稱、圖示、分類）
+// 功能目錄：首頁的生活羅盤、類別頁、全部功能、找功能都從這裡讀（名稱、圖示、分類）
+// 分類只有一套：羅盤中間的「問暖暖」＋五個方向（MENU_CATEGORIES）；一個功能只會在一個地方
 // 能不能用（後台開關、方案）由 page.tsx 給每個 id 一個動作；沒給動作的就不顯示
-// 新功能：加一個 MenuId、在 MENU_ITEMS 寫名稱、放進某一組和羅盤的某個方向，再到 page.tsx 接上動作
+// 新功能：加一個 MenuId、在 MENU_ITEMS 寫名稱、放進一個類別，再到 page.tsx 接上動作
 // ────────────────────────────────────────────────
 
 import { blueprintDim } from "@/lib/smart-blueprint";
@@ -53,53 +54,57 @@ export const MENU_ITEMS: Record<MenuId, MenuItem> = {
   smart: { label: "幸福檢測", emoji: "🧠", desc: "智慧幸福指數", keywords: ["幸福", "檢測", "問卷"] },
 };
 
-export interface MenuGroup {
-  id: string;
+/** 每個功能的動作（page.tsx 給）；沒給＝後台關掉，不顯示 */
+export type MenuActions = Partial<Record<MenuId, () => void>>;
+
+// ── 類別：書本第三章 SMART RADAR 的五個方向（顏色照書），中間是暖暖 ──
+// 畫面上只寫長輩看得懂的名字（家人朋友…），SMART 字母留在書本那邊
+
+export type CategoryKey = "center" | SmartDimension;
+
+export interface MenuCategory {
+  key: CategoryKey;
+  /** 長輩看得懂的類別名（大字） */
   label: string;
-  items: MenuId[];
-}
-
-export const MENU_GROUPS: MenuGroup[] = [
-  { id: "health", label: "🩺 健康照顧", items: ["clinic", "health_metrics", "chronic", "exercise", "weekly_report"] },
-  { id: "ask", label: "💬 問暖暖", items: ["ask", "voice", "photo_ask"] },
-  { id: "memory", label: "🎬 回憶與影片", items: ["travel_video", "greeting_video", "stories"] },
-  { id: "outing", label: "🧭 出門走走", items: ["weather", "study_tours", "study_passport", "blueprint", "book"] },
-  { id: "family", label: "👨‍👩‍👧 家人與安心", items: ["caregiver", "birthdays", "scam_check", "emergency_card", "iot", "family", "business_card"] },
-  { id: "brain", label: "🧠 動動腦", items: ["brain_game", "smart", "achievements"] },
-];
-
-// ── 生活羅盤（功能分頁）：書本第三章 SMART RADAR 的五個方向，中間是暖暖 ──
-// 只決定「功能分頁」怎麼找；首頁常用的排序還是照 MENU_GROUPS
-
-export interface CompassDirection {
-  key: SmartDimension;
-  /** 長輩看得懂的方向名（大字） */
-  label: string;
-  /** 書本的 SMART 名稱（小字），例如「S・連結」 */
-  smartLabel: string;
-  /** 羅盤按鈕上的圖示（跟功能自己的圖示不重複） */
+  /** 類別自己的圖示（跟功能的圖示不重複） */
   emoji: string;
   color: string;
   desc: string;
+  /** 類別頁上面先排的 */
   items: MenuId[];
+  /** 排在「比較少用的」下面（類別裡東西多才分） */
+  less: MenuId[];
 }
 
-/** 羅盤中間的暖暖：直接問暖暖 */
-export const COMPASS_CENTER: MenuId[] = ["ask", "voice", "photo_ask"];
-
-const direction = (key: SmartDimension, emoji: string, label: string, desc: string, items: MenuId[]): CompassDirection => {
-  const dim = blueprintDim(key);
-  return { key, label, smartLabel: `${key}・${dim.label}`, emoji, color: dim.color, desc, items };
+/** 羅盤中間的暖暖：不知道在哪裡就問 */
+export const COMPASS_CENTER: MenuCategory = {
+  key: "center", label: "問暖暖", emoji: "🍊", color: "var(--primary)", desc: "不知道在哪裡？直接問暖暖",
+  items: ["ask", "voice", "photo_ask"], less: [],
 };
 
+const direction = (key: SmartDimension, emoji: string, label: string, desc: string, items: MenuId[], less: MenuId[] = []): MenuCategory =>
+  ({ key, label, emoji, color: blueprintDim(key).color, desc, items, less });
+
 /** 順時針排：從上面開始 */
-export const COMPASS_DIRECTIONS: CompassDirection[] = [
+export const COMPASS_DIRECTIONS: MenuCategory[] = [
   direction("S", "💞", "家人朋友", "跟家人朋友聯絡、分享", ["caregiver", "birthdays", "family", "greeting_video", "business_card"]),
   direction("M", "🎞️", "回憶故事", "留下故事、照片和影片", ["stories", "travel_video", "blueprint", "smart"]),
-  direction("A", "👟", "出門運動", "自己安排、走出門", ["weather", "study_tours", "study_passport", "exercise", "achievements"]),
-  direction("R", "❤️", "健康平安", "顧身體、防詐騙", ["clinic", "health_metrics", "chronic", "emergency_card", "weekly_report", "scam_check", "iot"]),
+  direction("A", "👟", "出門運動", "看天氣、走出門、動一動", ["weather", "exercise", "study_tours", "study_passport", "achievements"]),
+  direction("R", "❤️", "健康平安", "顧身體、防詐騙", ["health_metrics", "chronic", "clinic", "scam_check", "emergency_card"], ["weekly_report", "iot"]),
   direction("T", "💡", "學新東西", "練習用手機、動動腦", ["book", "brain_game"]),
 ];
+
+/** 全部類別（問暖暖排第一）：全部功能頁、找功能的順序都照這個 */
+export const MENU_CATEGORIES: MenuCategory[] = [COMPASS_CENTER, ...COMPASS_DIRECTIONS];
+
+export const categoryItems = (c: MenuCategory): MenuId[] => [...c.items, ...c.less];
+
+/** 所有功能照類別排好的順序 */
+export const MENU_ORDER: MenuId[] = MENU_CATEGORIES.flatMap(categoryItems);
+
+export function findCategory(key: string | null | undefined): MenuCategory | null {
+  return MENU_CATEGORIES.find((c) => c.key === key) ?? null;
+}
 
 // ── 羅盤的版面（純計算）：單位是「羅盤寬度的 %」，高度照方向數量算，上下留白一樣多 ──
 
@@ -149,6 +154,25 @@ function normalizeSearch(text: string): string {
   return text.normalize("NFKC").toLowerCase().replace(/[\s,.!?;:'"()~\-、，。！？；：「」『』（）・…～]/g, "");
 }
 
+const searchTerms = (id: MenuId): string[] =>
+  [MENU_ITEMS[id].label, ...(MENU_ITEMS[id].keywords ?? [])].map(normalizeSearch).filter((t) => t.length >= 2);
+
+/**
+ * 一句話裡提到哪些功能（「我想量血壓」→ 血壓血糖）：話裡有功能名稱或別名才算。
+ * 提到的字越長越前面（「高血壓」比「報告」明確），一樣長照目錄順序；只回 available 裡的。
+ */
+export function menuMentions(text: string, available: MenuId[]): MenuId[] {
+  const q = normalizeSearch(text);
+  if (!q) return [];
+  const hits: { id: MenuId; len: number }[] = [];
+  for (const id of MENU_ORDER) {
+    if (!available.includes(id)) continue;
+    const len = Math.max(0, ...searchTerms(id).filter((t) => q.includes(t)).map((t) => t.length));
+    if (len > 0) hits.push({ id, len });
+  }
+  return hits.sort((a, b) => b.len - a.len).map((h) => h.id);
+}
+
 /**
  * 找功能：打字（「血壓」）或說一整句（「我想量血壓」）都找得到。
  * 名稱／說明／別名裡有打的字，或打的話裡有功能名稱／別名，就算找到。照目錄順序，只回 available 裡的。
@@ -156,58 +180,11 @@ function normalizeSearch(text: string): string {
 export function searchMenu(query: string, available: MenuId[]): MenuId[] {
   const q = normalizeSearch(query);
   if (!q) return [];
-  const order = MENU_GROUPS.flatMap((g) => g.items);
-  return order.filter((id) => {
+  const mentioned = menuMentions(query, available);
+  return MENU_ORDER.filter((id) => {
     if (!available.includes(id)) return false;
     const item = MENU_ITEMS[id];
-    const terms = [item.label, ...(item.keywords ?? [])].map(normalizeSearch).filter((t) => t.length >= 2);
     const haystack = normalizeSearch([item.label, item.desc, ...(item.keywords ?? [])].join(" "));
-    return haystack.includes(q) || terms.some((t) => q.includes(t));
+    return haystack.includes(q) || mentioned.includes(id);
   });
-}
-
-/** 一開始的「常用」（還沒用過任何功能時） */
-export const DEFAULT_FAVORITES: MenuId[] = ["ask", "photo_ask", "scam_check", "clinic"];
-export const FAVORITE_COUNT = 4;
-/** 預設的常用多算幾次：別的功能要用 2 次以上才擠得掉（不會用一次就整排換掉） */
-const DEFAULT_BONUS = 1.5;
-
-export type MenuUsage = Partial<Record<MenuId, number>>;
-
-/**
- * 首頁「常用」：用得多的排前面；挑好之後照目錄順序顯示（位置不會每天跳來跳去）。
- * available＝現在能用的（後台關掉的不算）
- */
-export function pickFavorites(usage: MenuUsage, available: MenuId[], count = FAVORITE_COUNT): MenuId[] {
-  const order = MENU_GROUPS.flatMap((g) => g.items);
-  const score = (id: MenuId) => (usage[id] ?? 0) + (DEFAULT_FAVORITES.includes(id) ? DEFAULT_BONUS : 0);
-  const picked = [...new Set(available)]
-    .sort((a, b) => score(b) - score(a) || order.indexOf(a) - order.indexOf(b))
-    .slice(0, count);
-  return picked.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-}
-
-const USAGE_KEY = "nuannuan_menu_usage";
-
-/** 這支手機用過哪些功能（只存在這台裝置；讀不到就當沒用過） */
-export function readMenuUsage(): MenuUsage {
-  try {
-    const raw = JSON.parse(localStorage.getItem(USAGE_KEY) ?? "{}") as Record<string, unknown>;
-    const out: MenuUsage = {};
-    for (const id of Object.keys(MENU_ITEMS) as MenuId[]) {
-      const n = raw[id];
-      if (typeof n === "number" && Number.isFinite(n) && n > 0) out[id] = Math.min(n, 9999);
-    }
-    return out;
-  } catch {
-    return {};
-  }
-}
-
-export function recordMenuUse(id: MenuId): void {
-  try {
-    const usage = readMenuUsage();
-    usage[id] = (usage[id] ?? 0) + 1;
-    localStorage.setItem(USAGE_KEY, JSON.stringify(usage));
-  } catch { /* 私密瀏覽、存不了就算了 */ }
 }

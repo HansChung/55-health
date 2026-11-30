@@ -335,41 +335,47 @@ stack works well for auth + meal/diary CRUD:
   `<table>` is wrapped in `.adm-table-scroll` (scrolls sideways). The layout swaps the sidebar for a
   sticky top bar + ☰ drawer. New admin pages should reuse these classes.
 
-### 介面：首頁「今天」、底部「功能」分頁（2026-10-14 改版）
-- Bottom nav = 首頁／日記／📷／**功能**／我的 (the old 「對話」 tab is gone: voice chat is 「跟暖暖聊聊」 on the home
-  screen and in 功能 → 問暖暖; book chapter 0102 says so).
-- **Every feature entry lives in one registry**: `src/lib/feature-menu.ts` (`MenuId`, `MENU_ITEMS` label/emoji/desc,
-  `MENU_GROUPS` = 健康照顧／問暖暖／回憶與影片／出門走走／家人與安心／動動腦, `COMPASS_DIRECTIONS`). `page.tsx` builds `menuActions`
-  (`MenuActions`, one function per id; **undefined = hidden**, e.g. feature switched off in /admin/plans or 家人狀況 for
-  someone who cares for nobody; tier-gated items stay visible and `requireFeature` shows the upgrade prompt).
-  The home screen only shows `FavoriteFeatures`: 4 tiles chosen by
-  `pickFavorites` from per-device usage in localStorage (`recordMenuUse`; defaults 問暖暖／拍照問暖暖／可疑訊息／看診小幫手
-  get +1.5 so a feature needs 2 uses to replace one; shown in `MENU_GROUPS` order so tiles don't jump around).
-- **功能分頁 = 生活羅盤** (2026-11-03, owner: 「透過生活羅盤的方式來呈現，讓長輩更好找功能」): `FeaturesScreen` reuses the
-  book's 生活羅盤 = chapter 3's SMART RADAR five directions (colors + S/M/A/R/T names from `BLUEPRINT_DIMENSIONS` in
-  `smart-blueprint.ts`), but each direction's big label is plain words: S 家人朋友／M 回憶故事／A 出門運動／R 健康平安／
-  T 學新東西 (`COMPASS_DIRECTIONS`); 暖暖 in the middle opens `COMPASS_CENTER` (問暖暖／跟暖暖聊聊／拍照問暖暖). Tapping a
-  direction expands its big `FeatureTile`s under the compass (last pick kept in sessionStorage). Directions with no
-  available item are dropped and the rest are spaced evenly round the circle (no horizontal scroll at 375 px, buttons
-  ≥ 64 px). **Alignment (2026-11-24, owner: 「讓功能可以對齊」)**: positions come from `compassLayout(n)` in
-  `feature-menu.ts` (units = % of the compass width; tested): every direction button is the same size with its centre
-  **on** the ring, nothing sticks out, and the height/centre are computed so the gap above and below is equal (a
-  pentagon isn't vertically symmetric). Buttons show an icon (`CompassDirection.emoji`, never the same as a feature
-  icon) + the plain label; the SMART letter is a small badge on the top outer corner (full name stays in `aria-label`
-  and the expanded heading). Compass text shrinks with the compass on narrow screens / large-font mode (`fit()` — uses
-  `100vw`, not container-query units, for old Android WebViews). Tiles go through `FeatureTileGrid`: the expanded panel
-  is not indented, so its tiles line up with 「全部功能」 below; tile content starts from the top (a two-line desc doesn't
-  push the icon/label out of line with its neighbour) and an odd last tile is a full-width horizontal tile (`wide`). Above it, 「🔎 找功能」 (typed or 🗣️ dictated) uses `searchMenu`: matches label/desc/`keywords`, **or** a
-  label/keyword inside the query, so a spoken 「我想量血壓」 still finds 血壓血糖; nothing found → 「問暖暖」. Below it,
-  「📋 全部功能」 lists every group (`MENU_GROUPS`) for people who don't like the compass.
-- **Adding a feature**: add a `MenuId` + `MENU_ITEMS` entry (+ `keywords` people might say), put it in a group **and** a
-  compass direction (a test checks every item is in exactly one of each), add its action in `menuActions`. Don't
-  add another `NavCard` to the home screen and don't add feature rows to 我的 (它只放資料和設定).
-- Home order: greeting → 報平安 → today/tomorrow appointment → calorie ring + 暖暖的建議 → 天氣 offer → 家人狀況 (if
-  caring) → 常用 → medicines / alerts → meals → 跟暖暖聊聊・記錄運動.
+### 介面：首頁就是生活羅盤（2026-11-30 改版）
+- Why (owner asked elders: 「找不到功能、不好上手」; production `app_events` agreed — 20 of 29 non-admin users opened the
+  app and did nothing else): the home used to open on the calorie ring and the features sat behind a 4th tab.
+- Bottom nav = 首頁／飲食／📷 拍餐點／問暖暖／我的 (`Tab = "home" | "diet" | "profile"`). 「問暖暖」 is a button, not a tab
+  (opens the ask subpage; if `ask` is switched off the slot becomes 「全部功能」). The old 日記 and 功能 tabs are gone.
+- **Home** (`home-screen.tsx`): greeting → today's urgent things, only when present (報平安 button/done, today/tomorrow
+  appointment, birthday within 3 days, 家人狀況 if caring, 今天還沒吃的藥 — first 2, rest behind 「還有 N 個」) → 「今天想做什麼？」
+  `LifeCompass` (five categories + 問暖暖 in the middle, must stay on the first screen: checked at 320×640 with large
+  font) → 「🔎 找不到？打字或用說的」 (`searchMenu`, rows inline; nothing found → 問暖暖) → 「📋 看全部功能」 → one-time offer
+  cards (報平安 offer = `DailyCheckinCard only="offer"`, 天氣), 暖暖提醒, 在地好康, upgrade cards.
+- **Tapping a category opens a whole page** (`category-screen.tsx`, state `category` in `page.tsx`; the bottom nav stays
+  and 首頁 closes it): big 「回首頁」, one `FeatureRow` per line, a category's `less` items under 「比較少用的」, 「沒有想找的？
+  問暖暖」 at the bottom. `category="all"` = 全部功能 in the same categories. Opening a feature puts its subpage on top, so
+  going back returns to the category page. `HomeScreen` stays mounted (`hidden`) while a category is open — its cards
+  don't refetch and the scroll position is kept.
+- **飲食 tab** (`diet-screen.tsx`) = the old home's calorie ring, 暖暖的建議, 今天三餐, 記錄運動／每週報告, with a
+  今天｜這週日記 switch (the old 日記 tab, `HistoryScreen`). Saving a meal lands here.
+- **One taxonomy only**: `src/lib/feature-menu.ts` — `MENU_ITEMS` (label/emoji/desc/`keywords`), `MENU_CATEGORIES` =
+  `COMPASS_CENTER` (問暖暖／跟暖暖聊聊／拍照問暖暖) + `COMPASS_DIRECTIONS` (the book's SMART RADAR five directions, colours
+  from `BLUEPRINT_DIMENSIONS`, plain labels S 家人朋友／M 回憶故事／A 出門運動／R 健康平安／T 學新東西, ≤ 4 characters so they
+  fit a compass button). `items` ≤ 5 per category, extras go in `less`. The SMART letters are no longer shown in the app
+  (book only). `MENU_GROUPS`, 首頁「常用」 (`pickFavorites`, per-device usage) and `FeaturesScreen` were removed: 常用 kept
+  moving and the two taxonomies put the same feature in different places.
+- `page.tsx` builds `menuActions` (`MenuActions`, one function per id; **undefined = hidden**, e.g. switched off in
+  /admin/plans; tier-gated items stay visible and `requireFeature` shows the upgrade prompt).
+- Compass geometry: `compassLayout(n)` (units = % of the compass width; tested): every button the same size with its
+  centre **on** the ring, nothing sticks out, equal gap above and below. Categories with no available item are dropped
+  and the rest are spaced evenly. Text shrinks with the compass (`fit()` uses `100vw`, not container-query units, for
+  old Android WebViews); 4 × the label ratio must stay below the button width.
+- **問暖暖 knows where things are**: `buildAskSystemPrompt` rule 8 lists the categories from the registry (so answers say
+  「在首頁點『健康平安』，再點『血壓血糖』」) and rule 9 stops it from offering to record data in chat (it used to say 「告訴我，
+  我幫你記下來」). Under the latest answer `AskScreen` shows up to 2 「打開「○○」」 buttons for features named in the question
+  (`menuMentions`: the question must contain a feature's label/keyword; not in book-practice threads).
+- **Click tracking** (`trackEvent` → `app_events`): `home_category {key}`, `menu_open {id, from: search|category|all|ask|nav,
+  category?}`, `nav_tab {tab}`. Compare before/after with these — nothing recorded which feature was opened before.
+- **Adding a feature**: add a `MenuId` + `MENU_ITEMS` entry (+ `keywords` people might say), put it in exactly one
+  category (a test checks), add its action in `menuActions`. Don't add another `NavCard` to the home screen and don't
+  add feature rows to 我的 (它只放資料和設定).
 
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
-- 功能 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
+- 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
   (read from `chronic_conditions` / `medications` — edited in 慢性病用藥, not here), 注意 (free text), up to 3 聯絡人, each with
   a `tel:` button, plus 119. 「🖨️ 印成小卡」 prints only `.emergency-print` at 9 cm wide with a dashed cut line
@@ -387,7 +393,7 @@ stack works well for auth + meal/diary CRUD:
   under their label when the value column is < 150 px (320 px + large font), phone numbers never break mid-number.
 
 ### 家人生日提醒（`subpage "birthdays"`, needs `supabase/add-family-birthdays.sql` + VAPID + `CRON_SECRET`; no AI）
-- 功能 → 家人朋友 → 家人生日 (deep link `/?open=birthdays`, feature `birthday_reminder`, free). The elder records name, 是你的誰
+- 首頁 → 家人朋友 → 家人生日 (deep link `/?open=birthdays`, feature `birthday_reminder`, free). The elder records name, 是你的誰
   (chips or free text), 國曆 or **農曆** month/day, optional 民國 birth year (stored as `birth_year` AD → 「46 歲生日」) and
   whether to remind. ≤ 50 per user (`family_birthdays`, server-only RLS; `GET/POST /api/birthdays`,
   `PUT/DELETE /api/birthdays/[id]`). Rules + texts are in `src/lib/birthdays.ts` (pure, tested); the server sends each row with
@@ -410,7 +416,7 @@ stack works well for auth + meal/diary CRUD:
   `GreetingComposer` (read in the state initialiser, cleared in an effect — React dev mode runs initialisers twice).
 
 ### 今天天氣（`subpage "weather"`, needs `CWA_API_KEY`; no SQL, no AI）
-- 功能 → 出門運動 → 今天天氣 (deep link `/?open=weather`, feature `weather`, free). `GET /api/weather?county=` →
+- 首頁 → 出門運動 → 今天天氣 (deep link `/?open=weather`, feature `weather`, free). `GET /api/weather?county=` →
   `buildTodayWeather` (`src/lib/today-weather.ts`, pure + tested): the current 12-hour period big on top, the later
   periods (`periodLabel`: 今天白天／今天晚上／半夜到清晨／明天白天), 「適不適合出門」 (`outingVerdict`: 空氣 > 雨 > 熱 > 冷 →
   good／care／stay; it talks about **the next daytime period**, so opened at night it says 「明天…」, and the live AQI is
@@ -430,7 +436,7 @@ stack works well for auth + meal/diary CRUD:
   temperature uses `min(var(--fs-2xl), 10.5vw)` — checked at 320 px with `data-fs="lg"`.
 
 ### 數位名片（`subpage "business-card"`, needs `supabase/add-business-cards.sql`）
-- 功能 → 家人與安心 → 數位名片 (deep link `/?open=business-card`, feature `business_card`, free, no AI). One card per user in
+- 首頁 → 家人朋友 → 數位名片 (deep link `/?open=business-card`, feature `business_card`, free, no AI). One card per user in
   `business_cards` (server-only RLS): 名字／稱呼／一句介紹（≤100, dictation）／興趣（「、」separated → chips）, a photo in the
   **public** bucket `business-cards` (`{user}/{uuid}.jpg`, random path, the old file is deleted on replace; no select
   policy; uploaded with `cacheControl: 3600` so a removed photo leaves the CDN within an hour — the CDN keeps deleted
@@ -461,7 +467,7 @@ stack works well for auth + meal/diary CRUD:
   plain `postgres:16-alpine` container with stub `auth.users` / `storage.buckets`.
 
 ### 動動腦（腦力小遊戲, `subpage "brain"`, needs `supabase/add-brain-games.sql`）
-- 功能 → 動動腦 → 每日一題 (deep link `/?open=brain`, feature `brain_game`, free, no AI). Questions are generated in
+- 首頁 → 學新東西 → 每日一題 (deep link `/?open=brain`, feature `brain_game`, free, no AI). Questions are generated in
   `src/lib/brain-games.ts` from a seed: **每日一題 is the same for everyone that Taipei day** (`dailyQuestion(day)`,
   seed `brain:<day>`), the kind rotates daily (`dailyKind`: 算錢／記數字／找不同／成語填空／數字規律); practice questions use
   a random seed and are never recorded. All answers are big multiple-choice buttons; 記數字 shows the number for

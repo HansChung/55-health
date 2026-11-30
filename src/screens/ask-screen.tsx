@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { trackEvent } from "@/lib/telemetry";
 import { appendDictation } from "@/lib/dictation";
 import { canSpeakGuide, speakGuideParagraphs, stopGuideSpeech } from "@/lib/speak-guide";
+import { menuMentions, MENU_ITEMS, type MenuActions, type MenuId } from "@/lib/feature-menu";
 import {
   ASK_MESSAGE_MAX,
   ASK_STARTERS,
@@ -29,7 +30,13 @@ interface AskScreenProps {
   onBack: () => void;
   /** 從書本練習帶來的範例（讀一次就用掉） */
   seed?: AskSeed | null;
+  /** 問的話裡提到暖暖有的功能（「我想量血壓」）→ 回答下面放一顆「打開血壓血糖」 */
+  actions?: MenuActions;
+  onOpenFeature?: (id: MenuId) => void;
 }
+
+/** 回答下面最多放幾顆功能按鈕 */
+const FEATURE_HINTS_MAX = 2;
 
 interface Thread {
   messages: AskMessage[];
@@ -80,7 +87,7 @@ const smallBtn: React.CSSProperties = {
   background: "var(--surface)", color: "var(--ink-2)", fontSize: "var(--fs-sm)", cursor: "pointer",
 };
 
-export function AskScreen({ onBack, seed }: AskScreenProps) {
+export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenProps) {
   const toast = useToast();
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -244,6 +251,16 @@ export function AskScreen({ onBack, seed }: AskScreenProps) {
   const guided = thread.mode === "guided";
   const answered = thread.messages.some((m) => m.role === "assistant");
 
+  // 最後一句問的話裡提到哪些功能（書本練習不放，免得分心；問暖暖、跟暖暖聊聊自己不用放）
+  const lastIndex = thread.messages.length - 1;
+  const lastQuestion = thread.messages[lastIndex]?.role === "assistant" ? thread.messages[lastIndex - 1] : null;
+  const featureHints: MenuId[] = actions && onOpenFeature && !thread.chapterTitle && lastQuestion?.role === "user"
+    ? menuMentions(
+        lastQuestion.text,
+        (Object.keys(actions) as MenuId[]).filter((id) => actions[id] && id !== "ask" && id !== "voice"),
+      ).slice(0, FEATURE_HINTS_MAX)
+    : [];
+
   return (
     <SubPage title="問暖暖" onBack={() => { stopGuideSpeech(); onBack(); }}>
       {thread.chapterTitle ? (
@@ -308,6 +325,22 @@ export function AskScreen({ onBack, seed }: AskScreenProps) {
                 )}
                 <button type="button" onClick={() => copy(m.text)} style={smallBtn}>📋 複製</button>
               </div>
+              {i === lastIndex && featureHints.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 6 }}>
+                  <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", fontWeight: 700 }}>暖暖裡有這個功能，點一下就打開：</div>
+                  {featureHints.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => { stopGuideSpeech(); onOpenFeature?.(id); }}
+                      className="btn-ghost"
+                      style={{ width: "100%", minHeight: 60, justifyContent: "flex-start", fontWeight: 800 }}
+                    >
+                      <span aria-hidden="true">{MENU_ITEMS[id].emoji}</span>打開「{MENU_ITEMS[id].label}」
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )
         )}
