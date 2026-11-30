@@ -30,9 +30,15 @@ const cardStyle: React.CSSProperties = {
 export function DailyCheckinCard({
   settings,
   onSaved,
+  only,
+  compact = false,
 }: {
   settings: NotificationSettings | null | undefined;
   onSaved: (profile: ProfileData) => void;
+  /** 首頁分兩個位置放：active＝已經在用的（按鈕／今天報過了，放最上面）；offer＝還沒設定過的詢問（放羅盤下面）。不給就兩種都顯示 */
+  only?: "active" | "offer";
+  /** 首頁羅盤上面用的矮版：只有一顆按鈕（或一行「今天報過了」），羅盤才不會被擠到第一個畫面外 */
+  compact?: boolean;
 }) {
   const toast = useToast();
   const raw = settings?.daily_checkin;
@@ -54,6 +60,7 @@ export function DailyCheckinCard({
 
   // 說過「不用了」：不再出現
   if (raw && !setting.on) return null;
+  if (only === (raw ? "offer" : "active")) return null;
 
   const save = async (on: boolean) => {
     setBusy(true);
@@ -139,6 +146,33 @@ export function DailyCheckinCard({
 
   if (!loaded) return null;
   const state = checkinState(setting, checkedAt);
+
+  if (compact) {
+    if (state === "done" && checkedAt) {
+      return (
+        <div style={{ padding: "10px 24px 0", fontSize: "var(--fs-sm)", fontWeight: 700, color: "#4F7A4E", lineHeight: 1.4 }}>
+          ✅ 今天報過平安了（{taipeiClock(checkedAt)}）
+        </div>
+      );
+    }
+    return (
+      <div style={{ padding: "10px 24px 0" }}>
+        <button
+          onClick={checkin}
+          disabled={busy}
+          className="btn-primary"
+          style={{ width: "100%", minHeight: 60, padding: "8px 16px", fontSize: "var(--fs-lg)", fontWeight: 800 }}
+        >
+          {busy ? "傳送中…" : "👋 我今天很好"}
+        </button>
+        {state === "late" && (
+          <div style={{ color: "var(--berry)", fontSize: "var(--fs-xs)", fontWeight: 700, textAlign: "center", lineHeight: 1.3, marginTop: 10, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            過了{deadlineLabel(setting.deadline)}，快按一下
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (state === "done" && checkedAt) {
     return (

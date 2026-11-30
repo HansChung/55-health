@@ -7,8 +7,9 @@ import { MOCK_RESULT } from "@/lib/mock-data";
 import { BottomNav } from "@/components/bottom-nav";
 import { SosButton } from "@/components/sos-button";
 import { AchievementToast } from "@/components/achievement-toast";
-import { HomeScreen } from "@/screens/home-screen";
-import { HistoryScreen } from "@/screens/history-screen";
+import { HomeScreen, type MenuSource } from "@/screens/home-screen";
+import { DietScreen } from "@/screens/diet-screen";
+import { CategoryScreen, type CategoryView } from "@/screens/category-screen";
 import { ProfileScreen } from "@/screens/profile-screen";
 import { CameraScreen } from "@/screens/camera-screen";
 import { ResultScreen } from "@/screens/result-screen";
@@ -23,7 +24,7 @@ import { ExerciseScreen } from "@/screens/exercise-screen";
 import { FontSizeScreen } from "@/screens/font-size-screen";
 import { EditProfileScreen } from "@/screens/edit-profile-screen";
 import { HealthMetricsScreen } from "@/screens/health-metrics-screen";
-import { FeaturesScreen, type MenuActions } from "@/screens/features-screen";
+import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { BrainGameScreen } from "@/screens/brain-game-screen";
 import { BusinessCardScreen } from "@/screens/business-card-screen";
 import { WeatherScreen } from "@/screens/weather-screen";
@@ -91,6 +92,8 @@ export default function Page() {
   const { fontScale, setFontScale } = useDisplaySettings(profile);
 
   const [tab, setTab] = useState<Tab>("home");
+  // 首頁羅盤點的那一類（null＝在羅盤那一頁；all＝全部功能）
+  const [category, setCategory] = useState<CategoryView | null>(null);
   const [modal, setModal] = useState<Modal>(null);
   const [subpage, setSubpage] = useState<Subpage>(null);
 
@@ -753,7 +756,8 @@ export default function Page() {
     setPendingResult(null);
     setPendingPhoto(null);
     setModal(null);
-    setTab("home");
+    setCategory(null);
+    setTab("diet");
 
     // 2. 背景：先上傳照片到 Storage → 再存餐點記錄
     try {
@@ -791,7 +795,7 @@ export default function Page() {
     );
   }
 
-  // ── 功能入口：首頁「常用」、底部「功能」分頁共用（沒給的＝後台關掉，不顯示；方案不夠的照樣顯示，按下去再說要升級） ──
+  // ── 功能入口：首頁羅盤、類別頁、全部功能、找功能共用（沒給的＝後台關掉，不顯示；方案不夠的照樣顯示，按下去再說要升級） ──
   const openTravelVideo =
     featureEnabled("travel_video") || featureEnabled("travel_montage") || featureEnabled("travel_mv") || featureEnabled("travel_yearly") || featureEnabled("greeting_video")
       ? () =>
@@ -841,27 +845,43 @@ export default function Page() {
     smart: () => setSubpage("smart"),
   };
 
+  // 打開功能、選類別、換分頁都記一筆（只記點了哪一個，看大家找不找得到）
+  const openMenu = (id: MenuId, from: MenuSource | "nav") => {
+    trackEvent("menu_open", { id, from, ...(from === "category" || from === "all" ? { category } : {}) });
+    menuActions[id]?.();
+  };
+  const pickCategory = (next: CategoryView) => {
+    trackEvent("home_category", { key: next });
+    setCategory(next);
+  };
+  const changeTab = (next: Tab) => {
+    if (next !== tab) trackEvent("nav_tab", { tab: next });
+    setCategory(null);
+    setTab(next);
+  };
+
   return (
     <div className="app-root">
       <div className="safe-top" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        {tab === "home" && category && (
+          <CategoryScreen
+            key={category}
+            category={category}
+            actions={menuActions}
+            onOpen={(id) => openMenu(id, category === "all" ? "all" : "category")}
+            onHome={() => setCategory(null)}
+          />
+        )}
         {tab === "home" && (
           <HomeScreen
-            meals={meals}
-            calories={totalCal}
-            calorieGoal={calorieGoal}
+            hidden={category !== null}
             displayName={profile?.display_name}
             notificationSettings={profile?.notification_settings}
             onProfileUpdated={(updated) => setProfileDirectly(updated as AppProfile)}
-            suggestion={suggestion}
-            suggestionLoading={suggestionLoading}
             subscriptionTier={tier}
-            onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
-            onVoice={() => requireFeature("ai_voice", () => setModal("voice"))}
-            onMeal={(mealType) => openMealDetail(mealType)}
-            onSuggestion={() => setModal("suggestion")}
-            onExercise={() => setSubpage("exercise")}
-            repeatMeals={yesterdayMealsByType}
-            onRepeatMeal={handleRepeatYesterdayMeal}
+            menuActions={menuActions}
+            onOpen={openMenu}
+            onCategory={pickCategory}
             medicationReminders={medicationReminders}
             onTakeMedication={handleTakeMedication}
             healthAlerts={healthAlerts}
@@ -869,23 +889,37 @@ export default function Page() {
               setAlertsElder(null);
               setSubpage("alerts-center");
             }}
-            favoriteMeals={favoriteMeals}
-            onPickFavorite={(mealType) => setFavoritePickerMealType(mealType)}
             partnerCampaigns={partnerCampaigns}
             onPartnerClick={(campaign) => {
               api.trackPartnerCampaign(campaign.id, "click").catch(console.error);
               if (campaign.cta_url) window.open(campaign.cta_url, "_blank", "noopener,noreferrer");
             }}
-            menuActions={menuActions}
-            onAllFeatures={() => setTab("features")}
             onClinic={openClinic}
             onBirthdays={menuActions.birthdays}
             caregiver={careElderCount > 0 ? { count: careElderCount, needsAttention: careNeedsAttention } : null}
             onCaregiver={() => setSubpage("caregiver")}
           />
         )}
-        {tab === "history" && <HistoryScreen onMeal={(meal) => setSelectedMeal(meal)} />}
-        {tab === "features" && <FeaturesScreen actions={menuActions} />}
+        {tab === "diet" && (
+          <DietScreen
+            meals={meals}
+            calories={totalCal}
+            calorieGoal={calorieGoal}
+            suggestion={suggestion}
+            suggestionLoading={suggestionLoading}
+            subscriptionTier={tier}
+            onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
+            onMeal={(mealType) => openMealDetail(mealType)}
+            onHistoryMeal={(meal) => setSelectedMeal(meal)}
+            onSuggestion={() => setModal("suggestion")}
+            onExercise={() => setSubpage("exercise")}
+            onWeeklyReport={menuActions.weekly_report}
+            repeatMeals={yesterdayMealsByType}
+            onRepeatMeal={handleRepeatYesterdayMeal}
+            favoriteMeals={favoriteMeals}
+            onPickFavorite={(mealType) => setFavoritePickerMealType(mealType)}
+          />
+        )}
         {tab === "profile" && (
           <ProfileScreen
             onSubpage={(page) => {
@@ -897,7 +931,7 @@ export default function Page() {
         )}
       </div>
 
-      {tab === "home" && !modal && !subpage && (
+      {tab === "home" && !category && !modal && !subpage && (
         <SosButton onOpenCard={menuActions.emergency_card} />
       )}
 
@@ -921,8 +955,10 @@ export default function Page() {
       {!modal && !subpage && (
         <BottomNav
           tab={tab}
-          setTab={setTab}
+          setTab={changeTab}
           onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
+          onAsk={menuActions.ask ? () => openMenu("ask", "nav") : undefined}
+          onAllFeatures={() => { setTab("home"); pickCategory("all"); }}
         />
       )}
 
@@ -1016,7 +1052,9 @@ export default function Page() {
           }}
         />
       )}
-      {subpage === "ask" && <AskScreen seed={askSeed} onBack={() => setSubpage(null)} />}
+      {subpage === "ask" && (
+        <AskScreen seed={askSeed} onBack={() => setSubpage(null)} actions={menuActions} onOpenFeature={(id) => openMenu(id, "ask")} />
+      )}
       {subpage === "stories" && (
         <StoriesScreen key={storiesAudio ? "audio" : "list"} initialAudio={storiesAudio} onBack={() => setSubpage(null)} />
       )}

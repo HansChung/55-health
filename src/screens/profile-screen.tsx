@@ -119,7 +119,7 @@ export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
         </div>
       </div>
 
-      {/* 功能入口都在底部「功能」分頁；這裡只放自己的資料和設定 */}
+      {/* 功能入口都在首頁的生活羅盤；這裡只放自己的資料和設定 */}
       <Section title="我的資料">
         <Row icon="heart" iconColor="var(--berry)" label="慢性病與用藥" value={conditionLabel} arrow onClick={() => onSubpage("chronic")} />
         <Row icon="target" iconColor="var(--primary)" label="今日目標" value={`${profile?.calorie_goal ?? 1800} 大卡`} arrow />

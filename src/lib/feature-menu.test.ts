@@ -1,43 +1,39 @@
 import { describe, expect, it } from "vitest";
 import {
-  COMPASS_BUTTON, COMPASS_CENTER, COMPASS_CENTER_SIZE, COMPASS_DIRECTIONS, COMPASS_RADIUS, compassLayout, DEFAULT_FAVORITES, MENU_GROUPS, MENU_ITEMS, pickFavorites, searchMenu, type MenuId,
+  categoryItems, COMPASS_BUTTON, COMPASS_CENTER, COMPASS_CENTER_SIZE, COMPASS_DIRECTIONS, COMPASS_RADIUS, compassLayout, findCategory,
+  MENU_CATEGORIES, MENU_ITEMS, MENU_ORDER, menuMentions, searchMenu, type MenuId,
 } from "./feature-menu";
 
 const all = Object.keys(MENU_ITEMS) as MenuId[];
 
-describe("feature menu", () => {
-  it("every item is in exactly one group", () => {
-    const grouped = MENU_GROUPS.flatMap((g) => g.items);
-    expect(new Set(grouped).size).toBe(grouped.length);
-    expect([...grouped].sort()).toEqual([...all].sort());
-  });
-  it("defaults when nothing was used, shown in menu order", () => {
-    expect(pickFavorites({}, all)).toEqual(["clinic", "ask", "photo_ask", "scam_check"]);
-    expect(new Set(pickFavorites({}, all))).toEqual(new Set(DEFAULT_FAVORITES));
-  });
-  it("one use is not enough to replace a default, two uses are", () => {
-    expect(pickFavorites({ stories: 1 }, all)).not.toContain("stories");
-    expect(pickFavorites({ stories: 2 }, all)).toContain("stories");
-  });
-  it("only picks available features and fills from the menu", () => {
-    const avail: MenuId[] = ["ask", "health_metrics", "exercise", "stories", "caregiver"];
-    expect(pickFavorites({}, avail)).toEqual(["health_metrics", "exercise", "ask", "stories"]);
-  });
-});
-
-describe("life compass", () => {
-  it("every item is in exactly one compass direction or the center", () => {
-    const placed = [...COMPASS_CENTER, ...COMPASS_DIRECTIONS.flatMap((d) => d.items)];
+describe("categories（只有一套分類）", () => {
+  it("every item is in exactly one category (center or a direction)", () => {
+    const placed = MENU_CATEGORIES.flatMap(categoryItems);
     expect(new Set(placed).size).toBe(placed.length);
     expect([...placed].sort()).toEqual([...all].sort());
+    expect(MENU_ORDER).toEqual(placed);
   });
-  it("uses the book's five SMART directions with plain labels", () => {
+  it("center first, then the book's five SMART directions with plain labels", () => {
+    expect(MENU_CATEGORIES[0]).toBe(COMPASS_CENTER);
     expect(COMPASS_DIRECTIONS.map((d) => d.key)).toEqual(["S", "M", "A", "R", "T"]);
     for (const d of COMPASS_DIRECTIONS) {
+      // 羅盤按鈕只放得下四個字
       expect(d.label.length).toBeGreaterThan(0);
-      expect(d.smartLabel.startsWith(`${d.key}・`)).toBe(true);
+      expect(d.label.length).toBeLessThanOrEqual(4);
       expect(d.color).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }
+  });
+  it("a category page shows at most five rows before 「比較少用的」", () => {
+    for (const c of MENU_CATEGORIES) {
+      expect(c.items.length).toBeGreaterThan(0);
+      expect(c.items.length).toBeLessThanOrEqual(5);
+    }
+  });
+  it("findCategory", () => {
+    expect(findCategory("center")).toBe(COMPASS_CENTER);
+    expect(findCategory("R")?.label).toBe("健康平安");
+    expect(findCategory("all")).toBeNull();
+    expect(findCategory(null)).toBeNull();
   });
 });
 
@@ -59,7 +55,27 @@ describe("searchMenu", () => {
   it("only returns available features, in menu order", () => {
     expect(searchMenu("詐騙", ["ask"])).toEqual([]);
     const r = searchMenu("影片", all);
-    expect(r).toEqual(["travel_video", "greeting_video"]);
+    expect(r).toEqual(["greeting_video", "travel_video"]);
+  });
+});
+
+describe("menuMentions（一句話裡提到的功能）", () => {
+  it("finds the feature named in a sentence", () => {
+    expect(menuMentions("我想量血壓", all)[0]).toBe("health_metrics");
+    expect(menuMentions("這個簡訊是不是詐騙？", all)).toEqual(["scam_check"]);
+    expect(menuMentions("明天要回診，要準備什麼", all)).toEqual(["clinic"]);
+  });
+  it("needs the feature's own words: a short word that only appears in a description doesn't count", () => {
+    // 「太極」只在運動記錄的說明裡：找功能找得到，聊天提到不算
+    expect(searchMenu("太極", all)).toEqual(["exercise"]);
+    expect(menuMentions("太極", all)).toEqual([]);
+    expect(menuMentions("今天心情不錯", all)).toEqual([]);
+    expect(menuMentions("", all)).toEqual([]);
+  });
+  it("the longer match comes first; only available features", () => {
+    // 「高血壓」（慢性病用藥）比「報告」（看診、每週報告）明確
+    expect(menuMentions("高血壓的報告怎麼看", all)[0]).toBe("chronic");
+    expect(menuMentions("我想量血壓", ["ask", "clinic"])).toEqual([]);
   });
 });
 
