@@ -140,6 +140,17 @@ button {
   box-shadow: 0 2px 0 var(--primary-deep), 0 4px 10px rgba(201, 94, 54, 0.2);
 }
 
+/* 首頁羅盤的按鈕：凸起來（下面一道深色的邊），按下去往下沉。位置的 translate 也在這裡，:active 才改得到 */
+.compass-btn {
+  transform: translate(-50%, -50%);
+  box-shadow: 0 5px 0 var(--compass-edge, var(--primary-deep)), 0 9px 14px rgba(61, 46, 32, 0.16);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.compass-btn:active {
+  transform: translate(-50%, calc(-50% + 4px));
+  box-shadow: 0 1px 0 var(--compass-edge, var(--primary-deep)), 0 3px 6px rgba(61, 46, 32, 0.14);
+}
+
 .btn-ghost {
   background: var(--surface);
   color: var(--ink-1);

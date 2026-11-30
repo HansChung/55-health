@@ -347,7 +347,13 @@ stack works well for auth + meal/diary CRUD:
   問暖暖) → 「📋 看全部功能」 → one-time offer cards (報平安 offer = `only="offer"`, 天氣), 暖暖提醒, 在地好康, upgrade cards.
   **Nothing else may go above the compass** (review finding on PR 103: check-in + 家人狀況 + medicines stacked above it
   pushed the whole compass off a 320×640 large-font screen). Measured there: 108 px to spare without the check-in
-  button, 3 px with the button and its 「過了…」 line — so even the compass hint (「點一類，看裡面有什麼」) sits below it.
+  button, 3 px with the button and its 「過了…」 line — so even the compass hint (「👆 按一個看看」) sits below it.
+- **Compass buttons must look pressable** (owner, 2026-11-30: white tiles with a thin border on a diagram with spokes
+  read as labels — elders didn't know they could press them). Each one is a raised key like the app's orange buttons:
+  tinted fill + 3 px border + a darker bottom edge, sinking 4 px on press (`.compass-btn` in `globals.css`, which also
+  owns the positioning `translate` so `:active` can change it; colours via `mixHex` in `life-compass.tsx`, not
+  `color-mix` — old Android WebViews). No spokes from the centre, the ring is a faint dotted line. The 5 px edge is part
+  of the first-screen budget (2 px to spare in the worst case above).
 - **Tapping a category opens a whole page** (`category-screen.tsx`, state `category` in `page.tsx`; the bottom nav stays
   and 首頁 closes it): big 「回首頁」, one `FeatureRow` per line, a category's `less` items under 「比較少用的」, 「沒有想找的？
   問暖暖」 at the bottom. `category="all"` = 全部功能 in the same categories. Opening a feature puts its subpage on top, so
