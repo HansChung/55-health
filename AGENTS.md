@@ -340,11 +340,14 @@ stack works well for auth + meal/diary CRUD:
   app and did nothing else): the home used to open on the calorie ring and the features sat behind a 4th tab.
 - Bottom nav = 首頁／飲食／📷 拍餐點／問暖暖／我的 (`Tab = "home" | "diet" | "profile"`). 「問暖暖」 is a button, not a tab
   (opens the ask subpage; if `ask` is switched off the slot becomes 「全部功能」). The old 日記 and 功能 tabs are gone.
-- **Home** (`home-screen.tsx`): greeting → today's urgent things, only when present (報平安 button/done, today/tomorrow
-  appointment, birthday within 3 days, 家人狀況 if caring, 今天還沒吃的藥 — first 2, rest behind 「還有 N 個」) → 「今天想做什麼？」
-  `LifeCompass` (five categories + 問暖暖 in the middle, must stay on the first screen: checked at 320×640 with large
-  font) → 「🔎 找不到？打字或用說的」 (`searchMenu`, rows inline; nothing found → 問暖暖) → 「📋 看全部功能」 → one-time offer
-  cards (報平安 offer = `DailyCheckinCard only="offer"`, 天氣), 暖暖提醒, 在地好康, upgrade cards.
+- **Home** (`home-screen.tsx`): greeting → 報平安 in its short form (`DailyCheckinCard only="active" compact`: one
+  button, or one line once done) → 「今天想做什麼？」 `LifeCompass` (five categories + 問暖暖 in the middle) → today's
+  other urgent things, only when present (today/tomorrow appointment, birthday within 3 days, 家人狀況 if caring, 今天還沒
+  吃的藥 — first 2, rest behind 「還有 N 個」) → 「🔎 找不到？打字或用說的」 (`searchMenu`, rows inline; nothing found →
+  問暖暖) → 「📋 看全部功能」 → one-time offer cards (報平安 offer = `only="offer"`, 天氣), 暖暖提醒, 在地好康, upgrade cards.
+  **Nothing else may go above the compass** (review finding on PR 103: check-in + 家人狀況 + medicines stacked above it
+  pushed the whole compass off a 320×640 large-font screen). Measured there: 108 px to spare without the check-in
+  button, 3 px with the button and its 「過了…」 line — so even the compass hint (「點一類，看裡面有什麼」) sits below it.
 - **Tapping a category opens a whole page** (`category-screen.tsx`, state `category` in `page.tsx`; the bottom nav stays
   and 首頁 closes it): big 「回首頁」, one `FeatureRow` per line, a category's `less` items under 「比較少用的」, 「沒有想找的？
   問暖暖」 at the bottom. `category="all"` = 全部功能 in the same categories. Opening a feature puts its subpage on top, so

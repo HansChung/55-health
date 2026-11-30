@@ -2,8 +2,8 @@
 
 // ────────────────────────────────────────────────
 // 首頁：一打開就是生活羅盤（「今天想做什麼？」五個類別＋中間問暖暖），點一類換到類別頁
-// 上面只放今天要緊的事（報平安、回診、生日、家人狀況、還沒吃的藥；有才出現）
-// 羅盤下面：找功能（打字或用說的）、全部功能；再下面才是詢問卡和提醒
+// 羅盤上面只准放一樣矮的東西：報平安的按鈕（一顆，或一行「今天報過了」）——再多，小螢幕開大字時羅盤就被擠到第一個畫面外
+// 羅盤下面：今天要緊的事（回診、生日、家人狀況、還沒吃的藥；有才出現）→ 找功能（打字或用說的）、全部功能 → 詢問卡和提醒
 // 熱量環、暖暖的建議、三餐在「飲食」分頁（diet-screen）
 // ────────────────────────────────────────────────
 
@@ -116,8 +116,18 @@ export function HomeScreen({
         </div>
       </div>
 
-      {/* 今天要緊的事：有才出現 */}
-      {onProfileUpdated && <DailyCheckinCard only="active" settings={notificationSettings} onSaved={onProfileUpdated} />}
+      {/* 報平安（矮版）：每天要按的，唯一放在羅盤上面的東西 */}
+      {onProfileUpdated && <DailyCheckinCard only="active" compact settings={notificationSettings} onSaved={onProfileUpdated} />}
+
+      {/* 生活羅盤：選一類 */}
+      <section aria-label="生活羅盤" style={{ paddingTop: 18 }}>
+        <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0, padding: "0 24px 12px" }}>今天想做什麼？</h2>
+        <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
+        {/* 說明放羅盤下面：放上面會多佔一行，小螢幕就看不到整個羅盤 */}
+        <div style={{ padding: "8px 24px 0", textAlign: "center", fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>點一類，看裡面有什麼</div>
+      </section>
+
+      {/* 今天要緊的事：有才出現（排在羅盤下面） */}
       {onClinic && <UpcomingAppointmentCard onOpen={onClinic} />}
       {onBirthdays && <UpcomingBirthdayCard onOpen={onBirthdays} />}
       {caregiver && onCaregiver && (
@@ -186,15 +196,6 @@ export function HomeScreen({
           </div>
         </div>
       )}
-
-      {/* 生活羅盤：選一類 */}
-      <section aria-label="生活羅盤" style={{ paddingTop: 22 }}>
-        <div style={{ padding: "0 24px 12px" }}>
-          <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0 }}>今天想做什麼？</h2>
-          <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", marginTop: 2 }}>點一類，看裡面有什麼</div>
-        </div>
-        <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
-      </section>
 
       {/* 找不到：打字或用說的 */}
       <section aria-label="找功能" style={{ padding: "24px 24px 0" }}>
