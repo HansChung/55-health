@@ -27,6 +27,8 @@ import {
   EMPTY_CARD_FIELDS,
   cardSharePath,
   cardTitle,
+  isLineLink,
+  pickLineLink,
   toPublicCard,
   type BusinessCard,
   type CardFields,
@@ -68,6 +70,7 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
   const [qrSvg, setQrSvg] = useState("");
+  const [bigQr, setBigQr] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const designRef = useRef<HTMLDivElement>(null);
@@ -106,6 +109,17 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
       .catch(() => { if (alive) setQrSvg(""); });
     return () => { alive = false; };
   }, [slug]);
+
+  // 大 QR 開著的時候不讓螢幕自己暗掉（對方還在找相機）；不支援的手機就算了
+  useEffect(() => {
+    if (!bigQr) return;
+    type Lock = { release: () => Promise<void> };
+    const wl = (navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<Lock> } }).wakeLock;
+    let lock: Lock | null = null;
+    let closed = false;
+    wl?.request("screen").then((l) => { if (closed) void l.release().catch(() => {}); else lock = l; }).catch(() => {});
+    return () => { closed = true; void lock?.release().catch(() => {}); };
+  }, [bigQr]);
 
   // 預覽：用正在改的內容（作品有存過的用存過的全文，剛選的先只有標題）
   const preview = useMemo(() => {
@@ -291,6 +305,9 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
           <div className="bcard-no-print" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {card.is_public ? (
               <>
+                {qrSvg && (
+                  <button className="btn-primary" onClick={() => { trackEvent("business_card_show_qr"); setBigQr(true); }}>📱 當面給對方掃</button>
+                )}
                 <button className="btn-primary" onClick={shareLink}>📤 用 LINE 傳給朋友</button>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <button className="btn-ghost" style={{ padding: "12px 8px" }} onClick={copyLink}>🔗 複製連結</button>
@@ -335,6 +352,22 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
           preview={preview}
           designRef={designRef}
         />
+      )}
+
+      {bigQr && card && qrSvg && (
+        // 外層可捲、內層 margin:auto 置中：小螢幕＋大字放不下時從最上面開始排，不會把名字切掉
+        <div role="dialog" aria-modal="true" aria-label="給對方掃的 QR code" style={{
+          position: "absolute", inset: 0, zIndex: 50, background: "#fff", overflowY: "auto", display: "flex",
+        }}>
+          <div style={{ margin: "auto", width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: "16px 20px 20px", textAlign: "center" }}>
+            <div style={{ fontSize: "var(--fs-xl)", fontWeight: 900, color: "#222", lineHeight: 1.3, wordBreak: "break-word" }}>{cardTitle(card)}</div>
+            <div className="bcard-qr" role="img" aria-label="名片 QR code" style={{ width: "min(100%, 50vh, 420px)", aspectRatio: "1 / 1", flexShrink: 0 }}
+              dangerouslySetInnerHTML={{ __html: qrSvg }} />
+            <div style={{ fontSize: "var(--fs-lg)", fontWeight: 800, color: "#222", lineHeight: 1.4 }}>📷 請用手機相機掃這裡</div>
+            <div style={{ fontSize: "var(--fs-base)", color: "#555", lineHeight: 1.4 }}>再點跳出來的連結，就看到我的名片</div>
+            <button className="btn-primary" style={{ width: "100%", maxWidth: 360, marginTop: 4 }} onClick={() => setBigQr(false)}>好了，關掉</button>
+          </div>
+        </div>
       )}
 
       <input
@@ -419,9 +452,13 @@ function EditForm({
       <ContactRow title="📞 電話" value={draft.phone} max={CARD_LIMITS.phone} placeholder="例如：0912 345 678" inputMode="tel"
         shown={draft.show_phone} onValue={(v) => set("phone", v)} onShown={(v) => set("show_phone", v)} disabled={disabled}
         warn="拿到名片的人都看得到電話。陌生人打來要錢、要驗證碼，一定是詐騙，直接掛掉。" />
-      <ContactRow title="💬 LINE ID" value={draft.line_id} max={CARD_LIMITS.line_id} placeholder="LINE ID，或貼上加好友網址"
-        shown={draft.show_line} onValue={(v) => set("line_id", v)} onShown={(v) => set("show_line", v)} disabled={disabled}
-        hint="LINE →「主頁」→ 右上角齒輪 →「個人檔案」可以看到自己的 ID" />
+      {/* 貼上一整句邀請文字也可以（只留裡面的網址），所以輸入框收得比存的長 */}
+      <ContactRow title="💬 LINE" value={draft.line_id} max={300} placeholder="貼上 LINE 的加好友連結，或打 LINE ID"
+        shown={draft.show_line} onValue={(v) => set("line_id", pickLineLink(v))} onShown={(v) => set("show_line", v)} disabled={disabled}
+        hint={"最好用的是「加好友連結」，朋友按一下就能加您：\n打開 LINE →「主頁」→ 右上角「加入好友」→「行動條碼」→ 打開自己的條碼 →「複製連結」，再回來貼在上面。"}
+        warn={draft.line_id.trim() && !isLineLink(draft.line_id)
+          ? "現在填的是 ID：朋友要自己搜尋，而且您要先在 LINE 的設定打開「允許利用 ID 加入好友」才找得到。貼「加好友連結」比較保險。"
+          : undefined} />
       <ContactRow title="✉️ Email" value={draft.email} max={CARD_LIMITS.email} placeholder="例如：meiyu@example.com" inputMode="email"
         shown={draft.show_email} onValue={(v) => set("email", v)} onShown={(v) => set("show_email", v)} disabled={disabled} />
       <div style={note}>不放地址、不放年齡：名片會被轉傳，這些留在心裡就好。</div>
@@ -534,7 +571,7 @@ function ContactRow({
       <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 }}>{title}</div>
       <input style={inputStyle} value={value} maxLength={max} placeholder={placeholder} inputMode={inputMode}
         autoComplete="off" onChange={(e) => onValue(e.target.value)} disabled={disabled} />
-      {hint && <div style={note}>{hint}</div>}
+      {hint && <div style={{ ...note, whiteSpace: "pre-line" }}>{hint}</div>}
       <button type="button" aria-pressed={shown && canShow} disabled={disabled || !canShow} onClick={() => onShown(!shown)} style={{
         marginTop: 10, width: "100%", minHeight: 52, borderRadius: "var(--r-pill)", cursor: canShow ? "pointer" : "default",
         fontFamily: "inherit", fontSize: "var(--fs-base)", fontWeight: 800,

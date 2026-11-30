@@ -140,9 +140,23 @@ function oneLine(v: unknown, max: number): string {
   return [...v.normalize("NFC").replace(/\s+/g, " ").trim()].slice(0, max).join("").trim();
 }
 
+/**
+ * 從 LINE 複製出來的常常是一整句（「王美玉邀請您加入好友 https://line.me/ti/p/xxxx」）：
+ * 裡面有 LINE 的網址就只留網址，沒有就原樣還回去
+ */
+export function pickLineLink(v: string): string {
+  const m = /https:\/\/(?:line\.me|lin\.ee)\/[^\s<>"'）)」]+/i.exec(v);
+  return m ? m[0] : v;
+}
+
+/** 填的是加好友連結（對方按了就能加），不是 ID（要對方自己搜尋，而且本人要先在 LINE 打開「允許利用 ID 加入好友」） */
+export function isLineLink(v: string): boolean {
+  return /^https:\/\//i.test(v.trim());
+}
+
 /** LINE：ID（例如 meiyu0815、@abc 官方帳號）或 LINE 的加好友網址（https://line.me/ti/p/…） */
 export function normalizeLineId(v: string): string | null {
-  const s = v.trim();
+  const s = pickLineLink(v).trim();
   if (!s) return "";
   if (/^https?:\/\//i.test(s)) {
     try {
@@ -168,7 +182,8 @@ export function normalizeCardInput(raw: unknown): CardFields {
   if (phone && !PHONE.test(phone)) throw new CardInputError("電話號碼看起來不對，請只打數字");
   const email = oneLine(r.email, CARD_LIMITS.email);
   if (email && !EMAIL.test(email)) throw new CardInputError("Email 看起來不對，請再檢查一次");
-  const line_id = normalizeLineId(oneLine(r.line_id, CARD_LIMITS.line_id));
+  // 先挑出網址再算長度：貼上一整句邀請文字也收得下
+  const line_id = normalizeLineId(oneLine(typeof r.line_id === "string" ? pickLineLink(r.line_id) : "", CARD_LIMITS.line_id));
   if (line_id === null) throw new CardInputError("LINE ID 看起來不對：請打 ID，或貼上 LINE 的加好友網址");
 
   const works: CardWorkRef[] = [];
@@ -275,8 +290,9 @@ export function buildVCard(card: PublicBusinessCard, cardUrl: string): string {
   if (card.phone) lines.push(`TEL;TYPE=CELL:${vcardEscape(card.phone)}`);
   if (card.email) lines.push(`EMAIL:${vcardEscape(card.email)}`);
   if (card.line_id) lines.push(`X-SOCIALPROFILE;TYPE=line:${vcardEscape(lineAddHref(card.line_id))}`);
-  const note = [card.intro, card.interests ? `喜歡：${card.interests}` : "", card.line_id ? `LINE：${card.line_id}` : ""].filter(Boolean).join("\n");
-  if (note) lines.push(`NOTE:${vcardEscape(note)}`);
+  // 最後一行寫從哪裡來的：過一陣子翻通訊錄，才想得起來這個人是誰
+  const note = [card.intro, card.interests ? `喜歡：${card.interests}` : "", card.line_id ? `LINE：${card.line_id}` : "", "（從暖暖數位名片存的）"].filter(Boolean).join("\n");
+  lines.push(`NOTE:${vcardEscape(note)}`);
   lines.push(`URL:${vcardEscape(cardUrl)}`, "END:VCARD");
   return lines.join("\r\n") + "\r\n";
 }
