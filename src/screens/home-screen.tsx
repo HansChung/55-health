@@ -121,10 +121,10 @@ export function HomeScreen({
 
       {/* 生活羅盤：選一類 */}
       <section aria-label="生活羅盤" style={{ paddingTop: 18 }}>
-        <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0, padding: "0 24px 12px" }}>今天想做什麼？</h2>
+        <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0, padding: "0 24px 8px" }}>今天想做什麼？</h2>
         <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
-        {/* 說明放羅盤下面：放上面會多佔一行，小螢幕就看不到整個羅盤 */}
-        <div style={{ padding: "8px 24px 0", textAlign: "center", fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>點一類，看裡面有什麼</div>
+        {/* 說明放羅盤下面：放上面會多佔一行，小螢幕就看不到整個羅盤。字要短：320 px 開大字時一行放不下九個字 */}
+        <div style={{ padding: "14px 24px 0", textAlign: "center", fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)" }}>👆 按一個看看</div>
       </section>
 
       {/* 今天要緊的事：有才出現（排在羅盤下面） */}
