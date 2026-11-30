@@ -11,47 +11,16 @@ import { HomeScreen, type MenuSource } from "@/screens/home-screen";
 import { DietScreen } from "@/screens/diet-screen";
 import { CategoryScreen, type CategoryView } from "@/screens/category-screen";
 import { ProfileScreen } from "@/screens/profile-screen";
-import { CameraScreen } from "@/screens/camera-screen";
-import { ResultScreen } from "@/screens/result-screen";
-import { VoiceScreen } from "@/screens/voice-screen";
-import { SuggestionSheet } from "@/screens/suggestion-sheet";
+import { lazyScreen } from "@/components/lazy-screen";
+import { preloadInOrder } from "@/lib/lazy-loader";
 import { LoginScreen } from "@/screens/login-screen";
-import { OnboardingScreen } from "@/screens/onboarding-screen";
-import { ChronicDiseaseScreen } from "@/screens/chronic-disease-screen";
-import { FamilyShareScreen } from "@/screens/family-share-screen";
-import { NotificationScreen } from "@/screens/notification-screen";
-import { ExerciseScreen } from "@/screens/exercise-screen";
-import { FontSizeScreen } from "@/screens/font-size-screen";
-import { EditProfileScreen } from "@/screens/edit-profile-screen";
-import { HealthMetricsScreen } from "@/screens/health-metrics-screen";
 import type { MenuActions, MenuId } from "@/lib/feature-menu";
-import { BrainGameScreen } from "@/screens/brain-game-screen";
-import { BusinessCardScreen } from "@/screens/business-card-screen";
-import { WeatherScreen } from "@/screens/weather-screen";
-import { EmergencyCardScreen } from "@/screens/emergency-card-screen";
-import { BirthdaysScreen } from "@/screens/birthdays-screen";
 import { saveGreetingSeed } from "@/lib/greeting-video";
-import { PrescriptionScanScreen } from "@/screens/prescription-scan-screen";
-import { WeeklyReportScreen } from "@/screens/weekly-report-screen";
-import { AlertsCenterScreen } from "@/screens/alerts-center-screen";
-import { AchievementsScreen } from "@/screens/achievements-screen";
-import { SmartScreen } from "@/screens/smart-screen";
-import { BlueprintScreen } from "@/screens/blueprint-screen";
-import { IotScreen } from "@/screens/iot-screen";
-import { CaregiverScreen } from "@/screens/caregiver-screen";
-import { TravelVideoScreen } from "@/screens/travel-video-screen";
-import { StudyToursScreen } from "@/screens/study-tours-screen";
-import { PhotoAskScreen } from "@/screens/photo-ask-screen";
-import { AskScreen } from "@/screens/ask-screen";
-import { StoriesScreen } from "@/screens/stories-screen";
-import { ScamCheckScreen } from "@/screens/scam-check-screen";
-import { ClinicScreen } from "@/screens/clinic-screen";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
 import { lineErrorMessage } from "@/lib/line-login";
 import { StampResultSheet, type StampSheetState } from "@/components/stamp-result-sheet";
-import { MealDetailSheet } from "@/screens/meal-detail-sheet";
 import { PhotoSourceSheet } from "@/components/photo-source-sheet";
 import type { MealRecord, AiSuggestion, ProfileMedication, HealthMetric, FavoriteMeal, PartnerCampaign, AchievementsResponse } from "@/lib/api-client";
 import type { AchievementProgress } from "@/lib/achievements";
@@ -67,13 +36,71 @@ import type { FoodItem } from "@/lib/types";
 import { getPendingMedicationReminders, isSameLocalDay } from "@/lib/medication-utils";
 import { generateHealthAlerts } from "@/lib/health-alerts";
 import { applyPlanSettings, featureEnabled, hasFeature, requiredTierLabel, type FeatureKey, type SubscriptionTier } from "@/lib/feature-gates";
-import {
-  CHAPTER_INTENT_KEY,
-  getChapterDeepLinkHint,
-  type ChapterIntentHint,
-} from "@/lib/chapter-opening";
+import type { ChapterIntentHint } from "@/lib/chapter-opening";
+
+// ── 點到才載入的畫面（首頁只抓首頁要用的；順序＝趁空檔預先抓的順序，常用的排前面） ──
+const CameraScreen = lazyScreen(() => import("@/screens/camera-screen").then((m) => m.CameraScreen));
+const AskScreen = lazyScreen(() => import("@/screens/ask-screen").then((m) => m.AskScreen));
+const ResultScreen = lazyScreen(() => import("@/screens/result-screen").then((m) => m.ResultScreen));
+const VoiceScreen = lazyScreen(() => import("@/screens/voice-screen").then((m) => m.VoiceScreen));
+const MealDetailSheet = lazyScreen(() => import("@/screens/meal-detail-sheet").then((m) => m.MealDetailSheet));
+const SuggestionSheet = lazyScreen(() => import("@/screens/suggestion-sheet").then((m) => m.SuggestionSheet));
+const HealthMetricsScreen = lazyScreen(() => import("@/screens/health-metrics-screen").then((m) => m.HealthMetricsScreen));
+const ChronicDiseaseScreen = lazyScreen(() => import("@/screens/chronic-disease-screen").then((m) => m.ChronicDiseaseScreen));
+const CaregiverScreen = lazyScreen(() => import("@/screens/caregiver-screen").then((m) => m.CaregiverScreen));
+const FamilyShareScreen = lazyScreen(() => import("@/screens/family-share-screen").then((m) => m.FamilyShareScreen));
+const PhotoAskScreen = lazyScreen(() => import("@/screens/photo-ask-screen").then((m) => m.PhotoAskScreen));
+const ScamCheckScreen = lazyScreen(() => import("@/screens/scam-check-screen").then((m) => m.ScamCheckScreen));
+const ClinicScreen = lazyScreen(() => import("@/screens/clinic-screen").then((m) => m.ClinicScreen));
+const StoriesScreen = lazyScreen(() => import("@/screens/stories-screen").then((m) => m.StoriesScreen));
+const TravelVideoScreen = lazyScreen(() => import("@/screens/travel-video-screen").then((m) => m.TravelVideoScreen));
+const WeatherScreen = lazyScreen(() => import("@/screens/weather-screen").then((m) => m.WeatherScreen));
+const BrainGameScreen = lazyScreen(() => import("@/screens/brain-game-screen").then((m) => m.BrainGameScreen));
+const BirthdaysScreen = lazyScreen(() => import("@/screens/birthdays-screen").then((m) => m.BirthdaysScreen));
+const EmergencyCardScreen = lazyScreen(() => import("@/screens/emergency-card-screen").then((m) => m.EmergencyCardScreen));
+const BusinessCardScreen = lazyScreen(() => import("@/screens/business-card-screen").then((m) => m.BusinessCardScreen));
+const StudyToursScreen = lazyScreen(() => import("@/screens/study-tours-screen").then((m) => m.StudyToursScreen));
+const ExerciseScreen = lazyScreen(() => import("@/screens/exercise-screen").then((m) => m.ExerciseScreen));
+const WeeklyReportScreen = lazyScreen(() => import("@/screens/weekly-report-screen").then((m) => m.WeeklyReportScreen));
+const NotificationScreen = lazyScreen(() => import("@/screens/notification-screen").then((m) => m.NotificationScreen));
+const EditProfileScreen = lazyScreen(() => import("@/screens/edit-profile-screen").then((m) => m.EditProfileScreen));
+const FontSizeScreen = lazyScreen(() => import("@/screens/font-size-screen").then((m) => m.FontSizeScreen));
+const AlertsCenterScreen = lazyScreen(() => import("@/screens/alerts-center-screen").then((m) => m.AlertsCenterScreen));
+const AchievementsScreen = lazyScreen(() => import("@/screens/achievements-screen").then((m) => m.AchievementsScreen));
+const PrescriptionScanScreen = lazyScreen(() => import("@/screens/prescription-scan-screen").then((m) => m.PrescriptionScanScreen));
+const SmartScreen = lazyScreen(() => import("@/screens/smart-screen").then((m) => m.SmartScreen));
+const BlueprintScreen = lazyScreen(() => import("@/screens/blueprint-screen").then((m) => m.BlueprintScreen));
+const IotScreen = lazyScreen(() => import("@/screens/iot-screen").then((m) => m.IotScreen));
+const OnboardingScreen = lazyScreen(() => import("@/screens/onboarding-screen").then((m) => m.OnboardingScreen));
+const LAZY_SCREENS = [
+  CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
+  CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
+  BrainGameScreen, BirthdaysScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
+  EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen, OnboardingScreen,
+];
 
 const PENDING_STAMP_KEY = "nuannuan_pending_stamp";
+
+/**
+ * 從書本連進來（?from=chapterXXXX）時，語音／相機上面的提示。
+ * 章節資料很大（整本書的內容），所以只有真的從書本來才載入，平常開首頁不抓。
+ */
+async function loadChapterHint(from: string | null, open: string | null): Promise<ChapterIntentHint | null> {
+  if (!from?.startsWith("chapter")) return null;
+  try {
+    const m = await import("@/lib/chapter-opening");
+    const hint = m.getChapterDeepLinkHint(from, open);
+    if (hint) {
+      try {
+        sessionStorage.setItem(m.CHAPTER_INTENT_KEY, JSON.stringify(hint));
+      } catch { /* ignore */ }
+    }
+    return hint;
+  } catch (e) {
+    console.warn("[chapter-hint] 沒載入:", e);
+    return null;
+  }
+}
 
 export default function Page() {
   const { user, profile, loading, refreshProfile, setProfileDirectly } = useAuth();
@@ -160,13 +187,9 @@ export default function Page() {
       window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
     }
     const from = url.searchParams.get("from");
-    const hint = getChapterDeepLinkHint(from, url.searchParams.get("open"));
-    if (hint) {
-      try {
-        sessionStorage.setItem(CHAPTER_INTENT_KEY, JSON.stringify(hint));
-      } catch { /* ignore */ }
-      setChapterIntent(hint);
-    }
+    void loadChapterHint(from, url.searchParams.get("open")).then((hint) => {
+      if (hint) setChapterIntent(hint);
+    });
   }, []);
 
   useEffect(() => {
@@ -179,13 +202,9 @@ export default function Page() {
     if (from) trackEvent("chapter_entry_open", { from, open });
 
     // 若首屏 effect 尚未寫入，再補一次意圖
-    const hint = getChapterDeepLinkHint(from, open) ?? chapterIntent;
-    if (hint) {
-      try {
-        sessionStorage.setItem(CHAPTER_INTENT_KEY, JSON.stringify(hint));
-      } catch { /* ignore */ }
-      setChapterIntent(hint);
-    }
+    void loadChapterHint(from, open).then((hint) => {
+      if (hint) setChapterIntent(hint);
+    });
 
     if (open === "voice") setModal("voice");
     else if (open === "camera") setModal("camera");
@@ -261,6 +280,19 @@ export default function Page() {
     const qs = url.searchParams.toString();
     window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
   }, [loading, user]);
+
+  // 首頁出來 3 秒後，趁空檔把其他畫面一個一個先抓好，之後點了不用等（手機開「省流量」就不抓）
+  const signedIn = Boolean(user);
+  useEffect(() => {
+    if (loading || !signedIn) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void preloadInOrder(LAZY_SCREENS.map((s) => () => (cancelled ? Promise.resolve() : s.preload())), 150);
+    }, 3000);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [loading, signedIn]);
 
   // 掃了研學團站點 QR（可能是登入前掃的）→ 登入後蓋章
   useEffect(() => {

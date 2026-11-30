@@ -389,6 +389,17 @@ stack works well for auth + meal/diary CRUD:
   category (a test checks), add its action in `menuActions`. Don't add another `NavCard` to the home screen and don't
   add feature rows to 我的 (它只放資料和設定).
 
+- **Screens load on demand** (2026-12-01; home first load 476 kB → 228 kB gzip): `page.tsx` statically imports only
+  首頁／飲食／類別頁／我的／登入. Every other screen and sheet is `lazyScreen(() => import(…))`
+  (`src/components/lazy-screen.tsx`, loader in `src/lib/lazy-loader.ts`): 「打開中…」 while the chunk loads; on failure
+  「這一頁沒有打開」 + 再試一次, and after a second failure 重新整理 (after a deploy the old chunk files are gone — only a
+  reload helps). 3 s after the home appears the screens are fetched one by one in the background (`LAZY_SCREENS`, most used
+  first; skipped when the phone has Save-Data on), so a tap normally doesn't wait. **Add new screens to `page.tsx` with
+  `lazyScreen` and to `LAZY_SCREENS`, never as a static import.** `chapter-opening.ts` (the whole book, ~90 kB gzip) must
+  not be imported by `page.tsx` or anything the home imports statically — `loadChapterHint` imports it only for
+  `?from=chapterXXXX` links (types are fine). Check with `npm run build` (the `/` row) after touching home imports.
+  Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
+
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
