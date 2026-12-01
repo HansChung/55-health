@@ -42,6 +42,8 @@ describe("searchMenu", () => {
     expect(searchMenu("血壓", all)).toContain("health_metrics");
     expect(searchMenu("詐騙", all)).toEqual(["scam_check"]);
     expect(searchMenu("太極", all)).toEqual(["exercise"]);
+    expect(searchMenu("卡片", all)).toEqual(["greeting_card"]);
+    expect(searchMenu("早安圖", all)).toEqual(["greeting_card"]);
   });
   it("finds from a spoken sentence", () => {
     expect(searchMenu("我想量血壓。", all)).toContain("health_metrics");

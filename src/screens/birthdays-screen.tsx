@@ -34,6 +34,8 @@ interface Props {
   onBack: () => void;
   /** 做祝福影片（先幫他填好要給誰）；祝福影片關掉了就沒有 */
   onMakeGreeting?: (name: string) => void;
+  /** 做祝福卡片（先幫他填好要給誰）；祝福卡片關掉了就沒有 */
+  onMakeCard?: (name: string) => void;
 }
 
 interface Draft {
@@ -52,7 +54,7 @@ const emptyDraft = (): Draft => ({ id: null, name: "", relation: "", calendar: "
 
 const LUNAR_MONTH_NAMES = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
 const SOLAR_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-/** 7 天內的生日才出現「做祝福影片」 */
+/** 7 天內的生日才出現「做祝福卡片／影片」 */
 const GREETING_DAYS = 7;
 
 const fieldLabel: React.CSSProperties = { display: "block", fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 };
@@ -65,7 +67,7 @@ const chip = (on: boolean): React.CSSProperties => ({
   border: `2px solid ${on ? "var(--primary)" : "var(--line-strong)"}`, background: on ? "var(--primary-soft)" : "var(--surface)", color: "var(--ink-1)",
 });
 
-export function BirthdaysScreen({ onBack, onMakeGreeting }: Props) {
+export function BirthdaysScreen({ onBack, onMakeGreeting, onMakeCard }: Props) {
   const toast = useToast();
   const [list, setList] = useState<Birthday[] | null>(null);
   /** unavailable＝還沒跑 SQL（503）；failed＝網路等其他問題 */
@@ -355,10 +357,19 @@ export function BirthdaysScreen({ onBack, onMakeGreeting }: Props) {
                     ) : (
                       <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>算不出下一次是哪一天</div>
                     )}
-                    {onMakeGreeting && next !== null && next.days <= GREETING_DAYS && (
-                      <button type="button" className="btn-ghost" style={{ width: "100%", marginTop: 12, minHeight: 52 }} onClick={() => onMakeGreeting(b.name)}>
-                        🎁 做祝福影片
-                      </button>
+                    {(onMakeGreeting || onMakeCard) && next !== null && next.days <= GREETING_DAYS && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
+                        {onMakeCard && (
+                          <button type="button" className="btn-ghost" style={{ flex: "1 1 140px", minHeight: 52 }} onClick={() => onMakeCard(b.name)}>
+                            💌 做祝福卡片
+                          </button>
+                        )}
+                        {onMakeGreeting && (
+                          <button type="button" className="btn-ghost" style={{ flex: "1 1 140px", minHeight: 52 }} onClick={() => onMakeGreeting(b.name)}>
+                            🎁 做祝福影片
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 );

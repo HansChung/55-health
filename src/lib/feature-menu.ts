@@ -11,7 +11,7 @@ import type { SmartDimension } from "@/lib/smart";
 export type MenuId =
   | "clinic" | "health_metrics" | "chronic" | "exercise" | "weekly_report"
   | "ask" | "voice" | "photo_ask"
-  | "travel_video" | "greeting_video" | "stories" | "travel_map"
+  | "travel_video" | "greeting_video" | "greeting_card" | "stories" | "travel_map"
   | "weather" | "study_tours" | "study_passport" | "blueprint" | "book"
   | "caregiver" | "scam_check" | "emergency_card" | "iot" | "family" | "business_card" | "birthdays"
   | "brain_game" | "achievements" | "smart";
@@ -35,7 +35,8 @@ export const MENU_ITEMS: Record<MenuId, MenuItem> = {
   voice: { label: "跟暖暖聊聊", emoji: "🎙️", desc: "按著說話", keywords: ["說話", "聊天", "語音"] },
   photo_ask: { label: "拍照問暖暖", emoji: "🔍", desc: "花草、古蹟、菜單", keywords: ["拍照", "照片", "看不懂", "植物", "菜單"] },
   travel_video: { label: "出遊影片", emoji: "🎬", desc: "照片變影片、遊記", keywords: ["影片", "遊記", "MV", "年度回憶", "出遊"] },
-  greeting_video: { label: "祝福影片", emoji: "🎁", desc: "生日、過年送家人", keywords: ["生日", "過年", "祝福", "卡片"] },
+  greeting_video: { label: "祝福影片", emoji: "🎁", desc: "生日、過年送家人", keywords: ["生日", "過年", "祝福"] },
+  greeting_card: { label: "祝福卡片", emoji: "💌", desc: "做一張卡片傳 LINE", keywords: ["卡片", "賀卡", "早安圖", "長輩圖", "祝福圖", "生日卡", "母親節", "父親節", "中秋", "早日康復"] },
   stories: { label: "我的故事集", emoji: "📖", desc: "回憶錄、有聲書", keywords: ["回憶", "回憶錄", "故事", "錄音", "有聲書"] },
   travel_map: { label: "旅遊地圖", emoji: "🗺️", desc: "去過台灣哪些縣市", keywords: ["地圖", "去過", "縣市", "足跡", "環島", "玩過", "走過", "旅行", "旅遊"] },
   weather: { label: "今天天氣", emoji: "🌤️", desc: "幾度、下雨、穿什麼", keywords: ["天氣", "下雨", "氣溫", "溫度", "帶傘", "空氣", "穿什麼", "冷不冷", "熱不熱"] },
@@ -88,7 +89,7 @@ const direction = (key: SmartDimension, emoji: string, label: string, desc: stri
 
 /** 順時針排：從上面開始 */
 export const COMPASS_DIRECTIONS: MenuCategory[] = [
-  direction("S", "💞", "家人朋友", "跟家人朋友聯絡、分享", ["caregiver", "birthdays", "family", "greeting_video", "business_card"]),
+  direction("S", "💞", "家人朋友", "跟家人朋友聯絡、分享", ["caregiver", "birthdays", "family", "greeting_video", "business_card"], ["greeting_card"]),
   direction("M", "🎞️", "回憶故事", "留下故事、照片和影片", ["stories", "travel_video", "travel_map", "blueprint", "smart"]),
   direction("A", "👟", "出門運動", "看天氣、走出門、動一動", ["weather", "exercise", "study_tours", "study_passport", "achievements"]),
   direction("R", "❤️", "健康平安", "顧身體、防詐騙", ["health_metrics", "chronic", "clinic", "scam_check", "emergency_card"], ["weekly_report", "iot"]),
