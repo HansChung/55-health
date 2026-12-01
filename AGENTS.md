@@ -456,7 +456,7 @@ stack works well for auth + meal/diary CRUD:
   「🎁 做祝福影片」 on birthdays within 7 days → `saveGreetingSeed(name)` (sessionStorage) pre-fills 給誰 in
   `GreetingComposer` (read in the state initialiser, cleared in an effect — React dev mode runs initialisers twice).
 
-### 旅遊地圖（`subpage "travel-map"`, needs `supabase/add-travel-map.sql` for manual marks; no AI）
+### 旅遊地圖（`subpage "travel-map"`, needs `supabase/add-travel-map.sql` for manual marks — applied to production 2026-12-01; no AI）
 - 首頁 → 回憶故事 → 旅遊地圖 (deep link `/?open=travel-map`, feature `travel_map`, free). The owner chose "去過的縣市足跡"
   over real map pins (no map service, no cost): Taiwan's 22 counties as a **tile grid** (`MAP_TILES` in
   `src/lib/travel-map.ts`, 4 columns: column 0 = 離島, 1–3 west→east, rows north→south; real outlines make 嘉義市／新竹市／
@@ -473,7 +473,8 @@ stack works well for auth + meal/diary CRUD:
   `guessCounty` for study-tour weather.
 - `GET /api/travel-map` → `{ visits (22, TAIWAN_COUNTIES order), canMark }`; `POST { county, visited }`. Without the SQL
   the GET still works with `canMark: false` (buttons replaced by a note) and POST answers 503. The SQL `county` check
-  lists the 22 names — keep it equal to `TAIWAN_COUNTIES`. Share = plain text via `navigator.share` (no link, 「台」
+  lists the 22 names — keep it equal to `TAIWAN_COUNTIES`. Auto-detection reads **all** of the user's videos and checked-in tours in pages (it is recomputed, so a
+  cap would make an old county go dark after the next video). Share = plain text via `navigator.share` (no link, 「台」
   spelling). Tile text uses `min(var(--fs-base), 4.6vw)` so three characters fit a 62 px tile at 320 px + large font.
 
 ### 今天天氣（`subpage "weather"`, needs `CWA_API_KEY`; no SQL, no AI）
