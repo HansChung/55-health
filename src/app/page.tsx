@@ -1029,7 +1029,7 @@ export default function Page() {
       {subpage === "brain" && <BrainGameScreen onBack={() => setSubpage(null)} />}
       {subpage === "business-card" && <BusinessCardScreen onBack={() => setSubpage(null)} />}
       {subpage === "travel-map" && (
-        <TravelMapScreen onBack={() => setSubpage(null)} onMakeVideo={menuActions.travel_video} />
+        <TravelMapScreen onBack={() => setSubpage(null)} onMakeVideo={menuActions.travel_video} name={profile?.display_name} />
       )}
       {subpage === "birthdays" && (
         <BirthdaysScreen

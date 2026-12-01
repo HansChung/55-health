@@ -4,6 +4,8 @@
 // 旅遊地圖：去過的縣市足跡
 // 22 個縣市排成格子地圖，去過的亮起來；點一個縣市看為什麼亮（哪支影片、哪一團）、自己點「我去過／沒去過」
 // 去過＝自己點的＋從出遊影片、研學團找到的（伺服器算好，這裡只顯示）
+// 分享：把地圖畫成一張圖（travel-map-image，在手機上畫）。圖在資料一到、每次點完就先畫好：
+//   iPhone 的分享選單一定要在按下的當下打開，按了才畫會被擋
 // ────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +16,8 @@ import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
 import type { TaiwanCounty } from "@/lib/weather";
 import { COUNTY_TOTAL, MAP_COLS, MAP_TILES, travelMapCheer, travelMapShareText, visitedCount, type CountyVisit } from "@/lib/travel-map";
+import { mapImageSpec, renderMapImage } from "@/lib/travel-map-image";
+import { downloadFile, saveMode, shareFile, type SaveMode } from "@/lib/save-media";
 
 const SOURCE_TEXT = { mark: "你自己點的", video: "從你的出遊影片找到的", tour: "你參加過這裡的研學團" } as const;
 
@@ -23,7 +27,12 @@ function monthLabel(day: string): string {
   return `${y} 年 ${Number(m)} 月`;
 }
 
-export function TravelMapScreen({ onBack, onMakeVideo }: { onBack: () => void; onMakeVideo?: () => void }) {
+export function TravelMapScreen({ onBack, onMakeVideo, name }: {
+  onBack: () => void;
+  onMakeVideo?: () => void;
+  /** 圖上的名字（「美玉的台灣足跡」）；沒有就寫「我的」 */
+  name?: string | null;
+}) {
   const toast = useToast();
   const [visits, setVisits] = useState<CountyVisit[] | null>(null);
   const [canMark, setCanMark] = useState(false);
@@ -32,6 +41,31 @@ export function TravelMapScreen({ onBack, onMakeVideo }: { onBack: () => void; o
   const [selected, setSelected] = useState<TaiwanCounty | null>(null);
   const [busy, setBusy] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
+  // 分享用的圖：畫好的檔案＋預覽網址；mode＝這台裝置怎麼給出去（分享選單／下載）
+  const [image, setImage] = useState<{ file: File; url: string } | null>(null);
+  const [mode, setMode] = useState<SaveMode>("download");
+
+  useEffect(() => { setMode(saveMode()); }, []);
+
+  useEffect(() => {
+    if (!visits) return;
+    let alive = true;
+    let url: string | null = null;
+    renderMapImage(mapImageSpec(visits, name))
+      .then((file) => {
+        if (!alive) return;
+        url = URL.createObjectURL(file);
+        setImage({ file, url });
+      })
+      .catch((e) => {
+        console.warn("[travel-map] 圖沒畫出來:", e);
+        if (alive) setImage(null);
+      });
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [visits, name]);
 
   useEffect(() => {
     let alive = true;
@@ -65,6 +99,32 @@ export function TravelMapScreen({ onBack, onMakeVideo }: { onBack: () => void; o
       toast.error(e instanceof ApiError ? e.message : "沒存到，請再試一次");
     }
     setBusy(false);
+  };
+
+  // App（Android）沒辦法把手機上畫的圖直接存進相簿：能開分享選單就用，不能就下載
+  const canShareImage = (file: File) => {
+    try {
+      return typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+    } catch {
+      return false;
+    }
+  };
+
+  const shareImage = async () => {
+    if (!image) return;
+    trackEvent("travel_map_share_image", { count, mode });
+    try {
+      if (mode !== "download" && canShareImage(image.file)) {
+        const r = await shareFile(image.file, "我的台灣足跡");
+        if (r === "retry") toast.error("沒打開分享，請再按一次");
+        return;
+      }
+      downloadFile(image.file);
+      toast.success("圖片下載好了，可以在相簿或「下載」裡找到");
+    } catch (e) {
+      console.warn("[travel-map] share image failed:", e);
+      toast.error("沒分享成功，請再試一次");
+    }
   };
 
   const share = async () => {
@@ -191,7 +251,22 @@ export function TravelMapScreen({ onBack, onMakeVideo }: { onBack: () => void; o
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <button className="btn-primary" onClick={share}>📤 分享給家人</button>
+            <div style={{ fontSize: "var(--fs-lg)", fontWeight: 800 }}>📤 分享給家人</div>
+            {image ? (
+              <>
+                {/* 先看到傳出去的樣子 */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={image.url} alt={`地圖圖片：走過 ${count}／${COUNTY_TOTAL} 個縣市`} style={{
+                  width: "100%", maxWidth: 320, alignSelf: "center", borderRadius: 16, border: "1px solid var(--line)", boxShadow: "var(--shadow-sm)", display: "block",
+                }} />
+                <button className="btn-primary" onClick={shareImage}>
+                  {mode === "download" ? "🖼️ 把地圖存成圖片" : "🖼️ 把這張圖傳給家人"}
+                </button>
+                <button className="btn-ghost" onClick={share}>💬 只傳文字</button>
+              </>
+            ) : (
+              <button className="btn-primary" onClick={share}>💬 傳文字給家人</button>
+            )}
             {onMakeVideo && (
               <button className="btn-ghost" onClick={onMakeVideo}>🎬 做一支出遊回憶影片</button>
             )}
