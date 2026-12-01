@@ -497,8 +497,21 @@ stack works well for auth + meal/diary CRUD:
   `line.me/ti/p/~ID` is not an officially documented format). On the card 「加我 LINE」 is the first contact button.
   ③ 「存到手機通訊錄」 has a line saying what to press next, and the vCard NOTE ends with 「（從暖暖數位名片存的）」.
   ④ The share page always shows a 165 anti-scam line. **Not done on purpose**: vCard `PHOTO` embedding (iOS／Android import
-  is reported flaky — needs real-device tests first), Wallet passes, NFC, view statistics. Next candidate: a 名片夾 for
-  received cards (needs a table).
+  is reported flaky — needs real-device tests first), Wallet passes, NFC, view statistics.
+- **名片夾** (needs `supabase/add-business-card-saves.sql`; applied to production 2026-12-01): the share page has
+  「📥 收進我的名片夾」 → `/?open=business-card&save=<slug>` (`cardSaveLink`). `page.tsx` moves the slug to sessionStorage
+  (`savePendingCardSave`, survives the login screen and the LINE-login redirect, like the stamp token), strips it from
+  the URL and opens the card screen once logged in; `BusinessCardScreen` takes it (`takePendingCardSave`, once), calls
+  `POST /api/business-card/saved {slug}` and opens that card with the 「📍 在哪裡認識的？」 field. The screen has a
+  我的名片｜名片夾 switch (hidden while editing or with one card open; hidden entirely when the GET answers 503 = SQL not
+  run). `business_card_saves` (server-only RLS, one row per saver + card owner, ≤ `SAVED_CARDS_MAX` 200) stores **no card
+  content** — only the slug at save time, the name shown then (`saved_name`) and the saver's own note (`met_note` ≤ 60).
+  List and detail read the owner's current card and show it only when `savedCardAvailable`: still public **and the slug
+  is unchanged** — so 「停止分享」 and 「換新連結」 also cut off people who had saved the card (they keep the name + their
+  note; saving the new link again updates the same row and keeps the note). Own card → 400 `own`; unknown / private
+  slug → 404. Rules in `src/lib/card-holder.ts` (tested), queries in `card-holder-server.ts`, UI in
+  `src/components/card-holder.tsx`. Not built yet: 「也把我的名片給對方」 (needs a notification to the owner — think about
+  spam first) and linking a saved card to 家人生日.
 - Without the SQL: `GET /api/business-card` answers 503 (screen says 「還在準備中」) and `/c/<slug>` says the card isn't
   public. The local `supabase` CLI binary is killed by macOS on the dev Mac (exit 137), so the SQL was checked in a
   plain `postgres:16-alpine` container with stub `auth.users` / `storage.buckets`.
