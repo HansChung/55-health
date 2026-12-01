@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TAIWAN_COUNTIES, countiesInText, guessCounty } from "./weather";
+import { spokenStrings } from "./travel-map-server";
 import { COUNTY_TOTAL, MAP_COLS, MAP_ROWS, MAP_TILES, mergeVisits, travelMapCheer, travelMapShareText, visitedCount } from "./travel-map";
 
 describe("地圖的格子", () => {
@@ -92,5 +93,22 @@ describe("文字", () => {
     expect(text).toBe("我走過台灣 2／22 個縣市：台北市、台東縣。（暖暖旅遊地圖）");
     expect(text).not.toMatch(/https?:/);
     expect(travelMapShareText(mergeVisits({}, []))).toContain("開始");
+  });
+});
+
+describe("spokenStrings（影片資料裡像話的字）", () => {
+  it("歌詞很長也要看；檔案路徑、網址不要", () => {
+    const lyrics = `${"啦".repeat(600)}一起去蘭嶼看海${"啦".repeat(500)}`;
+    const strings = spokenStrings({ title: "阿里山", lyrics, photo: "user/abc/photo-1.jpg", url: "https://example.com/a", nested: [{ line: "礁溪泡湯" }] });
+    expect(strings).toContain("阿里山");
+    expect(strings).toContain("礁溪泡湯");
+    expect(strings).toContain(lyrics);
+    expect(strings.join("")).not.toContain("photo-1");
+    expect(strings.join("")).not.toContain("example.com");
+    expect(countiesInText(...strings)).toEqual(["嘉義縣", "宜蘭縣", "臺東縣"]);
+  });
+
+  it("太長的字串（不像話）不要", () => {
+    expect(spokenStrings({ blob: "A".repeat(5000) })).toEqual([]);
   });
 });

@@ -12,8 +12,12 @@ import { mergeVisits, type CountyMarks, type CountyVisit, type VisitItem } from 
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 
-const VIDEOS_MAX = 200;
-const TOURS_MAX = 100;
+// 自動找到的縣市每次打開都重算、不存，所以要把全部的影片和研學團看完：
+// 只看最新幾筆的話，多做一支影片，以前亮的縣市可能就暗掉
+const PAGE = 1000;
+const MAX_PAGES = 10;
+/** 歌詞最長 1200 字（sanitizeMvLyrics）；再長的多半不是話（例如編碼過的資料） */
+const SPOKEN_MAX_CHARS = 2000;
 
 type PgError = { code?: string; message?: string } | null;
 const isMissingTable = (e: PgError) => Boolean(e && (e.code === "42P01" || e.code === "PGRST205"));
@@ -24,7 +28,7 @@ const taipeiDay = (iso: string) => new Date(new Date(iso).getTime() + 8 * 3600_0
 export function spokenStrings(value: unknown, out: string[] = [], depth = 0): string[] {
   if (depth > 6 || out.length > 400) return out;
   if (typeof value === "string") {
-    if (value.length <= 200 && !value.includes("/") && !/\.(jpe?g|png|webp|mp4|m4a|wav|mp3)$/i.test(value)) out.push(value);
+    if (value.length <= SPOKEN_MAX_CHARS && !value.includes("/") && !/\.(jpe?g|png|webp|mp4|m4a|wav|mp3)$/i.test(value)) out.push(value);
   } else if (Array.isArray(value)) {
     for (const v of value) spokenStrings(v, out, depth + 1);
   } else if (value && typeof value === "object") {
@@ -49,20 +53,26 @@ async function loadMarks(admin: Admin, userId: string): Promise<{ marks: CountyM
 type Found = { county: TaiwanCounty; item: VisitItem };
 
 async function fromVideos(admin: Admin, userId: string): Promise<Found[]> {
-  const { data, error } = await admin
-    .from("travel_videos")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("status", "succeeded")
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false })
-    .limit(VIDEOS_MAX);
-  if (error) {
-    console.warn("[travel-map] load videos:", error.message);
-    return [];
+  const rows: TravelVideoRow[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { data, error } = await admin
+      .from("travel_videos")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("status", "succeeded")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (error) {
+      console.warn("[travel-map] load videos:", error.message);
+      break;
+    }
+    rows.push(...((data ?? []) as TravelVideoRow[]));
+    if ((data ?? []).length < PAGE) break;
   }
   const found: Found[] = [];
-  for (const row of (data ?? []) as TravelVideoRow[]) {
+  for (const row of rows) {
     const r = row as TravelVideoRow & Record<string, unknown>;
     const counties = countiesInText(row.place, row.narration_text, ...spokenStrings([r.montage, r.yearly, r.mv]));
     if (counties.length === 0) continue;
@@ -78,19 +88,31 @@ async function fromVideos(admin: Admin, userId: string): Promise<Found[]> {
 
 async function fromTours(admin: Admin, userId: string): Promise<Found[]> {
   // 有報到（蓋過章）才算去過；沒跑 add-study-tour-day-ops.sql 就沒有這一欄 → 當作沒有
-  const regs = await admin
-    .from("study_tour_registrations")
-    .select("tour_id")
-    .eq("user_id", userId)
-    .not("checked_in_at", "is", null)
-    .limit(TOURS_MAX);
-  if (regs.error) return [];
-  const ids = [...new Set(((regs.data ?? []) as { tour_id: string }[]).map((r) => r.tour_id))];
+  const tourIds = new Set<string>();
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const regs = await admin
+      .from("study_tour_registrations")
+      .select("id, tour_id")
+      .eq("user_id", userId)
+      .not("checked_in_at", "is", null)
+      .order("id")
+      .range(page * PAGE, page * PAGE + PAGE - 1);
+    if (regs.error) return [];
+    for (const r of (regs.data ?? []) as { tour_id: string }[]) tourIds.add(r.tour_id);
+    if ((regs.data ?? []).length < PAGE) break;
+  }
+  const ids = [...tourIds];
   if (ids.length === 0) return [];
-  const tours = await admin.from("study_tours").select("*").in("id", ids);
-  if (tours.error) return [];
+  type TourRow = { title: string; meeting_point?: string | null; weather_county?: string | null; starts_at: string };
+  const tourRows: TourRow[] = [];
+  // 一次查太多 id 網址會太長：分批
+  for (let i = 0; i < ids.length; i += 200) {
+    const tours = await admin.from("study_tours").select("*").in("id", ids.slice(i, i + 200));
+    if (tours.error) return [];
+    tourRows.push(...((tours.data ?? []) as TourRow[]));
+  }
   const found: Found[] = [];
-  for (const t of (tours.data ?? []) as { title: string; meeting_point?: string | null; weather_county?: string | null; starts_at: string }[]) {
+  for (const t of tourRows) {
     const county = isTaiwanCounty(t.weather_county) ? t.weather_county : guessCounty(t.meeting_point, t.title);
     if (county) found.push({ county, item: { kind: "tour", title: t.title.slice(0, 40), date: taipeiDay(t.starts_at) } });
   }
