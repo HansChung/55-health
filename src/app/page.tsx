@@ -58,6 +58,7 @@ const TravelVideoScreen = lazyScreen(() => import("@/screens/travel-video-screen
 const WeatherScreen = lazyScreen(() => import("@/screens/weather-screen").then((m) => m.WeatherScreen));
 const BrainGameScreen = lazyScreen(() => import("@/screens/brain-game-screen").then((m) => m.BrainGameScreen));
 const BirthdaysScreen = lazyScreen(() => import("@/screens/birthdays-screen").then((m) => m.BirthdaysScreen));
+const TravelMapScreen = lazyScreen(() => import("@/screens/travel-map-screen").then((m) => m.TravelMapScreen));
 const EmergencyCardScreen = lazyScreen(() => import("@/screens/emergency-card-screen").then((m) => m.EmergencyCardScreen));
 const BusinessCardScreen = lazyScreen(() => import("@/screens/business-card-screen").then((m) => m.BusinessCardScreen));
 const StudyToursScreen = lazyScreen(() => import("@/screens/study-tours-screen").then((m) => m.StudyToursScreen));
@@ -76,7 +77,7 @@ const OnboardingScreen = lazyScreen(() => import("@/screens/onboarding-screen").
 const LAZY_SCREENS = [
   CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
   CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
-  BrainGameScreen, BirthdaysScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
+  BrainGameScreen, BirthdaysScreen, TravelMapScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
   EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen, OnboardingScreen,
 ];
 
@@ -175,7 +176,7 @@ export default function Page() {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
-    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays"].includes(open)) {
+    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map"].includes(open)) {
       pendingOpenRef.current = open;
     }
     // 研學團站點 QR：/?stamp=代碼 → 先記下來（還沒登入的話登入後再蓋），網址上的代碼馬上拿掉
@@ -247,6 +248,9 @@ export default function Page() {
       if (featureEnabled("brain_game")) requireFeature("brain_game", () => setSubpage("brain"));
     }
     // 家人生日（生日提醒的推播點進來）
+    else if (open === "travel-map") {
+      if (featureEnabled("travel_map")) requireFeature("travel_map", () => setSubpage("travel-map"));
+    }
     else if (open === "birthdays") {
       if (featureEnabled("birthday_reminder")) requireFeature("birthday_reminder", () => setSubpage("birthdays"));
     }
@@ -884,6 +888,7 @@ export default function Page() {
     scam_check: featureEnabled("scam_check") ? () => requireFeature("scam_check", () => setSubpage("scam-check")) : undefined,
     emergency_card: featureEnabled("emergency_card") ? () => requireFeature("emergency_card", () => setSubpage("emergency-card")) : undefined,
     birthdays: featureEnabled("birthday_reminder") ? () => requireFeature("birthday_reminder", () => setSubpage("birthdays")) : undefined,
+    travel_map: featureEnabled("travel_map") ? () => requireFeature("travel_map", () => setSubpage("travel-map")) : undefined,
     iot: () => setSubpage("iot"),
     family: () => setSubpage("family"),
     business_card: featureEnabled("business_card") ? () => requireFeature("business_card", () => setSubpage("business-card")) : undefined,
@@ -1023,6 +1028,9 @@ export default function Page() {
       {subpage === "health-metrics" && <HealthMetricsScreen onBack={() => setSubpage(null)} />}
       {subpage === "brain" && <BrainGameScreen onBack={() => setSubpage(null)} />}
       {subpage === "business-card" && <BusinessCardScreen onBack={() => setSubpage(null)} />}
+      {subpage === "travel-map" && (
+        <TravelMapScreen onBack={() => setSubpage(null)} onMakeVideo={menuActions.travel_video} />
+      )}
       {subpage === "birthdays" && (
         <BirthdaysScreen
           onBack={() => setSubpage(null)}

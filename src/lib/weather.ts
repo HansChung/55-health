@@ -27,8 +27,35 @@ const COUNTY_ALIASES: [string, TaiwanCounty][] = [
   ["高雄", "高雄市"], ["屏東", "屏東縣"], ["墾丁", "屏東縣"], ["宜蘭", "宜蘭縣"],
   ["花蓮", "花蓮縣"], ["太魯閣", "花蓮縣"], ["臺東", "臺東縣"], ["澎湖", "澎湖縣"],
   ["金門", "金門縣"], ["馬祖", "連江縣"],
+  // 常去的景點（旅遊地圖從出遊影片的地點、口白找縣市用；容易誤會的不放，例如「池上」便當、「十分」好玩）
+  ["貓空", "臺北市"], ["平溪", "新北市"], ["野柳", "新北市"], ["烏來", "新北市"],
+  ["拉拉山", "桃園市"], ["內灣", "新竹縣"], ["司馬庫斯", "新竹縣"], ["三義", "苗栗縣"], ["南庄", "苗栗縣"],
+  ["谷關", "臺中市"], ["高美濕地", "臺中市"], ["清境", "南投縣"], ["溪頭", "南投縣"], ["埔里", "南投縣"],
+  ["北港", "雲林縣"], ["古坑", "雲林縣"], ["奮起湖", "嘉義縣"], ["七股", "臺南市"],
+  ["旗津", "高雄市"], ["美濃", "高雄市"], ["佛光山", "高雄市"], ["小琉球", "屏東縣"], ["恆春", "屏東縣"],
+  ["礁溪", "宜蘭縣"], ["羅東", "宜蘭縣"], ["太平山", "宜蘭縣"], ["龜山島", "宜蘭縣"],
+  ["七星潭", "花蓮縣"], ["瑞穗", "花蓮縣"], ["知本", "臺東縣"], ["綠島", "臺東縣"], ["蘭嶼", "臺東縣"], ["鹿野", "臺東縣"],
+  ["南竿", "連江縣"], ["北竿", "連江縣"],
 ];
 COUNTY_ALIASES.sort((a, b) => b[0].length - a[0].length);
+
+/**
+ * 一段話裡提到的所有縣市（照 TAIWAN_COUNTIES 的順序，不重複）。
+ * 比到的字會先蓋掉再比下一個：「新北投」算臺北市，不會又被「新北」算成新北市
+ */
+export function countiesInText(...texts: (string | null | undefined)[]): TaiwanCounty[] {
+  const found = new Set<TaiwanCounty>();
+  for (const raw of texts) {
+    let text = (raw ?? "").replace(/台/g, "臺");
+    if (!text) continue;
+    for (const [alias, county] of COUNTY_ALIASES) {
+      if (!text.includes(alias)) continue;
+      found.add(county);
+      text = text.split(alias).join("　".repeat(alias.length));
+    }
+  }
+  return TAIWAN_COUNTIES.filter((c) => found.has(c));
+}
 
 /** 從集合地點、活動名稱猜縣市（台／臺 都認得）；猜不出來回 null */
 export function guessCounty(...texts: (string | null | undefined)[]): TaiwanCounty | null {

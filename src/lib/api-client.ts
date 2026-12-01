@@ -707,6 +707,10 @@ export const api = {
   updateSavedCardNote: (id: string, met_note: string) =>
     apiFetch<{ saved: import("./card-holder").SavedCard }>(`/api/business-card/saved/${id}`, { method: "PATCH", json: { met_note } }),
   deleteSavedCard: (id: string) => apiFetch<{ ok: true }>(`/api/business-card/saved/${id}`, { method: "DELETE" }),
+  // 旅遊地圖（去過的縣市足跡）
+  travelMap: () => apiFetch<{ visits: import("./travel-map").CountyVisit[]; canMark: boolean }>("/api/travel-map"),
+  markTravelMapCounty: (county: string, visited: boolean) =>
+    apiFetch<{ visits: import("./travel-map").CountyVisit[]; canMark: boolean }>("/api/travel-map", { method: "POST", json: { county, visited } }),
   // 家人生日提醒
   /** 首頁卡片用 retries: 0（沒跑 SQL 時是 503，不要每次開首頁都重試兩次） */
   listBirthdays: (opts: { retries?: number } = {}) => apiFetch<{ birthdays: import("./birthdays").Birthday[] }>("/api/birthdays", opts),
