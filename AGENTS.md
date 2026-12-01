@@ -487,13 +487,15 @@ stack works well for auth + meal/diary CRUD:
   Not tested on real phones or in the Capacitor Android app (its `GallerySaver` plugin takes a URL, not a blob, so the
   app falls back to share-sheet-if-available, else download).
 
-- **🌏 世界地圖（圖釘）** (needs `supabase/add-travel-pins.sql`; owner asked for "Google-Maps-style pins, worldwide" and chose
+- **🌏 世界地圖（圖釘）** (needs `supabase/add-travel-pins.sql` — applied to production 2026-12-01; owner asked for "Google-Maps-style pins, worldwide" and chose
   the free open map over Google): the travel map screen now has two tabs, 🌏 世界｜台灣縣市 (world first; when
   `GET /api/travel-map/pins` answers 503 = SQL not run, the tabs are hidden and only 台灣縣市 shows).
   - Map: **MapLibre GL 4.7.1** (BSD) + **OpenFreeMap** tiles (`https://tiles.openfreemap.org/styles/liberty`, OpenStreetMap
     data, no key, no account, commercial use allowed per their FAQ). `src/components/world-pin-map.tsx` imports
     `maplibre-gl` dynamically (it is big; it stays out of the home bundle); rotation/pitch are disabled; big ＋／－／🌏(fit all)
-    buttons; orange = saved, blue = the search result being looked at. No WebGL → `onFail` → list only.
+    buttons; orange = saved, blue = the search result being looked at. No WebGL → `onFail` → list only. Pins are placed
+    as soon as the map object exists (`ready`), not on `load` — `load` waits for every tile and took > 10 s on a slow
+    connection; the 「地圖打開中」 overlay goes on `load` or after 8 s.
   - Adding a place: type a name (or dictate) → 「找」 → pick one result → optional one-line note → 「加上這個地方」.
     `GET /api/travel-map/search?q=` → `searchPlaces` asks **Nominatim** (OSM's free geocoder). Its usage policy: ≤ 1
     request/second, a real User-Agent, **no search-as-you-type** — so the server queues calls (≥ 1.1 s apart per

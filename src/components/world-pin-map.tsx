@@ -38,7 +38,10 @@ export function WorldPinMap({
   const libRef = useRef<Lib | null>(null);
   const markersRef = useRef<MlMarker[]>([]);
   const candidateRef = useRef<MlMarker | null>(null);
+  // ready＝地圖建好了，可以放圖釘、移動鏡頭（不用等圖磚）；shown＝第一批圖磚畫好了（拿掉「地圖打開中」）
+  // 圖磚慢的時候 load 要等很久，圖釘不能跟著等
   const [ready, setReady] = useState(false);
+  const [shown, setShown] = useState(false);
   const failRef = useRef(onFail);
   failRef.current = onFail;
 
@@ -63,7 +66,10 @@ export function WorldPinMap({
         });
         map.touchZoomRotate.disableRotation();
         mapRef.current = map;
-        map.on("load", () => { if (alive) setReady(true); });
+        setReady(true);
+        map.once("load", () => { if (alive) setShown(true); });
+        // 圖磚一直沒來（網路慢）也不要永遠蓋著「打開中」：至少圖釘看得到
+        setTimeout(() => { if (alive) setShown(true); }, 8000);
       })
       .catch((e) => {
         console.warn("[travel-map] 地圖沒載入:", e);
@@ -132,7 +138,7 @@ export function WorldPinMap({
   return (
     <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", border: "1px solid var(--line)", background: "#DDE8EE" }}>
       <div ref={boxRef} role="application" aria-label="世界地圖，橘色圖釘是去過的地方" style={{ width: "100%", height: "min(56vh, 420px)", minHeight: 280 }} />
-      {!ready && (
+      {!shown && (
         <div role="status" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-lg)", fontWeight: 700, color: "var(--ink-2)" }}>
           地圖打開中…
         </div>
