@@ -713,6 +713,17 @@ stack works well for auth + meal/diary CRUD:
   meaningless). 「🖨️ 列印給醫生看」 prints chart + summary + every reading (`body.printing-trends`).
 - `GET /api/family/health-metrics?elder=&type=&days=` (≤180 days) needs an accepted link **and**
   `permissions.alerts`, same rule as the health rows in 家人狀況.
+- **量完馬上給回饋** (2026-12, no SQL, no AI; from market research — seeing one's own progress is what keeps elders
+  recording): after saving, `HealthMetricsScreen` shows a card above the latest value (`metricFeedback` in
+  `src/lib/metric-feedback.ts`, pure + tested; computed from the list **before** the reload): 「記好了：128/82」 + at most
+  three lines — whether this reading is in range (the same `bpLevel` / `glucoseLevel` as the badges), the difference
+  from the previous reading (「跟上次（昨天 135/85）比：收縮壓低了 7」; under 5 mmHg / 5 mg/dL / 0.3 kg = 「差不多」), and
+  「最近 7 天有 N 天量了」 from 3 days up. Glucose is only compared with the same context (fasting with fasting); bedtime
+  has no level, only the comparison. BP ≥ 180 or ≥ 120 → 「休息 5 分鐘再量一次」 + the 119 line (always the first two
+  lines); weight ± 2 kg within 7 days → 「回診時可以跟醫生提一下」 (checked against **every** reading of the last 7 days, not
+  only the previous one — daily 60 → 62 → 62.1 must still warn). Low BP / low glucose reuse the wording of
+  `health-alerts.ts`. It explains numbers only — never a diagnosis, never medication advice. Tones: good (green) /
+  note / care (berry border). Dismissed with 「知道了」 or by changing tab; `trackEvent("metric_feedback", {kind, tone})`.
 
 ### Book × App light coupling（書本／App）
 - Chapter openings live at `/smart/chapter/[id]` (public, printable). Shared rhythm: **一拍、二問、三記下**.
