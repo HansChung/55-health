@@ -2,7 +2,7 @@
 // 每日平安打卡的排程（Vercel Cron，見 vercel.json；CRON_SECRET 保護；需要 VAPID）
 // ?step=remind&slot=12：截止時間是 12 點、今天還沒報平安的長輩 → 推播提醒長輩
 // ?step=alert&slot=12 ：兩個小時後還是沒報平安 → 推播通知家人（Hobby 排程在那個小時內某個時間跑，隔兩小時才保證至少差一小時）
-// 暫停中的人（notification_settings.daily_checkin.pause_until 還沒過）兩步都跳過
+// 暫停中的人（notification_settings.daily_checkin.pause_until 還沒過）兩步都跳過；讀名單時看一次，搶到記號後用最新的設定再看一次
 // 每人先「搶」今天的記號（checkin_reminded_on／checkin_alerted_on）才發，重跑也不會重複
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
@@ -75,6 +75,8 @@ export async function GET(req: NextRequest) {
 
   let notified = 0;
   let skippedForTime = 0;
+  // 讀名單之後才暫停／關掉／換時間的人
+  let recheckedOut = 0;
   await mapWithConcurrency(targets, USER_CONCURRENCY, async (p) => {
     if (deadline.expired) {
       skippedForTime++;
@@ -86,9 +88,18 @@ export async function GET(req: NextRequest) {
       .update({ [claimCol]: today })
       .eq("id", p.id)
       .or(`${claimCol}.is.null,${claimCol}.lt.${today}`)
-      .select("id");
+      .select("id, notification_settings");
     if (claimErr || !claimed?.length) {
       if (claimErr) console.warn("[cron] daily-checkin claim:", claimErr.message);
+      return;
+    }
+    // 名單是一開始讀的；輪到這個人之前他可能剛按了暫停（或關掉、換時間）。
+    // 搶記號的 update 會回現在的設定：用它再確認一次，不然家人會先收到「暫停」又收到「沒報平安」
+    if (splitCheckinSlot(claimed as Pick<ProfileRow, "notification_settings">[], params.slot, now).due.length === 0) {
+      recheckedOut++;
+      // 記號還回去：換到比較晚的時間的人，今天那個時段的排程才輪得到他
+      const { error: releaseErr } = await admin.from("profiles").update({ [claimCol]: null }).eq("id", p.id).eq(claimCol, today);
+      if (releaseErr) console.warn("[cron] daily-checkin release:", releaseErr.message);
       return;
     }
     // 搶到記號之後再看一次：剛剛才按的就不發。之後才按的，報平安那邊看得到記號，會告訴家人報平安了
@@ -126,6 +137,7 @@ export async function GET(req: NextRequest) {
     slot: params.slot,
     enabled: inSlot.length,
     paused,
+    changed_since_load: recheckedOut,
     checked_in: checked.size,
     targets: targets.length,
     notified,

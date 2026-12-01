@@ -105,7 +105,8 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   (`notifyFamilyPause` — family rely on the alert, so they must know it is off). `notification_settings` is written by
   the user, so **always go through `checkinPausedUntil(setting, now)`**: an expired date, or one further away than the
   maximum (someone PATCHing 2099), is "not paused". While paused the cron skips the person in both steps
-  (`splitCheckinSlot`, tested), `checkinState` is `paused` (never `late`), 家人狀況 shows 「暫停到 12/5（六）…恢復」.
+  (`splitCheckinSlot`, tested — applied to the profile list **and again to the row returned by the claim update**, so a
+  pause saved while the run is in progress still wins), `checkinState` is `paused` (never `late`), 家人狀況 shows 「暫停到 12/5（六）…恢復」.
   UI = `CheckinPauseSheet` (portal on `document.body`; 3／7／14 天 rows or a date; "N 天" are days without pressing, so
   it starts tomorrow when today is already checked in — `pauseUntilDay`). Entry points: 「要出門？暫停幾天」 next to the
   home 「今天報過平安了」 line (there is no room next to the big button — measured 34 px to spare at 320×640 + large
