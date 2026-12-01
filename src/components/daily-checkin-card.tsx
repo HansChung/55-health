@@ -4,6 +4,8 @@
 // 首頁：每日平安打卡
 // ・還沒設定過 → 問一次：幾點前沒按要通知家人（「不用了」就不再出現；提醒通知裡可以再打開）
 // ・有開 → 大按鈕「我今天很好」；按過了顯示今天幾點報的平安
+// ・出門、住院可以暫停幾天（CheckinPauseSheet）：暫停中顯示到哪一天＋「恢復」；
+//   首頁的入口放在「今天報過了」那一行（還沒按的時候上面已經是大按鈕，沒有位置了），提醒通知裡也有
 // ────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
@@ -13,14 +15,23 @@ import { trackEvent } from "@/lib/telemetry";
 import {
   CHECKIN_DEADLINES,
   DEFAULT_CHECKIN_DEADLINE,
+  checkinPausedUntil,
   checkinSetting,
   checkinState,
+  dayLabel,
   deadlineLabel,
   isCheckinDeadline,
   taipeiClock,
   type CheckinDeadline,
 } from "@/lib/daily-checkin";
-import { saveDailyCheckin } from "@/lib/daily-checkin-client";
+import { pauseDailyCheckin, saveDailyCheckin } from "@/lib/daily-checkin-client";
+import { CheckinPauseSheet } from "@/components/checkin-pause-sheet";
+
+/** 文字樣子的小按鈕（「要出門？暫停幾天」「恢復」）：高度 44 才好按 */
+const linkBtn: React.CSSProperties = {
+  background: "none", border: "none", padding: "0 4px", minHeight: 44, cursor: "pointer", fontFamily: "inherit",
+  fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--primary-deep)", textDecoration: "underline", whiteSpace: "nowrap",
+};
 
 const cardStyle: React.CSSProperties = {
   padding: 18, display: "flex", flexDirection: "column", gap: 12,
@@ -47,6 +58,7 @@ export function DailyCheckinCard({
   const [busy, setBusy] = useState(false);
   const [checkedAt, setCheckedAt] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [pauseOpen, setPauseOpen] = useState(false);
 
   useEffect(() => {
     if (!setting.on) return;
@@ -98,6 +110,24 @@ export function DailyCheckinCard({
     setBusy(false);
   };
 
+  const resume = async () => {
+    setBusy(true);
+    try {
+      onSaved(await pauseDailyCheckin(null));
+      trackEvent("daily_checkin_resumed");
+      toast.success("恢復了，照常每天報平安");
+    } catch (e) {
+      console.warn("[checkin] resume failed:", e);
+      toast.error("沒恢復成功，請再按一次");
+    }
+    setBusy(false);
+  };
+
+  const pauseSheet = pauseOpen ? <CheckinPauseSheet onClose={() => setPauseOpen(false)} onDone={onSaved} /> : null;
+  const pauseLink = (
+    <button type="button" style={linkBtn} onClick={() => setPauseOpen(true)}>要出門？暫停幾天</button>
+  );
+
   // 還沒設定過：問一次
   if (!raw) {
     return (
@@ -146,12 +176,39 @@ export function DailyCheckinCard({
 
   if (!loaded) return null;
   const state = checkinState(setting, checkedAt);
+  const pausedUntil = checkinPausedUntil(setting);
+
+  // 暫停中（今天報過了也一樣顯示暫停：重點是讓長輩知道現在沒有人在看、可以按恢復）
+  if (pausedUntil) {
+    // 矮版（首頁羅盤上面）不加框：小螢幕＋大字時字和「恢復」會排成兩行，多一圈框羅盤就被擠出畫面
+    const row: React.CSSProperties = {
+      display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 10,
+      fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-1)", lineHeight: 1.4,
+    };
+    const content = (
+      <>
+        <span>⏸️ 報平安暫停到 {dayLabel(pausedUntil)}</span>
+        <button type="button" style={linkBtn} disabled={busy} onClick={resume}>{busy ? "處理中…" : "恢復"}</button>
+      </>
+    );
+    if (compact) return <div style={{ ...row, padding: "6px 24px 0" }}>{content}</div>;
+    return (
+      <div style={{ padding: "20px 24px 0" }}>
+        <div className="card" style={{ ...row, padding: "8px 16px" }}>{content}</div>
+      </div>
+    );
+  }
 
   if (compact) {
     if (state === "done" && checkedAt) {
       return (
-        <div style={{ padding: "10px 24px 0", fontSize: "var(--fs-sm)", fontWeight: 700, color: "#4F7A4E", lineHeight: 1.4 }}>
-          ✅ 今天報過平安了（{taipeiClock(checkedAt)}）
+        <div style={{
+          padding: "6px 24px 0", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 10,
+          fontSize: "var(--fs-sm)", fontWeight: 700, color: "#4F7A4E", lineHeight: 1.4,
+        }}>
+          <span>✅ 今天報過平安了（{taipeiClock(checkedAt)}）</span>
+          {pauseLink}
+          {pauseSheet}
         </div>
       );
     }
@@ -184,6 +241,8 @@ export function DailyCheckinCard({
             <div style={{ color: "var(--ink-2)", fontSize: "var(--fs-sm)" }}>{taipeiClock(checkedAt)} 按的，家人看得到</div>
           </div>
         </div>
+        <div style={{ textAlign: "right" }}>{pauseLink}</div>
+        {pauseSheet}
       </div>
     );
   }

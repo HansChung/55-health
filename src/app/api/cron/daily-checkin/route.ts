@@ -2,12 +2,13 @@
 // 每日平安打卡的排程（Vercel Cron，見 vercel.json；CRON_SECRET 保護；需要 VAPID）
 // ?step=remind&slot=12：截止時間是 12 點、今天還沒報平安的長輩 → 推播提醒長輩
 // ?step=alert&slot=12 ：兩個小時後還是沒報平安 → 推播通知家人（Hobby 排程在那個小時內某個時間跑，隔兩小時才保證至少差一小時）
+// 暫停中的人（notification_settings.daily_checkin.pause_until 還沒過）兩步都跳過
 // 每人先「搶」今天的記號（checkin_reminded_on／checkin_alerted_on）才發，重跑也不會重複
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { isWebPushConfigured, sendPushToUser } from "@/lib/push/send";
-import { checkinFamilyAlertPush, checkinReminderPush, checkinSetting, parseCheckinCronParams, taipeiDay } from "@/lib/daily-checkin";
+import { checkinFamilyAlertPush, checkinReminderPush, parseCheckinCronParams, splitCheckinSlot, taipeiDay } from "@/lib/daily-checkin";
 import { acceptedFamilyIds, todayCheckin, todayCheckins } from "@/lib/daily-checkin-server";
 import { createDeadline, mapWithConcurrency } from "@/lib/concurrency";
 
@@ -42,6 +43,8 @@ export async function GET(req: NextRequest) {
 
   // 有開平安打卡、今天這一步還沒做過的人（分頁讀完，不會因為人多就固定漏掉後面的）；截止時間在程式裡比（沒存時間的人算預設 12 點）
   const inSlot: ProfileRow[] = [];
+  // 暫停中的人（出門、住院）：今天不提醒、也不通知家人
+  let paused = 0;
   const checked = new Map<string, string>();
   try {
     for (let from = 0; ; from += PAGE) {
@@ -54,7 +57,9 @@ export async function GET(req: NextRequest) {
         .range(from, from + PAGE - 1);
       if (error) throw new Error(`profiles: ${error.message}`);
       const rows = (data ?? []) as ProfileRow[];
-      inSlot.push(...rows.filter((p) => checkinSetting(p.notification_settings?.daily_checkin).deadline === params.slot));
+      const part = splitCheckinSlot(rows, params.slot, now);
+      inSlot.push(...part.due);
+      paused += part.paused;
       if (rows.length < PAGE) break;
     }
     // 今天已經報平安的不用管（讀不到就整個停下來，不能當作沒報）
@@ -120,6 +125,7 @@ export async function GET(req: NextRequest) {
     step: params.step,
     slot: params.slot,
     enabled: inSlot.length,
+    paused,
     checked_in: checked.size,
     targets: targets.length,
     notified,
