@@ -476,6 +476,16 @@ stack works well for auth + meal/diary CRUD:
   lists the 22 names — keep it equal to `TAIWAN_COUNTIES`. Auto-detection reads **all** of the user's videos and checked-in tours in pages (it is recomputed, so a
   cap would make an old county go dark after the next video). Share = plain text via `navigator.share` (no link, 「台」
   spelling). Tile text uses `min(var(--fs-base), 4.6vw)` so three characters fit a 62 px tile at 320 px + large font.
+- **分享成一張圖** (`src/lib/travel-map-image.ts`, no server, no SQL): the bottom of the screen previews a 1080×1350 PNG
+  drawn on a canvas in the phone — title 「○○的台灣足跡」 (profile `display_name`, ≤ 8 characters; none → 「我的」),
+  「N／22 個縣市」, progress bar, the same tile grid (lit tiles get 「✓ 」) and 「暖暖 55+・旅遊地圖　YYYY 年 M 月」. Colours
+  are hard-coded (the picture looks the same with large font / high contrast on). `mapImageSpec` is pure and tested;
+  `renderMapImage` waits for `document.fonts.ready` (≤ 1.5 s) so Noto Sans TC is used. **The file is rendered as soon as
+  the data arrives and again after every mark**, not on tap: iPhone only opens the share sheet inside the tap itself.
+  Button = 「把這張圖傳給家人」 (`shareFile`, when `saveMode()` isn't `download` and `navigator.canShare({files})`) or
+  「把地圖存成圖片」 (`downloadFile`); 「只傳文字」 stays as the second button and is the only one if the canvas fails.
+  Not tested on real phones or in the Capacitor Android app (its `GallerySaver` plugin takes a URL, not a blob, so the
+  app falls back to share-sheet-if-available, else download).
 
 ### 今天天氣（`subpage "weather"`, needs `CWA_API_KEY`; no SQL, no AI）
 - 首頁 → 出門運動 → 今天天氣 (deep link `/?open=weather`, feature `weather`, free). `GET /api/weather?county=` →
