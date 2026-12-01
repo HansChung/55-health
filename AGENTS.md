@@ -699,7 +699,8 @@ stack works well for auth + meal/diary CRUD:
   from the previous reading (「跟上次（昨天 135/85）比：收縮壓低了 7」; under 5 mmHg / 5 mg/dL / 0.3 kg = 「差不多」), and
   「最近 7 天有 N 天量了」 from 3 days up. Glucose is only compared with the same context (fasting with fasting); bedtime
   has no level, only the comparison. BP ≥ 180 or ≥ 120 → 「休息 5 分鐘再量一次」 + the 119 line (always the first two
-  lines); weight ± 2 kg within 7 days → 「回診時可以跟醫生提一下」. Low BP / low glucose reuse the wording of
+  lines); weight ± 2 kg within 7 days → 「回診時可以跟醫生提一下」 (checked against **every** reading of the last 7 days, not
+  only the previous one — daily 60 → 62 → 62.1 must still warn). Low BP / low glucose reuse the wording of
   `health-alerts.ts`. It explains numbers only — never a diagnosis, never medication advice. Tones: good (green) /
   note / care (berry border). Dismissed with 「知道了」 or by changing tab; `trackEvent("metric_feedback", {kind, tone})`.
 

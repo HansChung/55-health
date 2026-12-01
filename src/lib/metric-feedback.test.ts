@@ -125,6 +125,20 @@ describe("體重", () => {
     expect(slow.lines.join("")).not.toContain("跟醫生");
   });
 
+  it("每天量：跟上一筆差不多，但一個星期內累積差 2 公斤以上還是要提醒", () => {
+    const prev = [kg("2026-11-30T00:00:00Z", 62), kg("2026-11-29T00:00:00Z", 60)];
+    const f = metricFeedback("weight", kg(NOW, 62.1), prev)!;
+    expect(f.tone).toBe("care");
+    expect(f.lines[0]).toBe("跟上次（昨天 62 公斤）比：差不多。");
+    expect(f.lines[0]).not.toContain("穩定");
+    expect(f.lines[1]).toContain("跟2 天前（60 公斤）比多了 2.1 公斤");
+    expect(f.lines[1]).toContain("跟醫生提一下");
+    // 超過一個星期的不算
+    const old = metricFeedback("weight", kg(NOW, 62.1), [kg("2026-11-30T00:00:00Z", 62), kg("2026-11-20T00:00:00Z", 60)])!;
+    expect(old.tone).toBe("good");
+    expect(old.lines.join("")).not.toContain("跟醫生");
+  });
+
   it("第一筆有說明；數字不完整不顯示", () => {
     expect(metricFeedback("weight", kg(NOW, 60), [])!.lines[0]).toContain("第一筆");
     expect(metricFeedback("blood_pressure", m("blood_pressure", NOW, { systolic: 120 }), [])).toBeNull();

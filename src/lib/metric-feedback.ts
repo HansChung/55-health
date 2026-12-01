@@ -136,19 +136,31 @@ export function metricFeedback(kind: MetricKind, saved: HealthMetric, previous: 
     title = `記好了：${round1(kg)} 公斤`;
     tone = "note";
     const prev = before.find((m) => m.weight_kg);
+    // 一個星期內差最多的那一筆（不能只看上一筆：每天量的人 60 → 62 → 62.1，第三天跟上一筆比是「差不多」，其實三天多了 2 公斤）
+    let far: { diff: number; m: HealthMetric } | null = null;
+    for (const m of before) {
+      if (!m.weight_kg || daysBetween(m.measured_at, saved.measured_at) > WEIGHT_FAST.days) continue;
+      const d = round1(kg - m.weight_kg);
+      if (!far || Math.abs(d) > Math.abs(far.diff)) far = { diff: d, m };
+    }
+    const fast = far !== null && Math.abs(far.diff) >= WEIGHT_FAST.kg ? far : null;
     if (prev?.weight_kg) {
       const diff = round1(kg - prev.weight_kg);
-      const gap = daysBetween(prev.measured_at, saved.measured_at);
+      const since = `跟上次（${agoLabel(prev.measured_at, saved.measured_at)} ${round1(prev.weight_kg)} 公斤）比：`;
       if (Math.abs(diff) < WEIGHT_SAME) {
-        tone = "good";
-        lines.push(`跟上次（${agoLabel(prev.measured_at, saved.measured_at)} ${round1(prev.weight_kg)} 公斤）比：差不多，很穩定 👍`);
+        if (!fast) tone = "good";
+        lines.push(fast ? `${since}差不多。` : `${since}差不多，很穩定 👍`);
       } else {
-        lines.push(`跟上次（${agoLabel(prev.measured_at, saved.measured_at)} ${round1(prev.weight_kg)} 公斤）比：${diff < 0 ? "少了" : "多了"} ${Math.abs(diff)} 公斤。`);
-        if (Math.abs(diff) >= WEIGHT_FAST.kg && gap <= WEIGHT_FAST.days) {
-          tone = "care";
-          lines.push("一個星期內差了 2 公斤以上，回診時可以跟醫生提一下。");
-        }
+        lines.push(`${since}${diff < 0 ? "少了" : "多了"} ${Math.abs(diff)} 公斤。`);
       }
+    }
+    if (fast?.m.weight_kg) {
+      tone = "care";
+      lines.push(
+        fast.m === prev
+          ? "一個星期內差了 2 公斤以上，回診時可以跟醫生提一下。"
+          : `跟${agoLabel(fast.m.measured_at, saved.measured_at)}（${round1(fast.m.weight_kg)} 公斤）比${fast.diff < 0 ? "少了" : "多了"} ${Math.abs(fast.diff)} 公斤：一個星期內差了 2 公斤以上，回診時可以跟醫生提一下。`,
+      );
     }
   }
 
