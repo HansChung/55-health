@@ -1125,7 +1125,8 @@ export default function Page() {
         />
       )}
       {subpage === "family" && <FamilyShareScreen onBack={() => setSubpage(null)} />}
-      {subpage === "notif" && <NotificationScreen onBack={() => setSubpage(null)} />}
+      {/* 這裡會改報平安、天氣的設定：回首頁時重讀個人資料，首頁的卡片才會跟著變 */}
+      {subpage === "notif" && <NotificationScreen onBack={() => { setSubpage(null); void refreshProfile(); }} />}
       {subpage === "exercise" && <ExerciseScreen onBack={() => setSubpage(null)} />}
       {subpage === "font" && (
         <FontSizeScreen onBack={() => setSubpage(null)} fontScale={fontScale} setFontScale={setFontScale} />

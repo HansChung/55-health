@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deadlineLabel, taipeiClock } from "@/lib/daily-checkin";
+import { addDays, dayLabel, deadlineLabel, taipeiClock } from "@/lib/daily-checkin";
 import { appointmentPlace, appointmentTimeLabel, relativeDayLabel } from "@/lib/clinic-appointments";
 import { SubPage } from "@/components/sub-page";
 import { api, type ElderOverview } from "@/lib/api-client";
@@ -222,7 +222,10 @@ function ElderCard({
         {elder.checkin && (
           <StatusRow icon="👋" label="報平安"
             value={
-              elder.checkin.checked_at
+              elder.checkin.paused_until
+                // 暫停中：今天有沒有報都要讓家人知道接下來幾天不會通知
+                ? `${elder.checkin.checked_at ? `今天 ${taipeiClock(elder.checkin.checked_at)} 報過平安；` : ""}暫停到 ${dayLabel(elder.checkin.paused_until)}（出門或住院），${dayLabel(addDays(elder.checkin.paused_until, 1))}恢復`
+                : elder.checkin.checked_at
                 ? `今天 ${taipeiClock(elder.checkin.checked_at)} 報過平安`
                 : elder.checkin.state === "late"
                   ? `過了${deadlineLabel(elder.checkin.deadline)}還沒報平安`

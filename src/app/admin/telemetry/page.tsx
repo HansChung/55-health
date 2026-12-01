@@ -16,6 +16,8 @@ const USAGE_LABEL: Record<string, string> = {
   ask_sent: "問暖暖",
   photo_ask: "拍照問暖暖",
   daily_checkin: "報平安",
+  daily_checkin_paused: "暫停報平安",
+  daily_checkin_resumed: "恢復報平安",
   scam_check: "查可疑訊息",
   brain_answer: "每日一題",
   dictation_start: "用說的",

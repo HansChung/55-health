@@ -6,7 +6,7 @@
 // ────────────────────────────────────────────────
 import { NextResponse } from "next/server";
 import { createSupabaseServer, createSupabaseAdmin } from "@/lib/supabase/server";
-import { checkinSetting, checkinState } from "@/lib/daily-checkin";
+import { checkinPausedUntil, checkinSetting, checkinState } from "@/lib/daily-checkin";
 import { todayCheckin } from "@/lib/daily-checkin-server";
 import { nextFamilyAppointment } from "@/lib/clinic-appointments-server";
 import { isTakenToday } from "@/lib/medication-utils";
@@ -154,7 +154,7 @@ export async function GET() {
       // 每日平安打卡（長輩有開才顯示）
       const checkinCfg = checkinSetting((profile?.notification_settings as Record<string, unknown> | null)?.daily_checkin);
       const checkin = checkinCfg.on
-        ? { deadline: checkinCfg.deadline, checked_at: checkedAt, state: checkinState(checkinCfg, checkedAt) }
+        ? { deadline: checkinCfg.deadline, checked_at: checkedAt, state: checkinState(checkinCfg, checkedAt), paused_until: checkinPausedUntil(checkinCfg) }
         : null;
 
       // 綜合狀態

@@ -10,8 +10,9 @@ import { enableWebPush, unsubscribeWebPush } from "@/lib/push/client";
 import { TAIWAN_COUNTIES } from "@/lib/weather";
 import { DAILY_WEATHER_HOUR } from "@/lib/daily-weather";
 import { dailyWeatherAvailable, saveDailyWeather } from "@/lib/daily-weather-client";
-import { CHECKIN_DEADLINES, checkinSetting, deadlineLabel, isCheckinDeadline, type CheckinDeadline } from "@/lib/daily-checkin";
-import { saveDailyCheckin } from "@/lib/daily-checkin-client";
+import { CHECKIN_DEADLINES, checkinPausedUntil, checkinSetting, dayLabel, deadlineLabel, isCheckinDeadline, type CheckinDeadline } from "@/lib/daily-checkin";
+import { pauseDailyCheckin, saveDailyCheckin } from "@/lib/daily-checkin-client";
+import { CheckinPauseSheet } from "@/components/checkin-pause-sheet";
 
 interface NotificationScreenProps {
   onBack: () => void;
@@ -39,6 +40,7 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
   const [weatherBusy, setWeatherBusy] = useState(false);
   const [weatherPicking, setWeatherPicking] = useState(false);
   const [checkinBusy, setCheckinBusy] = useState(false);
+  const [pauseOpen, setPauseOpen] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -92,6 +94,20 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
     } catch (e) {
       console.error("儲存平安打卡失敗:", e);
       toast.error("沒存成功，請再試一次。");
+    }
+    setCheckinBusy(false);
+  };
+  // 出門、住院：暫停幾天／提早恢復
+  const pausedUntil = checkinPausedUntil(checkin);
+  const resumeCheckin = async () => {
+    setCheckinBusy(true);
+    try {
+      const profile = await pauseDailyCheckin(null);
+      setSettings({ ...DEFAULT_SETTINGS, ...(profile.notification_settings ?? {}) });
+      toast.success("恢復了，照常每天報平安");
+    } catch (e) {
+      console.error("恢復平安打卡失敗:", e);
+      toast.error("沒恢復成功，請再試一次。");
     }
     setCheckinBusy(false);
   };
@@ -279,7 +295,32 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
                 </select>
               </label>
             )}
+            {checkin.on && (
+              <div style={{
+                display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10,
+                padding: "12px 16px", borderTop: "1px solid var(--line)", fontSize: "var(--fs-base)",
+              }}>
+                <span style={{ flex: "1 1 180px", lineHeight: 1.5, fontWeight: pausedUntil ? 800 : 400, color: pausedUntil ? "var(--ink-1)" : "var(--ink-2)" }}>
+                  {pausedUntil ? `⏸️ 暫停到 ${dayLabel(pausedUntil)}，這幾天不會通知家人` : "要出門、住院？可以先暫停幾天"}
+                </span>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  disabled={checkinBusy}
+                  style={{ minHeight: 48, padding: "8px 18px", fontSize: "var(--fs-base)", flexShrink: 0 }}
+                  onClick={() => (pausedUntil ? void resumeCheckin() : setPauseOpen(true))}
+                >
+                  {pausedUntil ? "恢復" : "⏸️ 暫停幾天"}
+                </button>
+              </div>
+            )}
           </Card>
+          {pauseOpen && (
+            <CheckinPauseSheet
+              onClose={() => setPauseOpen(false)}
+              onDone={(profile) => setSettings({ ...DEFAULT_SETTINGS, ...(profile.notification_settings ?? {}) })}
+            />
+          )}
 
           <SectionTitle>家人通知</SectionTitle>
           <Card>

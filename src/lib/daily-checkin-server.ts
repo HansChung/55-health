@@ -4,7 +4,15 @@
 
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { sendPushToUser } from "@/lib/push/send";
-import { checkinFamilyRelievedPush, taipeiDay } from "@/lib/daily-checkin";
+import {
+  checkinFamilyPausedPush,
+  checkinFamilyRelievedPush,
+  checkinFamilyResumedPush,
+  checkinPausedUntil,
+  checkinSetting,
+  taipeiDay,
+  type DailyCheckinSetting,
+} from "@/lib/daily-checkin";
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 
@@ -72,6 +80,45 @@ export async function notifyFamilyRelieved(admin: Admin, userId: string, checked
       sendPushToUser(fid, { ...msg, url: FAMILY_LINK, tag: `checkin-${userId}-${day}` })
         .then((r) => { sent += r.sent; })
         .catch((e) => console.warn("[checkin] relieved push:", e))
+    )
+  );
+  return sent;
+}
+
+export type PauseResult =
+  | { ok: true; setting: DailyCheckinSetting; notify: "paused" | "resumed" | null }
+  | { ok: false; reason: "off" };
+
+/**
+ * 暫停報平安到 until（最後一天；null＝恢復）。只改 daily_checkin 這一項，其他通知設定照舊。
+ * notify：暫停的日期有變 → 告訴家人暫停；原本暫停中、現在恢復 → 告訴家人恢復；沒變就不吵
+ */
+export async function setCheckinPause(admin: Admin, userId: string, until: string | null, now = new Date()): Promise<PauseResult> {
+  const { data, error } = await admin.from("profiles").select("notification_settings").eq("id", userId).maybeSingle();
+  if (error) throw new Error(`load checkin setting failed: ${error.message}`);
+  const ns = ((data as { notification_settings: Record<string, unknown> | null } | null)?.notification_settings ?? {}) as Record<string, unknown>;
+  const current = checkinSetting(ns.daily_checkin);
+  if (!current.on) return { ok: false, reason: "off" };
+  const was = checkinPausedUntil(current, now);
+  const setting: DailyCheckinSetting = { on: true, deadline: current.deadline, ...(until ? { pause_until: until } : {}) };
+  const { error: saveErr } = await admin.from("profiles").update({ notification_settings: { ...ns, daily_checkin: setting } }).eq("id", userId);
+  if (saveErr) throw new Error(`save checkin pause failed: ${saveErr.message}`);
+  const notify = until ? (until !== was ? "paused" : null) : was ? "resumed" : null;
+  return { ok: true, setting, notify };
+}
+
+/** 暫停／恢復 → 告訴家人（失敗只記 log）。家人靠「沒報平安會通知」在放心，停掉的時候一定要讓他們知道 */
+export async function notifyFamilyPause(admin: Admin, userId: string, setting: DailyCheckinSetting, kind: "paused" | "resumed"): Promise<number> {
+  const [family, name] = await Promise.all([acceptedFamilyIds(admin, userId), elderName(admin, userId)]);
+  const msg = kind === "paused" && setting.pause_until
+    ? checkinFamilyPausedPush({ elderName: name, until: setting.pause_until })
+    : checkinFamilyResumedPush({ elderName: name, deadline: setting.deadline });
+  let sent = 0;
+  await Promise.all(
+    family.map((fid) =>
+      sendPushToUser(fid, { ...msg, url: FAMILY_LINK, tag: `checkin-pause-${userId}` })
+        .then((r) => { sent += r.sent; })
+        .catch((e) => console.warn("[checkin] pause push:", e))
     )
   );
   return sent;

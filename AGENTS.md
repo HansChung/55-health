@@ -98,6 +98,21 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   「報平安了」 from `after()`. 家人狀況 shows a 報平安 row (not gated by permissions — the elder opted in), and a late
   check-in turns the elder's status to 「需要關心」 (`alert`). Local test: web-push only speaks https, so the fake push service
   needs a self-signed cert + `NODE_TLS_REJECT_UNAUTHORIZED=0` in the scratch `.env.local`.
+  **暫停幾天** (2026-12, no SQL; from market research — false alarms are what people complain about in check-in
+  products): `daily_checkin.pause_until` = last paused Taipei day. `POST /api/checkin/pause { until | null }`
+  (`setCheckinPause`, today … today + `CHECKIN_PAUSE_MAX_DAYS` 30; 409 when check-in is off) edits only that key on the
+  server and pushes every accepted family member when the pause starts/changes or is ended early
+  (`notifyFamilyPause` — family rely on the alert, so they must know it is off). `notification_settings` is written by
+  the user, so **always go through `checkinPausedUntil(setting, now)`**: an expired date, or one further away than the
+  maximum (someone PATCHing 2099), is "not paused". While paused the cron skips the person in both steps
+  (`splitCheckinSlot`, tested — applied to the profile list **and again to the row returned by the claim update**, so a
+  pause saved while the run is in progress still wins), `checkinState` is `paused` (never `late`), 家人狀況 shows 「暫停到 12/5（六）…恢復」.
+  UI = `CheckinPauseSheet` (portal on `document.body`; 3／7／14 天 rows or a date; "N 天" are days without pressing, so
+  it starts tomorrow when today is already checked in — `pauseUntilDay`). Entry points: 「要出門？暫停幾天」 next to the
+  home 「今天報過平安了」 line (there is no room next to the big button — measured 34 px to spare at 320×640 + large
+  font for both the done line and the paused line) and 提醒通知 → 每日平安打卡. `saveDailyCheckin` keeps `pause_until`
+  when only the time changes. Not verified end to end: the family push and the 家人狀況 row (the test account has no
+  linked family).
 
 - **Cost guards**: 首頁 AI 建議 (`/api/ai/suggest`) has a server cache — the last successful `ai_usage` row stores
   `metadata.cache_key` + `suggestion`; the key (`suggestionCacheKey`) is the Taipei day + today's meals + profile, so
