@@ -12,6 +12,8 @@ import { SubPage } from "@/components/sub-page";
 import { Mascot } from "@/components/mascot";
 import { DictationButton } from "@/components/dictation-button";
 import { BusinessCardFace, BusinessCardView } from "@/components/business-card-view";
+import { CardHolder } from "@/components/card-holder";
+import { takePendingCardSave, type SavedCard } from "@/lib/card-holder";
 import { api, ApiError } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
@@ -38,7 +40,7 @@ import {
   type PublicBusinessCard,
 } from "@/lib/business-card";
 
-type View = "card" | "edit";
+type View = "card" | "edit" | "holder";
 
 const inputStyle: React.CSSProperties = {
   width: "100%", background: "var(--surface)", border: "2px solid var(--line-strong)", borderRadius: "var(--r-md)",
@@ -71,6 +73,11 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
   const [shareBusy, setShareBusy] = useState(false);
   const [qrSvg, setQrSvg] = useState("");
   const [bigQr, setBigQr] = useState(false);
+  // 名片夾：null＝還沒讀到，或這台伺服器還沒有名片夾（沒跑 SQL）→ 不顯示分頁
+  const [saved, setSaved] = useState<SavedCard[] | null>(null);
+  const [savedOpen, setSavedOpen] = useState<string | null>(null);
+  // 從別人名片按「收進我的名片夾」帶來的代碼（undefined＝還沒看過有沒有）
+  const pendingSave = useRef<string | null | undefined>(undefined);
   const fileRef = useRef<HTMLInputElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const designRef = useRef<HTMLDivElement>(null);
@@ -81,7 +88,7 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
     const target = jumpToDesign.current ? designRef.current : topRef.current;
     jumpToDesign.current = false;
     target?.scrollIntoView({ block: "start" });
-  }, [view]);
+  }, [view, savedOpen]);
 
   useEffect(() => {
     api.getBusinessCard()
@@ -90,13 +97,44 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
         setSavedWorks(r.works);
         setChoices(r.choices);
         setDraft(r.card ? fieldsOf(r.card) : { ...EMPTY_CARD_FIELDS, display_name: r.suggestedName });
-        setView(r.card ? "card" : "edit");
+        // 正在收別人的名片（名片夾已經打開）就不要切走
+        setView((v) => (v === "holder" ? v : r.card ? "card" : "edit"));
       })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 503) setUnavailable(true);
         else toast.error("讀不到名片，請等一下再試");
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 名片夾；有等著收的名片就收下來，直接打開那一張（順便問在哪裡認識的）
+  useEffect(() => {
+    if (pendingSave.current === undefined) pendingSave.current = takePendingCardSave();
+    api.savedCards()
+      .then(async (r) => {
+        setSaved(r.saved);
+        const slugToSave = pendingSave.current;
+        pendingSave.current = null;
+        if (!slugToSave) return;
+        try {
+          const s = await api.saveReceivedCard(slugToSave);
+          setSaved((list) => [s.saved, ...(list ?? []).filter((x) => x.id !== s.saved.id)]);
+          setSavedOpen(s.saved.id);
+          setView("holder");
+          trackEvent("business_card_saved", { already: s.already });
+          toast.success(s.already ? "這張之前收過了，已經更新成最新的" : "收進名片夾了 📥");
+        } catch (e) {
+          toast.error(e instanceof ApiError ? e.message : "名片沒收到，請再試一次");
+        }
+      })
+      .catch(() => {
+        setSaved(null);
+        if (pendingSave.current) {
+          pendingSave.current = null;
+          toast.error("名片夾現在打不開，請等一下再按一次「收進我的名片夾」");
+        }
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -249,7 +287,8 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
   };
 
   const back = () => {
-    if (view === "edit" && card) {
+    if (view === "holder" && savedOpen) setSavedOpen(null);
+    else if (view === "edit" && card) {
       setDraft(fieldsOf(card));
       setView("card");
     } else onBack();
@@ -257,7 +296,7 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <SubPage
-      title={view === "edit" ? "改我的名片" : "數位名片"}
+      title={view === "holder" ? (savedOpen ? "收到的名片" : "名片夾") : view === "edit" && card ? "改我的名片" : "數位名片"}
       onBack={back}
       accent="linear-gradient(180deg, #FBE6D4 0%, transparent 100%)"
       footer={view === "edit" && !unavailable && !loading ? (
@@ -277,7 +316,30 @@ export function BusinessCardScreen({ onBack }: { onBack: () => void }) {
       `}</style>
       <div ref={topRef} />
 
-      {loading ? (
+      {/* 我的名片｜名片夾：改名片中、打開某一張時不顯示（先按返回） */}
+      {saved && !loading && !unavailable && !savedOpen && (view !== "edit" || !card) && (
+        <div role="tablist" aria-label="名片" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 14 }}>
+          {([["mine", "🪪 我的名片"], ["holder", saved.length ? `📇 名片夾（${saved.length}）` : "📇 名片夾"]] as const).map(([key, text]) => {
+            const on = (key === "holder") === (view === "holder");
+            return (
+              <button key={key} type="button" role="tab" aria-selected={on}
+                onClick={() => { if (key === "holder") trackEvent("business_card_holder_open"); setView(key === "holder" ? "holder" : card ? "card" : "edit"); }}
+                style={{
+                  minHeight: 52, padding: "8px 6px", borderRadius: "var(--r-pill)", cursor: "pointer", fontFamily: "inherit",
+                  fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)", lineHeight: 1.3,
+                  border: `2px solid ${on ? "var(--primary)" : "var(--line-strong)"}`,
+                  background: on ? "var(--primary-soft)" : "var(--surface)",
+                }}>
+                {text}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {view === "holder" && saved ? (
+        <CardHolder saved={saved} openId={savedOpen} onOpen={setSavedOpen} onChange={setSaved} />
+      ) : loading ? (
         <div className="card" role="status" style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <Mascot size={48} mood="thinking" />
           <div style={{ fontSize: "var(--fs-lg)", fontWeight: 700 }}>正在拿您的名片…</div>

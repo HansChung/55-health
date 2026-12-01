@@ -16,6 +16,7 @@ import { preloadInOrder } from "@/lib/lazy-loader";
 import { LoginScreen } from "@/screens/login-screen";
 import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { saveGreetingSeed } from "@/lib/greeting-video";
+import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
@@ -104,6 +105,7 @@ async function loadChapterHint(from: string | null, open: string | null): Promis
 
 export default function Page() {
   const { user, profile, loading, refreshProfile, setProfileDirectly } = useAuth();
+  const signedIn = Boolean(user);
   const toast = useToast();
 
   // 如果用戶被 OAuth provider 丟回 /?code=xxx，自動轉到 /auth/callback
@@ -186,11 +188,25 @@ export default function Page() {
       const qs = url.searchParams.toString();
       window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
     }
+    // 別人名片上的「收進我的名片夾」：/?open=business-card&save=代碼 → 先記下來（可能要先登入），網址上的代碼拿掉
+    const save = url.searchParams.get("save");
+    if (save) {
+      savePendingCardSave(save);
+      url.searchParams.delete("save");
+      const qs = url.searchParams.toString();
+      window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
+    }
     const from = url.searchParams.get("from");
     void loadChapterHint(from, url.searchParams.get("open")).then((hint) => {
       if (hint) setChapterIntent(hint);
     });
   }, []);
+
+  // 有一張等著收的名片（用 LINE 登入轉一圈回來，網址上的 open 已經不見了）→ 登入後打開名片，名片畫面會把它收下
+  useEffect(() => {
+    if (loading || !signedIn) return;
+    if (hasPendingCardSave() && featureEnabled("business_card")) setSubpage("business-card");
+  }, [loading, signedIn]);
 
   useEffect(() => {
     if (loading || !user || !pendingOpenRef.current) return;
@@ -282,7 +298,6 @@ export default function Page() {
   }, [loading, user]);
 
   // 首頁出來 3 秒後，趁空檔把其他畫面一個一個先抓好，之後點了不用等（手機開「省流量」就不抓）
-  const signedIn = Boolean(user);
   useEffect(() => {
     if (loading || !signedIn) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

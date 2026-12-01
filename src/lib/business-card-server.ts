@@ -84,7 +84,7 @@ export function newCardSlug(): string {
   return slugFromBytes(randomBytes(16));
 }
 
-function photoUrl(admin: Admin, path: string | null): string | null {
+export function cardPhotoUrl(admin: Admin, path: string | null): string | null {
   return path ? admin.storage.from(CARD_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl : null;
 }
 
@@ -104,7 +104,7 @@ function toCard(admin: Admin, row: CardRow): BusinessCard {
     works: Array.isArray(row.works) ? row.works : [],
     theme: cardTheme(row.theme).id,
     layout: cardLayout(row.layout),
-    photo_url: photoUrl(admin, row.photo_path),
+    photo_url: cardPhotoUrl(admin, row.photo_path),
     is_public: row.is_public,
     updated_at: row.updated_at,
   };

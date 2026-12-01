@@ -696,6 +696,14 @@ export const api = {
     apiFetch<{ card: import("./business-card").BusinessCard }>("/api/business-card/photo", { method: "POST", json: photo, timeoutMs: 30000 }),
   removeBusinessCardPhoto: () =>
     apiFetch<{ card: import("./business-card").BusinessCard | null }>("/api/business-card/photo", { method: "DELETE" }),
+  // 名片夾（收別人的名片）；retries: 0＝沒跑 SQL 時是 503，不要重試
+  savedCards: () => apiFetch<{ saved: import("./card-holder").SavedCard[] }>("/api/business-card/saved", { retries: 0 }),
+  saveReceivedCard: (slug: string) =>
+    apiFetch<{ saved: import("./card-holder").SavedCard; already: boolean }>("/api/business-card/saved", { method: "POST", json: { slug } }),
+  savedCard: (id: string) => apiFetch<{ saved: import("./card-holder").SavedCardDetail }>(`/api/business-card/saved/${id}`),
+  updateSavedCardNote: (id: string, met_note: string) =>
+    apiFetch<{ saved: import("./card-holder").SavedCard }>(`/api/business-card/saved/${id}`, { method: "PATCH", json: { met_note } }),
+  deleteSavedCard: (id: string) => apiFetch<{ ok: true }>(`/api/business-card/saved/${id}`, { method: "DELETE" }),
   // 家人生日提醒
   /** 首頁卡片用 retries: 0（沒跑 SQL 時是 503，不要每次開首頁都重試兩次） */
   listBirthdays: (opts: { retries?: number } = {}) => apiFetch<{ birthdays: import("./birthdays").Birthday[] }>("/api/birthdays", opts),
