@@ -1,7 +1,11 @@
 "use client";
 
 // ────────────────────────────────────────────────
-// 旅遊地圖：去過的縣市足跡
+// 旅遊地圖：兩頁
+// ・🌏 世界地圖：真的地圖＋圖釘，去過的地方打地名加上去（TravelPinsPanel；全世界都可以標）
+// ・台灣縣市：去過的縣市足跡（下面這些）
+// 世界地圖要 add-travel-pins.sql：沒跑（GET 503）就不顯示分頁，只有台灣縣市
+// ── 台灣縣市 ──
 // 22 個縣市排成格子地圖，去過的亮起來；點一個縣市看為什麼亮（哪支影片、哪一團）、自己點「我去過／沒去過」
 // 去過＝自己點的＋從出遊影片、研學團找到的（伺服器算好，這裡只顯示）
 // 分享：把地圖畫成一張圖（travel-map-image，在手機上畫）。圖在資料一到、每次點完就先畫好：
@@ -18,6 +22,8 @@ import type { TaiwanCounty } from "@/lib/weather";
 import { COUNTY_TOTAL, MAP_COLS, MAP_TILES, travelMapCheer, travelMapShareText, visitedCount, type CountyVisit } from "@/lib/travel-map";
 import { mapImageSpec, renderMapImage } from "@/lib/travel-map-image";
 import { downloadFile, saveMode, shareFile, type SaveMode } from "@/lib/save-media";
+import { TravelPinsPanel } from "@/components/travel-pins-panel";
+import type { TravelPin } from "@/lib/travel-pins";
 
 const SOURCE_TEXT = { mark: "你自己點的", video: "從你的出遊影片找到的", tour: "你參加過這裡的研學團" } as const;
 
@@ -44,6 +50,17 @@ export function TravelMapScreen({ onBack, onMakeVideo, name }: {
   // 分享用的圖：畫好的檔案＋預覽網址；mode＝這台裝置怎麼給出去（分享選單／下載）
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [mode, setMode] = useState<SaveMode>("download");
+  // 世界地圖的圖釘：undefined＝還在讀；null＝這台伺服器還沒有（沒跑 SQL）或讀不到 → 不顯示世界地圖
+  const [pins, setPins] = useState<TravelPin[] | null | undefined>(undefined);
+  const [tab, setTab] = useState<"world" | "taiwan">("world");
+
+  useEffect(() => {
+    let alive = true;
+    api.travelPins()
+      .then((r) => { if (alive) setPins(r.pins); })
+      .catch(() => { if (alive) { setPins(null); setTab("taiwan"); } });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => { setMode(saveMode()); }, []);
 
@@ -145,7 +162,33 @@ export function TravelMapScreen({ onBack, onMakeVideo, name }: {
 
   return (
     <SubPage title="旅遊地圖" onBack={onBack} accent="linear-gradient(180deg, #E3EEDD 0%, transparent 100%)">
-      {failed ? (
+      {pins && (
+        <div role="tablist" aria-label="旅遊地圖" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 14 }}>
+          {([["world", "🌏 世界"], ["taiwan", "台灣縣市"]] as const).map(([key, text]) => {
+            const on = tab === key;
+            return (
+              <button key={key} type="button" role="tab" aria-selected={on}
+                onClick={() => { setTab(key); trackEvent("travel_map_tab", { tab: key }); }}
+                style={{
+                  minHeight: 52, padding: "8px 6px", borderRadius: "var(--r-pill)", cursor: "pointer", fontFamily: "inherit",
+                  fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)", lineHeight: 1.3,
+                  border: `2px solid ${on ? "var(--primary)" : "var(--line-strong)"}`, background: on ? "var(--primary-soft)" : "var(--surface)",
+                }}>
+                {text}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {pins === undefined ? (
+        <div className="card" role="status" style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <Mascot size={48} mood="thinking" />
+          <div style={{ fontSize: "var(--fs-lg)", fontWeight: 700 }}>正在打開地圖…</div>
+        </div>
+      ) : pins && tab === "world" ? (
+        <TravelPinsPanel pins={pins} onPins={(update) => setPins((prev) => (prev ? update(prev) : prev))} />
+      ) : failed ? (
         <div className="card" style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ fontSize: "var(--fs-lg)", fontWeight: 800 }}>地圖沒有讀到</div>
           <button className="btn-primary" onClick={() => setAttempt((n) => n + 1)}>再試一次</button>

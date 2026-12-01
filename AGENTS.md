@@ -487,6 +487,27 @@ stack works well for auth + meal/diary CRUD:
   Not tested on real phones or in the Capacitor Android app (its `GallerySaver` plugin takes a URL, not a blob, so the
   app falls back to share-sheet-if-available, else download).
 
+- **🌏 世界地圖（圖釘）** (needs `supabase/add-travel-pins.sql` — applied to production 2026-12-01; owner asked for "Google-Maps-style pins, worldwide" and chose
+  the free open map over Google): the travel map screen now has two tabs, 🌏 世界｜台灣縣市 (world first; when
+  `GET /api/travel-map/pins` answers 503 = SQL not run, the tabs are hidden and only 台灣縣市 shows).
+  - Map: **MapLibre GL 4.7.1** (BSD) + **OpenFreeMap** tiles (`https://tiles.openfreemap.org/styles/liberty`, OpenStreetMap
+    data, no key, no account, commercial use allowed per their FAQ). `src/components/world-pin-map.tsx` imports
+    `maplibre-gl` dynamically (it is big; it stays out of the home bundle); rotation/pitch are disabled; big ＋／－／🌏(fit all)
+    buttons; orange = saved, blue = the search result being looked at. No WebGL → `onFail` → list only. Pins are placed
+    as soon as the map object exists (`ready`), not on `load` — `load` waits for every tile and took > 10 s on a slow
+    connection; the 「地圖打開中」 overlay goes on `load` or after 8 s.
+  - Adding a place: type a name (or dictate) → 「找」 → pick one result → optional one-line note → 「加上這個地方」.
+    `GET /api/travel-map/search?q=` → `searchPlaces` asks **Nominatim** (OSM's free geocoder). Its usage policy: ≤ 1
+    request/second, a real User-Agent, **no search-as-you-type** — so the server queues calls (≥ 1.1 s apart per
+    instance), caches the same query 6 h, and the screen only searches on the button. Only the typed text is sent.
+    `GEOCODER_BASE` points local tests at a fake server. If usage grows past what Nominatim tolerates, swap the geocoder
+    in `askGeocoder` (results go through `parseGeocodeResults`, which also picks the Traditional half of OSM's 「简;繁」
+    names with `pickVariant`).
+  - `travel_map_pins` (server-only RLS): name ≤ 40, lat/lng (checked ranges), country, note ≤ 60; ≤ `PINS_MAX` 300 per user.
+    `POST /api/travel-map/pins`, `DELETE /api/travel-map/pins/[id]` (own rows only). Rules in `src/lib/travel-pins.ts` (tested).
+  - Not built yet: the shareable picture for the world tab (only text share), auto-pinning from travel videos, photos
+    per pin.
+
 ### 今天天氣（`subpage "weather"`, needs `CWA_API_KEY`; no SQL, no AI）
 - 首頁 → 出門運動 → 今天天氣 (deep link `/?open=weather`, feature `weather`, free). `GET /api/weather?county=` →
   `buildTodayWeather` (`src/lib/today-weather.ts`, pure + tested): the current 12-hour period big on top, the later

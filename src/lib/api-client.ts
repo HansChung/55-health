@@ -711,6 +711,13 @@ export const api = {
   travelMap: () => apiFetch<{ visits: import("./travel-map").CountyVisit[]; canMark: boolean }>("/api/travel-map"),
   markTravelMapCounty: (county: string, visited: boolean) =>
     apiFetch<{ visits: import("./travel-map").CountyVisit[]; canMark: boolean }>("/api/travel-map", { method: "POST", json: { county, visited } }),
+  // 旅遊地圖・世界地圖的圖釘；retries: 0＝沒跑 SQL 時是 503，不要重試
+  travelPins: () => apiFetch<{ pins: import("./travel-pins").TravelPin[] }>("/api/travel-map/pins", { retries: 0 }),
+  addTravelPin: (pin: import("./travel-pins").PinInput) =>
+    apiFetch<{ pin: import("./travel-pins").TravelPin }>("/api/travel-map/pins", { method: "POST", json: pin }),
+  deleteTravelPin: (id: string) => apiFetch<{ ok: true }>(`/api/travel-map/pins/${id}`, { method: "DELETE" }),
+  searchTravelPlaces: (q: string) =>
+    apiFetch<{ results: import("./travel-pins").PlaceResult[] }>(`/api/travel-map/search?${new URLSearchParams({ q })}`, { retries: 0, timeoutMs: 25000 }),
   // 家人生日提醒
   /** 首頁卡片用 retries: 0（沒跑 SQL 時是 503，不要每次開首頁都重試兩次） */
   listBirthdays: (opts: { retries?: number } = {}) => apiFetch<{ birthdays: import("./birthdays").Birthday[] }>("/api/birthdays", opts),
