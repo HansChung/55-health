@@ -351,6 +351,8 @@ export const api = {
       settings: import("./plan-settings").PlanSettings;
       grants: import("./plan-settings").FeatureGrant[];
       tier: import("./plan-settings").SubscriptionTier | "admin";
+      /** 兌換碼換來的方案到哪一天（沒有是 null）；tier 已經算進去了 */
+      promoUntil?: string | null;
       /** 要外部金鑰的功能有沒有設好（沒設好入口就不顯示） */
       services?: { weather?: boolean };
     }>("/api/plan-settings"),
@@ -707,6 +709,9 @@ export const api = {
   updateSavedCardNote: (id: string, met_note: string) =>
     apiFetch<{ saved: import("./card-holder").SavedCard }>(`/api/business-card/saved/${id}`, { method: "PATCH", json: { met_note } }),
   deleteSavedCard: (id: string) => apiFetch<{ ok: true }>(`/api/business-card/saved/${id}`, { method: "DELETE" }),
+  // 兌換碼（捐款活動等）
+  redeemPromoCode: (code: string) =>
+    apiFetch<{ ok: true; tier: "basic" | "pro"; until: string; days: number; campaign: string }>("/api/promo/redeem", { method: "POST", json: { code } }),
   // 旅遊地圖（去過的縣市足跡）
   travelMap: () => apiFetch<{ visits: import("./travel-map").CountyVisit[]; canMark: boolean }>("/api/travel-map"),
   markTravelMapCounty: (county: string, visited: boolean) =>
@@ -750,6 +755,11 @@ export const api = {
     }>("/api/admin/plan-settings"),
   adminSavePlanSettings: (settings: import("./plan-settings").PlanSettings) =>
     apiFetch<{ settings: import("./plan-settings").PlanSettings }>("/api/admin/plan-settings", { method: "PUT", json: { settings } }),
+  adminPromoCampaigns: () => apiFetch<{ campaigns: AdminPromoCampaign[] }>("/api/admin/promo", { retries: 0 }),
+  adminCreatePromoCampaign: (input: import("./promo-codes").CampaignInput) =>
+    apiFetch<{ campaign: AdminPromoCampaign }>("/api/admin/promo", { method: "POST", json: input, timeoutMs: 60000 }),
+  adminSetPromoCampaignDisabled: (id: string, disabled: boolean) =>
+    apiFetch<{ ok: true }>("/api/admin/promo", { method: "PATCH", json: { id, disabled } }),
   adminFeatureGrants: () => apiFetch<{ grants: AdminFeatureGrant[]; ready: boolean }>("/api/admin/feature-grants"),
   adminGrantFeature: (input: { email: string; feature: string; tier: string; expiresAt?: string | null; note?: string }) =>
     apiFetch<{ grant: AdminFeatureGrant }>("/api/admin/feature-grants", { method: "POST", json: input }),
@@ -1327,4 +1337,18 @@ export interface FamilyElderVideos {
   elder_id: string;
   name: string;
   videos: TravelVideo[];
+}
+
+/** 後台：兌換碼活動 */
+export interface AdminPromoCampaign {
+  id: string;
+  name: string;
+  tier: "basic" | "pro";
+  days: number;
+  redeem_until: string | null;
+  note: string;
+  disabled: boolean;
+  created_at: string;
+  issued: number;
+  redeemed: number;
 }

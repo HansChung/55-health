@@ -21,6 +21,8 @@ const USAGE_LABEL: Record<string, string> = {
   travel_map_mark: "旅遊地圖點縣市",
   travel_map_share_image: "旅遊地圖傳圖片",
   travel_map_share: "旅遊地圖傳文字",
+  promo_redeemed: "兌換碼兌換成功",
+  promo_redeem_failed: "兌換碼沒成功",
   travel_map_pin_add: "世界地圖加地方",
   travel_map_search: "世界地圖找地方",
   daily_checkin_paused: "暫停報平安",

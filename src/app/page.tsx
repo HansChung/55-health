@@ -17,6 +17,8 @@ import { LoginScreen } from "@/screens/login-screen";
 import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { saveGreetingSeed } from "@/lib/greeting-video";
 import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
+import { savePendingRedeem, takePendingRedeem } from "@/lib/promo-codes";
+import { RedeemSheet } from "@/components/redeem-sheet";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
@@ -190,6 +192,14 @@ export default function Page() {
       const qs = url.searchParams.toString();
       window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
     }
+    // 兌換連結（組織發的）：/?redeem=12345678 → 先記下來（可能要先登入），網址上的碼拿掉
+    const redeem = url.searchParams.get("redeem");
+    if (redeem) {
+      savePendingRedeem(redeem);
+      url.searchParams.delete("redeem");
+      const qs = url.searchParams.toString();
+      window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
+    }
     // 別人名片上的「收進我的名片夾」：/?open=business-card&save=代碼 → 先記下來（可能要先登入），網址上的代碼拿掉
     const save = url.searchParams.get("save");
     if (save) {
@@ -340,9 +350,15 @@ export default function Page() {
 
   const totalCal = useMemo(() => meals.reduce((s, m) => s + (m.cal || 0), 0), [meals]);
   const calorieGoal = profile?.calorie_goal ?? 1800;
-  const tier = (profile?.subscription_tier ?? "free") as SubscriptionTier;
   // 後台「方案與次數」：登入後載入一次（功能開關、最低方案、自己的個別開通）；planTier 是 "admin" 時全部可用
+  // planTier 已經含兌換碼換來的方案（伺服器算好）；tier＝畫面上用的方案（管理員照個人資料上的）
   const [planTier, setPlanTier] = useState<SubscriptionTier | "admin" | null>(null);
+  const [promoUntil, setPromoUntil] = useState<string | null>(null);
+  const profileTier = (profile?.subscription_tier ?? "free") as SubscriptionTier;
+  const tier: SubscriptionTier = planTier && planTier !== "admin" ? planTier : profileTier;
+  // 輸入兌換碼：null＝關著；字串＝打開（兌換連結帶來的碼先填好，空字串＝自己打）
+  const [redeemCode, setRedeemCode] = useState<string | null>(null);
+  const [planReload, setPlanReload] = useState(0);
   const [planVersion, setPlanVersion] = useState(0);
   // 今天天氣要氣象署金鑰：伺服器說有設才顯示入口
   const [weatherReady, setWeatherReady] = useState(false);
@@ -355,12 +371,20 @@ export default function Page() {
         if (!alive) return;
         applyPlanSettings(r.settings, r.grants);
         setPlanTier(r.tier);
+        setPromoUntil(r.promoUntil ?? null);
         setWeatherReady(Boolean(r.services?.weather));
         setPlanVersion((v) => v + 1);
       })
       .catch(() => undefined); // 載不到就用預設規則（伺服器仍會把關）
     return () => { alive = false; };
-  }, [user, profile?.subscription_tier]);
+  }, [user, profile?.subscription_tier, planReload]);
+
+  // 兌換連結帶來的碼：登入後打開兌換畫面（碼先填好，按「兌換」才兌換）
+  useEffect(() => {
+    if (loading || !signedIn) return;
+    const code = takePendingRedeem();
+    if (code) setRedeemCode(code);
+  }, [loading, signedIn]);
   const gateTier = planTier ?? tier;
   const medicationReminders = useMemo(
     () =>
@@ -980,6 +1004,9 @@ export default function Page() {
         )}
         {tab === "profile" && (
           <ProfileScreen
+            tier={tier}
+            promoUntil={promoUntil}
+            onRedeem={() => setRedeemCode("")}
             onSubpage={(page) => {
               if (page === "weekly-report") return requireFeature("weekly_report", () => setSubpage(page));
               setSubpage(page);
@@ -991,6 +1018,14 @@ export default function Page() {
 
       {tab === "home" && !category && !modal && !subpage && (
         <SosButton onOpenCard={menuActions.emergency_card} />
+      )}
+
+      {redeemCode !== null && (
+        <RedeemSheet
+          initialCode={redeemCode || null}
+          onClose={() => setRedeemCode(null)}
+          onRedeemed={() => setPlanReload((n) => n + 1)}
+        />
       )}
 
       {stampSheet && (

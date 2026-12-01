@@ -357,6 +357,28 @@ stack works well for auth + meal/diary CRUD:
   「💾 存成圖片」 = the share sheet again on phones (download would land in Files, not Photos), `downloadFile` elsewhere.
   Telemetry: `greeting_card_share`, `greeting_card_save`.
 
+### 兌換碼（捐款活動等；needs `supabase/add-promo-codes.sql`; no AI）
+- Owner's plan (2026-12): "donate to a partner non-profit → one month of Pro". The app never touches the money or sees
+  donation data: the admin creates a campaign at `/admin/promo` (name, 專業版／標準版, days, how many codes ≤ 2000, optional
+  last redeem day in Taipei, note) and downloads a CSV (code `1234-5678` as an Excel text formula, a redeem link
+  `${NEXT_PUBLIC_APP_URL}/?redeem=<code>`, redeemed yes/no) for the organisation, which hands one code per donation.
+  Stop = 「停用」 (unused codes can't be redeemed, redeemed periods stay).
+- Redeem: 我的 → 「輸入兌換碼」 (`RedeemSheet`) or the link — `page.tsx` moves `?redeem=` to sessionStorage
+  (`savePendingRedeem`, survives login) and opens the sheet with the code filled in; nothing is redeemed until the user
+  presses 兌換. `POST /api/promo/redeem` → SQL function `promo_redeem(user, code)` (service_role only): locks the code row,
+  one code once, **one redemption per campaign per person**, expired / disabled campaigns refused, ≥ 5 wrong codes in an
+  hour → `locked`. Messages in `redeemErrorMessage`.
+- The period lives in `user_promo_tiers` (one row per user: tier, until; consecutive campaigns add days after the
+  current end), **not in `profiles`** — users can write their own profile row through PostgREST, this table is
+  server-only. `planAccessFor` (every server tier check goes through it) adds `loadPromoTier` and takes the higher of the
+  paid tier and an unexpired promo tier (`higherTier`); `/api/plan-settings` returns that tier plus `promoUntil`, and
+  `page.tsx` uses it for `tier`, so the client gates, the 我的 label (「專業版（兌換到 2026/12/31）」) and the server agree.
+  Expiry needs no cron — an expired row simply stops counting. `profiles.subscription_tier` is untouched, so Stripe and
+  admin-set tiers keep working as before (note: `profiles.subscription_expires_at` is still not enforced anywhere).
+- Rules + tests: `src/lib/promo-codes.ts`. Codes: 8 digits, first digit not 0, `crypto.randomInt`, collisions retried.
+- Legal note for the owner, not code: the organisation must collect the money through its own channel and issue the
+  receipts; if the app itself solicits donations publicly, 公益勸募條例 may require a permit.
+
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via
   `adm-*` classes (with `!important`, since inline styles win otherwise): `adm-header`, `adm-grid-2`
