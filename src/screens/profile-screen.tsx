@@ -5,10 +5,16 @@ import { Icon } from "@/components/icons";
 import { Subpage } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
 import { tierLabel } from "@/lib/feature-gates";
+import { promoUntilLabel } from "@/lib/promo-codes";
 import { isPlaceholderEmail } from "@/lib/line-login";
 
 interface ProfileScreenProps {
   onSubpage: (page: Subpage) => void;
+  /** 現在的方案（含兌換碼換來的）；沒給就用個人資料上的付費方案 */
+  tier?: "free" | "basic" | "pro";
+  /** 兌換碼換來的方案到哪天 */
+  promoUntil?: string | null;
+  onRedeem?: () => void;
   onOnboarding: () => void;
 }
 
@@ -59,7 +65,7 @@ function Row({ icon, iconColor, label, value, arrow, onClick }: {
   );
 }
 
-export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
+export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, promoUntil, onRedeem }: ProfileScreenProps) {
   const { user, profile, signOut } = useAuth();
 
   const name = profile?.display_name ?? user?.email?.split("@")[0] ?? "用戶";
@@ -78,8 +84,8 @@ export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
     ? conditions.map(labelCondition).join("、")
     : "尚未設定";
 
-  const tier = profile?.subscription_tier ?? "free";
-  const currentTierLabel = tierLabel(tier);
+  const tier = effectiveTier ?? profile?.subscription_tier ?? "free";
+  const currentTierLabel = promoUntil ? `${tierLabel(tier)}（兌換到 ${promoUntilLabel(promoUntil)}）` : tierLabel(tier);
 
   return (
     <div className="scroll-area" style={{ flex: 1, overflowY: "auto", paddingBottom: 120 }}>
@@ -130,6 +136,7 @@ export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
 
       <Section title="訂閱方案">
         <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow onClick={() => window.location.href = "/pricing"} />
+        {onRedeem && <Row icon="gift" iconColor="var(--berry)" label="輸入兌換碼" value="參加活動拿到的碼" arrow onClick={onRedeem} />}
       </Section>
 
       <Section title="使用設定">

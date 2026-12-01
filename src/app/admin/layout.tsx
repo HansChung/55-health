@@ -14,6 +14,7 @@ const navItems = [
   { href: "/admin/users", label: "會員管理", icon: "👥" },
   { href: "/admin/plans", label: "方案與次數", icon: "🎚️" },
   { href: "/admin/partner-campaigns", label: "合作活動", icon: "🤝" },
+  { href: "/admin/promo", label: "兌換碼", icon: "🎁" },
   { href: "/admin/study-tours", label: "研學團", icon: "🧭" },
   { href: "/admin/api-configs", label: "API 設定", icon: "🔑" },
   { href: "/admin/conversations", label: "對話記錄", icon: "💬" },

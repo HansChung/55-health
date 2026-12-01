@@ -5,6 +5,7 @@
 // ────────────────────────────────────────────────
 
 import { NextResponse } from "next/server";
+import { activePromoTier, higherTier } from "./promo-codes";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import {
   LIMIT_MAX,
@@ -82,9 +83,19 @@ export function isAdminEmail(email: string | null | undefined): boolean {
   return Boolean(email && adminEmails.includes(email));
 }
 
+/** 兌換碼換來的方案（還沒到期才有）；沒跑 add-promo-codes.sql 就當沒有 */
+export async function loadPromoTier(userId: string): Promise<{ tier: "basic" | "pro"; until: string } | null> {
+  const admin = createSupabaseAdmin();
+  const { data, error } = await admin.from("user_promo_tiers").select("tier, until").eq("user_id", userId).maybeSingle();
+  if (error) return null;
+  return activePromoTier(data as { tier: string; until: string } | null);
+}
+
 export interface PlanAccess {
-  /** 自己的方案；管理員是 "admin" */
+  /** 自己的方案（付費方案和兌換碼期限內的方案取比較高的）；管理員是 "admin" */
   tier: SubscriptionTier | "admin";
+  /** 兌換碼換來的方案到哪一天（沒有、過期是 null） */
+  promoUntil?: string | null;
   settings: PlanSettings;
   grants: FeatureGrant[];
   can(feature: FeatureKey): boolean;
@@ -110,11 +121,17 @@ export function buildPlanAccess(tier: SubscriptionTier | "admin", settings: Plan
   };
 }
 
-/** 已經知道方案（例如 profiles 已經查過）時用 */
+/** 已經知道方案（例如 profiles 已經查過）時用；兌換碼換來的方案在這裡加上去（所有地方都經過這裡） */
 export async function planAccessFor(userId: string, tier: string | null | undefined): Promise<PlanAccess> {
-  const t: SubscriptionTier | "admin" = tier === "admin" ? "admin" : isTier(tier) ? tier : "free";
-  const [settings, grants] = await Promise.all([getPlanSettings(), t === "admin" ? Promise.resolve([]) : loadGrants(userId)]);
-  return buildPlanAccess(t, settings, grants);
+  const paid: SubscriptionTier | "admin" = tier === "admin" ? "admin" : isTier(tier) ? tier : "free";
+  const isAdmin = paid === "admin";
+  const [settings, grants, promo] = await Promise.all([
+    getPlanSettings(),
+    isAdmin ? Promise.resolve([]) : loadGrants(userId),
+    isAdmin ? Promise.resolve(null) : loadPromoTier(userId),
+  ]);
+  const t: SubscriptionTier | "admin" = paid === "admin" ? "admin" : higherTier(paid, promo?.tier);
+  return { ...buildPlanAccess(t, settings, grants), promoUntil: promo?.until ?? null };
 }
 
 /** 功能關掉或方案不夠 → 直接回這個（null＝可以用） */
