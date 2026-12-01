@@ -200,10 +200,10 @@ export function drawCard(ctx: Ctx, spec: CardSpec, photo?: (CanvasImageSource & 
 
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  // 角落裝飾
+  // 角落裝飾：左上、左下（右下是「愛你的 ○○」）
   ctx.font = `90px ${FONT}`;
   ctx.fillText(t.deco, 150, 190);
-  ctx.fillText(t.deco, W - 150, H - 120);
+  ctx.fillText(t.deco, 150, H - 120);
 
   if (spec.toLine) {
     ctx.fillStyle = t.ink;

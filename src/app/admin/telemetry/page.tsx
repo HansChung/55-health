@@ -16,6 +16,8 @@ const USAGE_LABEL: Record<string, string> = {
   ask_sent: "問暖暖",
   photo_ask: "拍照問暖暖",
   daily_checkin: "報平安",
+  greeting_card_share: "祝福卡片傳給家人",
+  greeting_card_save: "祝福卡片存成圖片",
   travel_map_mark: "旅遊地圖點縣市",
   travel_map_share_image: "旅遊地圖傳圖片",
   travel_map_share: "旅遊地圖傳文字",

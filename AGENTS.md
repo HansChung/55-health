@@ -342,6 +342,21 @@ stack works well for auth + meal/diary CRUD:
   family push) is the yearly pipeline — use `isCompilationKind()` (`COMPILATION_KINDS` = yearly／tour／greeting) instead
   of listing kinds.
 
+### 祝福卡片（`subpage "greeting-card"`, no SQL, no AI, nothing uploaded）
+- 首頁 → 家人朋友 → 比較少用的 → 祝福卡片 (deep link `/?open=greeting-card`, feature `greeting_card`, free); also 「💌 做祝福卡片」
+  next to 「🎁 做祝福影片」 on 家人生日 for birthdays within 7 days (`saveGreetingSeed(name)` pre-fills 給誰, read in the state
+  initialiser and cleared in an effect, same as `GreetingComposer`). Make-and-send only: cards are not saved or listed.
+- The still-image cousin of 祝福影片: `CARD_OCCASIONS` (`src/lib/greeting-card.ts`) reuses `GREETING_OCCASIONS`' default lines and adds
+  早安／早日康復; each occasion has a fixed colour theme. The elder picks an occasion, keeps or edits the big wish (≤ 16 chars, a space =
+  new line, 「🔄 換一句」 cycles the defaults, `DictationButton where="greeting_card"`), 給誰／你是誰 (`GREETING_NAME_MAX`) and
+  optionally one photo (`compressImage`, kept in the browser as a data URL — never uploaded).
+- Drawn on a canvas in the browser like the travel-map picture: `cardSpec` (pure layout, tested: text never overlaps the photo or the
+  「愛你的 ○○」 line) → `drawCard` (hard-coded colours so large-font/high-contrast don't change the image) → `renderCard` (waits for
+  `document.fonts.ready`, 1080×1350 PNG). The screen re-renders 250 ms after every change and only enables the buttons when the image
+  matches the current inputs — iPhone only opens the share sheet inside the tap. 「📤 傳給家人」 = `shareFile` (download fallback);
+  「💾 存成圖片」 = the share sheet again on phones (download would land in Files, not Photos), `downloadFile` elsewhere.
+  Telemetry: `greeting_card_share`, `greeting_card_save`.
+
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via
   `adm-*` classes (with `!important`, since inline styles win otherwise): `adm-header`, `adm-grid-2`
