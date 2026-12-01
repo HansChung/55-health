@@ -7,6 +7,8 @@ import { api, type HealthMetric } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { HealthTrends } from "@/components/health-trends";
 import { bpLevel, glucoseLevel, splitPeriods, type GlucoseContext, type Level, type TrendRange } from "@/lib/health-trends";
+import { metricFeedback, type MetricFeedback } from "@/lib/metric-feedback";
+import { trackEvent } from "@/lib/telemetry";
 
 interface HealthMetricsScreenProps {
   onBack: () => void;
@@ -28,6 +30,15 @@ export function HealthMetricsScreen({ onBack }: HealthMetricsScreenProps) {
   const [range, setRange] = useState<TrendRange>(30);
   // 趨勢要和前一段比 → 讀 2 倍天數；下面的列表只列這一段
   const [allMetrics, setAllMetrics] = useState<HealthMetric[]>([]);
+
+  // 剛存完那一筆的回饋（在不在範圍、跟上次比）；換分頁或按「知道了」就收起來
+  const [feedback, setFeedback] = useState<MetricFeedback | null>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setFeedback(null); }, [tab]);
+  // 存完捲到回饋那裡（子頁的捲動位置不會自己回到上面）
+  useEffect(() => {
+    if (feedback) feedbackRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [feedback]);
 
   // 快速換分頁、換天數時，只用最後一次請求的結果（舊的晚回來不要蓋掉）
   const requestId = useRef(0);
@@ -91,6 +102,13 @@ export function HealthMetricsScreen({ onBack }: HealthMetricsScreenProps) {
         })}
       </div>
 
+      {/* 剛存完的回饋 */}
+      {feedback && (
+        <div ref={feedbackRef} style={{ scrollMarginTop: 8 }}>
+          <FeedbackCard feedback={feedback} onClose={() => setFeedback(null)} />
+        </div>
+      )}
+
       {/* 最新數值 */}
       <LatestCard tab={tab} metrics={allMetrics} />
 
@@ -127,10 +145,51 @@ export function HealthMetricsScreen({ onBack }: HealthMetricsScreenProps) {
           tab={tab}
           previousMetric={allMetrics[0]}
           onClose={() => setShowAdd(false)}
-          onSaved={() => { setShowAdd(false); reload(); }}
+          onSaved={(metric) => {
+            // 先用存檔前的清單算（allMetrics 是這個分頁的、新的在前），再重讀
+            const fb = metricFeedback(tab, metric, allMetrics);
+            if (fb) trackEvent("metric_feedback", { kind: tab, tone: fb.tone });
+            setFeedback(fb);
+            setShowAdd(false);
+            reload();
+          }}
         />
       )}
     </SubPage>
+  );
+}
+
+/** 量完的回饋：good 綠、note 暖色、care 紅框（要留意） */
+const FEEDBACK_TONE: Record<MetricFeedback["tone"], { bg: string; border: string; title: string; icon: string }> = {
+  good: { bg: "#EAF3E7", border: "#C3DDBB", title: "#3F6B3E", icon: "✅" },
+  note: { bg: "#FFF3E2", border: "#F0CFA0", title: "var(--ink-1)", icon: "📝" },
+  care: { bg: "#FFF1F0", border: "var(--berry)", title: "var(--berry)", icon: "⚠️" },
+};
+
+function FeedbackCard({ feedback, onClose }: { feedback: MetricFeedback; onClose: () => void }) {
+  const tone = FEEDBACK_TONE[feedback.tone];
+  return (
+    <div role="status" className="fade-up" style={{
+      marginBottom: 20, padding: 18, borderRadius: 18, background: tone.bg,
+      border: `2px solid ${tone.border}`, display: "flex", flexDirection: "column", gap: 8,
+    }}>
+      <div style={{ fontSize: "var(--fs-lg)", fontWeight: 800, color: tone.title, lineHeight: 1.4, overflowWrap: "anywhere" }}>
+        <span aria-hidden="true">{tone.icon} </span>{feedback.title}
+      </div>
+      {feedback.lines.map((line) => (
+        <p key={line} style={{ margin: 0, fontSize: "var(--fs-base)", lineHeight: 1.6, color: "var(--ink-1)", overflowWrap: "anywhere" }}>{line}</p>
+      ))}
+      <button
+        type="button"
+        onClick={onClose}
+        style={{
+          alignSelf: "flex-end", minHeight: 48, padding: "8px 22px", borderRadius: "var(--r-pill)", cursor: "pointer", fontFamily: "inherit",
+          fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)", background: "var(--surface)", border: "2px solid var(--line-strong)",
+        }}
+      >
+        知道了
+      </button>
+    </div>
   );
 }
 
@@ -266,7 +325,7 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
   tab: TabType;
   previousMetric?: HealthMetric;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (metric: HealthMetric) => void;
 }) {
   const toast = useToast();
   const info = TAB_INFO[tab];
@@ -298,8 +357,8 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
         body.glucose_mg_dl = Number(glucose);
         body.glucose_context = glucoseContext;
       }
-      await api.createMetric(body);
-      onSaved();
+      const { metric } = await api.createMetric(body);
+      onSaved(metric);
     } catch (e) {
       console.error("儲存健康記錄失敗:", e);
       toast.error("沒存成功，請再試一次。");

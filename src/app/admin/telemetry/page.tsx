@@ -20,6 +20,7 @@ const USAGE_LABEL: Record<string, string> = {
   daily_checkin_resumed: "恢復報平安",
   scam_check: "查可疑訊息",
   brain_answer: "每日一題",
+  metric_feedback: "量完的回饋",
   dictation_start: "用說的",
 };
 
