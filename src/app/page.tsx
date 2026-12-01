@@ -18,7 +18,6 @@ import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { saveGreetingSeed } from "@/lib/greeting-video";
 import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
 import { clearPendingRedeem, peekPendingRedeem, savePendingRedeem } from "@/lib/promo-codes";
-import { RedeemSheet } from "@/components/redeem-sheet";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
@@ -62,6 +61,7 @@ const BrainGameScreen = lazyScreen(() => import("@/screens/brain-game-screen").t
 const BirthdaysScreen = lazyScreen(() => import("@/screens/birthdays-screen").then((m) => m.BirthdaysScreen));
 const GreetingCardScreen = lazyScreen(() => import("@/screens/greeting-card-screen").then((m) => m.GreetingCardScreen));
 const TravelMapScreen = lazyScreen(() => import("@/screens/travel-map-screen").then((m) => m.TravelMapScreen));
+const RedeemSheet = lazyScreen(() => import("@/components/redeem-sheet").then((m) => m.RedeemSheet));
 const EmergencyCardScreen = lazyScreen(() => import("@/screens/emergency-card-screen").then((m) => m.EmergencyCardScreen));
 const BusinessCardScreen = lazyScreen(() => import("@/screens/business-card-screen").then((m) => m.BusinessCardScreen));
 const StudyToursScreen = lazyScreen(() => import("@/screens/study-tours-screen").then((m) => m.StudyToursScreen));
@@ -80,7 +80,7 @@ const OnboardingScreen = lazyScreen(() => import("@/screens/onboarding-screen").
 const LAZY_SCREENS = [
   CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
   CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
-  BrainGameScreen, BirthdaysScreen, TravelMapScreen, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
+  BrainGameScreen, BirthdaysScreen, TravelMapScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
   EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen, OnboardingScreen,
 ];
 

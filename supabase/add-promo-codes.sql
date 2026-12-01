@@ -67,7 +67,6 @@ declare
   v_code promo_codes;
   v_campaign promo_campaigns;
   v_fails int;
-  v_base timestamptz;
   v_until timestamptz;
   v_tier text;
 begin
@@ -84,7 +83,8 @@ begin
   end if;
   select * into v_campaign from promo_campaigns where id = v_code.campaign_id;
 
-  if v_code.redeemed_by is not null then
+  -- 用過＝redeemed_at 有值（兌換的人刪帳號時 redeemed_by 會變 null，但碼還是用掉了）
+  if v_code.redeemed_at is not null then
     -- 自己兌換過同一組碼：不算輸錯
     if v_code.redeemed_by = p_user then
       return jsonb_build_object('ok', false, 'reason', 'already', 'campaign', v_campaign.name);
@@ -104,12 +104,15 @@ begin
 
   update promo_codes set redeemed_by = p_user, redeemed_at = now() where code = p_code;
 
-  -- 期限：還沒到期就從原本的到期日往後加，到期了從現在開始；等級取比較高的（basic 的碼不會把 pro 降級）
-  select until, tier into v_base, v_tier from user_promo_tiers where user_id = p_user for update;
-  v_until := greatest(coalesce(v_base, now()), now()) + make_interval(days => v_campaign.days);
-  v_tier := case when v_campaign.tier = 'pro' or (v_tier = 'pro' and v_base > now()) then 'pro' else v_campaign.tier end;
-  insert into user_promo_tiers (user_id, tier, until, updated_at) values (p_user, v_tier, v_until, now())
-    on conflict (user_id) do update set tier = excluded.tier, until = excluded.until, updated_at = now();
+  -- 期限：還沒到期就從原本的到期日往後加，到期了從現在開始；等級取比較高的（basic 的碼不會把 pro 降級）。
+  -- 在 on conflict 裡算（用那一列當下的值）：第一次同時兌換兩個活動時，第二個會等第一個寫完再加，不會互相蓋掉
+  insert into user_promo_tiers as t (user_id, tier, until, updated_at)
+    values (p_user, v_campaign.tier, now() + make_interval(days => v_campaign.days), now())
+    on conflict (user_id) do update set
+      until = greatest(t.until, now()) + make_interval(days => v_campaign.days),
+      tier = case when v_campaign.tier = 'pro' or (t.tier = 'pro' and t.until > now()) then 'pro' else v_campaign.tier end,
+      updated_at = now()
+    returning t.tier, t.until into v_tier, v_until;
   insert into promo_redeem_attempts (user_id, ok) values (p_user, true);
 
   return jsonb_build_object('ok', true, 'tier', v_tier, 'until', v_until, 'days', v_campaign.days, 'campaign', v_campaign.name);

@@ -78,7 +78,8 @@ export async function GET(req: NextRequest) {
     campaigns.map(async (c) => {
       const [issued, redeemed] = await Promise.all([
         admin.from("promo_codes").select("code", { count: "exact", head: true }).eq("campaign_id", c.id),
-        admin.from("promo_codes").select("code", { count: "exact", head: true }).eq("campaign_id", c.id).not("redeemed_by", "is", null),
+        // 用過＝redeemed_at 有值（兌換的人刪帳號後 redeemed_by 會變 null）
+        admin.from("promo_codes").select("code", { count: "exact", head: true }).eq("campaign_id", c.id).not("redeemed_at", "is", null),
       ]);
       return { ...c, issued: issued.count ?? 0, redeemed: redeemed.count ?? 0 };
     })
