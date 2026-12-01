@@ -187,7 +187,7 @@ export function TravelMapScreen({ onBack, onMakeVideo, name }: {
           <div style={{ fontSize: "var(--fs-lg)", fontWeight: 700 }}>正在打開地圖…</div>
         </div>
       ) : pins && tab === "world" ? (
-        <TravelPinsPanel pins={pins} onPins={setPins} />
+        <TravelPinsPanel pins={pins} onPins={(update) => setPins((prev) => (prev ? update(prev) : prev))} />
       ) : failed ? (
         <div className="card" style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ fontSize: "var(--fs-lg)", fontWeight: 800 }}>地圖沒有讀到</div>

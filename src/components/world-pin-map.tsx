@@ -68,6 +68,13 @@ export function WorldPinMap({
         mapRef.current = map;
         setReady(true);
         map.once("load", () => { if (alive) setShown(true); });
+        // 地圖的樣式（OpenFreeMap）拿不到：MapLibre 不會丟錯，只會發 error 事件 → 改成只顯示清單
+        // （樣式拿到之後的錯誤多半是某一塊圖磚沒來，不用整個放棄）
+        map.on("error", (ev) => {
+          if (!alive || map?.isStyleLoaded()) return;
+          console.warn("[travel-map] 地圖樣式沒載入:", ev?.error);
+          failRef.current();
+        });
         // 圖磚一直沒來（網路慢）也不要永遠蓋著「打開中」：至少圖釘看得到
         setTimeout(() => { if (alive) setShown(true); }, 8000);
       })

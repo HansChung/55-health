@@ -21,7 +21,8 @@ const inputStyle: React.CSSProperties = {
 };
 const note: React.CSSProperties = { fontSize: "var(--fs-sm)", color: "var(--ink-3)", lineHeight: 1.6 };
 
-export function TravelPinsPanel({ pins, onPins }: { pins: TravelPin[]; onPins: (next: TravelPin[]) => void }) {
+/** onPins 收「怎麼改」而不是改好的清單：同時加、拿掉好幾個時，每個都套在最新的清單上（不會把剛拿掉的又放回來） */
+export function TravelPinsPanel({ pins, onPins }: { pins: TravelPin[]; onPins: (update: (prev: TravelPin[]) => TravelPin[]) => void }) {
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -62,7 +63,7 @@ export function TravelPinsPanel({ pins, onPins }: { pins: TravelPin[]; onPins: (
     setSaving(true);
     try {
       const { pin } = await api.addTravelPin({ name: picked.name, lat: picked.lat, lng: picked.lng, country: picked.country, note: pinNote });
-      onPins([pin, ...pins]);
+      onPins((prev) => [pin, ...prev.filter((p) => p.id !== pin.id)]);
       setPicked(null);
       setResults(null);
       setQuery("");
@@ -80,7 +81,7 @@ export function TravelPinsPanel({ pins, onPins }: { pins: TravelPin[]; onPins: (
     setRemoving(pin.id);
     try {
       await api.deleteTravelPin(pin.id);
-      onPins(pins.filter((p) => p.id !== pin.id));
+      onPins((prev) => prev.filter((p) => p.id !== pin.id));
       trackEvent("travel_map_pin_remove");
       toast.success("拿掉了");
     } catch (e) {
