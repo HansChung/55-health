@@ -13,7 +13,8 @@ import {
   redeemErrorMessage,
   savePendingRedeem,
   taipeiDayEndIso,
-  takePendingRedeem,
+  clearPendingRedeem,
+  peekPendingRedeem,
 } from "./promo-codes";
 
 describe("碼", () => {
@@ -99,7 +100,7 @@ describe("後台建活動", () => {
 describe("兌換連結", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("只記格式對的碼，拿一次就清掉", () => {
+  it("只記格式對的碼；看了不清掉（畫面重新載入還在），關掉兌換畫面才清", () => {
     const data = new Map<string, string>();
     vi.stubGlobal("sessionStorage", {
       getItem: (k: string) => data.get(k) ?? null,
@@ -108,7 +109,9 @@ describe("兌換連結", () => {
     });
     expect(savePendingRedeem("abc")).toBe(false);
     expect(savePendingRedeem("1234-5678")).toBe(true);
-    expect(takePendingRedeem()).toBe("12345678");
-    expect(takePendingRedeem()).toBeNull();
+    expect(peekPendingRedeem()).toBe("12345678");
+    expect(peekPendingRedeem()).toBe("12345678");
+    clearPendingRedeem();
+    expect(peekPendingRedeem()).toBeNull();
   });
 });

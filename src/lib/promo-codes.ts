@@ -131,12 +131,17 @@ export function savePendingRedeem(v: string | null | undefined): boolean {
   }
 }
 
-export function takePendingRedeem(): string | null {
+/** 看一下有沒有等著兌換的碼（不清掉：畫面可能重新載入，要等兌換畫面關掉才清，見 clearPendingRedeem） */
+export function peekPendingRedeem(): string | null {
   try {
-    const v = sessionStorage.getItem(PENDING_REDEEM_KEY);
-    sessionStorage.removeItem(PENDING_REDEEM_KEY);
-    return normalizePromoCode(v);
+    return normalizePromoCode(sessionStorage.getItem(PENDING_REDEEM_KEY));
   } catch {
     return null;
   }
+}
+
+export function clearPendingRedeem(): void {
+  try {
+    sessionStorage.removeItem(PENDING_REDEEM_KEY);
+  } catch { /* ignore */ }
 }

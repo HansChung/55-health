@@ -357,7 +357,7 @@ stack works well for auth + meal/diary CRUD:
   「💾 存成圖片」 = the share sheet again on phones (download would land in Files, not Photos), `downloadFile` elsewhere.
   Telemetry: `greeting_card_share`, `greeting_card_save`.
 
-### 兌換碼（捐款活動等；needs `supabase/add-promo-codes.sql`; no AI）
+### 兌換碼（捐款活動等；needs `supabase/add-promo-codes.sql` — applied to production 2026-12-01; no AI）
 - Owner's plan (2026-12): "donate to a partner non-profit → one month of Pro". The app never touches the money or sees
   donation data: the admin creates a campaign at `/admin/promo` (name, 專業版／標準版, days, how many codes ≤ 2000, optional
   last redeem day in Taipei, note) and downloads a CSV (code `1234-5678` as an Excel text formula, a redeem link
@@ -365,7 +365,8 @@ stack works well for auth + meal/diary CRUD:
   Stop = 「停用」 (unused codes can't be redeemed, redeemed periods stay).
 - Redeem: 我的 → 「輸入兌換碼」 (`RedeemSheet`) or the link — `page.tsx` moves `?redeem=` to sessionStorage
   (`savePendingRedeem`, survives login) and opens the sheet with the code filled in; nothing is redeemed until the user
-  presses 兌換. `POST /api/promo/redeem` → SQL function `promo_redeem(user, code)` (service_role only): locks the code row,
+  presses 兌換. The pending code is only read (`peekPendingRedeem`) and is cleared when the sheet closes or the redeem
+  succeeds (`clearPendingRedeem`) — clearing it on read lost it when the page re-mounted (seen in dev). `POST /api/promo/redeem` → SQL function `promo_redeem(user, code)` (service_role only): locks the code row,
   one code once, **one redemption per campaign per person**, expired / disabled campaigns refused, ≥ 5 wrong codes in an
   hour → `locked`. Messages in `redeemErrorMessage`.
 - The period lives in `user_promo_tiers` (one row per user: tier, until; consecutive campaigns add days after the

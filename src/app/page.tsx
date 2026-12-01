@@ -17,7 +17,7 @@ import { LoginScreen } from "@/screens/login-screen";
 import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { saveGreetingSeed } from "@/lib/greeting-video";
 import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
-import { savePendingRedeem, takePendingRedeem } from "@/lib/promo-codes";
+import { clearPendingRedeem, peekPendingRedeem, savePendingRedeem } from "@/lib/promo-codes";
 import { RedeemSheet } from "@/components/redeem-sheet";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
@@ -379,10 +379,11 @@ export default function Page() {
     return () => { alive = false; };
   }, [user, profile?.subscription_tier, planReload]);
 
-  // 兌換連結帶來的碼：登入後打開兌換畫面（碼先填好，按「兌換」才兌換）
+  // 兌換連結帶來的碼：登入後打開兌換畫面（碼先填好，按「兌換」才兌換）。碼在兌換畫面關掉時才清掉：
+  // 開發模式、登入狀態更新時畫面可能重新掛上，先清掉的話碼就不見了
   useEffect(() => {
     if (loading || !signedIn) return;
-    const code = takePendingRedeem();
+    const code = peekPendingRedeem();
     if (code) setRedeemCode(code);
   }, [loading, signedIn]);
   const gateTier = planTier ?? tier;
@@ -1023,8 +1024,8 @@ export default function Page() {
       {redeemCode !== null && (
         <RedeemSheet
           initialCode={redeemCode || null}
-          onClose={() => setRedeemCode(null)}
-          onRedeemed={() => setPlanReload((n) => n + 1)}
+          onClose={() => { clearPendingRedeem(); setRedeemCode(null); }}
+          onRedeemed={() => { clearPendingRedeem(); setPlanReload((n) => n + 1); }}
         />
       )}
 
