@@ -11,7 +11,7 @@ import type { SmartDimension } from "@/lib/smart";
 export type MenuId =
   | "clinic" | "health_metrics" | "chronic" | "exercise" | "weekly_report"
   | "ask" | "voice" | "photo_ask"
-  | "travel_video" | "greeting_video" | "stories"
+  | "travel_video" | "greeting_video" | "stories" | "travel_map"
   | "weather" | "study_tours" | "study_passport" | "blueprint" | "book"
   | "caregiver" | "scam_check" | "emergency_card" | "iot" | "family" | "business_card" | "birthdays"
   | "brain_game" | "achievements" | "smart";
@@ -37,6 +37,7 @@ export const MENU_ITEMS: Record<MenuId, MenuItem> = {
   travel_video: { label: "出遊影片", emoji: "🎬", desc: "照片變影片、遊記", keywords: ["影片", "遊記", "MV", "年度回憶", "出遊"] },
   greeting_video: { label: "祝福影片", emoji: "🎁", desc: "生日、過年送家人", keywords: ["生日", "過年", "祝福", "卡片"] },
   stories: { label: "我的故事集", emoji: "📖", desc: "回憶錄、有聲書", keywords: ["回憶", "回憶錄", "故事", "錄音", "有聲書"] },
+  travel_map: { label: "旅遊地圖", emoji: "🗺️", desc: "去過台灣哪些縣市", keywords: ["地圖", "去過", "縣市", "足跡", "環島", "玩過", "走過", "旅行", "旅遊"] },
   weather: { label: "今天天氣", emoji: "🌤️", desc: "幾度、下雨、穿什麼", keywords: ["天氣", "下雨", "氣溫", "溫度", "帶傘", "空氣", "穿什麼", "冷不冷", "熱不熱"] },
   study_tours: { label: "研學團", emoji: "🧭", desc: "報名、集章", keywords: ["旅遊", "報名", "出遊", "參加活動"] },
   study_passport: { label: "研學護照", emoji: "🏮", desc: "章和結業證書", keywords: ["集章", "證書", "護照"] },
@@ -88,7 +89,7 @@ const direction = (key: SmartDimension, emoji: string, label: string, desc: stri
 /** 順時針排：從上面開始 */
 export const COMPASS_DIRECTIONS: MenuCategory[] = [
   direction("S", "💞", "家人朋友", "跟家人朋友聯絡、分享", ["caregiver", "birthdays", "family", "greeting_video", "business_card"]),
-  direction("M", "🎞️", "回憶故事", "留下故事、照片和影片", ["stories", "travel_video", "blueprint", "smart"]),
+  direction("M", "🎞️", "回憶故事", "留下故事、照片和影片", ["stories", "travel_video", "travel_map", "blueprint", "smart"]),
   direction("A", "👟", "出門運動", "看天氣、走出門、動一動", ["weather", "exercise", "study_tours", "study_passport", "achievements"]),
   direction("R", "❤️", "健康平安", "顧身體、防詐騙", ["health_metrics", "chronic", "clinic", "scam_check", "emergency_card"], ["weekly_report", "iot"]),
   direction("T", "💡", "學新東西", "練習用手機、動動腦", ["book", "brain_game"]),

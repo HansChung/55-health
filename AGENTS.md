@@ -456,6 +456,27 @@ stack works well for auth + meal/diary CRUD:
   「🎁 做祝福影片」 on birthdays within 7 days → `saveGreetingSeed(name)` (sessionStorage) pre-fills 給誰 in
   `GreetingComposer` (read in the state initialiser, cleared in an effect — React dev mode runs initialisers twice).
 
+### 旅遊地圖（`subpage "travel-map"`, needs `supabase/add-travel-map.sql` for manual marks — applied to production 2026-12-01; no AI）
+- 首頁 → 回憶故事 → 旅遊地圖 (deep link `/?open=travel-map`, feature `travel_map`, free). The owner chose "去過的縣市足跡"
+  over real map pins (no map service, no cost): Taiwan's 22 counties as a **tile grid** (`MAP_TILES` in
+  `src/lib/travel-map.ts`, 4 columns: column 0 = 離島, 1–3 west→east, rows north→south; real outlines make 嘉義市／新竹市／
+  基隆 too small to tap). Visited ones are orange; the header says 「走過 N／22 個縣市」 with a progress bar and
+  `travelMapCheer`. Tapping a county shows why it is lit (which videos / tours) and 「✅ 我去過這裡」／「我沒去過」.
+- Visited = manual marks ∪ auto-detected, **marks win** (`mergeVisits`): `travel_map_marks` (server-only RLS, one row per
+  user + county, `visited` true = I went, false = switch off a wrong auto-detection). Auto-detection is computed on
+  every load, never stored (`travel-map-server.ts`): finished, non-deleted `travel_videos` — `place`, `narration_text` and
+  every spoken string inside `montage`／`yearly`／`mv` (`spokenStrings` skips paths/URLs) → `countiesInText`; and study
+  tours the user checked in to (`weather_county`, else `guessCounty(meeting_point, title)`).
+- `countiesInText` (`src/lib/weather.ts`) returns **all** counties mentioned and blanks each match before the next
+  alias, so 「新北投」 is 臺北市 only. `COUNTY_ALIASES` also lists well-known spots (日月潭、阿里山、礁溪、綠島…); don't add
+  ambiguous words (「池上」便當、「十分」好玩、「安平」、「大溪」) — they light the wrong county. The same list feeds
+  `guessCounty` for study-tour weather.
+- `GET /api/travel-map` → `{ visits (22, TAIWAN_COUNTIES order), canMark }`; `POST { county, visited }`. Without the SQL
+  the GET still works with `canMark: false` (buttons replaced by a note) and POST answers 503. The SQL `county` check
+  lists the 22 names — keep it equal to `TAIWAN_COUNTIES`. Auto-detection reads **all** of the user's videos and checked-in tours in pages (it is recomputed, so a
+  cap would make an old county go dark after the next video). Share = plain text via `navigator.share` (no link, 「台」
+  spelling). Tile text uses `min(var(--fs-base), 4.6vw)` so three characters fit a 62 px tile at 320 px + large font.
+
 ### 今天天氣（`subpage "weather"`, needs `CWA_API_KEY`; no SQL, no AI）
 - 首頁 → 出門運動 → 今天天氣 (deep link `/?open=weather`, feature `weather`, free). `GET /api/weather?county=` →
   `buildTodayWeather` (`src/lib/today-weather.ts`, pure + tested): the current 12-hour period big on top, the later
