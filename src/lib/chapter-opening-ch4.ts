@@ -10,7 +10,7 @@ export const CHAPTER_0400: ChapterOpening = {
   quote: "吃得更自主，也知道偏離後如何回到平衡。",
   atAGlance:
     "把 SMART RADAR 帶到餐桌。本章不是飲食管制，也不把 AI 當成營養裁判；練習知道身體有底線，同時保有生活滋味。",
-  tryPrompt: "圈出一個最想改善的餐桌場景：日常、外食、聚餐或市場採買。",
+  tryPrompt: "從四個餐桌場景選一個：日常、外食、聚餐或市場採買（可以改選），再寫一句想拿回的選擇。拍餐照之後再說。",
   reflectPrompt: "我最想拿回哪一種飲食選擇權？",
   reflectPlaceholder: "例如：我想先拿回「外食點菜時不必完全依賴別人」的選擇權…",
   continueTitle: "暖暖陪您繼續",
@@ -37,6 +37,9 @@ export const CHAPTER_0400: ChapterOpening = {
     { id: "gather", label: "聚餐", hint: "底線與 Plan B", emoji: "🎉", href: "/smart/chapter/0405" },
     { id: "market", label: "市場採買", hint: "Ground Truth", emoji: "🥬", href: "/smart/chapter/0404" },
   ],
+  extraFields: [
+    { id: "wish", label: "我的一句心願：我想拿回的選擇", placeholder: "例如：在市場自己挑當季的菜，不用都聽別人的" },
+  ],
 };
 
 export const CHAPTER_0401: ChapterOpening = {
@@ -49,8 +52,8 @@ export const CHAPTER_0401: ChapterOpening = {
   quote: "真正的養生不是苦行，而是有底線的自由。",
   atAGlance:
     "自主不是什麼都吃，也不是什麼都不吃，而是知道自己正在選什麼、為什麼選，以及享受後如何回來。",
-  tryPrompt: "把一句「不能吃」改寫成「我可以有底線地選擇＿＿」。",
-  reflectPrompt: "我的一項重要底線是什麼？",
+  tryPrompt: "把一句「不能吃」改寫成一個有底線的選擇：先寫原來的說法，再寫自己的選擇，最後寫一條要守住的底線（醫師交代的限制要留在底線裡）。",
+  reflectPrompt: "我的重要底線（醫師交代過的照寫）是什麼？",
   reflectPlaceholder: "例如：血糖不穩時，甜點我選擇小份並搭配散步…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
@@ -73,10 +76,10 @@ export const CHAPTER_0401: ChapterOpening = {
   boundaryChooseDemos: [
     {
       id: "dessert",
-      label: "案例｜甜點",
-      cannotLine: "我不能吃甜的",
-      canChooseLine: "我可以有底線地選擇一小塊，並決定吃完後散步十分鐘",
-      reflectNote: "我的底線是：不空腹連吃兩份甜點。",
+      label: "案例｜想吃喜歡的菜",
+      cannotLine: "我不能吃紅燒肉，太油了",
+      canChooseLine: "我可以選三塊瘦一點的，配一大盤青菜，慢慢吃",
+      reflectNote: "我的底線是：醫師說要少油，所以肥肉的部分不吃。",
     },
   ],
 };
@@ -91,7 +94,7 @@ export const CHAPTER_0402: ChapterOpening = {
   quote: "真正陪伴人生的飲食文化，藏在每天的一杯與一餐。",
   atAGlance:
     "飲食文化不只存在於名店與旅行。每天那杯茶、那碗飯、那趟市場與家常菜，才是最長久的修煉場。",
-  tryPrompt: "選一樣每天常吃或常喝的東西，問一個與風土或做法有關的問題。",
+  tryPrompt: "先聽或讀下面的小故事，再替家裡常喝的一杯或常吃的一餐，問一個「產地」或「做法」的問題，最後留一句新發現。",
   reflectPrompt: "哪一個日常細節讓我重新感到有趣？",
   reflectPlaceholder: "例如：原來我家常喝的烏龍，焙火深淺會改變香氣…",
   continueTitle: "暖暖陪您繼續",
@@ -117,9 +120,9 @@ export const CHAPTER_0402: ChapterOpening = {
     {
       id: "tea",
       label: "案例｜每天那杯茶",
-      question: "我常喝的台式烏龍，焙火深淺會怎樣影響香氣與口感？",
+      question: "（做法）我常喝的台式烏龍，焙火深淺會怎樣影響香氣與口感？",
       aiAnswer: "焙火較深常帶來焙香與厚實口感；較輕則偏花香清爽。實際仍以您的感受為準。",
-      insight: "明天泡茶時，我要專心聞一次香氣。",
+      insight: "原來焙火越深越香、越厚實——我家的茶偏焙香，應該是焙得比較深。",
     },
   ],
 };
@@ -134,7 +137,7 @@ export const CHAPTER_0403: ChapterOpening = {
   quote: "AI 說明風味；真正的味道，仍由自己的感官確認。",
   atAGlance:
     "拍下公開包裝或菜單，請 AI 整理陌生詞語與可能風味；再寫下自己的真實感受。咖啡因與成分以正式標示為準。",
-  tryPrompt: "拍一份飲品標示，請 AI 簡單解釋，再寫下自己的真實感受。",
+  tryPrompt: "讀一份飲品標示：一拍＝標示上寫什麼，二問＝請 AI 解釋標示和風味，三記下＝從回答留一句；自己喝起來的感受，寫在最下面另一格。",
   reflectPrompt: "AI 的描述與我的感受哪裡相同、哪裡不同？",
   reflectPlaceholder: "例如：AI 說有花香，我覺得比較像焙香…",
   continueTitle: "暖暖陪您繼續",
@@ -144,6 +147,11 @@ export const CHAPTER_0403: ChapterOpening = {
   capabilityNote:
     "拍照與提問可在暖暖完成；品嚐感受與正式標示仍由您確認。",
   printCardTitle: "數位風土品味卡",
+  practiceNote: "分三種寫：標示上寫的、AI 的說明、我自己喝到的。AI 說的不一定是您嘴裡的味道。",
+  extraFields: [
+    { id: "taste", label: "我自己喝起來的感受", placeholder: "例如：比預想更淡，尾巴有一點焙香" },
+    { id: "sameDiff", label: "和 AI 說的：一個一樣、一個不一樣", placeholder: "例如：一樣都有焙香；不一樣的是我沒喝到花香" },
+  ],
   printCardDescription: "可列印：一拍所見、二問摘要、自己的風味筆記。",
   printButtonLabel: "列印品味卡",
   guideTitle: "數位風土練習",
@@ -158,12 +166,12 @@ export const CHAPTER_0403: ChapterOpening = {
   smartFlowDemos: [
     {
       id: "coffee",
-      label: "案例｜咖啡標示",
-      snapNote: "包裝上寫著「中焙／花香／中美洲」",
-      askQuestion: "請用簡單中文解釋這幾個詞，並提醒咖啡因仍以標示與個人狀況為準。",
-      askAnswer: "中焙口感較平衡；花香是風味描述，不是加了花。是否適合仍看您身體反應。",
-      savedLine: "我喝起來偏堅果，比標示的花香更明顯。",
-      reflectNote: "AI 說花香，我自己感受到堅果——兩者都留下。",
+      label: "案例｜示例茶包標示",
+      snapNote: "茶包盒上寫著「東方美人茶／重發酵／蜜香」",
+      askQuestion: "請用簡單中文解釋標示上的「重發酵」和「蜜香」，這種茶通常喝起來是什麼風味？",
+      askAnswer: "重發酵讓茶色偏琥珀、口感較圓潤；蜜香是風味描述，不是加了蜂蜜。實際味道仍以您喝到的為準。",
+      savedLine: "蜜香是風味描述，不是加了蜂蜜。",
+      reflectNote: "AI 說有蜜香，我喝起來比預想更淡——兩個都記下來。",
     },
   ],
 };
@@ -178,7 +186,7 @@ export const CHAPTER_0404: ChapterOpening = {
   quote: "AI 提出可能答案；現場標示、攤商與實物完成確認。",
   atAGlance:
     "看到陌生食材，可先拍照請 AI 提出可能名稱與一般做法；最可靠的 Ground Truth 在現場：標示、攤商與實物。",
-  tryPrompt: "選一樣市場食材，先問 AI，再向現場資訊確認一點。",
+  tryPrompt: "問一樣食材，再用現場資訊核對：標示、攤商或實物。卡片會標清楚哪一項已確認、哪一項還待查。",
   reflectPrompt: "哪一項現場資訊修正或補充了 AI？",
   reflectPlaceholder: "例如：攤商說這是當季地瓜葉，不是地瓜芽…",
   continueTitle: "暖暖陪您繼續",
@@ -188,6 +196,18 @@ export const CHAPTER_0404: ChapterOpening = {
   capabilityNote:
     "暖暖協助提出可能答案；Ground Truth 在現場。這不是可食性保證。",
   printCardTitle: "市場查證卡",
+  visionFieldText: {
+    itemLabel: "我問的食材",
+    itemPlaceholder: "例如：攤上不認識的綠葉菜",
+    answerLabel: "AI 的初步說明（記重點）",
+    answerPlaceholder: "例如：可能是地瓜葉，炒的比較常見",
+    hideTrust: true,
+  },
+  extraFields: [
+    { id: "source", label: "我用哪一種現場資訊核對", kind: "choice", options: ["看標示、產地牌", "問攤商", "看實物特徵"] },
+    { id: "status", label: "核對結果", kind: "choice", options: ["已確認", "還待查"] },
+    { id: "fix", label: "現場資訊修正或補充了什麼", placeholder: "例如：產地牌寫雲林，攤商說是今天早上採的；能不能生吃還待查" },
+  ],
   printCardDescription: "可列印：AI 可能答案、現場確認、我學到的一點。",
   printButtonLabel: "列印查證卡",
   guideTitle: "市場 Ground Truth",
@@ -233,7 +253,7 @@ export const CHAPTER_0405: ChapterOpening = {
   quote: "韌性不是永不偏離，而是偏離後知道如何回來。",
   atAGlance:
     "參加之前決定一項底線與一項想享受的事；結束後不以罪惡感懲罰自己，而是回到可持續的節奏。",
-  tryPrompt: "為下一次聚餐寫下一條底線與一個回歸小動作。",
+  tryPrompt: "替下一次聚餐寫四樣：場景、想享受的一件事、一條底線、一個回到日常的動作。",
   reflectPrompt: "什麼做法能讓我享受後仍感到自在？",
   reflectPlaceholder: "例如：先吃菜再喝酒，隔天恢復平常散步…",
   continueTitle: "暖暖陪您繼續",
@@ -243,6 +263,9 @@ export const CHAPTER_0405: ChapterOpening = {
   capabilityNote:
     "Plan B 卡在本頁／紙本完成。AI 可提一般替代做法，不能取代醫囑。",
   printCardTitle: "有底線享受卡",
+  extraFields: [
+    { id: "enjoy", label: "這次我想好好享受的", placeholder: "例如：媽媽做的那道紅燒魚，還有和孫子乾杯" },
+  ],
   printCardDescription: "可列印：聚餐場景、我的底線、回歸小動作。",
   printButtonLabel: "列印享受卡",
   guideTitle: "有底線的享受",
@@ -276,7 +299,7 @@ export const CHAPTER_0406: ChapterOpening = {
   quote: "身體有底線，靈魂有故事；指南讓兩條路一起被看見。",
   atAGlance:
     "身體軌記錄醫囑、過敏、明確禁忌；靈魂軌記錄喜歡的味道、文化記憶與想保留的享受。不是醫療處方。",
-  tryPrompt: "各寫一項身體底線與靈魂偏好，形成指南第一版。",
+  tryPrompt: "兩欄各寫一句：身體軌＝要守住的底線，靈魂軌＝自己喜歡的滋味。改偏好時，身體底線會留著。",
   reflectPrompt: "哪一項資訊最能幫助 AI 不越界？",
   reflectPlaceholder: "例如：清楚寫出「花生過敏」比寫很多喜好更重要…",
   continueTitle: "暖暖陪您繼續",
@@ -318,7 +341,7 @@ export const CHAPTER_0407: ChapterOpening = {
   quote: "一句自然開場，讓身體底線與生活滋味同時被看見。",
   atAGlance:
     "用一句簡單開場請 AI 提供身體軌與靈魂軌兩種建議。兩軌並列，不讓健康吞沒生活，也不讓享受忽略安全。",
-  tryPrompt: "用一句話請 AI 針對同一道餐點提供身體軌與靈魂軌。",
+  tryPrompt: "寫下一道餐點、一條身體底線和一個喜歡的口味，組成一句可以重複用的「55+ 日常」提問句，讓同一道菜有兩種看法。",
   reflectPrompt: "兩軌並列後，我的選擇是否更完整？",
   reflectPlaceholder: "例如：我看見可以改清蒸，也保留想和家人分享的喜悅…",
   continueTitle: "暖暖陪您繼續",
@@ -328,6 +351,17 @@ export const CHAPTER_0407: ChapterOpening = {
   capabilityNote:
     "開場句可在暖暖語音試用；雙軌示範目前為文字版。AI 不是醫師或營養裁判。",
   printCardTitle: "雙軌提問句卡",
+  promptBuilder: {
+    title: "組一句「55+ 日常」雙軌提問句",
+    fields: [
+      { id: "meal", label: "同一道餐點", placeholder: "例如：家常牛肉麵", required: true },
+      { id: "body", label: "身體軌：我的底線", placeholder: "例如：醫師說要少鹽", required: true },
+      { id: "soul", label: "靈魂軌：我喜歡的口味", placeholder: "例如：湯頭要香，麵要有嚼勁", required: true },
+    ],
+    template: "55+ 日常：我想吃「{meal}」。身體軌請照我的底線「{body}」給一個做法，需要問醫師或營養師的地方請標出來；靈魂軌請保留我喜歡的「{soul}」。兩軌都針對同一道菜，各寫兩句就好。",
+    missingHint: "三格都寫，兩軌才會針對同一道菜",
+    importFrom: { chapterId: "0406", label: "帶入我在 0406 寫的飲食指南", map: { body: ["bodyTrack"], soul: ["soulTrack"] } },
+  },
   printCardDescription: "可列印：開場句、身體軌摘要、靈魂軌摘要。",
   printButtonLabel: "列印提問句卡",
   guideTitle: "雙軌輸出示範",
@@ -359,12 +393,12 @@ export const CHAPTER_0408: ChapterOpening = {
   qrCode: "0408",
   title: "韌性除錯：Plan B",
   subtitle: "第四章",
-  layout: "organize-decide",
+  layout: "plan-b-debug",
   headerEmoji: "🛠",
   quote: "工具失準不等於我失敗；停、補、查、換，就是 Plan B。",
   atAGlance:
     "AI 偶爾會答非所問或認錯食材。先停一下，再補背景、要求說明不確定處；仍不可靠就改用正式標示或詢問專業。",
-  tryPrompt: "把一個不滿意的 AI 回答，用停、補、查、換重新處理一次。",
+  tryPrompt: "回答不適合時，先寫下原問題和原回答，圈出哪裡不合用，再從停、補、查、換選一步，寫下新一輪怎麼做。",
   reflectPrompt: "哪一步最能幫我重新拿回掌控感？",
   reflectPlaceholder: "例如：停下來不急著採信，最能讓我重新穩住…",
   continueTitle: "暖暖陪您繼續",
@@ -374,6 +408,24 @@ export const CHAPTER_0408: ChapterOpening = {
   capabilityNote:
     "除錯卡在本頁完成；能夠停止，是韌性的一部分。",
   printCardTitle: "Plan B 四步卡",
+  planBDebugSteps: [
+    { id: "stop", label: "停", hint: "先不照著做，不急著相信" },
+    { id: "add", label: "補", hint: "補一項背景再問一次" },
+    { id: "check", label: "查", hint: "請它說不確定處，再看標示或問人" },
+    { id: "switch", label: "換", hint: "改問專業或正式來源" },
+  ],
+  planBDebugDemos: [
+    {
+      id: "wrong-veg",
+      label: "認錯青菜，選「查」",
+      question: "這是什麼菜？可以生吃嗎？",
+      answer: "這是地瓜葉，洗乾淨就可以生吃。",
+      problem: "它沒說不確定；照片光線很暗；能不能生吃關係到吃的安全",
+      stepId: "check",
+      next: "請暖暖列出不確定的地方，再問攤商菜名和吃法；能不能生吃不靠 AI 決定",
+      reflectNote: "選「查」讓我不必急著相信，也有下一步可以做。",
+    },
+  ],
   printCardDescription: "可列印：失準場景、停／補／查、換的下一步。",
   printButtonLabel: "列印除錯卡",
   guideTitle: "韌性除錯",
@@ -412,7 +464,7 @@ export const CHAPTER_0409: ChapterOpening = {
   quote: "品味週記不評分；只看見一週的滋味、底線與回歸。",
   atAGlance:
     "回看：我看懂了什麼、享受了什麼、守住哪一條底線、偏離後如何回來。再選一個下週想保留的小做法。",
-  tryPrompt: "用四句話完成本週回顧，再選一項下週想保留的做法。",
+  tryPrompt: "照四個提示寫本週四句：看懂了什麼、享受了什麼、守住哪條底線、偏離後怎麼回來，再挑一項下週保留。沒有分數。",
   reflectPrompt: "這週哪一刻最能代表我的自主或韌性？",
   reflectPlaceholder: "例如：聚餐後隔天恢復散步，讓我感到自在…",
   continueTitle: "暖暖陪您繼續",
@@ -422,6 +474,7 @@ export const CHAPTER_0409: ChapterOpening = {
   capabilityNote:
     "週記在本頁／紙本完成；不用 AI 自行診斷健康問題。",
   printCardTitle: "55+ 品味週記",
+  practiceNote: "這是私人週記，不打分數，只存在這台手機。",
   printCardDescription: "可列印：四句回顧、下週想保留的做法。",
   printButtonLabel: "列印週記",
   guideTitle: "溫柔回顧",
@@ -459,7 +512,7 @@ export const CHAPTER_0410: ChapterOpening = {
   quote: "自主讓我知道怎麼選；韌性讓我知道如何回來。",
   atAGlance:
     "A 的光是我開始知道自己怎麼選；R 的光是變數發生後仍能回來。各寫下一個可重複的生活小動作即可。",
-  tryPrompt: "各寫下一個代表自主與韌性的生活小動作。",
+  tryPrompt: "各寫一個可以一再做的小動作：A 自主一個、R 韌性一個，再選下一步想支持哪一盞。",
   reflectPrompt: "哪一盞燈已經亮起？下一步想支持哪一盞？",
   reflectPlaceholder: "例如：A 已亮起；下一步想多練習偏離後的回歸…",
   continueTitle: "暖暖陪您繼續",
@@ -469,6 +522,9 @@ export const CHAPTER_0410: ChapterOpening = {
   capabilityNote:
     "點燈卡在本頁完成；可持續累積請用暖暖圓夢藍圖光點（不排名、不公開）。",
   printCardTitle: "自主與韌性點燈卡",
+  extraFields: [
+    { id: "next", label: "下一步想支持的一盞", kind: "choice", options: ["A 自主", "R 韌性"] },
+  ],
   printCardDescription: "可列印：自主小動作、韌性小動作、下一步想支持哪一盞。",
   printButtonLabel: "列印點燈卡",
   guideTitle: "點亮 A／R",

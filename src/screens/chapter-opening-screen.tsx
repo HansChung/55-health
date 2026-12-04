@@ -267,7 +267,18 @@ import {
   type ChapterThreeSightDraft,
   type ChapterCityLightsDraft,
   buildDayRehearsalPrompt,
+  chapterExtraKey,
+  thisWeekLabel,
 } from "@/lib/chapter-opening";
+import {
+  CardPreview,
+  ChipRow,
+  ExtraFieldsBlock,
+  ExtraPrintCells,
+  PlanBDebugBlock,
+  PromptBuilderBlock,
+  SensitiveNote,
+} from "@/components/chapter-extras";
 import { savePhotoAskSeed } from "@/lib/photo-ask";
 import {
   buildGuideContext,
@@ -370,7 +381,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   const [keepChoice, setKeepChoice] = useState<"" | "edited" | "both" | "original">("");
   const [habitDays, setHabitDays] = useState<number[]>([]);
   const [dayLine, setDayLine] = useState("");
-  const [routeFollow, setRouteFollow] = useState<{ knowWant?: string; hopeWorry?: string }>({});
+  const [routeFollow, setRouteFollow] = useState<Record<string, string>>({});
+  // 書本第二部優化：extraFields／promptBuilder／plan-b-debug 的值（另存一個 key，不動各版型的草稿格式）
+  const [extras, setExtras] = useState<Record<string, string>>({});
   const [dsChoice, setDsChoice] = useState("");
   const [dsLifeImpact, setDsLifeImpact] = useState("");
   const [dsWantClear, setDsWantClear] = useState("");
@@ -1890,6 +1903,26 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
     } finally {
       setCloudSaving(false);
     }
+  };
+
+  useEffect(() => {
+    let next: Record<string, string> = {};
+    try {
+      const raw = localStorage.getItem(chapterExtraKey(chapter.id));
+      if (raw) next = JSON.parse(raw) as Record<string, string>;
+    } catch { /* 壞掉的草稿就當沒有 */ }
+    for (const f of chapter.extraFields ?? []) {
+      if (f.defaultValue === "thisWeek" && !next[f.id]) next[f.id] = thisWeekLabel();
+    }
+    setExtras(next);
+  }, [chapter.id, chapter.extraFields]);
+
+  const setExtra = (id: string, value: string) => {
+    setExtras((prev) => {
+      const next = { ...prev, [id]: value };
+      try { localStorage.setItem(chapterExtraKey(chapter.id), JSON.stringify(next)); } catch { /* 空間滿了就只留在畫面上 */ }
+      return next;
+    });
   };
 
   const saveDraft = (
@@ -4735,6 +4768,355 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
     />
   );
 
+  // 列印卡＝畫面上「看看我的卡片」的內容（書本第二部優化：可以先在手機上看，不用先列印）
+  const printCardEl = (
+    <>
+      {layout === "plan-b-debug" ? (
+        <div style={{ maxWidth: 480, margin: "0 auto" }}>
+          <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>{chapter.printCardTitle} · QR {chapter.qrCode}</h1>
+          {chapter.quote && <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>{chapter.quote}</p>}
+        </div>
+      ) : (
+      <PrintCard
+        chapter={chapter}
+        picked={picked}
+        reflectNote={reflectNote}
+        layout={layout}
+        keywords={keywords}
+        naturalQuestion={naturalQuestion}
+        backgrounds={backgrounds}
+        messyTask={messyTask}
+        threePoints={threePoints}
+        nextStep={nextStep}
+        userDecision={userDecision}
+        itemLabel={itemLabel}
+        aiAnswerNote={aiAnswerNote}
+        trustLevel={trustLevel}
+        searchKeyword={searchKeyword}
+        memoryNote={memoryNote}
+        noteTitle={noteTitle}
+        noteContent={noteContent}
+        noteTagId={noteTagId}
+        snapNote={snapNote}
+        askQuestion={askQuestion}
+        askAnswer={askAnswer}
+        savedLine={savedLine}
+        menuSnippet={menuSnippet}
+        dietaryNeed={dietaryNeed}
+        translationSummary={translationSummary}
+        confirmWithStaff={confirmWithStaff}
+        productA={productA}
+        productB={productB}
+        threeDiffs={threeDiffs}
+        verifyItem={verifyItem}
+        question={question}
+        aiAnswer={aiAnswer}
+        insight={insight}
+        dishName={dishName}
+        colors={colors}
+        fiberSource={fiberSource}
+        feeling={feeling}
+        backupDone={backupDone}
+        editAction={editAction}
+        compareNote={compareNote}
+        theme={theme}
+        captions={captions}
+        pickedScenes={pickedScenes}
+        planNote={planNote}
+        dsChoice={dsChoice}
+        dsLifeImpact={dsLifeImpact}
+        dsWantClear={dsWantClear}
+        seatSurfaceQ={seatSurfaceQ}
+        seatKnown={seatKnown}
+        seatExpect={seatExpect}
+        seatRealQ={seatRealQ}
+        seatMustKeep={seatMustKeep}
+        srcMeta={srcMeta}
+        srcLayer={srcLayer}
+        srcConfirms={srcConfirms}
+        srcCannot={srcCannot}
+        srcToCheck={srcToCheck}
+        clauseSummary={clauseSummary}
+        clausePayLimit={clausePayLimit}
+        clauseLifeUnknown={clauseLifeUnknown}
+        baseSafety={baseSafety}
+        baseLife={baseLife}
+        baseRel={baseRel}
+        hatsToCheck={hatsToCheck}
+        hatsNext={hatsNext}
+        hatsReview={hatsReview}
+        scaleOptions={scaleOptions}
+        scaleNotes={scaleNotes}
+        scaleIgnored={scaleIgnored}
+        stressWorst={stressWorst}
+        stressStop={stressStop}
+        stressPro={stressPro}
+        thirdStalemate={thirdStalemate}
+        thirdKnob={thirdKnob}
+        thirdPlan={thirdPlan}
+        proQ1={proQ1}
+        proQ2={proQ2}
+        proQ3={proQ3}
+        memoStatus={memoStatus}
+        memoReason={memoReason}
+        memoPending={memoPending}
+        hsSignal={hsSignal}
+        hsLifeArea={hsLifeArea}
+        hsWantClear={hsWantClear}
+        jrFeel={jrFeel}
+        jrKnown={jrKnown}
+        jrObserveQ={jrObserveQ}
+        sdWeek={sdWeek}
+        sdException={sdException}
+        sdUnknown={sdUnknown}
+        sdPending={sdPending}
+        tnNodes={tnNodes}
+        tnBlank={tnBlank}
+        tnOpenQ={tnOpenQ}
+        coFour={coFour}
+        coSync={coSync}
+        coException={coException}
+        coGap={coGap}
+        coCannot={coCannot}
+        fsFact={fsFact}
+        fsFeeling={fsFeeling}
+        fsGuess={fsGuess}
+        fsPending={fsPending}
+        srSources={srSources}
+        srCompare={srCompare}
+        srCheck={srCheck}
+        gtValue={gtValue}
+        gtBurden={gtBurden}
+        gtThird={gtThird}
+        gtReview={gtReview}
+        ncSync={ncSync}
+        ncException={ncException}
+        ncLimit={ncLimit}
+        ncSummary={ncSummary}
+        hqOpening={hqOpening}
+        hqMust={hqMust}
+        hqLater={hqLater}
+        hqShare={hqShare}
+        wpLifeQ={wpLifeQ}
+        wpClues={wpClues}
+        wpSafety={wpSafety}
+        wpAction={wpAction}
+        trWhy={trWhy}
+        trMust={trMust}
+        trBring={trBring}
+        tmWant={tmWant}
+        tmShare={tmShare}
+        tmBring={tmBring}
+        gbFixed={gbFixed}
+        gbFlex={gbFlex}
+        gbUnknown={gbUnknown}
+        smOfficial={smOfficial}
+        smCulture={smCulture}
+        smExperience={smExperience}
+        ftExpect={ftExpect}
+        ftWorry={ftWorry}
+        ftKeep={ftKeep}
+        ftBlank={ftBlank}
+        vcValue={vcValue}
+        vcCost={vcCost}
+        vcContinue={vcContinue}
+        srRhythm={srRhythm}
+        srPeak={srPeak}
+        srCancel={srCancel}
+        pbTrigger={pbTrigger}
+        pbKeep={pbKeep}
+        pbRecheck={pbRecheck}
+        prQ={prQ}
+        prStations={prStations}
+        prLook={prLook}
+        caExpect={caExpect}
+        caPrivate={caPrivate}
+        caStatus={caStatus}
+        tpMeaning={tpMeaning}
+        tpSource={tpSource}
+        tpPlanB={tpPlanB}
+        p4Want={p4Want}
+        p4Meaning={p4Meaning}
+        p4Who={p4Who}
+        p4Distance={p4Distance}
+        ssLeave={ssLeave}
+        ssHope={ssHope}
+        ssStatus={ssStatus}
+        tbKeep={tbKeep}
+        tbPrivate={tbPrivate}
+        tbNotTouch={tbNotTouch}
+        tbStart={tbStart}
+        tc1={tc1}
+        tc2={tc2}
+        tc3={tc3}
+        tcolRed={tcolRed}
+        tcolYellow={tcolYellow}
+        tcolGreen={tcolGreen}
+        scFaced={scFaced}
+        scChose={scChose}
+        scLeave={scLeave}
+        vdStart={vdStart}
+        vdChange={vdChange}
+        vdWords={vdWords}
+        fbForm={fbForm}
+        fbMaterials={fbMaterials}
+        fbMin={fbMin}
+        ceRed={ceRed}
+        ceYellow={ceYellow}
+        ceGreen={ceGreen}
+        smWho={smWho}
+        smPresent={smPresent}
+        smAdjust={smAdjust}
+        hkCheck={hkCheck}
+        hkOpen={hkOpen}
+        hkCheer={hkCheer}
+        spStatus={spStatus}
+        spIntent={spIntent}
+        spWithdraw={spWithdraw}
+        stLightWork={stLightWork}
+        stWhyKeep={stWhyKeep}
+        stDistance={stDistance}
+        laCandidates={laCandidates}
+        laWhyWho={laWhyWho}
+        laEnterPick={laEnterPick}
+        sgName={sgName}
+        sgGuide={sgGuide}
+        sgZones={sgZones}
+        weWorks={weWorks}
+        weGuides={weGuides}
+        weCopyTest={weCopyTest}
+        sbaFace={sbaFace}
+        sbaBeforeNow={sbaBeforeNow}
+        sbaEvidence={sbaEvidence}
+        cvOneDim={cvOneDim}
+        cvFive={cvFive}
+        cvSeeMyself={cvSeeMyself}
+        gsFour={gsFour}
+        gsDraft={gsDraft}
+        gsTrim={gsTrim}
+        fdDistance={fdDistance}
+        fdWhoOpen={fdWhoOpen}
+        fdWithdraw={fdWithdraw}
+        ipWhoWhy={ipWhoWhy}
+        ipNote={ipNote}
+        ipSend={ipSend}
+        omoForm={omoForm}
+        omoArrived={omoArrived}
+        omoNext={omoNext}
+        lhManifesto={lhManifesto}
+        lhNinety={lhNinety}
+        lhDates={lhDates}
+        wishWant={wishWant}
+        wishStuck={wishStuck}
+        wishAiHelp={wishAiHelp}
+        lifePainPoint={lifePainPoint}
+        lifeRoleId={lifeRoleId}
+        fiveStatuses={fiveStatuses}
+        fiveNextStep={fiveNextStep}
+        lifeTask={lifeTask}
+        lifeSteps={lifeSteps}
+        seedMaterial={seedMaterial}
+        seedForm={seedForm}
+        seedBecause={seedBecause}
+        shareWhat={shareWhat}
+        shareForWhom={shareForWhom}
+        sharePrivacy={sharePrivacy}
+        embarkDirection={embarkDirection}
+        embarkFirstStep={embarkFirstStep}
+        embarkAiHelp={embarkAiHelp}
+        cannotLine={cannotLine}
+        canChooseLine={canChooseLine}
+        planScene={planScene}
+        planBoundary={planBoundary}
+        planReturn={planReturn}
+        bodyTrack={bodyTrack}
+        soulTrack={soulTrack}
+        journalLines={journalLines}
+        keepPractice={keepPractice}
+        agencyAction={agencyAction}
+        resilienceAction={resilienceAction}
+        firstAction={firstAction}
+        thenAction={thenAction}
+        rockScenario={rockScenario}
+        rockFlags={rockFlags}
+        rockSafeAction={rockSafeAction}
+        scamPattern={scamPattern}
+        muscleSafeAction={muscleSafeAction}
+        blackSummary={blackSummary}
+        whiteSummary={whiteSummary}
+        entryType={entryType}
+        entryFeatures={entryFeatures}
+        entrySafeAction={entrySafeAction}
+        familyLines={familyLines}
+        trustAction={trustAction}
+        trResilienceAction={trResilienceAction}
+        pressurePhrase={pressurePhrase}
+        carePhrase={carePhrase}
+        feelingSignal={feelingSignal}
+        dataSignal={dataSignal}
+        snapSource={snapSource}
+        softReminder={softReminder}
+        rhythmLines={rhythmLines}
+        guideGoal={guideGoal}
+        guidePrefer={guidePrefer}
+        guideAvoid={guideAvoid}
+        guideBoundary={guideBoundary}
+        autonomyAction={autonomyAction}
+        atrTrustAction={atrTrustAction}
+        atrResilienceAction={atrResilienceAction}
+        cityPlace={cityPlace}
+        cityMeaning={cityMeaning}
+        fromPlace={fromPlace}
+        toPlace={toPlace}
+        restPoint={restPoint}
+        rehearsalBackup={rehearsalBackup}
+        officialCheck={officialCheck}
+        momentActivity={momentActivity}
+        departAt={departAt}
+        arriveAt={arriveAt}
+        restAt={restAt}
+        returnAt={returnAt}
+        ticketWhere={ticketWhere}
+        openHow={openHow}
+        officialSource={officialSource}
+        passBackup={passBackup}
+        safeDestination={safeDestination}
+        routeNote={routeNote}
+        restSpot={restSpot}
+        cornerBackup={cornerBackup}
+        activityType={activityType}
+        activityDuration={activityDuration}
+        restStyle={restStyle}
+        transitPref={transitPref}
+        companion={companion}
+        replanTrigger={replanTrigger}
+        planA={planA}
+        planB={planB}
+        replanSoftReminder={replanSoftReminder}
+        sawNote={sawNote}
+        feltNote={feltNote}
+        bringHome={bringHome}
+        lightArrange={lightArrange}
+        lightVerify={lightVerify}
+        lightReplan={lightReplan}
+        lightKeep={lightKeep}
+      />
+      )}
+      <ExtraPrintCells
+        fields={chapter.extraFields}
+        builder={chapter.promptBuilder}
+        builderValues={extras}
+        steps={layout === "plan-b-debug" ? chapter.planBDebugSteps : undefined}
+        values={extras}
+      />
+      {layout === "plan-b-debug" && (
+        <div style={{ maxWidth: 480, margin: "12px auto 0" }}>
+          <PrintGridCell title={chapter.reflectPrompt} minHeight={56}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <>
       {bookPalette && <style>{bookThemeCss(".book-theme", bookPalette)}</style>}
@@ -4935,6 +5317,16 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           <SectionLabel>今天的一小步</SectionLabel>
 
           <StepCard title="試一試" body={chapter.tryPrompt} />
+
+          {chapter.practiceNote && (
+            <div style={{
+              marginBottom: 14, padding: "10px 12px", borderRadius: 10,
+              background: "var(--surface-warm)", border: "1px dashed var(--line-strong)",
+              fontSize: "var(--fs-xs)", color: "var(--ink-2)", lineHeight: 1.6, fontWeight: 700,
+            }}>
+              {chapter.practiceNote}
+            </div>
+          )}
 
           {layout === "launch-sentence" && <LaunchSentenceCard />}
 
@@ -7968,7 +8360,14 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   fontFamily: "inherit", resize: "vertical", boxSizing: "border-box",
                 }}
               />
-              {(["第一步", "第二步", "第三步"] as const).map((label, i) => (
+              {chapter.stepsAfterTask && !lifeTask.trim() ? (
+                <div style={{
+                  padding: "12px 14px", borderRadius: 12, border: "2px dashed var(--line-strong)",
+                  fontSize: "var(--fs-xs)", color: "var(--ink-3)", lineHeight: 1.6,
+                }}>
+                  先在上面寫一件想過順的小事，三個步驟的格子就會出現。
+                </div>
+              ) : (["第一步", "第二步", "第三步"] as const).map((label, i) => (
                 <div key={label} style={{ marginBottom: 10 }}>
                   <div style={{
                     fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 4,
@@ -8000,7 +8399,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
               {[
                 { key: "material", label: "生命素材", value: seedMaterial, set: setSeedMaterial, ph: "例如：一張旅行照片／一段口述…" },
-                { key: "formHint", label: "可能的作品形式", value: seedForm, set: setSeedForm, ph: "例如：10 頁小冊、食譜卡、口述文字…" },
+                { key: "formHint", label: chapter.seedFormOptional ? "可能的作品形式（選填，可略過）" : "可能的作品形式", value: seedForm, set: setSeedForm, ph: "例如：10 頁小冊、食譜卡、口述文字…" },
                 { key: "because", label: "我想留下它，因為", value: seedBecause, set: setSeedBecause, ph: "例如：想讓孫子知道我們走過哪些地方…" },
               ].map((row) => (
                 <div key={row.key}>
@@ -8009,6 +8408,15 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   }}>
                     {row.label}
                   </div>
+                  {row.key === "formHint" && chapter.seedFormOptions && (
+                    <div style={{ marginBottom: 8 }}>
+                      <ChipRow
+                        options={chapter.seedFormOptions}
+                        value={seedForm}
+                        onPick={(v) => { setSeedForm(v); saveDraft({ formHint: v }); }}
+                      />
+                    </div>
+                  )}
                   <textarea
                     value={row.value}
                     onChange={(e) => {
@@ -8076,8 +8484,20 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
 
           {layout === "embark-card" && (
             <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+              {chapter.embarkDirectionChips && chapter.smartDirections && (
+                <div>
+                  <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>
+                    先選一個方向（可以改選）
+                  </div>
+                  <ChipRow
+                    options={chapter.smartDirections.map((d) => `${d.letter}｜${d.label}`)}
+                    value={embarkDirection}
+                    onPick={(v) => { setEmbarkDirection(v); saveDraft({ direction: v }); }}
+                  />
+                </div>
+              )}
               {[
-                { key: "direction", label: "我的方向", value: embarkDirection, set: setEmbarkDirection, ph: "例如：S｜分享與連結…" },
+                { key: "direction", label: "我的方向", value: embarkDirection, set: setEmbarkDirection, ph: "例如：M｜意義…" },
                 { key: "firstStep", label: "第一小步", value: embarkFirstStep, set: setEmbarkFirstStep, ph: "例如：這週傳一張近況照片…" },
                 { key: "aiHelp", label: "希望 AI 協助的方式", value: embarkAiHelp, set: setEmbarkAiHelp, ph: "例如：幫我想一句溫暖的傳訊開頭…" },
               ].map((row) => (
@@ -8347,9 +8767,24 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   placeholder="例如：用自己保存的官方電話查證…" rows={2}
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
               </div>
+              <div aria-live="polite" style={{
+                padding: "12px 14px", borderRadius: 12, background: "var(--surface-warm)",
+                border: "2px solid var(--primary)", fontSize: "var(--fs-base)", fontWeight: 800, lineHeight: 1.6,
+              }}>
+                我願意先{firstAction.trim() || "＿＿"}，再{thenAction.trim() || "＿＿"}。
+              </div>
             </div>
           )}
 
+          {layout === "pause-reflex" && chapter.pauseSteps && (
+            <ol style={{
+              margin: "0 0 14px", padding: "12px 14px 12px 34px", borderRadius: 12,
+              background: "var(--surface-warm)", border: "2px solid var(--line-strong)",
+              fontSize: "var(--fs-sm)", lineHeight: 1.7,
+            }}>
+              {chapter.pauseSteps.map((step) => <li key={step} style={{ marginBottom: 4 }}>{step}</li>)}
+            </ol>
+          )}
           {layout === "pause-reflex" && chapter.pauseReflexOptions && (
             <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 8 }}>
               {chapter.pauseReflexOptions.map((opt) => {
@@ -8381,9 +8816,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   }} placeholder={`${label}…`} style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", boxSizing: "border-box" }} />
                 </div>
               ))}
-              <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>安全確認方式</div>
+              <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>{chapter.rockSafeLabel ?? "安全確認方式"}</div>
               <textarea value={rockSafeAction} onChange={(e) => { setRockSafeAction(e.target.value); saveDraft({ safeAction: e.target.value }); }}
-                placeholder="例如：不加入、打原本電話確認…" rows={2}
+                placeholder={chapter.rockSafePlaceholder ?? "例如：不加入、打原本電話確認…"} rows={2}
                 style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
               {chapter.samplePrompt && (
                 <button type="button" onClick={async () => {
@@ -8455,7 +8890,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
 
           {layout === "family-weekly" && (
             <div style={{ marginBottom: 16 }}>
-              {(["看見了哪種新騙術", "更新了哪筆安全紀錄", "想提醒家人的一句話"] as const).map((label, i) => (
+              {(chapter.familyWeeklyLabels ?? ["看見了哪種新騙術", "更新了哪筆安全紀錄", "想提醒家人的一句話"]).map((label, i) => (
                 <div key={label} style={{ marginBottom: 10 }}>
                   <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 4 }}>{i + 1}. {label}</div>
                   <input value={familyLines[i]} onChange={(e) => {
@@ -8471,13 +8906,13 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           {layout === "tr-light" && (
             <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
               <div>
-                <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>T｜信賴光點</div>
+                <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>T｜信任與科技光點</div>
                 <textarea value={trustAction} onChange={(e) => { setTrustAction(e.target.value); saveDraft({ trustAction: e.target.value }); }}
                   placeholder="例如：重要通知只走白名單管道…" rows={2}
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
               </div>
               <div>
-                <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>R｜韌性／安全光點</div>
+                <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>R｜韌性光點</div>
                 <textarea value={trResilienceAction} onChange={(e) => { setTrResilienceAction(e.target.value); saveDraft({ resilienceAction: e.target.value }); }}
                   placeholder="例如：心跳加快時先暫停…" rows={2}
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
@@ -8652,7 +9087,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
               </div>
               <div>
-                <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>T｜信賴光點</div>
+                <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>T｜信任與科技光點</div>
                 <textarea value={atrTrustAction} onChange={(e) => { setAtrTrustAction(e.target.value); saveDraft({ trustAction: e.target.value }); }}
                   placeholder="例如：願意看數據，但不把數字當成分數…" rows={2}
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
@@ -8927,6 +9362,53 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                 ))}
               </div>
             </div>
+          )}
+
+          {layout === "plan-b-debug" && chapter.planBDebugDemos?.map((demo) => (
+            <button
+              key={demo.id}
+              type="button"
+              onClick={() => {
+                setExtra("pb_question", demo.question);
+                setExtra("pb_answer", demo.answer);
+                setExtra("pb_problem", demo.problem);
+                setExtra("pb_step", demo.stepId);
+                setExtra("pb_next", demo.next);
+                toast.success("已帶入示範，可以改成您自己的例子。");
+              }}
+              style={{ ...secondaryBtnStyle, marginBottom: 12 }}
+            >
+              👀 先看示範：{demo.label}
+            </button>
+          ))}
+          {layout === "plan-b-debug" && chapter.planBDebugSteps && (
+            <PlanBDebugBlock steps={chapter.planBDebugSteps} values={extras} onChange={setExtra} />
+          )}
+          {chapter.extraFields && chapter.extraFields.length > 0 && (
+            <ExtraFieldsBlock fields={chapter.extraFields} values={extras} onChange={setExtra} />
+          )}
+          {chapter.promptBuilder && (
+            <PromptBuilderBlock
+              builder={chapter.promptBuilder}
+              values={extras}
+              onChange={setExtra}
+              onAsk={(text) => tryAskNuannuan(text, "先把上面的欄位寫好。")}
+              onCopy={async (text) => {
+                try {
+                  await navigator.clipboard.writeText(text);
+                  toast.success("已複製提問句，可以貼到暖暖或其他地方重複用。");
+                } catch {
+                  toast.info("請長按文字，手動複製。");
+                }
+              }}
+              onImported={(found) => {
+                if (found) toast.success("已帶入，可以再改。");
+                else toast.info(`這台手機還沒有那一頁的內容，先自己寫也可以。`);
+              }}
+            />
+          )}
+          {chapter.sensitiveCheck && (
+            <SensitiveNote texts={[...familyLines, entryType, entryFeatures, entrySafeAction, ...Object.values(extras)]} />
           )}
 
           <StepCard title="回望一下" body={chapter.reflectPrompt} />
@@ -11048,6 +11530,8 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             </div>
           )}
 
+          <CardPreview title={chapter.printCardTitle ?? "卡片"}>{printCardEl}</CardPreview>
+
           <div style={{
             padding: 16, borderRadius: "var(--r-lg)",
             background: "var(--surface-warm)", border: "1px dashed var(--line-strong)",
@@ -11095,330 +11579,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         position: "absolute", left: "-9999px", top: 0,
         fontFamily: "Noto Sans TC, sans-serif",
       }}>
-        <PrintCard
-          chapter={chapter}
-          picked={picked}
-          reflectNote={reflectNote}
-          layout={layout}
-          keywords={keywords}
-          naturalQuestion={naturalQuestion}
-          backgrounds={backgrounds}
-          messyTask={messyTask}
-          threePoints={threePoints}
-          nextStep={nextStep}
-          userDecision={userDecision}
-          itemLabel={itemLabel}
-          aiAnswerNote={aiAnswerNote}
-          trustLevel={trustLevel}
-          searchKeyword={searchKeyword}
-          memoryNote={memoryNote}
-          noteTitle={noteTitle}
-          noteContent={noteContent}
-          noteTagId={noteTagId}
-          snapNote={snapNote}
-          askQuestion={askQuestion}
-          askAnswer={askAnswer}
-          savedLine={savedLine}
-          menuSnippet={menuSnippet}
-          dietaryNeed={dietaryNeed}
-          translationSummary={translationSummary}
-          confirmWithStaff={confirmWithStaff}
-          productA={productA}
-          productB={productB}
-          threeDiffs={threeDiffs}
-          verifyItem={verifyItem}
-          question={question}
-          aiAnswer={aiAnswer}
-          insight={insight}
-          dishName={dishName}
-          colors={colors}
-          fiberSource={fiberSource}
-          feeling={feeling}
-          backupDone={backupDone}
-          editAction={editAction}
-          compareNote={compareNote}
-          theme={theme}
-          captions={captions}
-          pickedScenes={pickedScenes}
-          planNote={planNote}
-          dsChoice={dsChoice}
-          dsLifeImpact={dsLifeImpact}
-          dsWantClear={dsWantClear}
-          seatSurfaceQ={seatSurfaceQ}
-          seatKnown={seatKnown}
-          seatExpect={seatExpect}
-          seatRealQ={seatRealQ}
-          seatMustKeep={seatMustKeep}
-          srcMeta={srcMeta}
-          srcLayer={srcLayer}
-          srcConfirms={srcConfirms}
-          srcCannot={srcCannot}
-          srcToCheck={srcToCheck}
-          clauseSummary={clauseSummary}
-          clausePayLimit={clausePayLimit}
-          clauseLifeUnknown={clauseLifeUnknown}
-          baseSafety={baseSafety}
-          baseLife={baseLife}
-          baseRel={baseRel}
-          hatsToCheck={hatsToCheck}
-          hatsNext={hatsNext}
-          hatsReview={hatsReview}
-          scaleOptions={scaleOptions}
-          scaleNotes={scaleNotes}
-          scaleIgnored={scaleIgnored}
-          stressWorst={stressWorst}
-          stressStop={stressStop}
-          stressPro={stressPro}
-          thirdStalemate={thirdStalemate}
-          thirdKnob={thirdKnob}
-          thirdPlan={thirdPlan}
-          proQ1={proQ1}
-          proQ2={proQ2}
-          proQ3={proQ3}
-          memoStatus={memoStatus}
-          memoReason={memoReason}
-          memoPending={memoPending}
-          hsSignal={hsSignal}
-          hsLifeArea={hsLifeArea}
-          hsWantClear={hsWantClear}
-          jrFeel={jrFeel}
-          jrKnown={jrKnown}
-          jrObserveQ={jrObserveQ}
-          sdWeek={sdWeek}
-          sdException={sdException}
-          sdUnknown={sdUnknown}
-          sdPending={sdPending}
-          tnNodes={tnNodes}
-          tnBlank={tnBlank}
-          tnOpenQ={tnOpenQ}
-          coFour={coFour}
-          coSync={coSync}
-          coException={coException}
-          coGap={coGap}
-          coCannot={coCannot}
-          fsFact={fsFact}
-          fsFeeling={fsFeeling}
-          fsGuess={fsGuess}
-          fsPending={fsPending}
-          srSources={srSources}
-          srCompare={srCompare}
-          srCheck={srCheck}
-          gtValue={gtValue}
-          gtBurden={gtBurden}
-          gtThird={gtThird}
-          gtReview={gtReview}
-          ncSync={ncSync}
-          ncException={ncException}
-          ncLimit={ncLimit}
-          ncSummary={ncSummary}
-          hqOpening={hqOpening}
-          hqMust={hqMust}
-          hqLater={hqLater}
-          hqShare={hqShare}
-          wpLifeQ={wpLifeQ}
-          wpClues={wpClues}
-          wpSafety={wpSafety}
-          wpAction={wpAction}
-          trWhy={trWhy}
-          trMust={trMust}
-          trBring={trBring}
-          tmWant={tmWant}
-          tmShare={tmShare}
-          tmBring={tmBring}
-          gbFixed={gbFixed}
-          gbFlex={gbFlex}
-          gbUnknown={gbUnknown}
-          smOfficial={smOfficial}
-          smCulture={smCulture}
-          smExperience={smExperience}
-          ftExpect={ftExpect}
-          ftWorry={ftWorry}
-          ftKeep={ftKeep}
-          ftBlank={ftBlank}
-          vcValue={vcValue}
-          vcCost={vcCost}
-          vcContinue={vcContinue}
-          srRhythm={srRhythm}
-          srPeak={srPeak}
-          srCancel={srCancel}
-          pbTrigger={pbTrigger}
-          pbKeep={pbKeep}
-          pbRecheck={pbRecheck}
-          prQ={prQ}
-          prStations={prStations}
-          prLook={prLook}
-          caExpect={caExpect}
-          caPrivate={caPrivate}
-          caStatus={caStatus}
-          tpMeaning={tpMeaning}
-          tpSource={tpSource}
-          tpPlanB={tpPlanB}
-          p4Want={p4Want}
-          p4Meaning={p4Meaning}
-          p4Who={p4Who}
-          p4Distance={p4Distance}
-          ssLeave={ssLeave}
-          ssHope={ssHope}
-          ssStatus={ssStatus}
-          tbKeep={tbKeep}
-          tbPrivate={tbPrivate}
-          tbNotTouch={tbNotTouch}
-          tbStart={tbStart}
-          tc1={tc1}
-          tc2={tc2}
-          tc3={tc3}
-          tcolRed={tcolRed}
-          tcolYellow={tcolYellow}
-          tcolGreen={tcolGreen}
-          scFaced={scFaced}
-          scChose={scChose}
-          scLeave={scLeave}
-          vdStart={vdStart}
-          vdChange={vdChange}
-          vdWords={vdWords}
-          fbForm={fbForm}
-          fbMaterials={fbMaterials}
-          fbMin={fbMin}
-          ceRed={ceRed}
-          ceYellow={ceYellow}
-          ceGreen={ceGreen}
-          smWho={smWho}
-          smPresent={smPresent}
-          smAdjust={smAdjust}
-          hkCheck={hkCheck}
-          hkOpen={hkOpen}
-          hkCheer={hkCheer}
-          spStatus={spStatus}
-          spIntent={spIntent}
-          spWithdraw={spWithdraw}
-          stLightWork={stLightWork}
-          stWhyKeep={stWhyKeep}
-          stDistance={stDistance}
-          laCandidates={laCandidates}
-          laWhyWho={laWhyWho}
-          laEnterPick={laEnterPick}
-          sgName={sgName}
-          sgGuide={sgGuide}
-          sgZones={sgZones}
-          weWorks={weWorks}
-          weGuides={weGuides}
-          weCopyTest={weCopyTest}
-          sbaFace={sbaFace}
-          sbaBeforeNow={sbaBeforeNow}
-          sbaEvidence={sbaEvidence}
-          cvOneDim={cvOneDim}
-          cvFive={cvFive}
-          cvSeeMyself={cvSeeMyself}
-          gsFour={gsFour}
-          gsDraft={gsDraft}
-          gsTrim={gsTrim}
-          fdDistance={fdDistance}
-          fdWhoOpen={fdWhoOpen}
-          fdWithdraw={fdWithdraw}
-          ipWhoWhy={ipWhoWhy}
-          ipNote={ipNote}
-          ipSend={ipSend}
-          omoForm={omoForm}
-          omoArrived={omoArrived}
-          omoNext={omoNext}
-          lhManifesto={lhManifesto}
-          lhNinety={lhNinety}
-          lhDates={lhDates}
-          wishWant={wishWant}
-          wishStuck={wishStuck}
-          wishAiHelp={wishAiHelp}
-          lifePainPoint={lifePainPoint}
-          lifeRoleId={lifeRoleId}
-          fiveStatuses={fiveStatuses}
-          fiveNextStep={fiveNextStep}
-          lifeTask={lifeTask}
-          lifeSteps={lifeSteps}
-          seedMaterial={seedMaterial}
-          seedForm={seedForm}
-          seedBecause={seedBecause}
-          shareWhat={shareWhat}
-          shareForWhom={shareForWhom}
-          sharePrivacy={sharePrivacy}
-          embarkDirection={embarkDirection}
-          embarkFirstStep={embarkFirstStep}
-          embarkAiHelp={embarkAiHelp}
-          cannotLine={cannotLine}
-          canChooseLine={canChooseLine}
-          planScene={planScene}
-          planBoundary={planBoundary}
-          planReturn={planReturn}
-          bodyTrack={bodyTrack}
-          soulTrack={soulTrack}
-          journalLines={journalLines}
-          keepPractice={keepPractice}
-          agencyAction={agencyAction}
-          resilienceAction={resilienceAction}
-          firstAction={firstAction}
-          thenAction={thenAction}
-          rockScenario={rockScenario}
-          rockFlags={rockFlags}
-          rockSafeAction={rockSafeAction}
-          scamPattern={scamPattern}
-          muscleSafeAction={muscleSafeAction}
-          blackSummary={blackSummary}
-          whiteSummary={whiteSummary}
-          entryType={entryType}
-          entryFeatures={entryFeatures}
-          entrySafeAction={entrySafeAction}
-          familyLines={familyLines}
-          trustAction={trustAction}
-          trResilienceAction={trResilienceAction}
-          pressurePhrase={pressurePhrase}
-          carePhrase={carePhrase}
-          feelingSignal={feelingSignal}
-          dataSignal={dataSignal}
-          snapSource={snapSource}
-          softReminder={softReminder}
-          rhythmLines={rhythmLines}
-          guideGoal={guideGoal}
-          guidePrefer={guidePrefer}
-          guideAvoid={guideAvoid}
-          guideBoundary={guideBoundary}
-          autonomyAction={autonomyAction}
-          atrTrustAction={atrTrustAction}
-          atrResilienceAction={atrResilienceAction}
-          cityPlace={cityPlace}
-          cityMeaning={cityMeaning}
-          fromPlace={fromPlace}
-          toPlace={toPlace}
-          restPoint={restPoint}
-          rehearsalBackup={rehearsalBackup}
-          officialCheck={officialCheck}
-          momentActivity={momentActivity}
-          departAt={departAt}
-          arriveAt={arriveAt}
-          restAt={restAt}
-          returnAt={returnAt}
-          ticketWhere={ticketWhere}
-          openHow={openHow}
-          officialSource={officialSource}
-          passBackup={passBackup}
-          safeDestination={safeDestination}
-          routeNote={routeNote}
-          restSpot={restSpot}
-          cornerBackup={cornerBackup}
-          activityType={activityType}
-          activityDuration={activityDuration}
-          restStyle={restStyle}
-          transitPref={transitPref}
-          companion={companion}
-          replanTrigger={replanTrigger}
-          planA={planA}
-          planB={planB}
-          replanSoftReminder={replanSoftReminder}
-          sawNote={sawNote}
-          feltNote={feltNote}
-          bringHome={bringHome}
-          lightArrange={lightArrange}
-          lightVerify={lightVerify}
-          lightReplan={lightReplan}
-          lightKeep={lightKeep}
-        />
+        {printCardEl}
       </div>
     </>
   );
@@ -13440,8 +13601,31 @@ function PrintCard({
 
   if (layout === "five-reflect") {
     const focusLabel = chapter.smartDirections?.find((d) => d.id === picked)?.label ?? picked ?? "";
+    const focusDir = chapter.smartDirections?.find((d) => d.id === picked);
+    // 0302 只選一個方向：卡片只留現在選的那一個（五方向現況留給 0305）
+    if (chapter.fiveReflectMode === "pick") {
+      return (
+        <div style={{ maxWidth: 480, margin: "0 auto" }}>
+          <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>
+            {chapter.printCardTitle} · QR {chapter.qrCode}
+          </h1>
+          {chapter.quote && (
+            <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px" }}>{chapter.quote}</p>
+          )}
+          <PrintGridCell title="我現在選的方向" minHeight={64}>
+            {focusDir ? `${focusDir.letter}｜${focusDir.label}\n${focusDir.hint}` : "＿＿＿＿＿＿"}
+          </PrintGridCell>
+          <div style={{ margin: "12px 0" }}>
+            <PrintGridCell title="得到一點支持，生活會有什麼不同" minHeight={64}>
+              {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
+            </PrintGridCell>
+          </div>
+          <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
+        </div>
+      );
+    }
     const statusLines = (chapter.smartDirections ?? [])
-      .map((d) => `${d.letter} ${d.label}：${fiveStatuses[d.id] || "＿＿＿"}`)
+      .map((d) => `${d.letter} ${d.label}：${fiveStatuses[d.id] || "（略過）"}`)
       .join("\n");
     return (
       <div style={{ maxWidth: 480, margin: "0 auto" }}>
@@ -13457,7 +13641,7 @@ function PrintCard({
           </pre>
         </PrintGridCell>
         <div style={{ margin: "12px 0" }}>
-          <PrintGridCell title="最想先支持" minHeight={48}>{focusLabel || "＿＿＿＿＿＿"}</PrintGridCell>
+          <PrintGridCell title="最想先支持" minHeight={48}>{focusDir ? `${focusDir.letter}｜${focusDir.label}` : focusLabel || "＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="最小步驟／溫柔下一步" minHeight={64}>
           {fiveNextStep || reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
@@ -13704,7 +13888,7 @@ function PrintCard({
             </ol>
           </PrintGridCell>
         </div>
-        <PrintGridCell title="安全確認方式" minHeight={64}>{rockSafeAction || reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <PrintGridCell title={chapter.rockSafeLabel ?? "安全確認方式"} minHeight={64}>{rockSafeAction || reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13773,8 +13957,8 @@ function PrintCard({
       <div style={{ maxWidth: 480, margin: "0 auto" }}>
         <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>{chapter.printCardTitle} · QR {chapter.qrCode}</h1>
         {chapter.quote && (<p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px" }}>{chapter.quote}</p>)}
-        <PrintGridCell title="T｜信賴光點" minHeight={64}>{trustAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
-        <div style={{ margin: "12px 0" }}><PrintGridCell title="R｜韌性／安全光點" minHeight={64}>{trResilienceAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <PrintGridCell title="T｜信任與科技光點" minHeight={64}>{trustAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <div style={{ margin: "12px 0" }}><PrintGridCell title="R｜韌性光點" minHeight={64}>{trResilienceAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="想帶進日常的心法" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
@@ -13864,7 +14048,7 @@ function PrintCard({
         <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>{chapter.printCardTitle} · QR {chapter.qrCode}</h1>
         {chapter.quote && (<p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px" }}>{chapter.quote}</p>)}
         <PrintGridCell title="A｜自主光點" minHeight={48}>{autonomyAction || "＿＿＿＿＿＿"}</PrintGridCell>
-        <div style={{ margin: "12px 0" }}><PrintGridCell title="T｜信賴光點" minHeight={48}>{atrTrustAction || "＿＿＿＿＿＿"}</PrintGridCell></div>
+        <div style={{ margin: "12px 0" }}><PrintGridCell title="T｜信任與科技光點" minHeight={48}>{atrTrustAction || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="R｜韌性光點" minHeight={48}>{atrResilienceAction || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="想帶進日常" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>

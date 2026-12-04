@@ -816,6 +816,19 @@ stack works well for auth + meal/diary CRUD:
   answer in; own observations go in brackets). Backup before this work: tag `backup/book-before-part1-20261204` +
   `backups/book-20261204/restore.sql` (chapter_content rows + `app_settings.book`). Scores / what still needs a real phone:
   `docs/書本第一部-暖暖優化測試回報-20261204.md`.
+- **第二部 V1.0 優化（2026-12-04, `SMART55_第二部_暖暖優化工程_V1.0`, KU0300–KU0710）**: all 55 quick cards are `here`
+  (fallback = the old quick). Shared, data-driven additions instead of new draft formats: `extraFields` (text or
+  `choice` chips under any layout; `defaultValue: "thisWeek"` → `thisWeekLabel()`), `promptBuilder` (fields → one reusable
+  question via `fillPromptTemplate`, send-to-暖暖 disabled until required fields exist, `importFrom` reads another page's
+  local draft: 0407←0406, 0607←0606, 0707←0706), `practiceNote`, `sensitiveCheck` (`sensitiveHits`: 網址／電話帳號／金額／身分證
+  → red note on 0506–0509), plus `seedFormOptions`/`seedFormOptional`, `stepsAfterTask`, `embarkDirectionChips`,
+  `pauseSteps`, `rockSafeLabel`, `familyWeeklyLabels`. Their values live in **`chapterExtraKey(id)`**
+  (`nuannuan_chapter<id>_extra`, localStorage only — not in the cloud draft) and are appended to the print card. New
+  layout `plan-b-debug` (0408 停／補／查／換, `chapter-extras.tsx`). 「👀 看看我的○○卡」 (`CardPreview`) shows the print card on
+  screen for every chapter — `printCardEl` is rendered twice (preview + hidden print div). SMART names are now **S 社交與分享、
+  M 意義、A 自主、R 韌性、T 信任與科技** everywhere (a test bans 「信賴」 in ch3–7). 0302 (`fiveReflectMode: "pick"`) prints only
+  the chosen direction; 0305/0306 print skipped directions as 「（略過）」. No DB rows exist for 03xx–07xx, so the backup is
+  the tag `backup/book-before-part2-20261204`. Scores: `docs/書本第二部-暖暖優化測試回報-20261204.md`.
   **進階內容與影片** (2026-11-03): /admin/chapters has 「全部章節」 switches (`app_settings` key `book` =
   `{ moreContent: collapsed|expanded|hidden, videoDisplay: inside|always }`, `GET/PUT /api/admin/book-settings`, read
   on every chapter load by `loadBookSettings`) and per-chapter overrides (`overrides.moreContent` / `videoDisplay`;

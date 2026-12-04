@@ -120,7 +120,9 @@ export type ChapterLayout =
   | "activity-guide"
   | "elegant-replan"
   | "three-sight"
-  | "city-lights";
+  | "city-lights"
+  /** 0408 Plan B 除錯卡：原問題、原回答、不合用處、停／補／查／換、新一輪做法（書本第二部優化 2026-12） */
+  | "plan-b-debug";
 
 export type VisionTrustLevel = "enjoy" | "verify";
 
@@ -296,9 +298,57 @@ export interface VisionFieldText {
 
 /** routes 版型選好場景後可略過的短提示（0200） */
 export interface RouteFollowPrompt {
-  id: "knowWant" | "hopeWorry";
+  /** 0200 knowWant／hopeWorry；第二部各章首自訂（例如 why、wish） */
+  id: string;
   label: string;
   placeholder: string;
+}
+
+/**
+ * 書本第二部優化（2026-12）：任何版型都能在原本的欄位下面多幾格，不必為每頁改草稿格式。
+ * 值存在 localStorage `${draftKey}_extra`（chapterExtraKey），列印卡與「看看我的卡片」也會帶出來。
+ */
+export interface ChapterExtraField {
+  id: string;
+  label: string;
+  placeholder?: string;
+  /** choice＝幾個按鈕選一個（可改選）；沒寫就是一格文字 */
+  kind?: "text" | "choice";
+  options?: string[];
+  /** 一打開就先填好（例如「這一週」的日期） */
+  defaultValue?: "thisWeek";
+  /** 標成選填 */
+  optional?: boolean;
+}
+
+/** 用幾格自己的話組成一句可以重複用的提問句（0407 雙軌、0604 數據解讀、0607 AI Coach、0707 一日生活圈） */
+export interface ChapterPromptBuilder {
+  title: string;
+  fields: { id: string; label: string; placeholder: string; required?: boolean }[];
+  /** {欄位 id} 會換成讀者寫的字；沒寫的換成＿＿ */
+  template: string;
+  /** 必填欄位還空著時的提示（例如先補指南） */
+  missingHint?: string;
+  /** 「帶入我在某頁寫的」：把那一頁的草稿欄位帶進來（只讀這台手機的草稿） */
+  importFrom?: { chapterId: string; label: string; map: Record<string, string[]> };
+}
+
+/** 0408 Plan B 的四步 */
+export interface PlanBDebugStep {
+  id: string;
+  label: string;
+  hint: string;
+}
+
+export interface PlanBDebugDemo {
+  id: string;
+  label: string;
+  question: string;
+  answer: string;
+  problem: string;
+  stepId: string;
+  next: string;
+  reflectNote: string;
 }
 
 export interface SensoryHabitDemo {
@@ -1321,6 +1371,32 @@ export interface ChapterOpening {
   visionFieldText?: VisionFieldText;
   /** routes 版型：選好後可略過的兩組提示（0200） */
   routeFollowPrompts?: RouteFollowPrompt[];
+  /** 練習區最上面的一行說明（例如「不想填的可以略過」「只在這台手機預覽，不會傳出去」） */
+  practiceNote?: string;
+  /** 原本欄位下面多幾格（見 ChapterExtraField） */
+  extraFields?: ChapterExtraField[];
+  /** 用自己的話組成一句提問句 */
+  promptBuilder?: ChapterPromptBuilder;
+  /** meaning-seed：作品形式的快選（0304） */
+  seedFormOptions?: string[];
+  /** meaning-seed：作品形式是選填（0308） */
+  seedFormOptional?: boolean;
+  /** three-steps：先寫想過順的小事，才出現三步（0307） */
+  stepsAfterTask?: boolean;
+  /** embark-card：方向用 SMART 五個按鈕選（0310） */
+  embarkDirectionChips?: boolean;
+  /** pause-reflex：選項前面先走的步驟（0502 先停、遮蔽） */
+  pauseSteps?: string[];
+  /** rock-check：最後一格的標題與提示（0503 吸引我的字眼、0504 原有管道） */
+  rockSafeLabel?: string;
+  rockSafePlaceholder?: string;
+  /** family-weekly：三句的標題（0509） */
+  familyWeeklyLabels?: [string, string, string];
+  /** 寫進電話、網址、帳號、金額時提醒（0507、0509） */
+  sensitiveCheck?: boolean;
+  /** plan-b-debug（0408） */
+  planBDebugSteps?: PlanBDebugStep[];
+  planBDebugDemos?: PlanBDebugDemo[];
   /** photo-search 版型：搜尋後核對時間／地點／人物（0208） */
   photoSearchVerify?: boolean;
   /** photo-search 版型：有溫度的搜尋詞建議 */
@@ -2372,6 +2448,36 @@ export function chapterPickKey(chapterId: string): string {
 
 export function chapterDraftKey(chapterId: string): string {
   return `nuannuan_chapter${chapterId}_draft`;
+}
+
+/** 書本第二部優化：extraFields／promptBuilder／plan-b-debug 的值 */
+export function chapterExtraKey(chapterId: string): string {
+  return `nuannuan_chapter${chapterId}_extra`;
+}
+
+/** 「這一週」的週別，例如「12/1–12/7 這一週」（台北時間，週一開始） */
+export function thisWeekLabel(now: Date = new Date()): string {
+  const taipei = new Date(now.getTime() + 8 * 3600_000);
+  const dow = (taipei.getUTCDay() + 6) % 7;
+  const start = new Date(taipei.getTime() - dow * 86400_000);
+  const end = new Date(start.getTime() + 6 * 86400_000);
+  const md = (d: Date) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+  return `${md(start)}–${md(end)} 這一週`;
+}
+
+/** 把 {欄位} 換成讀者寫的字；沒寫的換成＿＿ */
+export function fillPromptTemplate(template: string, values: Record<string, string | undefined>): string {
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, id: string) => (values[id] ?? "").trim() || "＿＿");
+}
+
+/** 低敏感檢查：電話、網址、長串數字（帳號）、金額。回傳要提醒的項目 */
+export function sensitiveHits(text: string): string[] {
+  const hits: string[] = [];
+  if (/(https?:\/\/|www\.|\.com\b|\.tw\b|line\.me|bit\.ly)/i.test(text)) hits.push("網址");
+  if (/(\d[\d\s-]{7,}\d)/.test(text)) hits.push("電話或帳號");
+  if (/(\$|NT|元|萬|塊)\s*\d|\d+\s*(元|萬|塊)/.test(text)) hits.push("金額");
+  if (/[A-Z][12]\d{8}/.test(text)) hits.push("身分證字號");
+  return hits;
 }
 
 export interface ChapterRewriteDraft {
