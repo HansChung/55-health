@@ -1915,7 +1915,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
       if (f.defaultValue === "thisWeek" && !next[f.id]) next[f.id] = thisWeekLabel();
     }
     setExtras(next);
-  }, [chapter.id, chapter.extraFields]);
+    // 0408（plan-b-debug）沒有自己的雲端草稿，回望跟其他欄位一起存在這台手機
+    if (chapter.layout === "plan-b-debug" && next.pb_reflect) setReflectNote(next.pb_reflect);
+  }, [chapter.id, chapter.extraFields, chapter.layout]);
 
   const setExtra = (id: string, value: string) => {
     setExtras((prev) => {
@@ -9408,7 +9410,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             />
           )}
           {chapter.sensitiveCheck && (
-            <SensitiveNote texts={[...familyLines, entryType, entryFeatures, entrySafeAction, ...Object.values(extras)]} />
+            <SensitiveNote texts={[...familyLines, blackSummary, whiteSummary, entryType, entryFeatures, entrySafeAction, ...Object.values(extras)]} />
           )}
 
           <StepCard title="回望一下" body={chapter.reflectPrompt} />
@@ -9456,6 +9458,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                 saveDraft({ userDecision: e.target.value });
               } else {
                 setReflectNote(e.target.value);
+                if (layout === "plan-b-debug") setExtra("pb_reflect", e.target.value);
                 const reflectLayout: string = layout;
                 if (
                   reflectLayout === "question-rewrite" ||
