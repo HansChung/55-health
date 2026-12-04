@@ -4,6 +4,8 @@ import {
   CHAPTER_0102,
   CHAPTER_0103,
   buildMenuTranslatePrompt,
+  buildStaffConfirmLine,
+  buildPlantAskPrompt,
   buildOrganizeAskPrompt,
   buildSmartFlowAskPrompt,
   buildVisionAskPrompt,
@@ -241,6 +243,18 @@ describe("chapter-opening", () => {
     expect(light?.atAGlance).toContain("九十天");
   });
 
+  it("buildStaffConfirmLine：用飲食需要寫一句給店員的確認句", () => {
+    expect(buildStaffConfirmLine("做不辣")).toBe("請問這道菜可以做不辣嗎？");
+    expect(buildStaffConfirmLine("少油。", "焼き鳥定食")).toBe("請問「焼き鳥定食」可以少油嗎？");
+    expect(buildStaffConfirmLine("")).toBe("請問這道菜裡面有哪些食材？");
+  });
+
+  it("buildPlantAskPrompt 要花和葉各一個特徵", () => {
+    const p = buildPlantAskPrompt();
+    expect(p).toContain("花和葉");
+    expect(p).toContain("不確定");
+  });
+
   it("buildMenuTranslatePrompt", () => {
     expect(buildMenuTranslatePrompt("少辣")).toContain("少辣");
   });
@@ -314,7 +328,7 @@ describe("chapter-opening", () => {
     expect(chapterSparkHref("0202")).toContain("source=chapter0202");
     expect(getChapterDeepLinkHint("chapter0202")?.label).toContain("識花");
     // 沒有專屬提示：用章名、提示不提拍照；不存在的章才顯示「書本練習」
-    expect(getChapterDeepLinkHint("chapter0102")?.label).toBe("先找得到，再慢慢用");
+    expect(getChapterDeepLinkHint("chapter0102")?.label).toBe("喚醒沉睡的巨人");
     expect(getChapterDeepLinkHint("chapter0102")?.tips.join("")).not.toContain("拍");
     expect(getChapterDeepLinkHint("chapter0100", "voice")?.tips[0]).toContain("說");
     expect(getChapterDeepLinkHint("chapter0100", "camera")?.tips[0]).toContain("拍");

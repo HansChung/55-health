@@ -805,6 +805,17 @@ stack works well for auth + meal/diary CRUD:
   `record`, `scam`, `clinic`, `metrics`, `brain`, `video`, `greeting`, `tours`, `voice`). Phone-app chapters (相簿搜尋、
   備忘錄、修圖、行事曆、Wallet、Maps) map to what 暖暖 can do (故事集、回診提醒、拍照問暖暖、一題一題帶). Admin-added
   chapters fall back to `defaultQuick` (guided). When adding a built-in chapter, add its quick step too.
+- **第一部 V1.7 優化（2026-12-04, 郭教授的工程稿 `SMART55_第一部_暖暖優化工程_V1.7`）**: the quick card's
+  action `here` ("👇 就在這一頁做") opens 「想多了解」 and scrolls to `#chapter-practice` (the anchor above 今天的一小步) instead
+  of leaving the page; a `here` spec must carry a `fallback` for chapters whose more-content is `hidden` (a test checks).
+  KU0101 (「風起時，讓風成為前進力」, layout `launch-sentence`, `LaunchSentenceCard` + `src/lib/launch-sentence.ts`,
+  localStorage only) was missing from `CHAPTERS`, so the printed QR answered 404 — never drop a chapter id the book prints.
+  Chapter 2 per-page wording lives in data, not in the shared layouts: `visionFieldText` (0202 花和葉 / 0206 餐桌 labels,
+  extra field, `hideTrust`), `routeFollowPrompts` (0200), `photoSearchVerify` (0208 時間／地點／人物 確定／待查),
+  `HabitSceneOption.href` (0211). Example lines must be traceable to the example answer (0108/0201 「三記下」 can pull the
+  answer in; own observations go in brackets). Backup before this work: tag `backup/book-before-part1-20261204` +
+  `backups/book-20261204/restore.sql` (chapter_content rows + `app_settings.book`). Scores / what still needs a real phone:
+  `docs/書本第一部-暖暖優化測試回報-20261204.md`.
   **進階內容與影片** (2026-11-03): /admin/chapters has 「全部章節」 switches (`app_settings` key `book` =
   `{ moreContent: collapsed|expanded|hidden, videoDisplay: inside|always }`, `GET/PUT /api/admin/book-settings`, read
   on every chapter load by `loadBookSettings`) and per-chapter overrides (`overrides.moreContent` / `videoDisplay`;

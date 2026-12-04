@@ -25,6 +25,12 @@ describe("一步完成", () => {
         expect(text.length, id).toBeGreaterThan(5);
         expect([...text].length, id).toBeLessThanOrEqual(q.action === "photo" ? 200 : ASK_MESSAGE_MAX);
         expect(quickHref(q.action, id), id).toBeNull();
+      } else if (q.action === "here") {
+        // 就在這一頁做：一定要有後台關掉進階內容時用的 fallback（它本身不能再是 here）
+        expect(q.fallback, id).toBeTruthy();
+        expect(q.fallback?.action, id).not.toBe("here");
+        expect([...(q.fallback?.goal ?? "")].length, id).toBeLessThanOrEqual(20);
+        expect(q.hint, id).toBeTruthy();
       } else {
         expect(quickHref(q.action, id), id).toMatch(/^\/\?open=/);
       }

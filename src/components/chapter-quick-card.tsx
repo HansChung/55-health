@@ -17,6 +17,7 @@ export function ChapterQuickCard({
   onAsk,
   onPhotoAsk,
   onOpen,
+  onDoHere,
   showMoreToggle = true,
   children,
 }: {
@@ -28,12 +29,16 @@ export function ChapterQuickCard({
   onAsk: (prompt: string, guided: boolean) => void;
   onPhotoAsk: (question: string) => void;
   onOpen: (href: string) => void;
+  /** 「就在這一頁做」：打開下面的說明並捲到練習 */
+  onDoHere: () => void;
   /** 後台把進階內容設成「不顯示」時是 false */
   showMoreToggle?: boolean;
   /** 卡片和「想多了解」按鈕之間（後台設成一直顯示的影片） */
   children?: ReactNode;
 }) {
-  const q = chapterQuick(chapterId, title);
+  const spec = chapterQuick(chapterId, title);
+  // 就在這一頁做，但後台把進階內容關掉了（下面沒有練習）→ 用原本的一步完成
+  const q = spec.action === "here" && !showMoreToggle && spec.fallback ? spec.fallback : spec;
   const prompt = quickPrompt(q);
   const fillIn = (q.action === "ask" || q.action === "photo") && /[：:]$/.test((q.prompt ?? "").trim());
 
@@ -41,6 +46,7 @@ export function ChapterQuickCard({
     trackEvent("chapter_quick", { chapter: chapterId, action: q.action });
     if (q.action === "ask" || q.action === "guided") return onAsk(prompt, q.action === "guided");
     if (q.action === "photo") return onPhotoAsk(prompt);
+    if (q.action === "here") return onDoHere();
     const href = quickHref(q.action, chapterId);
     if (href) onOpen(href);
   };
@@ -48,7 +54,8 @@ export function ChapterQuickCard({
   // 進階內容不顯示時，下面沒有說明，就不提「不用先讀完下面的說明」
   const skipMore = showMoreToggle ? "，不用先讀完下面的說明" : "";
   const hint =
-    q.action === "guided" ? `暖暖會一次問一題，你回答就好${skipMore}`
+    q.action === "here" ? (q.hint ?? "練習就在下面，點一下打開")
+    : q.action === "guided" ? `暖暖會一次問一題，你回答就好${skipMore}`
     : q.action === "ask" ? (fillIn ? "問題開頭幫你寫好了，補上你想問的，再按「送出」" : "問題幫你寫好了，按「送出」就好")
     : q.action === "photo" ? "拍一張照片，問題幫你寫好了"
     : `點一下就打開${skipMore}`;
