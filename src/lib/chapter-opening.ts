@@ -277,6 +277,28 @@ export interface HabitSceneOption {
   id: string;
   label: string;
   hint: string;
+  /** 回到對應 KU 練習 */
+  href?: string;
+}
+
+/** vision-identify 版型的欄位文字（0202 植物、0206 餐點各自的用語；未設則用 0105 原本的） */
+export interface VisionFieldText {
+  itemLabel?: string;
+  itemPlaceholder?: string;
+  answerLabel?: string;
+  answerPlaceholder?: string;
+  /** 回答後多一欄：0202 對得上的特徵、0206 照片看不出的事 */
+  extraLabel?: string;
+  extraPlaceholder?: string;
+  /** 0206 不用「欣賞／查證」二選一 */
+  hideTrust?: boolean;
+}
+
+/** routes 版型選好場景後可略過的短提示（0200） */
+export interface RouteFollowPrompt {
+  id: "knowWant" | "hopeWorry";
+  label: string;
+  placeholder: string;
 }
 
 export interface SensoryHabitDemo {
@@ -1296,6 +1318,11 @@ export interface ChapterOpening {
   /** vision-identify 版型：影像辨識示範 + 安全提醒 */
   visionDemos?: VisionIdentifyDemo[];
   visionSafetyTips?: VisionSafetyTip[];
+  visionFieldText?: VisionFieldText;
+  /** routes 版型：選好後可略過的兩組提示（0200） */
+  routeFollowPrompts?: RouteFollowPrompt[];
+  /** photo-search 版型：搜尋後核對時間／地點／人物（0208） */
+  photoSearchVerify?: boolean;
   /** photo-search 版型：有溫度的搜尋詞建議 */
   warmKeywordSuggestions?: string[];
   photoSearchDemos?: PhotoSearchDemo[];
@@ -2367,12 +2394,17 @@ export interface ChapterVisionDraft {
   aiAnswerNote: string;
   trustLevel: VisionTrustLevel | "";
   reflectNote: string;
+  extraNote?: string;
 }
+
+export type PhotoVerifyMark = "ok" | "todo";
 
 export interface ChapterPhotoSearchDraft {
   searchKeyword: string;
   memoryNote: string;
   reflectNote: string;
+  /** 0208：時間／地點／人物 哪些確認了 */
+  verifyMarks?: Partial<Record<"time" | "place" | "people", PhotoVerifyMark>>;
 }
 
 export interface ChapterNoteCaptureDraft {
@@ -2404,6 +2436,9 @@ export interface ChapterProductCompareDraft {
   threeDiffs: [string, string, string];
   verifyItem: string;
   reflectNote: string;
+  /** 需要／適合／值得 各一句 */
+  valueAnswers?: [string, string, string];
+  buyChoice?: "" | "buy" | "later" | "skip";
 }
 
 export interface ChapterCuriosityDraft {
@@ -2426,6 +2461,9 @@ export interface ChapterPhotoEditDraft {
   editAction: string;
   compareNote: string;
   reflectNote: string;
+  copyDone?: boolean;
+  zoomDone?: boolean;
+  keepChoice?: "" | "edited" | "both" | "original";
 }
 
 export interface ChapterPhotoCurateDraft {
@@ -2438,6 +2476,10 @@ export interface ChapterSensoryHabitDraft {
   pickedScenes: string[];
   planNote: string;
   reflectNote: string;
+  /** 七天裡選的三天（1–7） */
+  habitDays?: number[];
+  /** 做過的那天留下的一句 */
+  dayLine?: string;
 }
 
 export interface ChapterDecisionStartDraft {
@@ -3085,7 +3127,16 @@ export interface ChapterCityLightsDraft {
 
 /** 0202：植物辨識提問句 */
 export function buildPlantAskPrompt(): string {
-  return "這可能是什麼植物？請說明特徵。如果不確定，請說明不確定的部分。";
+  return "照片裡是同一株植物的花和葉。這可能是什麼植物？請從花和葉各說一個照片裡看得到的特徵，讓我自己對照。如果不確定，請說明不確定的部分。";
+}
+
+/** 0203：把飲食需要寫成一句可以給店員看、或念給店員聽的確認句 */
+export function buildStaffConfirmLine(dietaryNeed?: string, dish?: string): string {
+  const need = dietaryNeed?.trim().replace(/[。.!！?？]+$/, "");
+  const d = dish?.trim();
+  const subject = d ? `「${d}」` : "這道菜";
+  if (!need) return `請問${subject}裡面有哪些食材？`;
+  return `請問${subject}可以${need}嗎？`;
 }
 
 /** 0203：菜單翻譯提問句 */
@@ -3101,7 +3152,7 @@ export function buildMenuTranslatePrompt(dietaryNeed?: string): string {
 export function buildProductComparePrompt(productA?: string, productB?: string): string {
   const a = productA?.trim() || "商品 A";
   const b = productB?.trim() || "商品 B";
-  return `請整理「${a}」與「${b}」的三項差異，以及一項我需要再向標示或店員確認的資訊。請用簡單中文，不要替我決定買哪一個。`;
+  return `請整理「${a}」與「${b}」的三項差異（每項寫出兩邊各是什麼），以及一項我需要再向標示或店員確認的資訊。請用簡單中文，不要替我決定買哪一個。`;
 }
 
 /** 0205：好奇心提問句 */

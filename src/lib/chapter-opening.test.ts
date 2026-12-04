@@ -4,6 +4,8 @@ import {
   CHAPTER_0102,
   CHAPTER_0103,
   buildMenuTranslatePrompt,
+  buildStaffConfirmLine,
+  buildPlantAskPrompt,
   buildOrganizeAskPrompt,
   buildSmartFlowAskPrompt,
   buildVisionAskPrompt,
@@ -239,6 +241,18 @@ describe("chapter-opening", () => {
     expect(light?.layout).toBe("lighthouse");
     expect(light?.appDeepLink?.href).toBe("/smart/radar");
     expect(light?.atAGlance).toContain("九十天");
+  });
+
+  it("buildStaffConfirmLine：用飲食需要寫一句給店員的確認句", () => {
+    expect(buildStaffConfirmLine("做不辣")).toBe("請問這道菜可以做不辣嗎？");
+    expect(buildStaffConfirmLine("少油。", "焼き鳥定食")).toBe("請問「焼き鳥定食」可以少油嗎？");
+    expect(buildStaffConfirmLine("")).toBe("請問這道菜裡面有哪些食材？");
+  });
+
+  it("buildPlantAskPrompt 要花和葉各一個特徵", () => {
+    const p = buildPlantAskPrompt();
+    expect(p).toContain("花和葉");
+    expect(p).toContain("不確定");
   });
 
   it("buildMenuTranslatePrompt", () => {

@@ -14,6 +14,7 @@ import {
 } from "@/lib/book-palette";
 import { ChapterQuickCard } from "@/components/chapter-quick-card";
 import { LaunchSentenceCard } from "@/components/launch-sentence-card";
+import { PhotoEditBeforeAfter } from "@/components/photo-edit-before-after";
 import { Icon } from "@/components/icons";
 import {
   canSpeakGuide,
@@ -30,6 +31,7 @@ import {
   type OrganizeDecideDemo,
   type VisionIdentifyDemo,
   type VisionTrustLevel,
+  type PhotoVerifyMark,
   type PhotoSearchDemo,
   type NoteCaptureDemo,
   type SmartFlowDemo,
@@ -38,6 +40,7 @@ import {
   buildVisionAskPrompt,
   buildPlantAskPrompt,
   buildMenuTranslatePrompt,
+  buildStaffConfirmLine,
   buildProductComparePrompt,
   buildCuriosityPrompt,
   buildFoodObservePrompt,
@@ -355,6 +358,19 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   const [captions, setCaptions] = useState<[string, string, string]>(["", "", ""]);
   const [pickedScenes, setPickedScenes] = useState<string[]>([]);
   const [planNote, setPlanNote] = useState("");
+  // 第二章 V1.7 補的欄位（書本優化工程稿）
+  const [extraNote, setExtraNote] = useState("");
+  const [verifyMarks, setVerifyMarks] = useState<
+    Partial<Record<"time" | "place" | "people", PhotoVerifyMark>>
+  >({});
+  const [valueAnswers, setValueAnswers] = useState<[string, string, string]>(["", "", ""]);
+  const [buyChoice, setBuyChoice] = useState<"" | "buy" | "later" | "skip">("");
+  const [copyDone, setCopyDone] = useState(false);
+  const [zoomDone, setZoomDone] = useState(false);
+  const [keepChoice, setKeepChoice] = useState<"" | "edited" | "both" | "original">("");
+  const [habitDays, setHabitDays] = useState<number[]>([]);
+  const [dayLine, setDayLine] = useState("");
+  const [routeFollow, setRouteFollow] = useState<{ knowWant?: string; hopeWorry?: string }>({});
   const [dsChoice, setDsChoice] = useState("");
   const [dsLifeImpact, setDsLifeImpact] = useState("");
   const [dsWantClear, setDsWantClear] = useState("");
@@ -638,9 +654,14 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
     try {
       const raw = localStorage.getItem(pickKey);
       if (raw) {
-        const parsed = JSON.parse(raw) as { id?: string; note?: string };
+        const parsed = JSON.parse(raw) as {
+          id?: string;
+          note?: string;
+          follow?: { knowWant?: string; hopeWorry?: string };
+        };
         if (parsed.id) setPicked(parsed.id);
         if (parsed.note) setReflectNote(parsed.note);
+        if (parsed.follow) setRouteFollow(parsed.follow);
       }
       if (layout === "question-rewrite") {
         const draftRaw = localStorage.getItem(draftKey);
@@ -670,6 +691,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           if (d.itemLabel) setItemLabel(d.itemLabel);
           if (d.aiAnswerNote) setAiAnswerNote(d.aiAnswerNote);
           if (d.trustLevel) setTrustLevel(d.trustLevel);
+          if (d.extraNote) setExtraNote(d.extraNote);
           if (d.reflectNote) setReflectNote(d.reflectNote);
         }
       }
@@ -679,6 +701,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           const d = JSON.parse(draftRaw) as ChapterPhotoSearchDraft;
           if (d.searchKeyword) setSearchKeyword(d.searchKeyword);
           if (d.memoryNote) setMemoryNote(d.memoryNote);
+          if (d.verifyMarks) setVerifyMarks(d.verifyMarks);
           if (d.reflectNote) setReflectNote(d.reflectNote);
         }
       }
@@ -724,6 +747,8 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           if (d.productB) setProductB(d.productB);
           if (d.threeDiffs) setThreeDiffs(d.threeDiffs);
           if (d.verifyItem) setVerifyItem(d.verifyItem);
+          if (d.valueAnswers) setValueAnswers(d.valueAnswers);
+          if (d.buyChoice) setBuyChoice(d.buyChoice);
           if (d.reflectNote) setReflectNote(d.reflectNote);
         }
       }
@@ -755,6 +780,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           if (d.backupDone) setBackupDone(d.backupDone);
           if (d.editAction) setEditAction(d.editAction);
           if (d.compareNote) setCompareNote(d.compareNote);
+          if (d.copyDone) setCopyDone(d.copyDone);
+          if (d.zoomDone) setZoomDone(d.zoomDone);
+          if (d.keepChoice) setKeepChoice(d.keepChoice);
           if (d.reflectNote) setReflectNote(d.reflectNote);
         }
       }
@@ -773,6 +801,8 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           const d = JSON.parse(draftRaw) as ChapterSensoryHabitDraft;
           if (d.pickedScenes) setPickedScenes(d.pickedScenes);
           if (d.planNote) setPlanNote(d.planNote);
+          if (d.habitDays) setHabitDays(d.habitDays);
+          if (d.dayLine) setDayLine(d.dayLine);
           if (d.reflectNote) setReflectNote(d.reflectNote);
         }
       }
@@ -1996,6 +2026,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         aiAnswerNote: patch.aiAnswerNote ?? aiAnswerNote,
         trustLevel: patch.trustLevel ?? trustLevel,
         reflectNote: patch.reflectNote ?? reflectNote,
+        extraNote: patch.extraNote ?? extraNote,
       };
       localStorage.setItem(draftKey, JSON.stringify(next));
     }
@@ -2004,6 +2035,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         searchKeyword: patch.searchKeyword ?? searchKeyword,
         memoryNote: patch.memoryNote ?? memoryNote,
         reflectNote: patch.reflectNote ?? reflectNote,
+        verifyMarks: patch.verifyMarks ?? verifyMarks,
       };
       localStorage.setItem(draftKey, JSON.stringify(next));
     }
@@ -2043,6 +2075,8 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         threeDiffs: patch.threeDiffs ?? threeDiffs,
         verifyItem: patch.verifyItem ?? verifyItem,
         reflectNote: patch.reflectNote ?? reflectNote,
+        valueAnswers: patch.valueAnswers ?? valueAnswers,
+        buyChoice: patch.buyChoice ?? buyChoice,
       };
       localStorage.setItem(draftKey, JSON.stringify(next));
     }
@@ -2071,6 +2105,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         editAction: patch.editAction ?? editAction,
         compareNote: patch.compareNote ?? compareNote,
         reflectNote: patch.reflectNote ?? reflectNote,
+        copyDone: patch.copyDone ?? copyDone,
+        zoomDone: patch.zoomDone ?? zoomDone,
+        keepChoice: patch.keepChoice ?? keepChoice,
       };
       localStorage.setItem(draftKey, JSON.stringify(next));
     }
@@ -2087,6 +2124,8 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         pickedScenes: patch.pickedScenes ?? pickedScenes,
         planNote: patch.planNote ?? planNote,
         reflectNote: patch.reflectNote ?? reflectNote,
+        habitDays: patch.habitDays ?? habitDays,
+        dayLine: patch.dayLine ?? dayLine,
       };
       localStorage.setItem(draftKey, JSON.stringify(next));
     }
@@ -2923,12 +2962,16 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   };
 
 
-  const savePick = (id: string, note?: string) => {
+  const savePick = (
+    id: string,
+    note?: string,
+    follow?: { knowWant?: string; hopeWorry?: string },
+  ) => {
     setPicked(id);
     if (typeof window !== "undefined") {
       localStorage.setItem(
         pickKey,
-        JSON.stringify({ id, note: note ?? reflectNote })
+        JSON.stringify({ id, note: note ?? reflectNote, follow: follow ?? routeFollow })
       );
     }
   };
@@ -5132,7 +5175,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
                 marginBottom: 8,
               }}>
-                我拍的是（低風險物品，可選填）
+                {chapter.visionFieldText?.itemLabel ?? "我拍的是（低風險物品，可選填）"}
               </div>
               <input
                 value={itemLabel}
@@ -5140,7 +5183,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   setItemLabel(e.target.value);
                   saveDraft({ itemLabel: e.target.value });
                 }}
-                placeholder="例如：公園長椅旁的小白花…"
+                placeholder={chapter.visionFieldText?.itemPlaceholder ?? "例如：公園長椅旁的小白花…"}
                 style={{
                   width: "100%", padding: "12px 14px", marginBottom: 10,
                   borderRadius: 10, border: "2px solid var(--line-strong)",
@@ -5182,7 +5225,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
                 marginBottom: 8,
               }}>
-                AI 回答摘要（自己記下重點）
+                {chapter.visionFieldText?.answerLabel ?? "AI 回答摘要（自己記下重點）"}
               </div>
               <textarea
                 value={aiAnswerNote}
@@ -5190,7 +5233,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   setAiAnswerNote(e.target.value);
                   saveDraft({ aiAnswerNote: e.target.value });
                 }}
-                placeholder="例如：可能是某種野花，春天常見…"
+                placeholder={chapter.visionFieldText?.answerPlaceholder ?? "例如：可能是某種野花，春天常見…"}
                 rows={3}
                 style={{
                   width: "100%", padding: "14px 16px", marginBottom: 12,
@@ -5199,6 +5242,21 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   fontFamily: "inherit", resize: "vertical", boxSizing: "border-box",
                 }}
               />
+              {chapter.visionFieldText?.extraLabel && (
+                <>
+                  <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 8 }}>{chapter.visionFieldText.extraLabel}</div>
+                  <input
+                    value={extraNote}
+                    onChange={(e) => {
+                      setExtraNote(e.target.value);
+                      saveDraft({ extraNote: e.target.value });
+                    }}
+                    placeholder={chapter.visionFieldText.extraPlaceholder}
+                    style={{ width: "100%", padding: "12px 14px", marginBottom: 12, borderRadius: 10, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", boxSizing: "border-box" }}
+                  />
+                </>
+              )}
+              {!chapter.visionFieldText?.hideTrust && (<>
               <div style={{
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
                 marginBottom: 8,
@@ -5231,6 +5289,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   🔍 需要查證
                 </button>
               </div>
+              </>)}
             </div>
           )}
 
@@ -5240,7 +5299,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
                 marginBottom: 8,
               }}>
-                在相簿搜尋一個有溫度的詞
+                {chapter.photoSearchVerify ? "在相簿用地名或日期搜尋" : "在相簿搜尋一個有溫度的詞"}
               </div>
               <input
                 value={searchKeyword}
@@ -5248,7 +5307,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   setSearchKeyword(e.target.value);
                   saveDraft({ searchKeyword: e.target.value });
                 }}
-                placeholder="例如：海邊、生日、台南、咖啡、朋友…"
+                placeholder={chapter.photoSearchVerify ? "例如：淡水、台南、2019、去年夏天…" : "例如：海邊、生日、台南、咖啡、朋友…"}
                 style={{
                   width: "100%", padding: "12px 14px", marginBottom: 10,
                   borderRadius: 10, border: "2px solid var(--line-strong)",
@@ -5281,11 +5340,56 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   ))}
                 </div>
               )}
+              {chapter.photoSearchVerify && (
+                <div style={{ marginBottom: 12 }}>
+                  <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 8 }}>選一張照片，核對看看（確定的才寫進下面那句）</div>
+                  {([
+                    ["time", "時間", "哪一年、什麼季節"],
+                    ["place", "地點", "在哪裡拍的"],
+                    ["people", "人物", "照片裡有誰"],
+                  ] as const).map(([key, label, hint]) => (
+                    <div key={key} style={{
+                      display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap",
+                    }}>
+                      <div style={{ flex: "1 1 110px", fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-1)" }}>
+                        {label}
+                        <span style={{ display: "block", fontSize: "var(--fs-xs)", fontWeight: 600, color: "var(--ink-3)" }}>{hint}</span>
+                      </div>
+                      {([
+                        ["ok", "✓ 確定"],
+                        ["todo", "？ 待查"],
+                      ] as const).map(([mark, text]) => {
+                        const on = verifyMarks[key] === mark;
+                        return (
+                          <button
+                            key={mark}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => {
+                              const next = { ...verifyMarks, [key]: mark };
+                              setVerifyMarks(next);
+                              saveDraft({ verifyMarks: next });
+                            }}
+                            style={{
+                              padding: "10px 12px", borderRadius: 10, cursor: "pointer", minWidth: 84,
+                              border: `2px solid ${on ? (mark === "ok" ? "var(--primary)" : "#E8845A") : "var(--line-strong)"}`,
+                              background: on ? (mark === "ok" ? "var(--primary-soft)" : "#FFF0E8") : "var(--surface)",
+                              fontWeight: 800, fontSize: "var(--fs-sm)", color: "var(--ink-1)",
+                            }}
+                          >
+                            {text}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              )}
               <div style={{
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
                 marginBottom: 8,
               }}>
-                最觸動的一張，寫下一句回憶
+                {chapter.photoSearchVerify ? "把已確認的事寫成一句" : "最觸動的一張，寫下一句回憶"}
               </div>
               <textarea
                 value={memoryNote}
@@ -5293,7 +5397,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   setMemoryNote(e.target.value);
                   saveDraft({ memoryNote: e.target.value });
                 }}
-                placeholder="例如：和老朋友在巷口小店，第一次用新手機拍的那杯咖啡…"
+                placeholder={chapter.photoSearchVerify ? "例如：在淡水河邊，和兩位老同學一起看夕陽。" : "例如：和老朋友在巷口小店，第一次用新手機拍的那杯咖啡…"}
                 rows={3}
                 style={{
                   width: "100%", padding: "14px 16px",
@@ -5345,7 +5449,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   setNoteContent(e.target.value);
                   saveDraft({ noteContent: e.target.value });
                 }}
-                placeholder="例如：路邊那朵小白花可能叫「阿拉伯婆婆納」…"
+                placeholder="例如：週四早上回診，記得帶健保卡和藥袋…"
                 rows={3}
                 style={{
                   width: "100%", padding: "14px 16px", marginBottom: 12,
@@ -5470,21 +5574,39 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                     </>
                   )}
                   {idx === 2 && (
-                    <textarea
-                      value={savedLine}
-                      onChange={(e) => {
-                        setSavedLine(e.target.value);
-                        saveDraft({ savedLine: e.target.value });
-                      }}
-                      placeholder="從回答裡選最有用的一句，存進便條…"
-                      rows={3}
-                      style={{
-                        width: "100%", padding: "12px 14px",
-                        borderRadius: 10, border: "2px solid var(--line-strong)",
-                        background: "var(--surface-warm)", fontSize: "var(--fs-sm)",
-                        fontFamily: "inherit", resize: "vertical", boxSizing: "border-box",
-                      }}
-                    />
+                    <>
+                      {askAnswer.trim() && !savedLine.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSavedLine(askAnswer.trim());
+                            saveDraft({ savedLine: askAnswer.trim() });
+                          }}
+                          style={{ ...secondaryBtnStyle, marginBottom: 8 }}
+                        >
+                          把上面的回答帶進來，刪到只剩一句
+                        </button>
+                      )}
+                      <textarea
+                        value={savedLine}
+                        onChange={(e) => {
+                          setSavedLine(e.target.value);
+                          saveDraft({ savedLine: e.target.value });
+                        }}
+                        placeholder="從這一次的回答裡選最有用的一句…"
+                        rows={3}
+                        style={{
+                          width: "100%", padding: "12px 14px",
+                          borderRadius: 10, border: "2px solid var(--line-strong)",
+                          background: "var(--surface-warm)", fontSize: "var(--fs-sm)",
+                          fontFamily: "inherit", resize: "vertical", boxSizing: "border-box",
+                        }}
+                      />
+                      <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", marginTop: 6, lineHeight: 1.5 }}>
+                        這句要能在回答裡找到。自己另外看到的，寫在括號裡，例如「（我自己加的：莖是白的）」。
+                        想存起來可以複製到手機備忘錄；不存也可以，直接往下回望。
+                      </div>
+                    </>
                   )}
                 </div>
               ))}
@@ -5551,7 +5673,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   setTranslationSummary(e.target.value);
                   saveDraft({ translationSummary: e.target.value });
                 }}
-                placeholder="例如：烤雞定食、蔬菜沙拉；醬料可能含醬油與糖…"
+                placeholder="例如：焼き鳥定食＝烤雞肉串套餐，通常附白飯…"
                 rows={3}
                 style={{
                   width: "100%", padding: "14px 16px", marginBottom: 10,
@@ -5564,15 +5686,28 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
                 marginBottom: 8,
               }}>
-                需向店家確認
+                向店家確認的一句話（可以改）
               </div>
+              {!confirmWithStaff.trim() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const line = buildStaffConfirmLine(dietaryNeed);
+                    setConfirmWithStaff(line);
+                    saveDraft({ confirmWithStaff: line });
+                  }}
+                  style={{ ...secondaryBtnStyle, marginBottom: 8 }}
+                >
+                  用我的飲食需要寫一句
+                </button>
+              )}
               <input
                 value={confirmWithStaff}
                 onChange={(e) => {
                   setConfirmWithStaff(e.target.value);
                   saveDraft({ confirmWithStaff: e.target.value });
                 }}
-                placeholder="例如：定食是否含白飯、醬料能否另放…"
+                placeholder="例如：請問這道菜可以做不辣嗎？"
                 style={{
                   width: "100%", padding: "12px 14px",
                   borderRadius: 10, border: "2px solid var(--line-strong)",
@@ -5580,6 +5715,32 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   fontFamily: "inherit", boxSizing: "border-box",
                 }}
               />
+              {confirmWithStaff.trim() && (
+                <div style={{ marginTop: 10 }}>
+                  <div style={{
+                    padding: "16px 14px", borderRadius: 14, background: "#FFFBEA",
+                    border: "2px solid #E8C55A", fontSize: "var(--fs-lg)", fontWeight: 800,
+                    color: "var(--ink-1)", lineHeight: 1.5, textAlign: "center",
+                  }}>
+                    {confirmWithStaff}
+                  </div>
+                  <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", margin: "6px 0 8px", lineHeight: 1.5 }}>
+                    可以把手機拿給店員看。在國外的話，請暖暖翻成當地的話；店員怎麼回答，才是真正的答案。
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      tryAskNuannuan(
+                        `請把這句話翻成這份菜單用的語言，給店員看；下一行附中文意思：「${confirmWithStaff.trim()}」`,
+                        "請先寫好要確認的一句話。",
+                      )
+                    }
+                    style={primaryOutlineBtnStyle}
+                  >
+                    請暖暖翻成當地的話 →
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -5629,6 +5790,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                 <button type="button" onClick={copyProductAsk} style={secondaryBtnStyle}>
                   複製「請暖暖比較商品」提問句
                 </button>
+                <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", lineHeight: 1.5 }}>
+                  拍照時把兩件商品的標示放在一起拍成一張；或先填好上面兩格，用打字問。
+                </div>
                 <PhotoAskRow
                   label="📷 拍標示問暖暖 →"
                   onAsk={() => tryPhotoAskNuannuan(`請看照片裡的商品標示。${buildProductComparePrompt(productA, productB)}`)}
@@ -5680,6 +5844,52 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   fontFamily: "inherit", boxSizing: "border-box",
                 }}
               />
+              <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 8, marginTop: 6 }}>
+                最後由我判斷：需要、適合、值得
+              </div>
+              {([
+                ["需要", "我真的會常用嗎？"],
+                ["適合", "大小、功能合我的生活嗎？"],
+                ["值得", "這個價錢，換到的東西我在乎嗎？"],
+              ] as const).map(([q, ph], i) => (
+                <input
+                  key={q}
+                  value={valueAnswers[i]}
+                  onChange={(e) => {
+                    const next = [...valueAnswers] as [string, string, string];
+                    next[i] = e.target.value;
+                    setValueAnswers(next);
+                    saveDraft({ valueAnswers: next });
+                  }}
+                  placeholder={`${q}：${ph}`}
+                  style={{ width: "100%", padding: "12px 14px", marginBottom: 10, borderRadius: 10, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", boxSizing: "border-box" }}
+                />
+              ))}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+                {([
+                  ["buy", "決定買"],
+                  ["later", "再想想"],
+                  ["skip", "先不買"],
+                ] as const).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={buyChoice === id}
+                    onClick={() => {
+                      setBuyChoice(id);
+                      saveDraft({ buyChoice: id });
+                    }}
+                    style={{
+                      padding: "12px 6px", borderRadius: 12, cursor: "pointer",
+                      border: `2px solid ${buyChoice === id ? "var(--primary)" : "var(--line-strong)"}`,
+                      background: buyChoice === id ? "var(--primary-soft)" : "var(--surface)",
+                      fontWeight: 800, fontSize: "var(--fs-sm)", color: "var(--ink-1)",
+                    }}
+                  >
+                    {buyChoice === id ? "✓ " : ""}{label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -5845,32 +6055,19 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
 
           {layout === "photo-edit-safe" && (
             <div style={{ marginBottom: 16 }}>
-              <label
-                style={{
-                  display: "flex", gap: 12, alignItems: "flex-start",
-                  padding: 12, marginBottom: 14,
-                  background: backupDone ? "var(--primary-soft)" : "var(--surface)",
-                  borderRadius: 12,
-                  border: `2px solid ${backupDone ? "var(--primary)" : "var(--line-strong)"}`,
-                  cursor: "pointer", fontSize: "var(--fs-sm)",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={backupDone}
-                  onChange={(e) => {
-                    setBackupDone(e.target.checked);
-                    saveDraft({ backupDone: e.target.checked });
-                  }}
-                  style={{ width: 22, height: 22, marginTop: 2, flexShrink: 0 }}
-                />
-                <span>
-                  <strong>已備份原檔</strong>
-                  <span style={{ color: "var(--ink-3)", display: "block", marginTop: 2 }}>
-                    開始修圖前，先複製一份或確認原檔仍在
-                  </span>
-                </span>
-              </label>
+              <PhotoEditBeforeAfter />
+              <CheckRow
+                checked={backupDone}
+                title="① 原檔留著"
+                hint="原本那張不動，結果不滿意還找得回來"
+                onChange={(v) => { setBackupDone(v); saveDraft({ backupDone: v }); }}
+              />
+              <CheckRow
+                checked={copyDone}
+                title="② 複製一份，只修副本"
+                hint="iPhone：照片右上「⋯」→「複製」；Android：編輯完選「儲存為副本」"
+                onChange={(v) => { setCopyDone(v); saveDraft({ copyDone: v }); }}
+              />
               <div style={{
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
                 marginBottom: 8,
@@ -5912,6 +6109,35 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   fontFamily: "inherit", resize: "vertical", boxSizing: "border-box",
                 }}
               />
+              <CheckRow
+                checked={zoomDone}
+                title="③ 放大比較過"
+                hint="兩指放大，看修過的地方邊緣自不自然"
+                onChange={(v) => { setZoomDone(v); saveDraft({ zoomDone: v }); }}
+              />
+              <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 8, marginTop: 4 }}>④ 我決定保留</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+                {([
+                  ["edited", "修好的"],
+                  ["both", "兩張都留"],
+                  ["original", "原來的"],
+                ] as const).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={keepChoice === id}
+                    onClick={() => { setKeepChoice(id); saveDraft({ keepChoice: id }); }}
+                    style={{
+                      padding: "12px 6px", borderRadius: 12, cursor: "pointer",
+                      border: `2px solid ${keepChoice === id ? "var(--primary)" : "var(--line-strong)"}`,
+                      background: keepChoice === id ? "var(--primary-soft)" : "var(--surface)",
+                      fontWeight: 800, fontSize: "var(--fs-sm)", color: "var(--ink-1)",
+                    }}
+                  >
+                    {keepChoice === id ? "✓ " : ""}{label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -5968,6 +6194,45 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
 
           {layout === "sensory-habit" && (
             <div style={{ marginBottom: 16 }}>
+              <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 8 }}>
+                七天裡挑三天（不用連著，隨時可以改）
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, marginBottom: 6 }}>
+                {[1, 2, 3, 4, 5, 6, 7].map((d) => {
+                  const on = habitDays.includes(d);
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-pressed={on}
+                      aria-label={`第 ${d} 天`}
+                      onClick={() => {
+                        let next: number[];
+                        if (on) next = habitDays.filter((x) => x !== d);
+                        else if (habitDays.length >= 3) {
+                          toast.info("已經選了三天；先點一下想換掉的那天。");
+                          return;
+                        } else next = [...habitDays, d].sort((a, b) => a - b);
+                        setHabitDays(next);
+                        saveDraft({ habitDays: next });
+                      }}
+                      style={{
+                        padding: "10px 0", borderRadius: 10, cursor: "pointer",
+                        border: `2px solid ${on ? "var(--primary)" : "var(--line-strong)"}`,
+                        background: on ? "var(--primary-soft)" : "var(--surface)",
+                        fontWeight: 800, fontSize: "var(--fs-sm)", color: "var(--ink-1)",
+                      }}
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
+              </div>
+              <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", marginBottom: 14 }}>
+                {habitDays.length === 0
+                  ? "點數字選日子，例如第 1、3、6 天。"
+                  : `已選第 ${habitDays.join("、")} 天${habitDays.length < 3 ? `，還可以選 ${3 - habitDays.length} 天` : ""}。中斷了也沒關係，隨時重新開始。`}
+              </div>
               {chapter.habitSceneOptions && (
                 <>
                   <div style={{
@@ -5999,12 +6264,25 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                             onChange={() => toggleHabitScene(opt.id)}
                             style={{ width: 22, height: 22, marginTop: 2, flexShrink: 0 }}
                           />
-                          <span>
+                          <span style={{ flex: 1 }}>
                             <strong>{opt.label}</strong>
                             <span style={{ color: "var(--ink-3)", display: "block", marginTop: 2 }}>
                               {opt.hint}
                             </span>
                           </span>
+                          {opt.href && (
+                            <a
+                              href={opt.href}
+                              onClick={(e) => e.stopPropagation()}
+                              style={{
+                                alignSelf: "center", whiteSpace: "nowrap", fontWeight: 800,
+                                fontSize: "var(--fs-xs)", color: "var(--primary-deep)",
+                                textDecoration: "none", padding: "6px 4px",
+                              }}
+                            >
+                              去練習 →
+                            </a>
+                          )}
                         </label>
                       );
                     })}
@@ -6023,7 +6301,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   setPlanNote(e.target.value);
                   saveDraft({ planNote: e.target.value });
                 }}
-                placeholder="例如：週二散步識花、週四午餐觀察、週日搜尋「朋友」…"
+                placeholder="例如：第 1 天散步識花、第 3 天午餐觀察、第 6 天搜尋「淡水」…"
                 rows={3}
                 style={{
                   width: "100%", padding: "14px 16px",
@@ -6031,6 +6309,15 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   background: "var(--surface)", fontSize: "var(--fs-sm)",
                   fontFamily: "inherit", resize: "vertical", boxSizing: "border-box",
                 }}
+              />
+              <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 8, marginTop: 4 }}>
+                做過的那一天，留下一句
+              </div>
+              <input
+                value={dayLine}
+                onChange={(e) => { setDayLine(e.target.value); saveDraft({ dayLine: e.target.value }); }}
+                placeholder="例如：第 1 天：公園那朵小白花，葉子是對生的。"
+                style={{ width: "100%", padding: "12px 14px", marginBottom: 10, borderRadius: 10, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", boxSizing: "border-box" }}
               />
             </div>
           )}
@@ -8592,6 +8879,31 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   onSelect={() => savePick(entry.id)}
                   onGo={() => goEntry(entry)}
                 />
+              ))}
+            </div>
+          )}
+          {layout === "routes" && picked && chapter.routeFollowPrompts && (
+            <div style={{
+              marginTop: -4, marginBottom: 16, padding: 14, borderRadius: 14,
+              background: "var(--surface)", border: "2px dashed var(--line-strong)",
+            }}>
+              <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-2)", marginBottom: 10 }}>
+                出發前想一下（可以略過，直接按上面的「開始」）
+              </div>
+              {chapter.routeFollowPrompts.map((f) => (
+                <div key={f.id}>
+                  <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 8 }}>{f.label}</div>
+                  <input
+                    value={routeFollow[f.id] ?? ""}
+                    onChange={(e) => {
+                      const next = { ...routeFollow, [f.id]: e.target.value };
+                      setRouteFollow(next);
+                      savePick(picked, undefined, next);
+                    }}
+                    placeholder={f.placeholder}
+                    style={{ width: "100%", padding: "12px 14px", marginBottom: 10, borderRadius: 10, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", boxSizing: "border-box" }}
+                  />
+                </div>
               ))}
             </div>
           )}
@@ -13861,6 +14173,34 @@ function PhotoAskRow({ onAsk, label = "📷 拍照問暖暖 →" }: { onAsk: () 
 }
 
 /** 打字問暖暖：範例帶到暖暖的打字對話（看過再按送出） */
+function CheckRow({
+  checked, title, hint, onChange,
+}: { checked: boolean; title: string; hint: string; onChange: (v: boolean) => void }) {
+  return (
+    <label
+      style={{
+        display: "flex", gap: 12, alignItems: "flex-start",
+        padding: 12, marginBottom: 10,
+        background: checked ? "var(--primary-soft)" : "var(--surface)",
+        borderRadius: 12,
+        border: `2px solid ${checked ? "var(--primary)" : "var(--line-strong)"}`,
+        cursor: "pointer", fontSize: "var(--fs-sm)",
+      }}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        style={{ width: 22, height: 22, marginTop: 2, flexShrink: 0 }}
+      />
+      <span>
+        <strong>{title}</strong>
+        <span style={{ color: "var(--ink-3)", display: "block", marginTop: 2 }}>{hint}</span>
+      </span>
+    </label>
+  );
+}
+
 function AskNuannuanRow({ onAsk }: { onAsk: () => void }) {
   return (
     <div style={{
