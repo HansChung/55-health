@@ -13,6 +13,7 @@ import {
   bookThemeCss,
 } from "@/lib/book-palette";
 import { ChapterQuickCard } from "@/components/chapter-quick-card";
+import { LaunchSentenceCard } from "@/components/launch-sentence-card";
 import { Icon } from "@/components/icons";
 import {
   canSpeakGuide,
@@ -1409,6 +1410,13 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           if (d.reflectNote) setReflectNote(d.reflectNote);
         }
       }
+      if (layout === "launch-sentence") {
+        const draftRaw = localStorage.getItem(draftKey);
+        if (draftRaw) {
+          const d = JSON.parse(draftRaw) as { reflectNote?: string };
+          if (d.reflectNote) setReflectNote(d.reflectNote);
+        }
+      }
       if (layout === "embark-card") {
         const draftRaw = localStorage.getItem(draftKey);
         if (draftRaw) {
@@ -2653,6 +2661,10 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         reflectNote: patch.reflectNote ?? reflectNote,
       };
       localStorage.setItem(draftKey, JSON.stringify(next));
+    }
+    if (layout === "launch-sentence") {
+      // 啟航句本身存在 LaunchSentenceCard 自己的 key；這裡只存回望
+      localStorage.setItem(draftKey, JSON.stringify({ reflectNote: patch.reflectNote ?? reflectNote }));
     }
     if (layout === "embark-card") {
       const next: ChapterEmbarkDraft = {
@@ -4780,6 +4792,17 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             onAsk={(prompt, guided) => tryAskNuannuan(prompt, "找不到要問的話。", { guided })}
             onPhotoAsk={(question) => tryPhotoAskNuannuan(question)}
             onOpen={(href) => router.push(href)}
+            onDoHere={() => {
+              // 打開「想多了解這一節」，等畫出來再捲到「今天的一小步」
+              setMoreOpen(true);
+              trackEvent("chapter_do_here", { chapter: chapter.id });
+              const scroll = (tries: number) => {
+                const el = document.getElementById("chapter-practice");
+                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                else if (tries > 0) setTimeout(() => scroll(tries - 1), 80);
+              };
+              setTimeout(() => scroll(10), 50);
+            }}
             showMoreToggle={!moreHidden}
           >
             {videosAlwaysShown && (chapterVideo || videoBlocks.length > 0) && (<>
@@ -4864,9 +4887,13 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             </div>
           )}
 
+          {/* 首屏「就在這一頁做」的按鈕捲到這裡（chapter-quick 的 here） */}
+          <div id="chapter-practice" style={{ scrollMarginTop: 72 }} />
           <SectionLabel>今天的一小步</SectionLabel>
 
           <StepCard title="試一試" body={chapter.tryPrompt} />
+
+          {layout === "launch-sentence" && <LaunchSentenceCard />}
 
           {layout === "ai-entry" && chapter.samplePrompt && (
             <div style={{ marginBottom: 16 }}>
@@ -8712,6 +8739,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   reflectLayout === "meaning-seed" ||
                   reflectLayout === "share-intent" ||
                   reflectLayout === "embark-card" ||
+                  reflectLayout === "launch-sentence" ||
                   reflectLayout === "boundary-choose" ||
                   reflectLayout === "plan-b" ||
                   reflectLayout === "dual-track" ||

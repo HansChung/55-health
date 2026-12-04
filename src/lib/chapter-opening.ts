@@ -11,9 +11,11 @@ import { CHAPTER_10_OPENINGS } from "./chapter-opening-ch10";
 import { CHAPTER_11_OPENINGS } from "./chapter-opening-ch11";
 import { CHAPTER_12_OPENINGS } from "./chapter-opening-ch12";
 import { BOOK_PART_PALETTES, bookPaletteForChapterId, bookPartForChapter } from "./book-palette";
+import { LAUNCH_GUIDE } from "./launch-sentence";
 
 export type ChapterLayout =
   | "routes"
+  | "launch-sentence"
   | "ai-entry"
   | "question-rewrite"
   | "organize-decide"
@@ -1441,7 +1443,7 @@ export const CHAPTER_0100: ChapterOpening = {
   atAGlance:
     "這一章不問您會不會用 AI，只問：今天想從哪一個小入口開始——問一句、拍一下、找照片，或記下一句話。選一條路，暖暖陪您慢慢走。",
   tryPrompt:
-    "從本章入口中，圈出一個最想先試的：問一句、拍一下、找照片，或記下一句話。",
+    "今天想從哪一件事開始？問一句、拍一下、找一張照片，或記下一句話。選好後，暖暖陪您做第一步；想換一個，隨時可以改選。",
   reflectPrompt: "哪一個入口，最接近我現在的生活？",
   reflectPlaceholder: "例如：我比較想先試「問一句」，因為最近有很多想問的事…",
   continueTitle: "暖暖陪您繼續",
@@ -1495,18 +1497,46 @@ export const CHAPTER_0100: ChapterOpening = {
   ],
 };
 
+/** QR 0101：紙本 p.32–33〈風起時，讓風成為前進力〉（2026-12 補上：原 QR 一直指向這裡，但頁面沒有建，掃了是 404） */
+export const CHAPTER_0101: ChapterOpening = {
+  id: "0101",
+  qrCode: "0101",
+  title: "風起時，讓風成為前進力",
+  subtitle: "章節開篇",
+  layout: "launch-sentence",
+  headerEmoji: "⛵",
+  quote: "風帆可以調整，願意開始就是前進。",
+  atAGlance:
+    "想起一項您曾經不熟、現在已經會用的科技，把它寫成一句自己的啟航句。寫完可以回去改。",
+  tryPrompt: "想一項您曾經學會的科技，寫進下面這一句：「我曾經學會＿＿＿，AI 也可以從一步開始。」",
+  reflectPrompt: "過去的哪一次學習，最能提醒我：我仍然有能力開始？",
+  reflectPlaceholder: "例如：第一次跟孫子視訊，按錯好幾次，後來就會了…",
+  continueTitle: "暖暖陪您繼續",
+  continueBody: "啟航句寫好了，下一頁〈喚醒沉睡的巨人〉帶您在手機裡找到暖暖，問出第一句。",
+  practiceWhere: "nuannuan",
+  capabilityNote: "啟航句只存在這支手機，不會上傳；隨時可以回來改。",
+  printCardTitle: "我的啟航句",
+  printCardDescription: "可列印：我曾經學會的科技、我的啟航句、回望。",
+  printButtonLabel: "列印我的啟航句",
+  guideTitle: "暖暖導讀：想起您學會過的一項科技",
+  guideDuration: "約 30 秒",
+  guideParagraphs: LAUNCH_GUIDE,
+  guideFooterNote: "聽完或讀完，在下面寫下您的啟航句。",
+  footerGuideLabel: "聽／讀暖暖導讀（約 30 秒）",
+};
+
 export const CHAPTER_0102: ChapterOpening = {
   id: "0102",
   qrCode: "0102",
-  title: "先找得到，再慢慢用",
+  title: "喚醒沉睡的巨人",
   subtitle: "章節開篇",
   layout: "ai-entry",
   headerEmoji: "📱",
   atAGlance:
-    "這一章只做一件事：在手機裡找到暖暖，並試問第一句。打字或用說的都可以，下面有文字版指引。",
+    "先找得到，再慢慢用：這一章只做一件事——在手機裡找到暖暖，問出第一句。打字或用說的都可以，下面有文字版指引。",
   tryPrompt:
     "打開暖暖，用打字或用說的，問下面這句話（可以複製，也可以按「打字問暖暖」直接帶過去）：",
-  samplePrompt: "請用簡單中文告訴我，你可以怎麼幫助生活。",
+  samplePrompt: "請用簡單中文告訴我，你可以怎麼幫助我的生活。",
   reflectPrompt: "我最希望暖暖先協助生活中的哪一件小事？",
   reflectPlaceholder: "例如：幫我記得吃藥、幫我辨識食物熱量、陪我聊天解悶…",
   continueTitle: "暖暖陪您繼續",
@@ -1514,7 +1544,7 @@ export const CHAPTER_0102: ChapterOpening = {
     "掃碼進入暖暖，可以打字或用說的試同一句話。下方有文字版的打開方法。",
   practiceWhere: "mixed",
   capabilityNote:
-    "暖暖可以打字問，也可以用說的問；把暖暖加到手機桌面，下次一點就打開。",
+    "暖暖可以打字問，也可以用說的問。問完第一句、看到回答後，想下次更快打開，再把暖暖加到手機桌面。",
   printCardTitle: "暖暖入口卡",
   printCardDescription:
     "沒有手機掃碼時，可列印這張卡，照著步驟打開暖暖。",
@@ -1524,7 +1554,7 @@ export const CHAPTER_0102: ChapterOpening = {
   guideParagraphs: [
     "先確認手機已連上網路，並把音量打開。",
     "照下方步驟打開暖暖：底部的「問暖暖」可以打字問；首頁中間的「問暖暖」裡有「跟暖暖聊聊」，可以用說的問。",
-    "第一次用時，把暖暖加到手機桌面，之後一點就打開。",
+    "問完第一句、看到暖暖的回答之後，想下次一點就打開，再把暖暖加到手機桌面（這一步可以之後再做）。",
   ],
   guideFooterNote: "請先閱讀文字版入口路徑（約 30 秒），再打開暖暖練習。",
   footerGuideLabel: "觀看／閱讀 30 秒入口示範",
@@ -1604,35 +1634,37 @@ export const CHAPTER_0103: ChapterOpening = {
   ],
   guideFooterNote: "請先閱讀三組文字示範，再改寫自己的問題；也可進暖暖語音試問。",
   footerGuideLabel: "看三組「關鍵字→自然提問」示範",
+  // 2026-12 第一部優化（工程稿 V1.7 KU0103）：家人視訊當主例、紙本的旅遊例第二；
+  // 原本的血壓飲食、膝蓋痛需要專業判斷，容易把焦點帶到健康問題，拿掉
   rewriteDemos: [
     {
-      id: "bp",
-      label: "示範 1｜健康飲食",
-      keywords: ["血壓", "偏高", "飲食"],
-      naturalQuestion:
-        "我有在吃血壓藥，最近量起來偏高，請用簡單中文告訴我，飲食上要注意什麼？",
-    },
-    {
       id: "video",
-      label: "示範 2｜跟家人視訊",
+      label: "示範 1｜跟家人視訊（補上：下週要用、想一步步學）",
       keywords: ["孫子", "視訊", "教"],
       naturalQuestion:
         "孫子下週要跟我視訊，我想學怎麼接視訊電話，可以一步一步慢慢教嗎？",
     },
     {
-      id: "knee",
-      label: "示範 3｜運動與身體",
-      keywords: ["膝蓋", "走路", "痛"],
+      id: "travel",
+      label: "示範 2｜出門旅遊（補上：同行有人走路容易累）",
+      keywords: ["東京", "三天", "旅遊"],
       naturalQuestion:
-        "我走路時膝蓋會痛，想問有什麼適合的運動，或該注意什麼？",
+        "我想去東京玩三天，同行有人走路容易累，可以幫我排一個不用走太多路的行程嗎？",
+    },
+    {
+      id: "dinner",
+      label: "示範 3｜今晚煮什麼（補上：冰箱有什麼、幾個人吃）",
+      keywords: ["晚餐", "簡單", "煮"],
+      naturalQuestion:
+        "冰箱裡有高麗菜、雞蛋和豆腐，今晚兩個人吃，可以教我做一道 20 分鐘內做得完的菜嗎？",
     },
   ],
   backgroundOptions: [
-    { id: "health", label: "健康或慢性病背景", hint: "例如高血壓、糖尿病" },
-    { id: "when", label: "時間、頻率或情境", hint: "例如最近一週、早上起床" },
-    { id: "goal", label: "想達成的目的", hint: "例如想知道該怎麼做" },
-    { id: "who", label: "跟誰有關", hint: "例如自己、家人、醫生" },
-    { id: "limit", label: "我的限制", hint: "例如只用語音、不太會打字" },
+    { id: "when", label: "時間、頻率或情境", hint: "例如下週要用、早上起床" },
+    { id: "who", label: "跟誰有關", hint: "例如孫子、同行的朋友" },
+    { id: "goal", label: "想達成的目的", hint: "例如想一步一步學會" },
+    { id: "limit", label: "我的限制", hint: "例如走路容易累、不太會打字" },
+    { id: "health", label: "健康或慢性病背景", hint: "例如高血壓（要怎麼做，仍請問醫師）" },
   ],
 };
 
@@ -1670,22 +1702,8 @@ export const CHAPTER_0104: ChapterOpening = {
   footerGuideLabel: "看生活案例：整理三點，不替我決定",
   organizeDemos: [
     {
-      id: "handout",
-      label: "案例｜回診衛教單太多",
-      messyTask: "回診拿回家一疊衛教單和用藥說明，紙張多、字又小，不知道先看什麼。",
-      askPrompt:
-        "請幫我把下面這件事整理成三個重點，和一個今天可以先做的小步驟。請用簡單中文，不要替我決定，只要整理資訊：回診拿回家一疊衛教單和用藥說明，不知道先看什麼。",
-      threePoints: [
-        "先找出跟「今天就要做」有關的部分（例如用藥時間）",
-        "其次看飲食或運動建議，可以週末再細讀",
-        "其餘資料先收好，下次回診可問醫師",
-      ],
-      nextStep: "今晚先把用藥時間抄在一張大卡上，貼在藥盒旁。",
-      userDecision: "要不要調整用藥時間——這必須問醫師，不能自己改。",
-    },
-    {
       id: "trip",
-      label: "案例｜出門要帶什麼",
+      label: "案例 1｜出門要帶什麼",
       messyTask: "下週要跟朋友出遊，要帶的東西越想越亂，怕漏帶藥又怕冷。",
       askPrompt:
         "請幫我把下面這件事整理成三個重點，和一個今天可以先做的小步驟。請用簡單中文，不要替我決定，只要整理資訊：下週出遊要帶什麼，怕漏帶藥又怕冷。",
@@ -1696,6 +1714,20 @@ export const CHAPTER_0104: ChapterOpening = {
       ],
       nextStep: "今天先寫一張「必帶三樣」小卡放錢包。",
       userDecision: "要不要多帶一件厚外套——看我自己對冷暖的感覺。",
+    },
+    {
+      id: "handout",
+      label: "案例 2｜回診衛教單太多（用藥時間要問醫師）",
+      messyTask: "回診拿回家一疊衛教單和用藥說明，紙張多、字又小，不知道先看什麼。",
+      askPrompt:
+        "請幫我把下面這件事整理成三個重點，和一個今天可以先做的小步驟。請用簡單中文，不要替我決定，只要整理資訊：回診拿回家一疊衛教單和用藥說明，不知道先看什麼。",
+      threePoints: [
+        "先找出跟「今天就要做」有關的部分（例如用藥時間）",
+        "其次看飲食或運動建議，可以週末再細讀",
+        "其餘資料先收好，下次回診可問醫師",
+      ],
+      nextStep: "今晚先把用藥時間抄在一張大卡上，貼在藥盒旁。",
+      userDecision: "今晚要先讀哪一張、讀到哪裡就好——由我自己決定。（用藥時間要不要調整，需向醫師確認，不由我或 AI 決定）",
     },
   ],
 };
@@ -1782,7 +1814,7 @@ export const CHAPTER_0106: ChapterOpening = {
   atAGlance:
     "這一章練習用「有溫度的詞」在相簿裡搜尋——海邊、生日、台南、咖啡、朋友——讓被淹沒的回憶重新浮上來。搜尋結果可能受備份設定與辨識準確度影響，私人照片請先確認雲端同步與分享權限。",
   tryPrompt:
-    "打開手機「照片／相簿」App，搜尋一個有溫度的詞，選出最觸動的一張，回到本頁寫下一句回憶。",
+    "用「咖啡」或「台南」這樣有溫度的詞，在手機「照片／相簿」App 搜尋，選出最觸動的一張，回到本頁只寫一句它讓您想起的事。找不到時，換一個地點或時間的詞再試（例如「海邊」「2019」）。",
   reflectPrompt: "這張照片讓我想起了誰、哪裡，或哪一段人生？",
   reflectPlaceholder: "例如：想起在台南和老朋友一起喝咖啡的那個下午…",
   continueTitle: "暖暖陪您繼續",
@@ -1833,7 +1865,7 @@ export const CHAPTER_0107: ChapterOpening = {
   atAGlance:
     "這一章練習把稍縱即逝的靈感，用最小單位存進數位便條：一個標題、一句話、一個簡單標籤。請避免把密碼、驗證碼或完整敏感資料放進一般筆記。",
   tryPrompt:
-    "建立一則最簡單的筆記：標題「今天的小發現」，內容只寫一句真正想留下的話。（可貼到手機備忘錄）",
+    "寫一則便條：標題「今天的小發現」、一句真正想留下的話、一個下次想得到的標籤。按「複製」貼到手機備忘錄，關掉再打開，用同一個標籤搜尋找回來。",
   reflectPrompt: "這句話為什麼值得送給未來的自己？",
   reflectPlaceholder: "例如：下次看到類似的花，我就能叫出名字了…",
   continueTitle: "暖暖陪您繼續",
@@ -1862,20 +1894,20 @@ export const CHAPTER_0107: ChapterOpening = {
   ],
   noteCaptureDemos: [
     {
-      id: "flower",
-      label: "案例｜花的名字",
-      noteTitle: "今天的小發現",
-      noteContent: "路邊那朵小白花可能叫「阿拉伯婆婆納」，春天常見。",
-      tagId: "discovery",
-      reflectNote: "下次散步看到，可以叫出名字，跟孙子分享。",
-    },
-    {
       id: "quote",
-      label: "案例｜想記住的一句話",
+      label: "案例 1｜想記住的一句話（標籤：和家人分享）",
       noteTitle: "今天的小發現",
       noteContent: "「慢下來，不是落後，是留給自己聽見生活的空隙。」",
       tagId: "share",
-      reflectNote: "下次心裡急躁時，提醒自己這句話。",
+      reflectNote: "下次心裡急躁時，在備忘錄搜尋「和家人分享」就找得到這句話。",
+    },
+    {
+      id: "flower",
+      label: "案例 2｜花的名字（標籤：今天的小發現）",
+      noteTitle: "今天的小發現",
+      noteContent: "路邊那朵小白花，暖暖說可能是「阿拉伯婆婆納」，花名改天再確認。",
+      tagId: "discovery",
+      reflectNote: "下次散步看到，在備忘錄搜尋「今天的小發現」，找回來跟孫子分享。",
     },
   ],
 };
@@ -1919,14 +1951,15 @@ export const CHAPTER_0108: ChapterOpening = {
       snapNote: "公園長椅旁不知名小白花",
       askQuestion: "這是什麼？請用簡單中文說明。",
       askAnswer: "可能是十字花科的野花，春天常見，觀賞即可。",
-      savedLine: "那朵小白花可能叫「阿拉伯婆婆納」，春天公园常見。",
-      reflectNote: "我完成了第一次「看見→理解→保存」，可以跟家人分享这句话。",
+      savedLine: "這朵小白花可能是十字花科的野花，春天常見；花名可以改天再確認。",
+      reflectNote: "這句是從暖暖的回答挑的，我只加了「花名改天再確認」。我完成了第一次「看見→理解→保存」。",
     },
   ],
 };
 
 const CHAPTERS: Record<string, ChapterOpening> = {
   "0100": CHAPTER_0100,
+  "0101": CHAPTER_0101,
   "0102": CHAPTER_0102,
   "0103": CHAPTER_0103,
   "0104": CHAPTER_0104,
@@ -1984,6 +2017,7 @@ function bookGuidePartStyle(chapter: number): Pick<BookGuideSection, "accent" | 
 
 const BOOK_GUIDE_ALIASES: Record<string, string[]> = {
   "0100": ["智慧啟航", "開篇", "風帆"],
+  "0101": ["啟航句", "風", "前進力", "學會"],
   "0102": ["入口", "找 AI", "暖暖", "打字問", "主畫面"],
   "0103": ["關鍵字", "自然提問", "用人話"],
   "0104": ["第二個大腦", "整理", "繁雜"],
