@@ -1,0 +1,18 @@
+{
+  "exported_at": "2026-12-04T02:58:51Z",
+  "note": "updated_by 欄位（管理員帳號 id）沒有放進備份；還原時不需要。",
+  "chapter_content": [
+    { "chapter_id": "0100", "overrides": { "videoUrl": "https://youtu.be/8nsbVeDhpc4" }, "is_custom": false, "published": true },
+    { "chapter_id": "0102", "overrides": { "videoUrl": "https://youtu.be/5GLCgh9TRPs" }, "is_custom": false, "published": true },
+    { "chapter_id": "0104", "overrides": { "videoUrl": "https://youtu.be/WZW-ijvl79E" }, "is_custom": false, "published": true },
+    { "chapter_id": "0105", "overrides": { "videoUrl": "https://youtu.be/ab79WCpiAj4" }, "is_custom": false, "published": true },
+    { "chapter_id": "0106", "overrides": { "videoUrl": "https://youtu.be/J9UbN47D4-0" }, "is_custom": false, "published": true },
+    { "chapter_id": "0200", "overrides": { "videoUrl": "https://youtube.com/shorts/IF6ZxnEkLOA" }, "is_custom": false, "published": true },
+    { "chapter_id": "0203", "overrides": { "videoUrl": "https://youtu.be/rzO034BGZa0" }, "is_custom": false, "published": true },
+    { "chapter_id": "0205", "overrides": { "videoUrl": "https://youtu.be/1J8a2Svy53w" }, "is_custom": false, "published": true },
+    { "chapter_id": "0206", "overrides": { "videoUrl": "https://youtu.be/cxlZE8gmNow" }, "is_custom": false, "published": true },
+    { "chapter_id": "0207", "overrides": { "videoUrl": "https://youtu.be/MI4sQr51UOA" }, "is_custom": false, "published": true },
+    { "chapter_id": "0211", "overrides": { "videoUrl": "https://youtu.be/w0UUyseQ-KM" }, "is_custom": false, "published": true }
+  ],
+  "app_settings_book": { "moreContent": "collapsed", "videoDisplay": "always" }
+}
