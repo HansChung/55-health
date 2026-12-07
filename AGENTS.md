@@ -380,6 +380,34 @@ stack works well for auth + meal/diary CRUD:
 - Legal note for the owner, not code: the organisation must collect the money through its own channel and issue the
   receipts; if the app itself solicits donations publicly, 公益勸募條例 may require a permit.
 
+### iPhone App（`ios/`, Capacitor 8, 2026-12）
+- A shell like Android: `capacitor.config.ts` → `server.url` = https://nuan55.com (`CAP_SERVER_URL=http://localhost:3011 npx cap sync ios`
+  for local tests), `webDir: mobile-shell` (only `offline.html`, the `server.errorPath`). `ios/App/App/capacitor.config.json` and
+  `public/` are generated (gitignored) — **run `npx cap sync ios` before opening Xcode**. Swift Package Manager, no CocoaPods.
+  iPhone only (`TARGETED_DEVICE_FAMILY = 1`), portrait only, usage strings for camera / mic / photo library in `Info.plist`,
+  `ITSAppUsesNonExemptEncryption = NO`. Steps for the owner: `docs/iPhone-App上架步驟.md`.
+- **iOS 27 kills an app built with the iOS 27 SDK that has no UIScene life cycle** (crash in
+  `_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`): `Info.plist` has `UIApplicationSceneManifest` (storyboard `Main`)
+  and `SceneDelegate.swift` forwards URL opens / user activities to `ApplicationDelegateProxy`. Keep both after `npx cap update`.
+- **App Store rules handled in the web code** — the app appends `NuanNuanApp-iOS` to the User-Agent (`ios.appendUserAgent`):
+  `src/lib/ios-app-ua.ts` (pure, server-safe: `isIosAppUserAgent`) and `src/lib/native-app.ts` (client: `isIosApp()`,
+  `useIsIosApp()` = `useSyncExternalStore` with server snapshot false, `scrubUpgradeText`). **Server routes must import
+  `ios-app-ua.ts`, never `native-app.ts`** (it imports a React hook → module build error in route handlers). In the app:
+  no `/pricing` link, upgrade button or "升級後…" text (3.1.1 — `LockedFeatureCard` shows `IOS_PLAN_LIMIT_MESSAGE`, home upgrade
+  cards are hidden, `requireFeature` only toasts, `ApiError` messages go through `scrubUpgradeText`), no 兌換碼 (also 3.1.1),
+  no LINE / Google login (4.8 would require Sign in with Apple; Google blocks embedded web views). `/api/stripe/checkout` and
+  `/api/promo/redeem` answer 403 to the app's User-Agent. New upgrade prompts must check `isIosApp()` too.
+- **刪除帳號** (5.1.1(v), every platform): 我的 → bottom 「刪除帳號」 → `DeleteAccountSheet` (type 「刪除」) →
+  `POST /api/account/delete`: admins refused (403); ① cancel Stripe subscriptions (profile `stripe_customer_id` + customers
+  found by email; failure → 502, nothing deleted) ② remove the user's files (`USER_PREFIX_BUCKETS` listed recursively under
+  `{uid}/`, plus `study_tour_photos` paths; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
+  `on delete cascade`／`set null`. Not run end to end yet (only against a dev server; no throwaway production account was deleted).
+- **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
+  fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
+  signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404.
+- Web Push does not exist in WKWebView (`isWebPushSupported()` is false, so the push offers just stay hidden) — native APNs push
+  is not built yet.
+
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via
   `adm-*` classes (with `!important`, since inline styles win otherwise): `adm-header`, `adm-grid-2`

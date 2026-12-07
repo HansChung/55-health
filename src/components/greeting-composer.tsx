@@ -26,6 +26,7 @@ import {
   readGreetingSeed,
   type GreetingOccasion,
 } from "@/lib/greeting-video";
+import { isIosApp } from "@/lib/native-app";
 
 const sectionTitle: React.CSSProperties = {
   fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)", margin: "24px 0 12px",
@@ -194,7 +195,7 @@ export function GreetingComposer({
   if (quota && quota.limit === 0) {
     return (
       <div className="card" style={{ marginTop: 16, textAlign: "center", color: "var(--ink-2)", lineHeight: 1.6 }}>
-        你的方案還不能做祝福影片，升級後就可以做
+        {isIosApp() ? "你目前的方案還不能做祝福影片" : "你的方案還不能做祝福影片，升級後就可以做"}
       </div>
     );
   }

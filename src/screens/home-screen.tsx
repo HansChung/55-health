@@ -23,6 +23,7 @@ import { UpcomingBirthdayCard } from "@/components/upcoming-birthday-card";
 import { hasFeature, type SubscriptionTier } from "@/lib/feature-gates";
 import { COMPASS_CENTER, COMPASS_DIRECTIONS, categoryItems, searchMenu, type MenuActions, type MenuId } from "@/lib/feature-menu";
 import type { CategoryView } from "@/screens/category-screen";
+import { useIsIosApp } from "@/lib/native-app";
 
 /** 從哪裡打開功能的（記錄用） */
 export type MenuSource = "search" | "category" | "all" | "ask";
@@ -74,6 +75,7 @@ export function HomeScreen({
   partnerCampaigns = [], onPartnerClick, onClinic, onBirthdays, caregiver = null, onCaregiver,
   notificationSettings, onProfileUpdated,
 }: HomeScreenProps) {
+  const iosApp = useIsIosApp();
   const [query, setQuery] = useState("");
   const [allMeds, setAllMeds] = useState(false);
 
@@ -253,7 +255,7 @@ export function HomeScreen({
       {onProfileUpdated && <DailyCheckinCard only="offer" settings={notificationSettings} onSaved={onProfileUpdated} />}
       {onProfileUpdated && <DailyWeatherCard settings={notificationSettings} onSaved={onProfileUpdated} />}
 
-      {!hasFeature(subscriptionTier, "medication_reminders") && (
+      {!iosApp && !hasFeature(subscriptionTier, "medication_reminders") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="medication_reminders"
@@ -299,7 +301,7 @@ export function HomeScreen({
         </div>
       )}
 
-      {!hasFeature(subscriptionTier, "health_alerts") && (
+      {!iosApp && !hasFeature(subscriptionTier, "health_alerts") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="health_alerts"
@@ -375,7 +377,7 @@ export function HomeScreen({
         </div>
       )}
 
-      {!hasFeature(subscriptionTier, "partner_offers") && (
+      {!iosApp && !hasFeature(subscriptionTier, "partner_offers") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="partner_offers"

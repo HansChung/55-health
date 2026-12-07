@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
 import { lineErrorMessage } from "@/lib/line-login";
+import { useIsIosApp } from "@/lib/native-app";
 
 interface LoginScreenProps {
   onDone: () => void;
@@ -21,6 +22,10 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
   const [error, setError] = useState("");
   // LINE 登入有設定好才顯示按鈕
   const [lineEnabled, setLineEnabled] = useState(false);
+  // iPhone App 裡只留 Email 驗證碼登入：有第三方登入就得同時提供「用 Apple 登入」（App Store 4.8），
+  // Google 也不准在 App 內嵌的瀏覽器登入
+  const iosApp = useIsIosApp();
+  const showLine = lineEnabled && !iosApp;
 
   useEffect(() => {
     fetch("/api/auth/line", { credentials: "same-origin" })
@@ -85,11 +90,23 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
       token: otp,
       type: "email",
     });
-    setLoading(false);
     if (error) {
+      // App Store 審查員的專用帳號＋固定驗證碼（審查員收不到信；沒設定時伺服器一律回 404）
+      const review = await fetch("/api/auth/review-login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code: otp }),
+      }).then((r) => r.ok).catch(() => false);
+      if (review) {
+        window.location.href = "/";
+        return;
+      }
+      setLoading(false);
       setError("驗證碼錯誤，請再試一次");
       return;
     }
+    setLoading(false);
     setStep("success");
     setTimeout(onDone, 1500);
   };
@@ -128,7 +145,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
 
           <div style={{ padding: "24px 24px 32px", display: "flex", flexDirection: "column", gap: 14 }}>
             {/* LINE 登入（長輩多半有 LINE，不用記密碼、不用收驗證碼） */}
-            {lineEnabled && (
+            {showLine && (
               <button
                 onClick={signInWithLine}
                 disabled={loading}
@@ -151,7 +168,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
                 {loading ? "登入中…" : "用 LINE 登入"}
               </button>
             )}
-            {lineEnabled && (
+            {showLine && (
               <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
                 用 LINE 登入時，經你同意後會取得 LINE 名稱和大頭貼（有提供 Email 的話也會取得），只用來建立帳號、寄健康報告與安全通知，不會寄廣告。
                 <a href="/privacy#line-login" style={{ color: "var(--primary-deep)", marginLeft: 4 }}>隱私權政策</a>
@@ -159,7 +176,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
             )}
 
             {/* Google 登入 */}
-            <button
+            {!iosApp && <button
               onClick={signInWithGoogle}
               disabled={loading}
               style={{
@@ -181,17 +198,17 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
               </svg>
               {loading ? "登入中…" : "用 Google 帳號登入"}
-            </button>
+            </button>}
 
             {/* 分隔線 */}
-            <div style={{
+            {!iosApp && <div style={{
               display: "flex", alignItems: "center", gap: 12,
               margin: "4px 0", color: "var(--ink-3)", fontSize: "var(--fs-sm)",
             }}>
               <div style={{ flex: 1, height: 1, background: "var(--line)" }} />
               <span>或</span>
               <div style={{ flex: 1, height: 1, background: "var(--line)" }} />
-            </div>
+            </div>}
 
             {/* Email 輸入 */}
             <input
