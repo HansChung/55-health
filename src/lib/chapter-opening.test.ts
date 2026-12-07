@@ -421,3 +421,45 @@ describe("chapter-opening", () => {
     expect(filterBookGuideSections("").length).toBe(12);
   });
 });
+
+describe("書本第二部優化的小工具", () => {
+  it("thisWeekLabel 用台北時間、週一開始", async () => {
+    const { thisWeekLabel } = await import("./chapter-opening");
+    // 2026-12-04（週五）台北中午
+    expect(thisWeekLabel(new Date("2026-12-04T04:00:00Z"))).toBe("11/30–12/6 這一週");
+    // 台北週一 00:30 = 前一天 UTC 16:30，仍算新的一週
+    expect(thisWeekLabel(new Date("2026-11-29T16:30:00Z"))).toBe("11/30–12/6 這一週");
+  });
+
+  it("fillPromptTemplate 沒寫的換成＿＿，寫了就照抄", async () => {
+    const { fillPromptTemplate } = await import("./chapter-opening");
+    expect(fillPromptTemplate("吃「{meal}」，底線「{body}」", { meal: " 牛肉麵 ", body: "" })).toBe("吃「牛肉麵」，底線「＿＿」");
+  });
+
+  it("sensitiveHits 抓到網址、電話帳號、金額，一般句子不抓", async () => {
+    const { sensitiveHits } = await import("./chapter-opening");
+    expect(sensitiveHits("點 https://x.co 領獎")).toContain("網址");
+    expect(sensitiveHits("打 0912-345-678")).toContain("電話或帳號");
+    expect(sensitiveHits("要我先匯 3 萬")).toContain("金額");
+    expect(sensitiveHits("假客服說帳戶異常，我掛斷後打官網電話確認")).toEqual([]);
+    expect(sensitiveHits("12/1–12/7 這一週，2019 年去淡水")).toEqual([]);
+  });
+});
+
+describe("書本第二部：SMART 五方向名稱統一", () => {
+  it("第三章五方向用 S 社交與分享、M 意義、A 自主、R 韌性、T 信任與科技", async () => {
+    const { CH3_SMART_DIRECTIONS } = await import("./chapter-opening-ch3");
+    expect(CH3_SMART_DIRECTIONS.map((d) => `${d.letter} ${d.label}`)).toEqual([
+      "S 社交與分享", "M 意義", "A 自主", "R 韌性", "T 信任與科技",
+    ]);
+  });
+
+  it("第三到七章的頁面文字不再出現舊名稱「信賴」", async () => {
+    const mods = await Promise.all([
+      import("./chapter-opening-ch3"), import("./chapter-opening-ch4"), import("./chapter-opening-ch5"),
+      import("./chapter-opening-ch6"), import("./chapter-opening-ch7"),
+    ]);
+    const text = JSON.stringify(mods);
+    expect(text).not.toMatch(/信賴/);
+  });
+});

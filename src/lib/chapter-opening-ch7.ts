@@ -11,7 +11,7 @@ export const CHAPTER_0700: ChapterOpening = {
   atAGlance:
     "本章路線：彩排一天 → 安放時間與票券 → 找到安心路線 → 優雅重排 → 留下見聞。AI 是行前參謀，不是替您決定生活的人。",
   tryPrompt:
-    "從一個熟悉或想念的地方開始，圈出今天想先走的一小步。不必一次走很遠。",
+    "先寫一個想重新走近的城市角落，再從四站選一站先練（可以改選）：行前彩排、時間票券、一日生活圈、見聞錄。",
   reflectPrompt: "我想先重新走近哪一個城市角落？",
   reflectPlaceholder: "例如：想去很久的那間書店，或熟悉又有點陌生的街區…",
   continueTitle: "暖暖陪您繼續",
@@ -21,6 +21,9 @@ export const CHAPTER_0700: ChapterOpening = {
   capabilityNote:
     "路線與練習卡可在本頁完成；提問可進暖暖。暖暖不是旅遊規劃 App，也不自動同步 Calendar／Wallet／Maps。",
   printCardTitle: "城市漫遊路線卡",
+  extraFields: [
+    { id: "corner", label: "我想重新走近的城市角落", placeholder: "例如：附近公園" },
+  ],
   printCardDescription: "可列印：想先走近的城市角落與今天路線。",
   printButtonLabel: "列印路線卡",
   guideTitle: "章首導讀｜城市漫遊",
@@ -74,7 +77,7 @@ export const CHAPTER_0701: ChapterOpening = {
   quote: "城市不是遠方，而是可以一步一步重新打開的生活圈。",
   atAGlance:
     "當出門阻力被整理，世界就會重新靠近。一日生活圈不一定要很多行程；重點是重新感覺到：我還可以和城市連上線。",
-  tryPrompt: "寫下我的生活半徑起點：我想重新打開的城市角落是＿＿＿＿。",
+  tryPrompt: "寫兩欄：想再去走走的地方，和它對您的意義。不用開定位，寫地名或「附近的○○」就可以。",
   reflectPrompt: "我知道城市漫遊不是旅行比賽嗎？",
   reflectPlaceholder: "例如：重點不是走多遠，而是重新和城市連上線…",
   continueTitle: "暖暖陪您繼續",
@@ -116,7 +119,7 @@ export const CHAPTER_0702: ChapterOpening = {
   atAGlance:
     "彩排不是把行程塞滿，而是讓心裡先有畫面：出發、交通、休息點、備案，以及什麼情況下可以放慢或改期。",
   tryPrompt:
-    "寫下我的一日彩排句：我想請 AI 幫我彩排「從＿＿＿＿到＿＿＿＿」的一日生活圈。",
+    "先彩排一天：起點、目的地、時間、休息點、備案，再把要向官方確認的事另外寫。不知道的班次或開放時間就寫「待確認」，不要猜。",
   reflectPrompt: "我知道彩排不是把行程塞滿嗎？",
   reflectPlaceholder: "例如：實際交通與開放時間仍要以官方為準…",
   continueTitle: "暖暖陪您繼續",
@@ -126,6 +129,9 @@ export const CHAPTER_0702: ChapterOpening = {
   capabilityNote:
     "彩排卡可在本頁完成；提問可進暖暖。暖暖不保證資訊正確，也不自動查票或導航。",
   printCardTitle: "我的一日彩排卡",
+  extraFields: [
+    { id: "time", label: "時間（大概就好，可以改）", placeholder: "例如：10 點出門、下午 3 點前回家；班次待確認" },
+  ],
   printCardDescription: "可列印：目的地、出發節奏、休息點、備案與官方確認事項。",
   printButtonLabel: "列印彩排卡",
   guideTitle: "先看清楚",
@@ -163,7 +169,7 @@ export const CHAPTER_0703: ChapterOpening = {
   quote: "Calendar 不是把一天塞滿，而是讓重要時刻有地方安放。",
   atAGlance:
     "優雅不是慢慢來，而是不再被時間追著跑。出門、抵達、活動、休息與回程，都可以先放進一天的節奏裡。",
-  tryPrompt: "安放我的重要時刻：我想安放的活動是＿＿＿＿。",
+  tryPrompt: "把一天排出來：活動、出門、抵達（含緩衝）、活動時刻、休息、回程。要不要加進手機行事曆由您決定，這裡不會自動加。",
   reflectPrompt: "我知道 Calendar 不是用來把一天塞滿嗎？",
   reflectPlaceholder: "例如：時間被安放好，出門就少了一層慌張…",
   continueTitle: "暖暖陪您繼續",
@@ -173,6 +179,11 @@ export const CHAPTER_0703: ChapterOpening = {
   capabilityNote:
     "安放卡在本頁完成；請用手機系統 Calendar 自行建立行程。暖暖不會自動寫入日曆。",
   printCardTitle: "我的重要時刻安放卡",
+  practiceNote: "這張卡只排在這裡，不會自動新增行事曆。排好後想加，再自己打開手機行事曆。",
+  extraFields: [
+    { id: "eventTime", label: "活動時刻", placeholder: "例如：14:30 導覽開始" },
+    { id: "buffer", label: "抵達前留多少緩衝", kind: "choice", options: ["15 分鐘", "30 分鐘", "1 小時"] },
+  ],
   printCardDescription: "可列印：活動、出門、抵達、休息與回程時間。",
   printButtonLabel: "列印安放卡",
   guideTitle: "時間容器",
@@ -208,7 +219,7 @@ export const CHAPTER_0704: ChapterOpening = {
   quote: "票券先安放好，入口那一刻，就少一點慌張，多一點從容。",
   atAGlance:
     "不是所有票券都能放進 Wallet。出門前先確認：票在哪裡？開得出來嗎？是否需要網路？是否要備截圖或紙本？",
-  tryPrompt: "整理我的通行準備：我的票券或通行資訊在＿＿＿＿。",
+  tryPrompt: "先找出票券在哪裡、怎麼打開，再寫官方來源和離線備案。不用上傳真的條碼或付款資料。",
   reflectPrompt: "我知道 Wallet 不是所有票券都能使用嗎？",
   reflectPlaceholder: "例如：含 QR／付款資訊的截圖，只留在自己可信任的裝置…",
   continueTitle: "暖暖陪您繼續",
@@ -252,7 +263,7 @@ export const CHAPTER_0705: ChapterOpening = {
   quote: "好的路線不只是最快到達，而是途中知道哪裡可以安心停下來。",
   atAGlance:
     "對 55+ 來說，好的城市漫遊不是一路衝到底，而是知道哪裡可以慢下來：座位、咖啡館、公園、明亮出口。",
-  tryPrompt: "找到我的安心角落：我想去的地方是＿＿＿＿。",
+  tryPrompt: "替路線找一個能安心停下的地方：目的地、合適出口、可以坐下的休息點、就近備案。不確定的出口寫「待確認」，備案還是可以先寫。",
   reflectPrompt: "我知道最快路線不一定最適合我嗎？",
   reflectPlaceholder: "例如：實際道路與營業時間仍以現場與官方為準…",
   continueTitle: "暖暖陪您繼續",
@@ -262,6 +273,7 @@ export const CHAPTER_0705: ChapterOpening = {
   capabilityNote:
     "安心角落卡在本頁完成；實際導航請用手機 Maps。暖暖不提供即時路況或自動導航。",
   printCardTitle: "我的安心角落地圖卡",
+  practiceNote: "實際出口、開放時間和動線，以現場或官方資訊為準；不確定就寫「待確認」。",
   printCardDescription: "可列印：目的地、路線、出口、休息點與一個備案。",
   printButtonLabel: "列印安心地圖卡",
   guideTitle: "最安心",
@@ -296,7 +308,7 @@ export const CHAPTER_0706: ChapterOpening = {
   quote: "好的活動參與，不是勉強自己跟上，而是先知道什麼節奏適合自己。",
   atAGlance:
     "活動不是任務，是生活選擇。先寫下類型、時長、休息、交通與同行偏好，選擇才會更清楚。",
-  tryPrompt: "寫下我的活動參與指南：我喜歡的活動類型是＿＿＿＿。",
+  tryPrompt: "寫下適合自己步調的五個偏好：活動類型、時間、休息、交通、同行。之後只改一欄，其他欄會留著。",
   reflectPrompt: "我知道活動參與不是越多越好嗎？",
   reflectPlaceholder: "例如：懂得選擇，就是城市漫遊裡最成熟的自由…",
   continueTitle: "暖暖陪您繼續",
@@ -342,7 +354,7 @@ export const CHAPTER_0707: ChapterOpening = {
   atAGlance:
     "讓 AI 依照您的活動參與指南整理草案；節奏仍由您決定。地點可寫大範圍，不必輸入精確住址。",
   tryPrompt:
-    "生成我的一日生活圈：請依照我的 55+ 活動參與指南，幫我安排一個從＿＿＿＿到＿＿＿＿的一日生活圈。",
+    "用自己的參與指南（可以帶入 0706 寫的）加上起點、目的地、休息和回程，組成一句提問，請暖暖排出有餘裕的一天。沒寫的不會被亂填，不確定的會標待確認。",
   reflectPrompt: "我知道一日生活圈不是行程挑戰嗎？",
   reflectPlaceholder: "例如：能舒服地走出去，再從容地回來，就很好…",
   continueTitle: "暖暖陪您繼續",
@@ -352,6 +364,23 @@ export const CHAPTER_0707: ChapterOpening = {
   capabilityNote:
     "啟動句可在暖暖語音試用。暖暖產出的是草案，不是即時行程訂票或導航。",
   printCardTitle: "我的一日生活圈生成卡",
+  promptBuilder: {
+    title: "組一句我的一日生活圈提問",
+    fields: [
+      { id: "guide", label: "我的參與指南", placeholder: "例如：喜歡展覽；單場 2 小時內；中途要坐著休息；少轉乘", required: true },
+      { id: "from", label: "起點（大範圍就好）", placeholder: "例如：家附近", required: true },
+      { id: "to", label: "目的地（大範圍就好）", placeholder: "例如：市中心的美術館", required: true },
+      { id: "rest", label: "休息", placeholder: "例如：中午找個能坐下來吃飯的地方", required: false },
+      { id: "back", label: "回程", placeholder: "例如：下午 4 點前往回走", required: false },
+    ],
+    template: "請依照我的 55+ 活動參與指南（{guide}），幫我排一天有餘裕的行程：從{from}出發，去{to}。休息：{rest}。回程：{back}。請列出出發範圍、休息點和回程；我沒寫的部分請標「待確認」不要自己編，交通班次和開放時間請提醒我向官方確認。",
+    missingHint: "指南、起點、目的地要先寫（可以按上面帶入 0706 寫的指南）",
+    importFrom: {
+      chapterId: "0706",
+      label: "帶入我在 0706 寫的活動參與指南",
+      map: { guide: ["activityType", "duration", "restStyle", "transitPref", "companion"] },
+    },
+  },
   printCardDescription: "可列印：出發範圍、目的地、休息時間、備案與官方確認事項。",
   printButtonLabel: "列印生活圈卡",
   guideTitle: "有餘裕的草案",
@@ -388,7 +417,7 @@ export const CHAPTER_0708: ChapterOpening = {
   quote: "優雅重排不是放棄，而是在變數出現時，為自己保留更好的選擇。",
   atAGlance:
     "能改變，不是退縮，是韌性。天氣、交通、人潮或身體提醒出現時，可以縮短、改道，甚至優雅地改天再來。",
-  tryPrompt: "寫下我的優雅重排句：如果＿＿＿＿發生，我可以改成＿＿＿＿。",
+  tryPrompt: "計畫有變時：寫下可能發生的事，從縮短、改道、改天選一個這次採用的做法（可以改選），再寫一句不硬撐的提醒。",
   reflectPrompt: "我知道行程改變不代表失敗嗎？",
   reflectPlaceholder: "例如：不是取消生活，而是重新安排生活…",
   continueTitle: "暖暖陪您繼續",
@@ -398,6 +427,9 @@ export const CHAPTER_0708: ChapterOpening = {
   capabilityNote:
     "重排卡在本頁完成。暖暖可協助改寫較輕鬆版本，但不監控天氣或現場狀況。",
   printCardTitle: "我的優雅重排卡",
+  extraFields: [
+    { id: "choice", label: "這次我採用", kind: "choice", options: ["縮短", "改道", "改天"] },
+  ],
   printCardDescription: "可列印：一個可能變數、兩個備案，以及一句不硬撐提醒。",
   printButtonLabel: "列印重排卡",
   guideTitle: "保留彈性",
@@ -432,7 +464,7 @@ export const CHAPTER_0709: ChapterOpening = {
   quote: "數位見聞錄不是社群打卡，而是把一次走出去的生活感，溫柔保存下來。",
   atAGlance:
     "不是炫耀，而是保存：今天看見什麼？哪一刻讓城市又親近一點？想帶回生活裡的是什麼？",
-  tryPrompt: "完成我的一日三格見聞：今天我看見的是＿＿＿＿。",
+  tryPrompt: "用三格留下今天：看見的、感受、想帶回生活的一件事。只寫字就能完成，不用上傳照片；要不要做成影片或分享，之後再自己決定。",
   reflectPrompt: "我知道數位見聞錄不是社群打卡任務嗎？",
   reflectPlaceholder: "例如：保存一次重新走進城市的勇氣…",
   continueTitle: "暖暖陪您繼續",
@@ -475,7 +507,7 @@ export const CHAPTER_0710: ChapterOpening = {
   quote: "城市通行感，不是走得多遠，而是能安心安排、從容移動、溫柔回來。",
   atAGlance:
     "我可以安排、查證、選擇、重排，也可以留下。AI 仍是行前參謀；真正決定的人，始終是您。",
-  tryPrompt: "完成我的城市通行光點：我現在比較能安排的是＿＿＿＿。",
+  tryPrompt: "寫下四個自己的城市通行光點：安排、查證、重排、留下，各寫一個真的做過的小例子。",
   reflectPrompt: "我知道城市漫遊不是行程挑戰嗎？",
   reflectPlaceholder: "例如：Part 2 到這裡，是多了一份能走出去也能從容回來的力量…",
   continueTitle: "暖暖陪您繼續",
@@ -485,6 +517,7 @@ export const CHAPTER_0710: ChapterOpening = {
   capabilityNote:
     "點燈卡在本頁完成；可持續累積請用暖暖圓夢藍圖（不排名、不公開）。",
   printCardTitle: "城市通行光點點燈卡",
+  practiceNote: "想不起來就用這四個問題：安排——最近哪次出門先排好了？查證——哪件事先向官方確認了？重排——計畫變了怎麼換？留下——留下了哪一個畫面？",
   printCardDescription: "可列印：安排、查證、重排、留下四個光點。",
   printButtonLabel: "列印點燈卡",
   guideTitle: "城市通行感",
