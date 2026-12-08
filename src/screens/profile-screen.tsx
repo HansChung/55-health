@@ -149,6 +149,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
         <Row icon="bell" iconColor="var(--primary)" label="提醒通知" value="設定提醒" arrow onClick={() => onSubpage("notif")} />
         <Row icon="user" iconColor="var(--sage)" label="家人共享" value="邀請家人" arrow onClick={() => onSubpage("family")} />
         <Row icon="book" iconColor="var(--gold)" label="重新看教學" value="熟悉新功能" arrow onClick={onOnboarding} />
+        <Row icon="chat" iconColor="var(--sage)" label="常見問題" value="怎麼用、找不到的時候" arrow onClick={() => window.location.href = "/faq"} />
         {profile?.is_admin && (
           <Row icon="settings" iconColor="var(--ink-2)" label="管理後台" value="Admin Dashboard" arrow onClick={() => window.location.href = "/admin"} />
         )}

@@ -324,6 +324,9 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
             }}>
               沒收到？<button onClick={sendOtp} style={{ color: "var(--primary-deep)", fontWeight: 700 }}>重新傳送</button>
             </div>
+            <div style={{ marginTop: 12, textAlign: "center", fontSize: "var(--fs-sm)" }}>
+              <a href="/faq#otp" style={{ color: "var(--ink-2)", textDecoration: "underline", display: "inline-block", padding: "10px 12px" }}>一直收不到？看常見問題</a>
+            </div>
           </div>
         </>
       )}

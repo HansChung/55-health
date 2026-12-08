@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "",
     "/pricing",
+    "/faq",
     "/privacy",
     "/terms",
     "/smart/guide",
