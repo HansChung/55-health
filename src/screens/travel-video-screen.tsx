@@ -51,6 +51,7 @@ import {
   type TravelVideoStyleId,
 } from "@/lib/travel-video";
 import { SaveToPhoneButton } from "@/components/save-to-phone-button";
+import { isIosApp } from "@/lib/native-app";
 
 const POLL_MS = 10_000;
 
@@ -261,7 +262,7 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
   const montageBlocked = !enabled
     ? "遊記影片還在準備中，請稍後再來"
     : montageQuota && montageQuota.limit === 0
-      ? "升級方案就可以做遊記影片喔"
+      ? (isIosApp() ? "你目前的方案還不能做遊記影片" : "升級方案就可以做遊記影片喔")
       : montageRemaining === 0 && !montageUnlimited
         ? "本月的遊記影片次數用完了，下個月再來做吧"
         : montagePending
@@ -516,7 +517,7 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
           {mode === "mv" && mvQuota && (
             <div style={{ marginTop: 6, fontWeight: 700, color: "var(--primary-deep)" }}>
               {mvQuota.limit === 0
-                ? `${requiredTierLabel("travel_mv")}功能，升級後就可以做`
+                ? (isIosApp() ? "你目前的方案還不能做 MV" : `${requiredTierLabel("travel_mv")}功能，升級後就可以做`)
                 : mvQuota.limit >= 9999
                   ? "管理員不限次數"
                   : `本月還可以做 ${Math.max(0, mvQuota.limit - mvQuota.used)} 首（共 ${mvQuota.limit} 首）`}

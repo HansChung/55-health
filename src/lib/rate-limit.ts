@@ -7,7 +7,7 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
-export type RateBucket = "api" | "ai" | "checkout" | "telemetry";
+export type RateBucket = "api" | "ai" | "checkout" | "telemetry" | "review";
 
 type BucketConfig = {
   /** 視窗內允許次數 */
@@ -26,6 +26,8 @@ export const RATE_BUCKETS: Record<RateBucket, BucketConfig> = {
   checkout: { requests: 8, window: "1 m", windowMs: 60_000 },
   /** 遙測（允許未登入，略寬） */
   telemetry: { requests: 60, window: "1 m", windowMs: 60_000 },
+  /** App Store 審查員登入：全站共用一個計數（固定驗證碼只有 6～8 位數，不能讓人分散 IP 慢慢猜） */
+  review: { requests: 10, window: "1 h", windowMs: 3_600_000 },
 };
 
 export type RateLimitResult = {

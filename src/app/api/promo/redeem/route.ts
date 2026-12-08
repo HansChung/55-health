@@ -7,8 +7,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServer, createSupabaseAdmin } from "@/lib/supabase/server";
 import { normalizePromoCode, redeemErrorMessage, type RedeemResult } from "@/lib/promo-codes";
+import { isIosAppUserAgent } from "@/lib/ios-app-ua";
 
 export async function POST(req: NextRequest) {
+  // iPhone App 裡不能用兌換碼開通功能（App Store 3.1.1）：畫面已經藏起來，這裡再擋一次
+  if (isIosAppUserAgent(req.headers.get("user-agent"))) {
+    return NextResponse.json({ error: "App 裡不能使用兌換碼" }, { status: 403 });
+  }
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "請先登入" }, { status: 401 });

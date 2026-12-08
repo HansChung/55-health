@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { defaultPlanSettings, pricingFeatures, type PlanSettings, type SubscriptionTier } from "@/lib/plan-settings";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useIsIosApp } from "@/lib/native-app";
 
 // 每個方案列的項目照後台「方案與次數」（載入前先用預設值）
 const PLANS: { id: SubscriptionTier; name: string; price: number; color: string; popular?: boolean }[] = [
@@ -23,6 +24,8 @@ export default function PricingPage() {
   }, []);
   const supabase = createSupabaseBrowser();
   const toast = useToast();
+  // iPhone App 裡不能有付款頁（App Store 3.1.1）：有人點到舊連結就只給「回首頁」
+  const iosApp = useIsIosApp();
 
   const subscribe = async (plan: string) => {
     setLoading(plan);
@@ -47,6 +50,15 @@ export default function PricingPage() {
       setLoading(null);
     }
   };
+
+  if (iosApp) {
+    return (
+      <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: 32, textAlign: "center", background: "var(--bg)" }}>
+        <div style={{ fontSize: "var(--fs-lg)", color: "var(--ink-2)", lineHeight: 1.6 }}>這一頁在 App 裡看不到。</div>
+        <a href="/" className="btn-primary" style={{ textDecoration: "none", minWidth: 200 }}>回首頁</a>
+      </div>
+    );
+  }
 
   return (
     <div style={{

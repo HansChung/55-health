@@ -18,6 +18,7 @@ import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { saveGreetingSeed } from "@/lib/greeting-video";
 import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
 import { clearPendingRedeem, peekPendingRedeem, savePendingRedeem } from "@/lib/promo-codes";
+import { IOS_PLAN_LIMIT_MESSAGE, isIosApp, useIsIosApp } from "@/lib/native-app";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
@@ -358,6 +359,7 @@ export default function Page() {
   const tier: SubscriptionTier = planTier && planTier !== "admin" ? planTier : profileTier;
   // 輸入兌換碼：null＝關著；字串＝打開（兌換連結帶來的碼先填好，空字串＝自己打）
   const [redeemCode, setRedeemCode] = useState<string | null>(null);
+  const iosApp = useIsIosApp();
   const [planReload, setPlanReload] = useState(0);
   const [planVersion, setPlanVersion] = useState(0);
   // 今天天氣要氣象署金鑰：伺服器說有設才顯示入口
@@ -384,7 +386,8 @@ export default function Page() {
   useEffect(() => {
     if (loading || !signedIn) return;
     const code = peekPendingRedeem();
-    if (code) setRedeemCode(code);
+    // iPhone App 裡不能用兌換碼開通功能（App Store 3.1.1）
+    if (code && !isIosApp()) setRedeemCode(code);
   }, [loading, signedIn]);
   const gateTier = planTier ?? tier;
   const medicationReminders = useMemo(
@@ -415,6 +418,11 @@ export default function Page() {
     }
     if (!featureEnabled(feature)) {
       toast.info("這個功能暫時停用，請稍後再試。");
+      return;
+    }
+    // iPhone App 裡不能提升級、不能帶去付款頁（App Store 3.1.1）
+    if (isIosApp()) {
+      toast.info(IOS_PLAN_LIMIT_MESSAGE);
       return;
     }
     toast.info(`這是${requiredTierLabel(feature)}功能，升級後就可以使用。`);
@@ -764,7 +772,7 @@ export default function Page() {
       setAnalyzing(false);
       console.error("[handleFileUpload] error:", err);
       const status = (err as { status?: number })?.status;
-      if (status === 429) toast.info("這個月的拍照次數用完了，升級方案就能繼續用。");
+      if (status === 429) toast.info(isIosApp() ? "這個月的拍照次數用完了。" : "這個月的拍照次數用完了，升級方案就能繼續用。");
       else if (status === 401) toast.error("請先登入再使用喔。");
       else toast.error("照片看不太清楚，換一張光線好一點的再試試。");
     }
@@ -1007,7 +1015,7 @@ export default function Page() {
           <ProfileScreen
             tier={tier}
             promoUntil={promoUntil}
-            onRedeem={() => setRedeemCode("")}
+            onRedeem={iosApp ? undefined : () => setRedeemCode("")}
             onSubpage={(page) => {
               if (page === "weekly-report") return requireFeature("weekly_report", () => setSubpage(page));
               setSubpage(page);

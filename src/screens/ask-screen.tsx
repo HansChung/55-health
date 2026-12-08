@@ -25,6 +25,7 @@ import {
   type AskMessage,
   type AskSeed,
 } from "@/lib/ask";
+import { isIosApp } from "@/lib/native-app";
 
 interface AskScreenProps {
   onBack: () => void;
@@ -367,7 +368,7 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
           border: "1px solid #F2C2B5", color: "var(--ink-1)", lineHeight: 1.6,
         }}>
           {error.message}
-          {error.upgrade && (
+          {error.upgrade && !isIosApp() && (
             <a href="/pricing" style={{ display: "block", marginTop: 6, color: "var(--primary-deep)", fontWeight: 700 }}>
               想每天問更多？看看方案 →
             </a>
