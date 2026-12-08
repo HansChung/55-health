@@ -48,6 +48,14 @@ export default async function FaqPage() {
 
 function Block({ block }: { block: FaqBlock }) {
   if (block.kind === "p") return <p style={text}>{block.text}</p>;
+  if (block.kind === "link") {
+    return (
+      <p style={text}>
+        {block.text}
+        <a href={block.href} style={{ color: "var(--primary-deep)", fontWeight: 700, wordBreak: "break-all" }}>{block.label}</a>
+      </p>
+    );
+  }
   if (block.kind === "steps") {
     return (
       <ol style={{ ...text, paddingLeft: "1.4em" }}>

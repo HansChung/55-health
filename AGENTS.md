@@ -496,7 +496,7 @@ stack works well for auth + meal/diary CRUD:
   prices, tiers, payment, 兌換碼 or LINE／Google login. `faq.test.ts` fails if any of those words appear in the App
   version — keep it passing when editing answers.
 - Numbers (quotas, prices) are copied from the `plan-settings.ts` defaults and `subscription_plans`; change both when
-  they change. The source document is 「暖暖 55+ 常見問題」 (2026-12-08).
+  they change. 「找我們」 uses `SUPPORT_EMAIL` (same address as /privacy and /terms). The source document is 「暖暖 55+ 常見問題」 (2026-12-08).
 
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the

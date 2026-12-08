@@ -28,4 +28,8 @@ describe("常見問題", () => {
     expect(titles).toEqual(expect.arrayContaining(["開始使用", "找功能", "家人", "健康與用藥", "安全與隱私"]));
     expect(titles).not.toContain("方案與付款");
   });
+
+  it("App 版和網頁版都有聯絡信箱", () => {
+    for (const ios of [false, true]) expect(all(ios)).toContain("@");
+  });
 });

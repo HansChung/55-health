@@ -12,6 +12,8 @@
 export type FaqBlock =
   | { kind: "p"; text: string }
   | { kind: "steps"; items: string[] }
+  /** 一段字後面接一個連結（例如寄信給我們） */
+  | { kind: "link"; text: string; label: string; href: string }
   | { kind: "table"; head: string[]; rows: string[][] };
 
 export type FaqItem = {
@@ -30,6 +32,9 @@ export type FaqSection = {
 };
 
 const p = (text: string): FaqBlock => ({ kind: "p", text });
+
+/** 和隱私權政策、服務條款同一個聯絡信箱 */
+export const SUPPORT_EMAIL = "sunboy1120@gmail.com";
 
 export const FAQ_INTRO =
   "找不到答案的時候，在首頁按中間的「問暖暖」，直接打字或用說的問就好；暖暖知道每個功能放在哪裡。";
@@ -383,6 +388,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "請家人幫忙。",
         a: [p("家人在自己的手機上也能用暖暖，連結後可以一起看你的狀況，也比較好教你。")],
       },
+      {
+        id: "contact",
+        q: "找我們。",
+        a: [{ kind: "link", text: "上面都試過還是不行，或想給我們建議，請寄信到：", label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` }],
+      },
     ],
   },
 ];
@@ -402,5 +412,5 @@ export function faqFor(iosApp: boolean): FaqSection[] {
 
 /** 一題的所有文字（測試和搜尋用） */
 export function faqItemText(item: FaqItem): string {
-  return [item.q, ...item.a.flatMap((b) => (b.kind === "p" ? [b.text] : b.kind === "steps" ? b.items : [...b.head, ...b.rows.flat()]))].join("\n");
+  return [item.q, ...item.a.flatMap((b) => (b.kind === "p" ? [b.text] : b.kind === "link" ? [b.text, b.label] : b.kind === "steps" ? b.items : [...b.head, ...b.rows.flat()]))].join("\n");
 }
