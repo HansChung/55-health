@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { FAQ_INTRO, faqFor, type FaqBlock } from "@/lib/faq";
 import { isIosAppUserAgent } from "@/lib/ios-app-ua";
+import { FaqDisplaySettings } from "./display-settings";
 
 export const metadata: Metadata = {
   title: "常見問題 · 暖暖",
@@ -16,6 +17,7 @@ export default async function FaqPage() {
 
   return (
     <main style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--ink)", padding: "max(20px, env(safe-area-inset-top)) 18px 64px" }}>
+      <FaqDisplaySettings />
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
         <a href="/" className="faq-back" style={backLink}>← 回到暖暖</a>
 
