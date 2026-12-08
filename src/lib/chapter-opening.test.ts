@@ -4,6 +4,8 @@ import {
   CHAPTER_0102,
   CHAPTER_0103,
   buildMenuTranslatePrompt,
+  buildStaffConfirmLine,
+  buildPlantAskPrompt,
   buildOrganizeAskPrompt,
   buildSmartFlowAskPrompt,
   buildVisionAskPrompt,
@@ -241,6 +243,18 @@ describe("chapter-opening", () => {
     expect(light?.atAGlance).toContain("九十天");
   });
 
+  it("buildStaffConfirmLine：用飲食需要寫一句給店員的確認句", () => {
+    expect(buildStaffConfirmLine("做不辣")).toBe("請問這道菜可以做不辣嗎？");
+    expect(buildStaffConfirmLine("少油。", "焼き鳥定食")).toBe("請問「焼き鳥定食」可以少油嗎？");
+    expect(buildStaffConfirmLine("")).toBe("請問這道菜裡面有哪些食材？");
+  });
+
+  it("buildPlantAskPrompt 要花和葉各一個特徵", () => {
+    const p = buildPlantAskPrompt();
+    expect(p).toContain("花和葉");
+    expect(p).toContain("不確定");
+  });
+
   it("buildMenuTranslatePrompt", () => {
     expect(buildMenuTranslatePrompt("少辣")).toContain("少辣");
   });
@@ -314,7 +328,7 @@ describe("chapter-opening", () => {
     expect(chapterSparkHref("0202")).toContain("source=chapter0202");
     expect(getChapterDeepLinkHint("chapter0202")?.label).toContain("識花");
     // 沒有專屬提示：用章名、提示不提拍照；不存在的章才顯示「書本練習」
-    expect(getChapterDeepLinkHint("chapter0102")?.label).toBe("先找得到，再慢慢用");
+    expect(getChapterDeepLinkHint("chapter0102")?.label).toBe("喚醒沉睡的巨人");
     expect(getChapterDeepLinkHint("chapter0102")?.tips.join("")).not.toContain("拍");
     expect(getChapterDeepLinkHint("chapter0100", "voice")?.tips[0]).toContain("說");
     expect(getChapterDeepLinkHint("chapter0100", "camera")?.tips[0]).toContain("拍");
@@ -405,5 +419,47 @@ describe("chapter-opening", () => {
 
     expect(filterBookGuideSections("不存在的關鍵字zzz")).toHaveLength(0);
     expect(filterBookGuideSections("").length).toBe(12);
+  });
+});
+
+describe("書本第二部優化的小工具", () => {
+  it("thisWeekLabel 用台北時間、週一開始", async () => {
+    const { thisWeekLabel } = await import("./chapter-opening");
+    // 2026-12-04（週五）台北中午
+    expect(thisWeekLabel(new Date("2026-12-04T04:00:00Z"))).toBe("11/30–12/6 這一週");
+    // 台北週一 00:30 = 前一天 UTC 16:30，仍算新的一週
+    expect(thisWeekLabel(new Date("2026-11-29T16:30:00Z"))).toBe("11/30–12/6 這一週");
+  });
+
+  it("fillPromptTemplate 沒寫的換成＿＿，寫了就照抄", async () => {
+    const { fillPromptTemplate } = await import("./chapter-opening");
+    expect(fillPromptTemplate("吃「{meal}」，底線「{body}」", { meal: " 牛肉麵 ", body: "" })).toBe("吃「牛肉麵」，底線「＿＿」");
+  });
+
+  it("sensitiveHits 抓到網址、電話帳號、金額，一般句子不抓", async () => {
+    const { sensitiveHits } = await import("./chapter-opening");
+    expect(sensitiveHits("點 https://x.co 領獎")).toContain("網址");
+    expect(sensitiveHits("打 0912-345-678")).toContain("電話或帳號");
+    expect(sensitiveHits("要我先匯 3 萬")).toContain("金額");
+    expect(sensitiveHits("假客服說帳戶異常，我掛斷後打官網電話確認")).toEqual([]);
+    expect(sensitiveHits("12/1–12/7 這一週，2019 年去淡水")).toEqual([]);
+  });
+});
+
+describe("書本第二部：SMART 五方向名稱統一", () => {
+  it("第三章五方向用 S 社交與分享、M 意義、A 自主、R 韌性、T 信任與科技", async () => {
+    const { CH3_SMART_DIRECTIONS } = await import("./chapter-opening-ch3");
+    expect(CH3_SMART_DIRECTIONS.map((d) => `${d.letter} ${d.label}`)).toEqual([
+      "S 社交與分享", "M 意義", "A 自主", "R 韌性", "T 信任與科技",
+    ]);
+  });
+
+  it("第三到七章的頁面文字不再出現舊名稱「信賴」", async () => {
+    const mods = await Promise.all([
+      import("./chapter-opening-ch3"), import("./chapter-opening-ch4"), import("./chapter-opening-ch5"),
+      import("./chapter-opening-ch6"), import("./chapter-opening-ch7"),
+    ]);
+    const text = JSON.stringify(mods);
+    expect(text).not.toMatch(/信賴/);
   });
 });

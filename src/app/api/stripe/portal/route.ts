@@ -1,11 +1,16 @@
 // 「管理訂閱」：送去 Stripe 的訂閱管理頁（改方案、取消、換信用卡、看收據）
 // POST → { url }
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { portalUrl } from "@/lib/stripe-portal-server";
+import { isIosAppUserAgent } from "@/lib/ios-app-ua";
 
-export async function POST() {
+export async function POST(req: NextRequest) {
+  // iPhone App 裡不能導去 App Store 以外的付款／訂閱管理（3.1.1），和結帳一樣擋
+  if (isIosAppUserAgent(req.headers.get("user-agent"))) {
+    return NextResponse.json({ error: "App 裡不能變更方案" }, { status: 403 });
+  }
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "未登入" }, { status: 401 });

@@ -39,6 +39,12 @@ describe("打字問暖暖：暖暖的說話方式", () => {
     expect(p).toContain("一次只問一個問題");
     expect(buildAskSystemPrompt({ mode: "summary" })).toContain("下一步：");
   });
+  it("tells where features are (home compass) and never offers to record data in chat", () => {
+    const p = buildAskSystemPrompt({ mode: "chat" });
+    expect(p).toContain("首頁的生活羅盤");
+    expect(p).toContain("「健康平安」（血壓血糖、慢性病用藥、看診小幫手、可疑訊息、緊急聯絡卡、每週報告、居家守護）");
+    expect(p).toContain("不能替他記錄血壓");
+  });
   it("模型偶爾用 Markdown：拿掉粗體、標題，條列改成「・」", () => {
     expect(cleanAskReply("## 重點\n**多喝水**\n- 少鹽\n* 散步\n\n\n\n好")).toBe("重點\n多喝水\n・少鹽\n・散步\n\n好");
   });

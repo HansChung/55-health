@@ -8,6 +8,7 @@ import Stripe from "stripe";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { appUrl, findLiveSubscription, portalUrl } from "@/lib/stripe-portal-server";
 import { syncSubscription } from "@/lib/stripe-subscription-server";
+import { isIosAppUserAgent } from "@/lib/ios-app-ua";
 
 const PLAN_PRICE: Record<string, string | undefined> = {
   basic: process.env.STRIPE_PRICE_BASIC,
@@ -15,6 +16,10 @@ const PLAN_PRICE: Record<string, string | undefined> = {
 };
 
 export async function POST(req: NextRequest) {
+  // iPhone App 裡不能用 App Store 以外的方式付款（3.1.1）：畫面已經藏起來，這裡再擋一次
+  if (isIosAppUserAgent(req.headers.get("user-agent"))) {
+    return NextResponse.json({ error: "App 裡不能變更方案" }, { status: 403 });
+  }
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "未登入" }, { status: 401 });

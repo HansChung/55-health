@@ -5,10 +5,18 @@ import { Icon } from "@/components/icons";
 import { Subpage } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
 import { tierLabel } from "@/lib/feature-gates";
+import { promoUntilLabel } from "@/lib/promo-codes";
 import { isPlaceholderEmail } from "@/lib/line-login";
+import { useIsIosApp } from "@/lib/native-app";
+import { DeleteAccountSheet } from "@/components/delete-account-sheet";
 
 interface ProfileScreenProps {
   onSubpage: (page: Subpage) => void;
+  /** 現在的方案（含兌換碼換來的）；沒給就用個人資料上的付費方案 */
+  tier?: "free" | "basic" | "pro";
+  /** 兌換碼換來的方案到哪天 */
+  promoUntil?: string | null;
+  onRedeem?: () => void;
   onOnboarding: () => void;
 }
 
@@ -59,8 +67,11 @@ function Row({ icon, iconColor, label, value, arrow, onClick }: {
   );
 }
 
-export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
+export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, promoUntil, onRedeem }: ProfileScreenProps) {
   const { user, profile, signOut } = useAuth();
+  // iPhone App 裡：不放付款頁、兌換碼、LINE 連結（App Store 3.1.1／4.8）
+  const iosApp = useIsIosApp();
+  const [deleting, setDeleting] = useState(false);
 
   const name = profile?.display_name ?? user?.email?.split("@")[0] ?? "用戶";
   const initial = name.charAt(0).toUpperCase();
@@ -78,8 +89,8 @@ export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
     ? conditions.map(labelCondition).join("、")
     : "尚未設定";
 
-  const tier = profile?.subscription_tier ?? "free";
-  const currentTierLabel = tierLabel(tier);
+  const tier = effectiveTier ?? profile?.subscription_tier ?? "free";
+  const currentTierLabel = promoUntil ? `${tierLabel(tier)}（兌換到 ${promoUntilLabel(promoUntil)}）` : tierLabel(tier);
 
   return (
     <div className="scroll-area" style={{ flex: 1, overflowY: "auto", paddingBottom: 120 }}>
@@ -119,17 +130,18 @@ export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
         </div>
       </div>
 
-      {/* 功能入口都在底部「功能」分頁；這裡只放自己的資料和設定 */}
+      {/* 功能入口都在首頁的生活羅盤；這裡只放自己的資料和設定 */}
       <Section title="我的資料">
         <Row icon="heart" iconColor="var(--berry)" label="慢性病與用藥" value={conditionLabel} arrow onClick={() => onSubpage("chronic")} />
         <Row icon="target" iconColor="var(--primary)" label="今日目標" value={`${profile?.calorie_goal ?? 1800} 大卡`} arrow />
         <Row icon="book" iconColor="var(--primary-deep)" label="每週健康報告" value="查看本週摘要" arrow onClick={() => onSubpage("weekly-report")} />
       </Section>
 
-      <LineLinkSection />
+      {!iosApp && <LineLinkSection />}
 
       <Section title="訂閱方案">
-        <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow onClick={() => window.location.href = "/pricing"} />
+        <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!iosApp} onClick={iosApp ? undefined : () => window.location.href = "/pricing"} />
+        {onRedeem && !iosApp && <Row icon="gift" iconColor="var(--berry)" label="輸入兌換碼" value="參加活動拿到的碼" arrow onClick={onRedeem} />}
       </Section>
 
       <Section title="使用設定">
@@ -155,6 +167,28 @@ export function ProfileScreen({ onSubpage, onOnboarding }: ProfileScreenProps) {
           }}
         >登出</button>
       </div>
+
+      {/* 刪除帳號：App Store 規定 App 裡要能自己刪（網頁版也一樣） */}
+      <div style={{ padding: "12px 24px 0", textAlign: "center" }}>
+        <button
+          type="button"
+          onClick={() => setDeleting(true)}
+          style={{
+            background: "none", border: "none", padding: "10px 16px", minHeight: 44,
+            color: "var(--ink-3)", fontSize: "var(--fs-sm)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit",
+          }}
+        >刪除帳號</button>
+      </div>
+      {deleting && (
+        <DeleteAccountSheet
+          onClose={() => setDeleting(false)}
+          onDeleted={async () => {
+            // 帳號已經不在了：清掉這台手機的登入，回到登入畫面
+            await signOut().catch(() => undefined);
+            window.location.href = "/";
+          }}
+        />
+      )}
 
       <div style={{ padding: "16px 24px 0", fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center" }}>
         暖暖 v1.0

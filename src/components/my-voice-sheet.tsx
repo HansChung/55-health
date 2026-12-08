@@ -18,6 +18,7 @@ import {
   VOICE_SAMPLE_SCRIPT,
   type MyVoiceStatus,
 } from "@/lib/travel-video";
+import { isIosApp } from "@/lib/native-app";
 
 type Phase = "idle" | "recording" | "review" | "uploading";
 
@@ -189,8 +190,14 @@ export function MyVoiceSheet({
             <div style={{ lineHeight: 1.7 }}>
               錄一段你自己的聲音，之後出遊影片的口白就用<b>你自己的聲音</b>念給家人聽。
             </div>
-            <div style={{ lineHeight: 1.7, color: "var(--ink-2)" }}>這是<b>專業版</b>功能，升級後就可以使用。</div>
-            <a href="/pricing" className="btn-primary" style={{ textAlign: "center", textDecoration: "none" }}>看看專業版</a>
+            {isIosApp() ? (
+              <div style={{ lineHeight: 1.7, color: "var(--ink-2)" }}>你目前的方案還不能使用這個功能。</div>
+            ) : (
+              <>
+                <div style={{ lineHeight: 1.7, color: "var(--ink-2)" }}>這是<b>專業版</b>功能，升級後就可以使用。</div>
+                <a href="/pricing" className="btn-primary" style={{ textAlign: "center", textDecoration: "none" }}>看看專業版</a>
+              </>
+            )}
           </>
         )}
 

@@ -1,6 +1,6 @@
 import { api, type NotificationSettings, type ProfileData } from "@/lib/api-client";
 import { enableWebPush, isWebPushSupported } from "@/lib/push/client";
-import type { DailyCheckinSetting } from "@/lib/daily-checkin";
+import { checkinSetting, type DailyCheckinSetting } from "@/lib/daily-checkin";
 
 /**
  * 存平安打卡的設定。要開的話順便試著打開這台裝置的推播（到時間提醒自己用）；
@@ -20,8 +20,20 @@ export async function saveDailyCheckin(value: DailyCheckinSetting): Promise<{ pr
     }
   }
   const { profile } = await api.getProfile();
-  const ns: NotificationSettings = { ...(profile.notification_settings ?? {}), daily_checkin: value };
+  // 換時間的時候暫停要留著（不然出門中改個時間，家人就收到「沒報平安」）；關掉就一起清掉
+  const pause = value.on ? checkinSetting(profile.notification_settings?.daily_checkin).pause_until : undefined;
+  const ns: NotificationSettings = {
+    ...(profile.notification_settings ?? {}),
+    daily_checkin: { on: value.on, deadline: value.deadline, ...(pause ? { pause_until: pause } : {}) },
+  };
   if (value.on && pushOk) ns.web_push = { on: true };
   const { profile: updated } = await api.updateProfile({ notification_settings: ns });
   return { profile: updated, pushOk };
+}
+
+/** 暫停報平安到 until（null＝恢復）；伺服器會告訴家人。回最新的個人資料 */
+export async function pauseDailyCheckin(until: string | null): Promise<ProfileData> {
+  await api.checkinPause(until);
+  const { profile } = await api.getProfile();
+  return profile;
 }

@@ -1,58 +1,61 @@
 "use client";
 
-import { Meal, MealType } from "@/lib/types";
-import type { FavoriteMeal, MealRecord, NotificationSettings, PartnerCampaign, ProfileData, ProfileMedication } from "@/lib/api-client";
+// ────────────────────────────────────────────────
+// 首頁：一打開就是生活羅盤（「今天想做什麼？」五個類別＋中間問暖暖），點一類換到類別頁
+// 羅盤上面只准放一樣矮的東西：報平安的按鈕（一顆，或一行「今天報過了」）——再多，小螢幕開大字時羅盤就被擠到第一個畫面外
+// 羅盤下面：今天要緊的事（回診、生日、家人狀況、還沒吃的藥；有才出現）→ 找功能（打字或用說的）、全部功能 → 詢問卡和提醒
+// 熱量環、暖暖的建議、三餐在「飲食」分頁（diet-screen）
+// ────────────────────────────────────────────────
+
+import { useState } from "react";
+import type { NotificationSettings, PartnerCampaign, ProfileData, ProfileMedication } from "@/lib/api-client";
 import type { HealthAlert } from "@/lib/health-alerts";
 import { Icon } from "@/components/icons";
-import { Mascot } from "@/components/mascot";
-import { CalorieRing } from "@/components/calorie-ring";
-import { MacroBar } from "@/components/macro-bar";
-import { FoodPlaceholder } from "@/components/food-placeholder";
 import { LockedFeatureCard } from "@/components/locked-feature-card";
 import { NavCard } from "@/components/nav-card";
 import { DailyWeatherCard } from "@/components/daily-weather-card";
 import { DailyCheckinCard } from "@/components/daily-checkin-card";
+import { DictationButton } from "@/components/dictation-button";
+import { FeatureRowList } from "@/components/feature-row";
+import { LifeCompass } from "@/components/life-compass";
 import { UpcomingAppointmentCard } from "@/components/upcoming-appointment-card";
+import { UpcomingBirthdayCard } from "@/components/upcoming-birthday-card";
 import { hasFeature, type SubscriptionTier } from "@/lib/feature-gates";
-import { FavoriteFeatures } from "@/components/favorite-features";
-import type { MenuActions } from "@/screens/features-screen";
+import { COMPASS_CENTER, COMPASS_DIRECTIONS, categoryItems, searchMenu, type MenuActions, type MenuId } from "@/lib/feature-menu";
+import type { CategoryView } from "@/screens/category-screen";
+import { useIsIosApp } from "@/lib/native-app";
+
+/** 從哪裡打開功能的（記錄用） */
+export type MenuSource = "search" | "category" | "all" | "ask";
 
 interface HomeScreenProps {
-  meals: Meal[];
-  calories: number;
-  calorieGoal: number;
+  /** 類別頁開著的時候首頁先藏起來（不卸載：捲到哪裡、卡片讀到的資料都還在） */
+  hidden?: boolean;
   displayName?: string | null;
-  suggestion?: { headline: string } | null;
-  suggestionLoading?: boolean;
   subscriptionTier: SubscriptionTier;
-  onCamera: () => void;
-  onVoice: () => void;
-  onMeal: (mealType: string) => void;
-  onSuggestion: () => void;
-  onExercise: () => void;
-  repeatMeals?: Partial<Record<MealType, MealRecord>>;
-  onRepeatMeal?: (mealType: MealType) => void;
+  menuActions: MenuActions;
+  onOpen: (id: MenuId, from: MenuSource) => void;
+  onCategory: (category: CategoryView) => void;
   medicationReminders?: { med: ProfileMedication; time: string }[];
   onTakeMedication?: (medication: ProfileMedication, time: string) => void;
   healthAlerts?: HealthAlert[];
   onAlertsCenter?: () => void;
-  favoriteMeals?: FavoriteMeal[];
-  onPickFavorite?: (mealType: MealType) => void;
   partnerCampaigns?: PartnerCampaign[];
   onPartnerClick?: (campaign: PartnerCampaign) => void;
-  /** 功能入口（首頁「常用」用；同一份也給底部「功能」分頁） */
-  menuActions: MenuActions;
-  onAllFeatures: () => void;
   /** 今天、明天有回診時的卡片點下去 */
   onClinic?: () => void;
+  /** 3 天內有家人生日時的卡片點下去 */
+  onBirthdays?: () => void;
   caregiver?: { count: number; needsAttention: boolean } | null;
   onCaregiver?: () => void;
-  /** 每天早上天氣：還沒設定過就在首頁問縣市 */
+  /** 報平安、每天早上天氣：還沒設定過就在首頁問一次 */
   notificationSettings?: NotificationSettings | null;
   onProfileUpdated?: (profile: ProfileData) => void;
 }
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+/** 還沒吃的藥先顯示幾個（多的按「還有 N 個」展開），羅盤才不會被擠到下面 */
+const MEDS_SHOWN = 2;
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -66,31 +69,34 @@ function getDateLabel(): string {
   return `${d.getMonth() + 1}月${d.getDate()}日　星期${WEEKDAYS[d.getDay()]}`;
 }
 
-export function HomeScreen({ meals, calories, calorieGoal, displayName, suggestion, suggestionLoading, subscriptionTier, onCamera, onVoice, onMeal, onSuggestion, onExercise, repeatMeals = {}, onRepeatMeal, medicationReminders = [], onTakeMedication, healthAlerts = [], onAlertsCenter, favoriteMeals = [], onPickFavorite, partnerCampaigns = [], onPartnerClick, menuActions, onAllFeatures, onClinic, caregiver = null, onCaregiver, notificationSettings, onProfileUpdated }: HomeScreenProps) {
-  // 從餐點計算今日營養
-  const totals = meals.reduce(
-    (s, m) => {
-      s.cal += m.cal || 0;
-      s.protein += m.protein || 0;
-      s.carb += m.carb || 0;
-      s.fat += m.fat || 0;
-      return s;
-    },
-    { cal: 0, protein: 0, carb: 0, fat: 0 }
-  );
-  const proteinG = Math.round(totals.protein);
-  const carbG = Math.round(totals.carb);
-  const fatG = Math.round(totals.fat);
+export function HomeScreen({
+  hidden = false, displayName, subscriptionTier, menuActions, onOpen, onCategory,
+  medicationReminders = [], onTakeMedication, healthAlerts = [], onAlertsCenter,
+  partnerCampaigns = [], onPartnerClick, onClinic, onBirthdays, caregiver = null, onCaregiver,
+  notificationSettings, onProfileUpdated,
+}: HomeScreenProps) {
+  const iosApp = useIsIosApp();
+  const [query, setQuery] = useState("");
+  const [allMeds, setAllMeds] = useState(false);
+
+  const has = (id: MenuId) => Boolean(menuActions[id]);
+  const available = (Object.keys(menuActions) as MenuId[]).filter(has);
+  const directions = COMPASS_DIRECTIONS.filter((d) => categoryItems(d).some(has));
+  const centerEnabled = categoryItems(COMPASS_CENTER).some(has);
+
+  const searching = query.trim().length > 0;
+  const results = searching ? searchMenu(query, available) : [];
+  const meds = allMeds ? medicationReminders : medicationReminders.slice(0, MEDS_SHOWN);
 
   return (
-    <div className="scroll-area" style={{ flex: 1, overflowY: "auto", paddingBottom: 120 }}>
-      <div style={{ padding: "8px 24px 12px" }}>
+    <div className="scroll-area" style={{ flex: 1, overflowY: "auto", paddingBottom: 140, display: hidden ? "none" : undefined }}>
+      <div style={{ padding: "8px 24px 0" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
             <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", marginBottom: 4 }}>
               {getDateLabel()}
             </div>
-            <h1 style={{ fontSize: "var(--fs-2xl)", fontWeight: 800, margin: 0, letterSpacing: "-0.5px" }}>
+            <h1 style={{ fontSize: "var(--fs-xl)", fontWeight: 800, margin: 0, letterSpacing: "-0.5px" }}>
               {getGreeting()}，{displayName || "您"}
             </h1>
           </div>
@@ -98,7 +104,7 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
             width: 52, height: 52, borderRadius: "50%",
             background: "var(--surface)", border: "1px solid var(--line)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "var(--shadow-sm)", position: "relative",
+            boxShadow: "var(--shadow-sm)", position: "relative", flexShrink: 0,
           }}>
             <Icon name="bell" size={26} color="var(--ink-1)" />
             {(healthAlerts.length > 0 || medicationReminders.length > 0) && (
@@ -112,60 +118,20 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
         </div>
       </div>
 
-      {/* 今天最要緊的：報平安、今天明天的回診（有才出現） */}
-      {onProfileUpdated && <DailyCheckinCard settings={notificationSettings} onSaved={onProfileUpdated} />}
+      {/* 報平安（矮版）：每天要按的，唯一放在羅盤上面的東西 */}
+      {onProfileUpdated && <DailyCheckinCard only="active" compact settings={notificationSettings} onSaved={onProfileUpdated} />}
+
+      {/* 生活羅盤：選一類 */}
+      <section aria-label="生活羅盤" style={{ paddingTop: 18 }}>
+        <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0, padding: "0 24px 8px" }}>今天想做什麼？</h2>
+        <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
+        {/* 說明放羅盤下面：放上面會多佔一行，小螢幕就看不到整個羅盤。字要短：320 px 開大字時一行放不下九個字 */}
+        <div style={{ padding: "14px 24px 0", textAlign: "center", fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)" }}>👆 按一個看看</div>
+      </section>
+
+      {/* 今天要緊的事：有才出現（排在羅盤下面） */}
       {onClinic && <UpcomingAppointmentCard onOpen={onClinic} />}
-
-      <div style={{ padding: "20px 24px 0" }}>
-        <div className="card" style={{ padding: 24, background: "linear-gradient(180deg, #FFF9EF 0%, #FFFFFF 100%)" }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
-            <CalorieRing value={calories} max={calorieGoal} />
-          </div>
-          <div style={{ display: "flex", gap: 20, paddingTop: 4 }}>
-            <MacroBar label="蛋白質" value={proteinG} max={65} color="linear-gradient(90deg, #E8845A, #F4B58E)" />
-            <MacroBar label="醣類" value={carbG} max={220} color="linear-gradient(90deg, #D9A441, #F0CB72)" />
-            <MacroBar label="脂肪" value={fatG} max={55} color="linear-gradient(90deg, #7AA779, #A3C4A0)" />
-          </div>
-        </div>
-      </div>
-
-      <div style={{ padding: "20px 24px 0" }}>
-        <button onClick={onSuggestion} style={{
-          width: "100%", textAlign: "left",
-          background: "linear-gradient(135deg, #FBE6D4 0%, #F7E6BD 100%)",
-          borderRadius: "var(--r-lg)",
-          padding: 20,
-          border: "1px solid var(--gold-soft)",
-          display: "flex", gap: 16, alignItems: "flex-start",
-          boxShadow: "var(--shadow-sm)",
-        }}>
-          <div style={{ flexShrink: 0, marginTop: 2 }}>
-            <Mascot size={64} mood="excited" />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <Icon name="sparkle" size={18} color="var(--primary-deep)" />
-              <span style={{ fontSize: "var(--fs-sm)", color: "var(--primary-deep)", fontWeight: 700, letterSpacing: "0.5px" }}>
-                暖暖的建議
-              </span>
-            </div>
-            <div style={{ fontSize: "var(--fs-base)", fontWeight: 600, color: "var(--ink-1)", marginBottom: 4, lineHeight: 1.45 }}>
-              {suggestionLoading
-                ? "暖暖在想…"
-                : suggestion?.headline
-                ?? (meals.some(m => m.logged)
-                  ? "今天已開始記錄，加油繼續！🍊"
-                  : "拍張早餐照片就能開始記錄囉！📸")}
-            </div>
-            <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", display: "flex", alignItems: "center", gap: 4 }}>
-              點開看詳細 <Icon name="chevronR" size={16} />
-            </div>
-          </div>
-        </button>
-      </div>
-
-      {onProfileUpdated && <DailyWeatherCard settings={notificationSettings} onSaved={onProfileUpdated} />}
-
+      {onBirthdays && <UpcomingBirthdayCard onOpen={onBirthdays} />}
       {caregiver && onCaregiver && (
         <NavCard
           onClick={onCaregiver}
@@ -183,21 +149,17 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
           iconBg={caregiver.needsAttention ? "#F7D7DE" : "#D5E8CE"}
         />
       )}
-
-      {/* 常用：這支手機最常用的 4 個功能＋全部功能 */}
-      <FavoriteFeatures actions={menuActions} onAll={onAllFeatures} />
-
       {medicationReminders.length > 0 && (
         <div style={{ padding: "18px 24px 0" }}>
-          <div className="card" style={{ padding: 18, border: "1px solid #F7BFC6", background: "linear-gradient(135deg, #FFF6F7 0%, #FFFFFF 100%)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-              <span style={{ fontSize: 22 }}>💊</span>
+          <div className="card" style={{ padding: 16, border: "1px solid #F7BFC6", background: "linear-gradient(135deg, #FFF6F7 0%, #FFFFFF 100%)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+              <span style={{ fontSize: 22 }} aria-hidden="true">💊</span>
               <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--berry)" }}>
-                今日用藥提醒
+                今天還沒吃的藥
               </div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {medicationReminders.map(({ med, time }, index) => (
+              {meds.map(({ med, time }, index) => (
                 <div key={`${med.name}-${time}-${index}`} style={{
                   display: "flex", alignItems: "center", gap: 10,
                   padding: 12, borderRadius: 14,
@@ -213,9 +175,9 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
                   <button
                     onClick={() => onTakeMedication?.(med, time)}
                     style={{
-                      padding: "8px 10px", borderRadius: 999,
+                      padding: "8px 14px", minHeight: 48, borderRadius: 999,
                       background: "var(--sage-soft)", color: "#4F7A4E",
-                      fontSize: "var(--fs-xs)", fontWeight: 800,
+                      fontSize: "var(--fs-sm)", fontWeight: 800,
                       border: "1px solid #B5D2B0",
                     }}
                   >
@@ -224,11 +186,76 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
                 </div>
               ))}
             </div>
+            {medicationReminders.length > MEDS_SHOWN && (
+              <button
+                type="button"
+                onClick={() => setAllMeds((v) => !v)}
+                style={{ width: "100%", minHeight: 48, marginTop: 8, fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--primary-deep)" }}
+              >
+                {allMeds ? "收起來" : `還有 ${medicationReminders.length - MEDS_SHOWN} 個，點這裡看`}
+              </button>
+            )}
           </div>
         </div>
       )}
 
-      {!hasFeature(subscriptionTier, "medication_reminders") && (
+      {/* 找不到：打字或用說的 */}
+      <section aria-label="找功能" style={{ padding: "24px 24px 0" }}>
+        <label htmlFor="feature-search" style={{ display: "block", fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 }}>
+          🔎 找不到？打字或用說的
+        </label>
+        <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+          <input
+            id="feature-search"
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value.slice(0, 40))}
+            placeholder="例如：我想量血壓"
+            enterKeyHint="search"
+            style={{
+              flex: 1, minWidth: 0, minHeight: 60, padding: "0 16px", fontSize: "var(--fs-base)", fontFamily: "inherit",
+              color: "var(--ink-1)", background: "var(--surface)", border: "2px solid var(--line-strong)", borderRadius: "var(--r-md)",
+            }}
+          />
+          {searching && (
+            <button type="button" onClick={() => setQuery("")} className="btn-ghost" style={{ minHeight: 60, minWidth: 72, padding: "0 12px" }}>
+              清除
+            </button>
+          )}
+        </div>
+        <div style={{ marginTop: 8 }}>
+          <DictationButton where="features_search" onText={(t) => setQuery(t.slice(0, 40))} />
+        </div>
+        {searching && (
+          <div aria-live="polite" style={{ marginTop: 14 }}>
+            {results.length > 0 ? (
+              <>
+                <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 10 }}>找到 {results.length} 個</div>
+                <FeatureRowList ids={results} onOpen={(id) => onOpen(id, "search")} />
+              </>
+            ) : (
+              <div className="card" style={{ border: "1px solid var(--line)", textAlign: "center" }}>
+                <div style={{ fontSize: "var(--fs-base)", fontWeight: 800 }}>找不到「{query.trim()}」</div>
+                <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", marginTop: 6, lineHeight: 1.5 }}>換個說法試試，或直接問暖暖</div>
+                {menuActions.ask && (
+                  <button type="button" onClick={() => onOpen("ask", "search")} className="btn-primary" style={{ width: "100%", marginTop: 14, minHeight: 60 }}>
+                    💬 問暖暖
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        <button type="button" onClick={() => onCategory("all")} className="btn-ghost" style={{ width: "100%", marginTop: 16, minHeight: 60 }}>
+          📋 看全部功能
+        </button>
+      </section>
+
+      {/* 只問一次的詢問卡：報平安、每天早上天氣 */}
+      {onProfileUpdated && <DailyCheckinCard only="offer" settings={notificationSettings} onSaved={onProfileUpdated} />}
+      {onProfileUpdated && <DailyWeatherCard settings={notificationSettings} onSaved={onProfileUpdated} />}
+
+      {!iosApp && !hasFeature(subscriptionTier, "medication_reminders") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="medication_reminders"
@@ -274,7 +301,7 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
         </div>
       )}
 
-      {!hasFeature(subscriptionTier, "health_alerts") && (
+      {!iosApp && !hasFeature(subscriptionTier, "health_alerts") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="health_alerts"
@@ -350,7 +377,7 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
         </div>
       )}
 
-      {!hasFeature(subscriptionTier, "partner_offers") && (
+      {!iosApp && !hasFeature(subscriptionTier, "partner_offers") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="partner_offers"
@@ -360,198 +387,6 @@ export function HomeScreen({ meals, calories, calorieGoal, displayName, suggesti
           />
         </div>
       )}
-
-      <div style={{ padding: "24px 24px 0" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
-          <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 700, margin: 0 }}>今天吃了什麼</h2>
-          <span style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
-            {meals.filter(m => m.logged && m.mealType !== "snack").length}/3 餐
-          </span>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {meals.map((m, i) => {
-            const mealType = m.mealType ?? (["breakfast", "lunch", "dinner"] as MealType[])[i] ?? "snack";
-            return (
-              <MealRow
-                key={i}
-                meal={m}
-                repeatMeal={repeatMeals[mealType]}
-                hasFavorite={favoriteMeals.some((favorite) => favorite.meal_type === mealType)}
-                canUseFavorite={hasFeature(subscriptionTier, "favorite_meals")}
-                onClick={() => m.logged ? onMeal(mealType) : onCamera()}
-                onRepeat={() => onRepeatMeal?.(mealType)}
-                onPickFavorite={() => onPickFavorite?.(mealType)}
-              />
-            );
-          })}
-        </div>
-      </div>
-
-      <div style={{ padding: "24px 24px 0", display: "flex", gap: 12 }}>
-        <button onClick={onVoice} style={{
-          flex: 1, textAlign: "left",
-          background: "var(--surface)",
-          borderRadius: "var(--r-lg)",
-          padding: "16px 14px",
-          border: "2px dashed var(--line-strong)",
-          display: "flex", flexDirection: "column", gap: 8,
-          minHeight: 110,
-        }}>
-          <div style={{
-            width: 48, height: 48, borderRadius: "50%",
-            background: "var(--primary-soft)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <Icon name="mic" size={26} color="var(--primary-deep)" />
-          </div>
-          <div style={{ fontSize: "var(--fs-base)", fontWeight: 700 }}>跟暖暖聊聊</div>
-          <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>按一下說話</div>
-        </button>
-
-        <button onClick={onExercise} style={{
-          flex: 1, textAlign: "left",
-          background: "linear-gradient(135deg, #DCEBD8 0%, #FFFFFF 100%)",
-          borderRadius: "var(--r-lg)",
-          padding: "16px 14px",
-          border: "1px solid #B5D2B0",
-          display: "flex", flexDirection: "column", gap: 8,
-          minHeight: 110,
-        }}>
-          <div style={{
-            width: 48, height: 48, borderRadius: "50%",
-            background: "var(--sage-soft)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <span style={{ fontSize: 24 }}>🚶</span>
-          </div>
-          <div style={{ fontSize: "var(--fs-base)", fontWeight: 700 }}>記錄運動</div>
-          <div style={{ fontSize: "var(--fs-sm)", color: "#4F7A4E", fontWeight: 600 }}>散步、太極等</div>
-        </button>
-      </div>
     </div>
-  );
-}
-
-function MealRow({ meal, repeatMeal, hasFavorite, canUseFavorite, onClick, onRepeat, onPickFavorite }: {
-  meal: Meal;
-  repeatMeal?: MealRecord;
-  hasFavorite?: boolean;
-  canUseFavorite?: boolean;
-  onClick: () => void;
-  onRepeat?: () => void;
-  onPickFavorite?: () => void;
-}) {
-  if (!meal.logged) {
-    return (
-      <div style={{
-        width: "100%",
-        background: "var(--surface)",
-        borderRadius: "var(--r-lg)",
-        padding: 18,
-        border: "1px dashed var(--line-strong)",
-        display: "flex", gap: 14, alignItems: "center",
-      }}>
-        <button onClick={onClick} style={{
-          flex: 1, minWidth: 0, textAlign: "left",
-          display: "flex", gap: 16, alignItems: "center",
-          background: "transparent",
-        }}>
-          <div style={{
-            width: 64, height: 64, borderRadius: 14,
-            background: "var(--bg-deep)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            flexShrink: 0,
-          }}>
-            <Icon name="plus" size={32} color="var(--ink-3)" stroke={2.5} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-1)" }}>{meal.name}</div>
-            <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
-              還沒記錄　·　拍張照吧
-            </div>
-          </div>
-          <Icon name="camera" size={28} color="var(--primary)" />
-        </button>
-        {repeatMeal && onRepeat && (
-          <button
-            onClick={onRepeat}
-            style={{
-              flexShrink: 0,
-              borderRadius: 999,
-              padding: "10px 12px",
-              background: "var(--surface-warm)",
-              border: "1px solid var(--gold-soft)",
-              color: "var(--primary-deep)",
-              fontSize: "var(--fs-sm)",
-              fontWeight: 700,
-            }}
-          >
-            跟昨天一樣
-          </button>
-        )}
-        {hasFavorite && onPickFavorite && canUseFavorite && (
-          <button
-            onClick={onPickFavorite}
-            style={{
-              flexShrink: 0,
-              borderRadius: 999,
-              padding: "10px 12px",
-              background: "var(--sage-soft)",
-              border: "1px solid #B5D2B0",
-              color: "#4F7A4E",
-              fontSize: "var(--fs-sm)",
-              fontWeight: 700,
-            }}
-          >
-            選常吃
-          </button>
-        )}
-      </div>
-    );
-  }
-  return (
-    <button onClick={onClick} style={{
-      width: "100%", textAlign: "left",
-      background: "var(--surface)",
-      borderRadius: "var(--r-lg)",
-      padding: 16,
-      border: "1px solid var(--line)",
-      display: "flex", gap: 16, alignItems: "center",
-      boxShadow: "var(--shadow-sm)",
-    }}>
-      {meal.photoUrl ? (
-        <img
-          src={meal.photoUrl}
-          alt={meal.items}
-          loading="lazy"
-          decoding="async"
-          style={{
-            width: 72, height: 72, borderRadius: 14,
-            objectFit: "cover", flexShrink: 0,
-          }}
-        />
-      ) : (
-        <FoodPlaceholder label={meal.photo} size={72} radius={14} color={meal.color} />
-      )}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", marginBottom: 2 }}>
-          {meal.name}　·　{meal.time}
-        </div>
-        <div style={{
-          fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-1)",
-          whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-        }}>
-          {meal.items}
-        </div>
-        <div style={{
-          fontSize: "var(--fs-sm)", color: "var(--primary-deep)",
-          fontWeight: 600, display: "flex", alignItems: "center", gap: 4, marginTop: 2,
-        }}>
-          <Icon name="flame" size={16} color="var(--primary)" />
-          {meal.cal} 大卡
-        </div>
-      </div>
-      <Icon name="chevronR" size={22} color="var(--ink-3)" />
-    </button>
   );
 }

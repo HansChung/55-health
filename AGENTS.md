@@ -98,6 +98,21 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   「報平安了」 from `after()`. 家人狀況 shows a 報平安 row (not gated by permissions — the elder opted in), and a late
   check-in turns the elder's status to 「需要關心」 (`alert`). Local test: web-push only speaks https, so the fake push service
   needs a self-signed cert + `NODE_TLS_REJECT_UNAUTHORIZED=0` in the scratch `.env.local`.
+  **暫停幾天** (2026-12, no SQL; from market research — false alarms are what people complain about in check-in
+  products): `daily_checkin.pause_until` = last paused Taipei day. `POST /api/checkin/pause { until | null }`
+  (`setCheckinPause`, today … today + `CHECKIN_PAUSE_MAX_DAYS` 30; 409 when check-in is off) edits only that key on the
+  server and pushes every accepted family member when the pause starts/changes or is ended early
+  (`notifyFamilyPause` — family rely on the alert, so they must know it is off). `notification_settings` is written by
+  the user, so **always go through `checkinPausedUntil(setting, now)`**: an expired date, or one further away than the
+  maximum (someone PATCHing 2099), is "not paused". While paused the cron skips the person in both steps
+  (`splitCheckinSlot`, tested — applied to the profile list **and again to the row returned by the claim update**, so a
+  pause saved while the run is in progress still wins), `checkinState` is `paused` (never `late`), 家人狀況 shows 「暫停到 12/5（六）…恢復」.
+  UI = `CheckinPauseSheet` (portal on `document.body`; 3／7／14 天 rows or a date; "N 天" are days without pressing, so
+  it starts tomorrow when today is already checked in — `pauseUntilDay`). Entry points: 「要出門？暫停幾天」 next to the
+  home 「今天報過平安了」 line (there is no room next to the big button — measured 34 px to spare at 320×640 + large
+  font for both the done line and the paused line) and 提醒通知 → 每日平安打卡. `saveDailyCheckin` keeps `pause_until`
+  when only the time changes. Not verified end to end: the family push and the 家人狀況 row (the test account has no
+  linked family).
 
 - **Cost guards**: 首頁 AI 建議 (`/api/ai/suggest`) has a server cache — the last successful `ai_usage` row stores
   `metadata.cache_key` + `suggestion`; the key (`suggestionCacheKey`) is the Taipei day + today's meals + profile, so
@@ -116,6 +131,12 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   **Some channels (AM-cli for gem-3.8-flash) return the model's thinking as an extra `thought: true` part** —
   `response.text()` glues it in front of the answer and JSON parsing fails (every photo failed on 2026-10-27).
   Always read model output with `modelText(result.response)` from `src/lib/ai/gemini.ts`, never `.text()`.
+  **Vision fallback** (2026-11-12: both groups ticked for gem-3.8-flash went 「临时下线」 → 403 on every photo for a
+  day): `getGeminiModel` retries a failed lk888 **vision** call once with `LK888_VISION_FALLBACK_MODEL` (default
+  `gem-3.5-flash-lite`, which reads photos fine — tested ~2 s, valid JSON; `none` disables) on 403/408/429/5xx/network
+  errors (`shouldFallBack`; not 400/401), and sets `config.model` to the model that answered — so callers must record
+  usage from the `config` returned by `getGeminiModel`, not a separate `resolveGeminiConfig()`. Text tasks have no
+  fallback. Still tick a second group for gem-3.8-flash in the lk888 console; the fallback is only a safety net.
 
 - **Database privileges** (`supabase/fix-privilege-escalation.sql`, needs `add-stripe-customer.sql` first): the anon
   key is public, so anything enforced only in an API route can be bypassed with PostgREST + the user's own JWT.
@@ -131,6 +152,11 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   「已吃」 and 拍藥袋 go through `POST /api/profile/medications` (`take` / `add`), which edits the latest list on the
   server instead of PATCHing a possibly stale copy. The medication zod schema lives in `src/lib/medication-schema.ts`
   (fields missing there are silently dropped). Family 「今天已服用」 is computed with `isTakenToday`, never `taken_today`.
+- **Session refresh happens in the browser, early** (`src/lib/auth-refresh.ts`, effect in `use-auth.tsx`): every minute
+  and on focus/visibility the app refreshes the Supabase session once it has <10 min left. Otherwise a server route
+  that sees a token in its last 90 s rotates the refresh token itself; the new cookie only arrives with that response,
+  so a slow AI/video request (or an aborted one) leaves the phone holding the old token, its own refresh >10 s later
+  hits 「Already Used」 and Supabase revokes the whole session → the elder is logged out (reported 2026-10-29).
 - **Push on a shared phone**: `/api/push/subscribe` upserts with the service role so the device's endpoint moves to
   whoever is logged in; the app re-posts the existing subscription on login (`syncWebPushSubscription`) and
   `signOut` deletes it first (`releaseWebPushSubscription`). Endpoints must be public https URLs.
@@ -332,6 +358,76 @@ stack works well for auth + meal/diary CRUD:
   family push) is the yearly pipeline — use `isCompilationKind()` (`COMPILATION_KINDS` = yearly／tour／greeting) instead
   of listing kinds.
 
+### 祝福卡片（`subpage "greeting-card"`, no SQL, no AI, nothing uploaded）
+- 首頁 → 家人朋友 → 比較少用的 → 祝福卡片 (deep link `/?open=greeting-card`, feature `greeting_card`, free); also 「💌 做祝福卡片」
+  next to 「🎁 做祝福影片」 on 家人生日 for birthdays within 7 days (`saveGreetingSeed(name)` pre-fills 給誰, read in the state
+  initialiser and cleared in an effect, same as `GreetingComposer`). Make-and-send only: cards are not saved or listed.
+- The still-image cousin of 祝福影片: `CARD_OCCASIONS` (`src/lib/greeting-card.ts`) reuses `GREETING_OCCASIONS`' default lines and adds
+  早安／早日康復; each occasion has a fixed colour theme. The elder picks an occasion, keeps or edits the big wish (≤ 16 chars, a space =
+  new line, 「🔄 換一句」 cycles the defaults, `DictationButton where="greeting_card"`), 給誰／你是誰 (`GREETING_NAME_MAX`) and
+  optionally one photo (`compressImage`, kept in the browser as a data URL — never uploaded).
+- Drawn on a canvas in the browser like the travel-map picture: `cardSpec` (pure layout, tested: text never overlaps the photo or the
+  「愛你的 ○○」 line) → `drawCard` (hard-coded colours so large-font/high-contrast don't change the image) → `renderCard` (waits for
+  `document.fonts.ready`, 1080×1350 PNG). The screen re-renders 250 ms after every change and only enables the buttons when the image
+  matches the current inputs — iPhone only opens the share sheet inside the tap. 「📤 傳給家人」 = `shareFile` (download fallback);
+  「💾 存成圖片」 = the share sheet again on phones (download would land in Files, not Photos), `downloadFile` elsewhere.
+  Telemetry: `greeting_card_share`, `greeting_card_save`.
+
+### 兌換碼（捐款活動等；needs `supabase/add-promo-codes.sql` — applied to production 2026-12-01; no AI）
+- Owner's plan (2026-12): "donate to a partner non-profit → one month of Pro". The app never touches the money or sees
+  donation data: the admin creates a campaign at `/admin/promo` (name, 專業版／標準版, days, how many codes ≤ 2000, optional
+  last redeem day in Taipei, note) and downloads a CSV (code `1234-5678` as an Excel text formula, a redeem link
+  `${NEXT_PUBLIC_APP_URL}/?redeem=<code>`, redeemed yes/no) for the organisation, which hands one code per donation.
+  Stop = 「停用」 (unused codes can't be redeemed, redeemed periods stay).
+- Redeem: 我的 → 「輸入兌換碼」 (`RedeemSheet`) or the link — `page.tsx` moves `?redeem=` to sessionStorage
+  (`savePendingRedeem`, survives login) and opens the sheet with the code filled in; nothing is redeemed until the user
+  presses 兌換. The pending code is only read (`peekPendingRedeem`) and is cleared when the sheet closes or the redeem
+  succeeds (`clearPendingRedeem`) — clearing it on read lost it when the page re-mounted (seen in dev). `POST /api/promo/redeem` → SQL function `promo_redeem(user, code)` (service_role only): locks the code row,
+  one code once, **one redemption per campaign per person**, expired / disabled campaigns refused, ≥ 5 wrong codes in an
+  hour → `locked`. Messages in `redeemErrorMessage`.
+- The period lives in `user_promo_tiers` (one row per user: tier, until; consecutive campaigns add days after the
+  current end), **not in `profiles`** — users can write their own profile row through PostgREST, this table is
+  server-only. `planAccessFor` (every server tier check goes through it) adds `loadPromoTier` and takes the higher of the
+  paid tier and an unexpired promo tier (`higherTier`); `/api/plan-settings` returns that tier plus `promoUntil`, and
+  `page.tsx` uses it for `tier`, so the client gates, the 我的 label (「專業版（兌換到 2026/12/31）」) and the server agree.
+  Expiry needs no cron — an expired row simply stops counting. `profiles.subscription_tier` is untouched, so Stripe and
+  admin-set tiers keep working as before (note: `profiles.subscription_expires_at` is still not enforced anywhere).
+- Rules + tests: `src/lib/promo-codes.ts`. Codes: 8 digits, first digit not 0, `crypto.randomInt`, collisions retried.
+- Legal note for the owner, not code: the organisation must collect the money through its own channel and issue the
+  receipts; if the app itself solicits donations publicly, 公益勸募條例 may require a permit.
+
+### iPhone App（`ios/`, Capacitor 8, 2026-12）
+- A shell like Android: `capacitor.config.ts` → `server.url` = https://nuan55.com (`CAP_SERVER_URL=http://localhost:3011 npx cap sync ios`
+  for local tests), `webDir: mobile-shell` (only `offline.html`, the `server.errorPath`). `ios/App/App/capacitor.config.json` and
+  `public/` are generated (gitignored) — **run `npx cap sync ios` before opening Xcode**. Swift Package Manager, no CocoaPods.
+  iPhone only (`TARGETED_DEVICE_FAMILY = 1`), portrait only, usage strings for camera / mic / photo library in `Info.plist`,
+  `ITSAppUsesNonExemptEncryption = NO`. Steps for the owner: `docs/iPhone-App上架步驟.md`.
+- **iOS 27 kills an app built with the iOS 27 SDK that has no UIScene life cycle** (crash in
+  `_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`): `Info.plist` has `UIApplicationSceneManifest` (storyboard `Main`)
+  and `SceneDelegate.swift` forwards URL opens / user activities to `ApplicationDelegateProxy`. Keep both after `npx cap update`.
+- **App Store rules handled in the web code** — the app appends `NuanNuanApp-iOS` to the User-Agent (`ios.appendUserAgent`):
+  `src/lib/ios-app-ua.ts` (pure, server-safe: `isIosAppUserAgent`) and `src/lib/native-app.ts` (client: `isIosApp()`,
+  `useIsIosApp()` = `useSyncExternalStore` with server snapshot false, `scrubUpgradeText`). **Server routes must import
+  `ios-app-ua.ts`, never `native-app.ts`** (it imports a React hook → module build error in route handlers). In the app:
+  no `/pricing` link, upgrade button or "升級後…" text (3.1.1 — `LockedFeatureCard` shows `IOS_PLAN_LIMIT_MESSAGE`, home upgrade
+  cards are hidden, `requireFeature` only toasts, `ApiError` messages go through `scrubUpgradeText`), no 兌換碼 (also 3.1.1),
+  no LINE / Google login (4.8 would require Sign in with Apple; Google blocks embedded web views). `/api/stripe/checkout` and
+  `/api/promo/redeem` answer 403 to the app's User-Agent. New upgrade prompts must check `isIosApp()` too.
+- **刪除帳號** (5.1.1(v), every platform): 我的 → bottom 「刪除帳號」 → `DeleteAccountSheet` (type 「刪除」) →
+  `POST /api/account/delete`: admins refused (403); ① cancel Stripe subscriptions (profile `stripe_customer_id` + customers
+  found by email; failure → 502, nothing deleted) ② remove the user's files (`USER_PREFIX_BUCKETS` listed recursively under
+  `{uid}/`, plus `study_tour_photos` paths and the user's voice comments on **other people's** videos, which live under the
+  video owner's prefix — `travel_video_comments.audio_path` by `author_id`; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
+  `on delete cascade`／`set null`. Not run end to end yet (only against a dev server; no throwaway production account was deleted).
+- **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
+  fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
+  signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404. Brute-force guard (security
+  review on PR 118): a wrong email returns 404 without counting; with the right email every attempt counts against one **global**
+  `review` rate-limit bucket (10/hour, not per IP); and it only signs in to a user it created itself
+  (`app_metadata.app_review = true`, `isReviewAccount`) — pointing `APP_REVIEW_EMAIL` at a real member/admin can't take it over.
+- Web Push does not exist in WKWebView (`isWebPushSupported()` is false, so the push offers just stay hidden) — native APNs push
+  is not built yet.
+
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via
   `adm-*` classes (with `!important`, since inline styles win otherwise): `adm-header`, `adm-grid-2`
@@ -340,23 +436,241 @@ stack works well for auth + meal/diary CRUD:
   `<table>` is wrapped in `.adm-table-scroll` (scrolls sideways). The layout swaps the sidebar for a
   sticky top bar + ☰ drawer. New admin pages should reuse these classes.
 
-### 介面：首頁「今天」、底部「功能」分頁（2026-10-14 改版）
-- Bottom nav = 首頁／日記／📷／**功能**／我的 (the old 「對話」 tab is gone: voice chat is 「跟暖暖聊聊」 on the home
-  screen and in 功能 → 問暖暖; book chapter 0102 says so).
-- **Every feature entry lives in one registry**: `src/lib/feature-menu.ts` (`MenuId`, `MENU_ITEMS` label/emoji/desc,
-  `MENU_GROUPS` = 健康照顧／問暖暖／回憶與影片／出門走走／家人與安心／動動腦). `page.tsx` builds `menuActions`
-  (`MenuActions`, one function per id; **undefined = hidden**, e.g. feature switched off in /admin/plans or 家人狀況 for
-  someone who cares for nobody; tier-gated items stay visible and `requireFeature` shows the upgrade prompt).
-  `FeaturesScreen` (tab `features`) renders the groups; the home screen only shows `FavoriteFeatures`: 4 tiles chosen by
-  `pickFavorites` from per-device usage in localStorage (`recordMenuUse`; defaults 問暖暖／拍照問暖暖／可疑訊息／看診小幫手
-  get +1.5 so a feature needs 2 uses to replace one; shown in menu order so tiles don't jump around).
-- **Adding a feature**: add a `MenuId` + `MENU_ITEMS` entry, put it in a group, add its action in `menuActions`. Don't
-  add another `NavCard` to the home screen and don't add feature rows to 我的 (它只放資料和設定).
-- Home order: greeting → 報平安 → today/tomorrow appointment → calorie ring + 暖暖的建議 → 天氣 offer → 家人狀況 (if
-  caring) → 常用 → medicines / alerts → meals → 跟暖暖聊聊・記錄運動.
+### 介面：首頁就是生活羅盤（2026-11-30 改版）
+- Why (owner asked elders: 「找不到功能、不好上手」; production `app_events` agreed — 20 of 29 non-admin users opened the
+  app and did nothing else): the home used to open on the calorie ring and the features sat behind a 4th tab.
+- Bottom nav = 首頁／飲食／📷 拍餐點／問暖暖／我的 (`Tab = "home" | "diet" | "profile"`). 「問暖暖」 is a button, not a tab
+  (opens the ask subpage; if `ask` is switched off the slot becomes 「全部功能」). The old 日記 and 功能 tabs are gone.
+- **Home** (`home-screen.tsx`): greeting → 報平安 in its short form (`DailyCheckinCard only="active" compact`: one
+  button, or one line once done) → 「今天想做什麼？」 `LifeCompass` (five categories + 問暖暖 in the middle) → today's
+  other urgent things, only when present (today/tomorrow appointment, birthday within 3 days, 家人狀況 if caring, 今天還沒
+  吃的藥 — first 2, rest behind 「還有 N 個」) → 「🔎 找不到？打字或用說的」 (`searchMenu`, rows inline; nothing found →
+  問暖暖) → 「📋 看全部功能」 → one-time offer cards (報平安 offer = `only="offer"`, 天氣), 暖暖提醒, 在地好康, upgrade cards.
+  **Nothing else may go above the compass** (review finding on PR 103: check-in + 家人狀況 + medicines stacked above it
+  pushed the whole compass off a 320×640 large-font screen). Measured there: 108 px to spare without the check-in
+  button, 3 px with the button and its 「過了…」 line — so even the compass hint (「👆 按一個看看」) sits below it.
+- **Compass buttons must look pressable** (owner, 2026-11-30: white tiles with a thin border on a diagram with spokes
+  read as labels — elders didn't know they could press them). Each one is a raised key like the app's orange buttons:
+  tinted fill + 3 px border + a darker bottom edge, sinking 4 px on press (`.compass-btn` in `globals.css`, which also
+  owns the positioning `translate` so `:active` can change it; colours via `mixHex` in `life-compass.tsx`, not
+  `color-mix` — old Android WebViews). No spokes from the centre, the ring is a faint dotted line. The 5 px edge is part
+  of the first-screen budget (2 px to spare in the worst case above).
+- **Tapping a category opens a whole page** (`category-screen.tsx`, state `category` in `page.tsx`; the bottom nav stays
+  and 首頁 closes it): big 「回首頁」, one `FeatureRow` per line, a category's `less` items under 「比較少用的」, 「沒有想找的？
+  問暖暖」 at the bottom. `category="all"` = 全部功能 in the same categories. Opening a feature puts its subpage on top, so
+  going back returns to the category page. `HomeScreen` stays mounted (`hidden`) while a category is open — its cards
+  don't refetch and the scroll position is kept.
+- **飲食 tab** (`diet-screen.tsx`) = the old home's calorie ring, 暖暖的建議, 今天三餐, 記錄運動／每週報告, with a
+  今天｜這週日記 switch (the old 日記 tab, `HistoryScreen`). Saving a meal lands here.
+- **One taxonomy only**: `src/lib/feature-menu.ts` — `MENU_ITEMS` (label/emoji/desc/`keywords`), `MENU_CATEGORIES` =
+  `COMPASS_CENTER` (問暖暖／跟暖暖聊聊／拍照問暖暖) + `COMPASS_DIRECTIONS` (the book's SMART RADAR five directions, colours
+  from `BLUEPRINT_DIMENSIONS`, plain labels S 家人朋友／M 回憶故事／A 出門運動／R 健康平安／T 學新東西, ≤ 4 characters so they
+  fit a compass button). `items` ≤ 5 per category, extras go in `less`. The SMART letters are no longer shown in the app
+  (book only). `MENU_GROUPS`, 首頁「常用」 (`pickFavorites`, per-device usage) and `FeaturesScreen` were removed: 常用 kept
+  moving and the two taxonomies put the same feature in different places.
+- `page.tsx` builds `menuActions` (`MenuActions`, one function per id; **undefined = hidden**, e.g. switched off in
+  /admin/plans; tier-gated items stay visible and `requireFeature` shows the upgrade prompt).
+- Compass geometry: `compassLayout(n)` (units = % of the compass width; tested): every button the same size with its
+  centre **on** the ring, nothing sticks out, equal gap above and below. Categories with no available item are dropped
+  and the rest are spaced evenly. Text shrinks with the compass (`fit()` uses `100vw`, not container-query units, for
+  old Android WebViews); 4 × the label ratio must stay below the button width.
+- **問暖暖 knows where things are**: `buildAskSystemPrompt` rule 8 lists the categories from the registry (so answers say
+  「在首頁點『健康平安』，再點『血壓血糖』」) and rule 9 stops it from offering to record data in chat (it used to say 「告訴我，
+  我幫你記下來」). Under the latest answer `AskScreen` shows up to 2 「打開「○○」」 buttons for features named in the question
+  (`menuMentions`: the question must contain a feature's label/keyword; not in book-practice threads).
+- **Click tracking** (`trackEvent` → `app_events`): `home_category {key}`, `menu_open {id, from: search|category|all|ask|nav,
+  category?}`, `nav_tab {tab}`. Compare before/after with these — nothing recorded which feature was opened before.
+  They are shown in 後台 → 使用與錯誤 → 「首頁點擊」 (`summarizeClicks` in `src/lib/admin-clicks.ts`, pure + tested; names come
+  from the menu registry): people who opened the app / pressed a category / opened a feature / did nothing else (only
+  `app_open`), clicks per category and feature, features nobody opened, where features were opened from, bottom tabs.
+  **Admins are left out** (`profiles.is_admin`) and the section never counts anything before `CLICK_TRACKING_START`
+  (the compass went live 2026-11-30 10:00 Taipei — earlier days have no click events, so everyone would look idle).
+  `/api/admin/telemetry` reads `app_events` in pages of 1000 (Supabase's default cap per request — a bigger `.limit()` doesn't raise it).
+- **Adding a feature**: add a `MenuId` + `MENU_ITEMS` entry (+ `keywords` people might say), put it in exactly one
+  category (a test checks), add its action in `menuActions`. Don't add another `NavCard` to the home screen and don't
+  add feature rows to 我的 (它只放資料和設定).
+
+- **Screens load on demand** (2026-12-01; home first load 476 kB → 228 kB gzip): `page.tsx` statically imports only
+  首頁／飲食／類別頁／我的／登入. Every other screen and sheet is `lazyScreen(() => import(…))`
+  (`src/components/lazy-screen.tsx`, loader in `src/lib/lazy-loader.ts`): 「打開中…」 while the chunk loads; on failure
+  「這一頁沒有打開」 + 再試一次, and after a second failure 重新整理 (after a deploy the old chunk files are gone — only a
+  reload helps). 3 s after the home appears the screens are fetched one by one in the background (`LAZY_SCREENS`, most used
+  first; skipped when the phone has Save-Data on), so a tap normally doesn't wait. **Add new screens to `page.tsx` with
+  `lazyScreen` and to `LAZY_SCREENS`, never as a static import.** `chapter-opening.ts` (the whole book, ~90 kB gzip) must
+  not be imported by `page.tsx` or anything the home imports statically — `loadChapterHint` imports it only for
+  `?from=chapterXXXX` links (types are fine). Check with `npm run build` (the `/` row) after touching home imports.
+  Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
+
+### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
+- 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
+  home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
+  (read from `chronic_conditions` / `medications` — edited in 慢性病用藥, not here), 注意 (free text), up to 3 聯絡人, each with
+  a `tel:` button, plus 119. 「🖨️ 印成小卡」 prints only `.emergency-print` at 9 cm wide with a dashed cut line
+  (`body.printing-emergency`). The card is private: no share link, family can't see it.
+- **Stored in the existing `profiles.emergency_contact` jsonb** (the column the SOS button already used):
+  `{ name, phone, contacts: [{name, phone}], blood_type, rh_negative, allergies, note }`. `name`／`phone` always mirror the
+  first contact (may be `""` when only medical info is filled). All rules are in `src/lib/emergency-card.ts`
+  (`normalizeEmergencyInfo` reads old `{name, phone}` rows too; `toStoredEmergency`; limits in `EMERGENCY_LIMITS`; phones
+  keep only digits `+ - #` and `telHref` needs ≥ 3 digits).
+- `PATCH /api/profile` runs `mergeEmergencyPatch(existing, incoming)`: a payload **without `contacts`** is the old client
+  shape (a stale tab, the old SOS sheet) → only the first contact is replaced, blood type / allergies / other contacts
+  are kept; unknown keys are dropped. The SOS sheet saves with `withPrimaryContact` for the same reason — never PATCH
+  a bare `{ name, phone }` from new code.
+- The screen waits for `profile` before mounting the form (an empty form saved over real data otherwise). Rows wrap
+  under their label when the value column is < 150 px (320 px + large font), phone numbers never break mid-number.
+
+### 家人生日提醒（`subpage "birthdays"`, needs `supabase/add-family-birthdays.sql` + VAPID + `CRON_SECRET`; no AI）
+- 首頁 → 家人朋友 → 家人生日 (deep link `/?open=birthdays`, feature `birthday_reminder`, free). The elder records name, 是你的誰
+  (chips or free text), 國曆 or **農曆** month/day, optional 民國 birth year (stored as `birth_year` AD → 「46 歲生日」) and
+  whether to remind. ≤ 50 per user (`family_birthdays`, server-only RLS; `GET/POST /api/birthdays`,
+  `PUT/DELETE /api/birthdays/[id]`). Rules + texts are in `src/lib/birthdays.ts` (pure, tested); the server sends each row with
+  `next = { date, days, age }` (`nextBirthday`), so screens never do calendar maths. Without the SQL the GET answers 503 and
+  the screen says 「還在準備中」; the home card just stays hidden.
+- **Lunar dates come from a table, not `Intl`** (`src/lib/lunar-calendar.ts`, 2024–2100): ICU's `chinese` calendar is off
+  by a day in months whose new moon falls near midnight — Node 24 puts 春節 2027 on 2/7 and 2030 on 2/2 (really 2/6, 2/3),
+  which would shift every 正月 birthday. The table was generated once (2026-11) with `lunar-javascript` 1.7.8 and compared
+  day by day with ICU (only those months differ); the package is **not** a dependency. Rules: a leap month never counts
+  (閏六月初一 is nobody's birthday), 三十 in a 29-day month is kept on 廿九, 國曆 2/29 is kept on 2/28 in common years.
+  Past 2100 `next` is null and the row sorts last.
+- Cron `/api/cron/birthday-reminders` (`0 23 * * *` = the 07:00 Taipei hour): for today (`day`) and today + 3
+  (`ahead`, `BIRTHDAY_AHEAD_DAYS`) it asks `birthdayKeysFor(date)` which calendar/month/day values to look up (a test
+  checks it agrees with `nextBirthday` for every day of two years), claims `reminded_day_on` / `reminded_ahead_on` = today
+  (conditional update, so reruns don't double-send; date claims need no yearly reset) and pushes only the person who
+  recorded it (`birthdayPush`, `/?open=birthdays`). Editing the date or turning 提醒 back on clears both claims.
+- Home shows `UpcomingBirthdayCard` for birthdays within 3 days (`homeBirthdays`; one extra `GET /api/birthdays` per home
+  load, like the appointment card). The screen offers 「打開通知」 when this device has no push subscription, and
+  「🎁 做祝福影片」 on birthdays within 7 days → `saveGreetingSeed(name)` (sessionStorage) pre-fills 給誰 in
+  `GreetingComposer` (read in the state initialiser, cleared in an effect — React dev mode runs initialisers twice).
+
+### 旅遊地圖（`subpage "travel-map"`, needs `supabase/add-travel-map.sql` for manual marks — applied to production 2026-12-01; no AI）
+- 首頁 → 回憶故事 → 旅遊地圖 (deep link `/?open=travel-map`, feature `travel_map`, free). The owner chose "去過的縣市足跡"
+  over real map pins (no map service, no cost): Taiwan's 22 counties as a **tile grid** (`MAP_TILES` in
+  `src/lib/travel-map.ts`, 4 columns: column 0 = 離島, 1–3 west→east, rows north→south; real outlines make 嘉義市／新竹市／
+  基隆 too small to tap). Visited ones are orange; the header says 「走過 N／22 個縣市」 with a progress bar and
+  `travelMapCheer`. Tapping a county shows why it is lit (which videos / tours) and 「✅ 我去過這裡」／「我沒去過」.
+- Visited = manual marks ∪ auto-detected, **marks win** (`mergeVisits`): `travel_map_marks` (server-only RLS, one row per
+  user + county, `visited` true = I went, false = switch off a wrong auto-detection). Auto-detection is computed on
+  every load, never stored (`travel-map-server.ts`): finished, non-deleted `travel_videos` — `place`, `narration_text` and
+  every spoken string inside `montage`／`yearly`／`mv` (`spokenStrings` skips paths/URLs) → `countiesInText`; and study
+  tours the user checked in to (`weather_county`, else `guessCounty(meeting_point, title)`).
+- `countiesInText` (`src/lib/weather.ts`) returns **all** counties mentioned and blanks each match before the next
+  alias, so 「新北投」 is 臺北市 only. `COUNTY_ALIASES` also lists well-known spots (日月潭、阿里山、礁溪、綠島…); don't add
+  ambiguous words (「池上」便當、「十分」好玩、「安平」、「大溪」) — they light the wrong county. The same list feeds
+  `guessCounty` for study-tour weather.
+- `GET /api/travel-map` → `{ visits (22, TAIWAN_COUNTIES order), canMark }`; `POST { county, visited }`. Without the SQL
+  the GET still works with `canMark: false` (buttons replaced by a note) and POST answers 503. The SQL `county` check
+  lists the 22 names — keep it equal to `TAIWAN_COUNTIES`. Auto-detection reads **all** of the user's videos and checked-in tours in pages (it is recomputed, so a
+  cap would make an old county go dark after the next video). Share = plain text via `navigator.share` (no link, 「台」
+  spelling). Tile text uses `min(var(--fs-base), 4.6vw)` so three characters fit a 62 px tile at 320 px + large font.
+- **分享成一張圖** (`src/lib/travel-map-image.ts`, no server, no SQL): the bottom of the screen previews a 1080×1350 PNG
+  drawn on a canvas in the phone — title 「○○的台灣足跡」 (profile `display_name`, ≤ 8 characters; none → 「我的」),
+  「N／22 個縣市」, progress bar, the same tile grid (lit tiles get 「✓ 」) and 「暖暖 55+・旅遊地圖　YYYY 年 M 月」. Colours
+  are hard-coded (the picture looks the same with large font / high contrast on). `mapImageSpec` is pure and tested;
+  `renderMapImage` waits for `document.fonts.ready` (≤ 1.5 s) so Noto Sans TC is used. **The file is rendered as soon as
+  the data arrives and again after every mark**, not on tap: iPhone only opens the share sheet inside the tap itself.
+  Button = 「把這張圖傳給家人」 (`shareFile`, when `saveMode()` isn't `download` and `navigator.canShare({files})`) or
+  「把地圖存成圖片」 (`downloadFile`); 「只傳文字」 stays as the second button and is the only one if the canvas fails.
+  Not tested on real phones or in the Capacitor Android app (its `GallerySaver` plugin takes a URL, not a blob, so the
+  app falls back to share-sheet-if-available, else download).
+
+- **🌏 世界地圖（圖釘）** (needs `supabase/add-travel-pins.sql` — applied to production 2026-12-01; owner asked for "Google-Maps-style pins, worldwide" and chose
+  the free open map over Google): the travel map screen now has two tabs, 🌏 世界｜台灣縣市 (world first; when
+  `GET /api/travel-map/pins` answers 503 = SQL not run, the tabs are hidden and only 台灣縣市 shows).
+  - Map: **MapLibre GL 4.7.1** (BSD) + **OpenFreeMap** tiles (`https://tiles.openfreemap.org/styles/liberty`, OpenStreetMap
+    data, no key, no account, commercial use allowed per their FAQ). `src/components/world-pin-map.tsx` imports
+    `maplibre-gl` dynamically (it is big; it stays out of the home bundle); rotation/pitch are disabled; big ＋／－／🌏(fit all)
+    buttons; orange = saved, blue = the search result being looked at. No WebGL → `onFail` → list only. Pins are placed
+    as soon as the map object exists (`ready`), not on `load` — `load` waits for every tile and took > 10 s on a slow
+    connection; the 「地圖打開中」 overlay goes on `load` or after 8 s.
+  - Adding a place: type a name (or dictate) → 「找」 → pick one result → optional one-line note → 「加上這個地方」.
+    `GET /api/travel-map/search?q=` → `searchPlaces` asks **Nominatim** (OSM's free geocoder). Its usage policy: ≤ 1
+    request/second, a real User-Agent, **no search-as-you-type** — so the server queues calls (≥ 1.1 s apart per
+    instance), caches the same query 6 h, and the screen only searches on the button. Only the typed text is sent.
+    `GEOCODER_BASE` points local tests at a fake server. If usage grows past what Nominatim tolerates, swap the geocoder
+    in `askGeocoder` (results go through `parseGeocodeResults`, which also picks the Traditional half of OSM's 「简;繁」
+    names with `pickVariant`).
+  - `travel_map_pins` (server-only RLS): name ≤ 40, lat/lng (checked ranges), country, note ≤ 60; ≤ `PINS_MAX` 300 per user.
+    `POST /api/travel-map/pins`, `DELETE /api/travel-map/pins/[id]` (own rows only). Rules in `src/lib/travel-pins.ts` (tested).
+  - Not built yet: the shareable picture for the world tab (only text share), auto-pinning from travel videos, photos
+    per pin.
+
+### 今天天氣（`subpage "weather"`, needs `CWA_API_KEY`; no SQL, no AI）
+- 首頁 → 出門運動 → 今天天氣 (deep link `/?open=weather`, feature `weather`, free). `GET /api/weather?county=` →
+  `buildTodayWeather` (`src/lib/today-weather.ts`, pure + tested): the current 12-hour period big on top, the later
+  periods (`periodLabel`: 今天白天／今天晚上／半夜到清晨／明天白天), 「適不適合出門」 (`outingVerdict`: 空氣 > 雨 > 熱 > 冷 →
+  good／care／stay; it talks about **the next daytime period**, so opened at night it says 「明天…」, and the live AQI is
+  only counted when that period is the current one), 穿什麼 (`clothingAdvice`), the same weather health tip as the
+  morning push (`weatherHealthTip`, kidney → never 「多喝水」 via `weatherAdviceFor`) and an AQI card when
+  `MOENV_API_KEY` is set (plain labels `AIR_PLAIN_LABEL`, not 「對敏感族群不健康」). 「🔊 念給我聽」 = speechSynthesis.
+- County: the screen remembers it per device (`localStorage nuannuan_weather_county`); with none the server falls back
+  to the county saved for the morning push; with neither it answers `{ weather: null }` and the screen shows the
+  22-county picker. Data is the same cached source as the push (30 min per county per instance), so it costs nothing.
+- **The entry is hidden until the server has `CWA_API_KEY`**: `/api/plan-settings` returns `services.weather`
+  (`isWeatherConfigured()`), `page.tsx` keeps it in `weatherReady` and leaves `menuActions.weather` undefined
+  otherwise. Production got its `CWA_API_KEY` on 2026-11-24 (Vercel project `55-health`, Production only, sensitive — Preview
+  deployments have none, so the entry stays hidden there); before that `GET /api/daily-weather` answered
+  `available: false` and nobody had ever been asked for a county, i.e. the morning weather push had never run either.
+  `MOENV_API_KEY` is still not set (no air card, no air line in the push). Env changes need a redeploy. The screen also offers 「🔔 每天早上 7 點告訴我」 (`saveDailyWeather`) when the push isn't on yet.
+- Small screen + large font: every text chunk in the forecast rows is `nowrap` inside a wrapping flex row, and the big
+  temperature uses `min(var(--fs-2xl), 10.5vw)` — checked at 320 px with `data-fs="lg"`.
+
+### 數位名片（`subpage "business-card"`, needs `supabase/add-business-cards.sql`）
+- 首頁 → 家人朋友 → 數位名片 (deep link `/?open=business-card`, feature `business_card`, free, no AI). One card per user in
+  `business_cards` (server-only RLS): 名字／稱呼／一句介紹（≤100, dictation）／興趣（「、」separated → chips）, a photo in the
+  **public** bucket `business-cards` (`{user}/{uuid}.jpg`, random path, the old file is deleted on replace; no select
+  policy; uploaded with `cacheControl: 3600` so a removed photo leaves the CDN within an hour — the CDN keeps deleted
+  files until it expires), phone／LINE ID or line.me link／email, and ≤3 精選作品 (`works` = `[{kind: video|story, id}]`).
+  All rules are in `normalizeCardInput` (`src/lib/business-card.ts`); the server also keeps only works the user owns
+  that still exist (`ownedWorkRefs`), and re-checks them every time the card is shown. Audio-only stories (empty
+  body) are never offered or shown; the editor's list = the latest 30 of each kind **plus** whatever is already on the
+  card (`loadWorkChoices(…, selected)`), so an older pick can still be removed.
+- **Privacy**: contacts are hidden by default (`show_*`, and an empty field can never be shown); no address or age
+  fields. The card has no link until the elder presses 「開始分享」 (`is_public`); 「停止分享」 hides it, 「換新連結」
+  replaces `slug` (12 chars, no 0/o/1/l) so old links/QRs stop working. Picking a story that was not 「給家人看」 shows a
+  warning — its full text goes on the card.
+- Share page `/c/<slug>` (`src/app/c/[slug]/page.tsx`, `noindex`, `openGraph` = 「王美玉（美玉阿姨）的名片」 + intro +
+  photo) renders `BusinessCardView` — the in-app preview uses the same component and `toPublicCard`, so the elder sees
+  exactly what others see. Video works link to `/v/<id>`; stories expand inline. 「存到手機通訊錄」 =
+  `/c/<slug>/vcard` (`buildVCard`, public contacts only). The app shows the QR (`qrcode`, URL from
+  `NEXT_PUBLIC_APP_URL`), 「用 LINE 傳給朋友」 (`navigator.share`) and 「印紙本」 (`body.printing-card`).
+- **名片樣子** (needs `supabase/add-business-card-design.sql`: `theme` + `layout` text columns): 改名片 → ⑥ 名片樣子
+  (or 「🎨 換樣子」 on the card screen) picks 直式／橫式 (`CARD_LAYOUTS`; 橫式 = photo left, text right, like a printed
+  card) and a color (`CARD_THEMES`: 暖橘 default = the original look, the four book-part colors from `book-palette.ts`,
+  喜氣紅, 素雅灰; a test keeps every `deep` ≥ 4.5:1 on white and on `paper`). Unknown values fall back to the default
+  (`cardTheme` / `cardLayout`). `BusinessCardFace` is the top card (also the live preview in the editor); the share
+  page background is the theme's `paper`. Without the SQL, `withDesign` in `business-card-server.ts` sees the missing
+  column (42703 / PGRST204), retries without `theme, layout` and skips them for 5 minutes — cards keep working in the
+  default look and a chosen look just isn't saved.
+- **2026-12 強化（依市場調查；no SQL）**: in Taiwan "taking a card" mostly means adding LINE, and the card is handed over
+  face to face. ① 「📱 當面給對方掃」 opens a full-screen white QR (name + QR `min(100%, 50vh, 420px)`, Screen Wake Lock while
+  open; outer scroller + inner `margin:auto` so 320×640 + large font starts from the top instead of clipping the name).
+  ② LINE: the field takes the personal **add-friend link** (LINE → 主頁 → 加入好友 → 行動條碼 → 複製連結); `pickLineLink` keeps
+  only the line.me／lin.ee URL when a whole invitation sentence is pasted (client `onValue` and server, before the 80-char
+  limit); a bare ID still works but shows a warning when shared (the owner must enable 「允許利用 ID 加入好友」, and
+  `line.me/ti/p/~ID` is not an officially documented format). On the card 「加我 LINE」 is the first contact button.
+  ③ 「存到手機通訊錄」 has a line saying what to press next, and the vCard NOTE ends with 「（從暖暖數位名片存的）」.
+  ④ The share page always shows a 165 anti-scam line. **Not done on purpose**: vCard `PHOTO` embedding (iOS／Android import
+  is reported flaky — needs real-device tests first), Wallet passes, NFC, view statistics.
+- **名片夾** (needs `supabase/add-business-card-saves.sql`; applied to production 2026-12-01): the share page has
+  「📥 收進我的名片夾」 → `/?open=business-card&save=<slug>` (`cardSaveLink`). `page.tsx` moves the slug to sessionStorage
+  (`savePendingCardSave`, survives the login screen and the LINE-login redirect, like the stamp token), strips it from
+  the URL and opens the card screen once logged in; `BusinessCardScreen` takes it (`takePendingCardSave`, once), calls
+  `POST /api/business-card/saved {slug}` and opens that card with the 「📍 在哪裡認識的？」 field. The screen has a
+  我的名片｜名片夾 switch (hidden while editing or with one card open; hidden entirely when the GET answers 503 = SQL not
+  run). `business_card_saves` (server-only RLS, one row per saver + card owner, ≤ `SAVED_CARDS_MAX` 200) stores **no card
+  content** — only the slug at save time, the name shown then (`saved_name`) and the saver's own note (`met_note` ≤ 60).
+  List and detail read the owner's current card and show it only when `savedCardAvailable`: still public **and the slug
+  is unchanged** — so 「停止分享」 and 「換新連結」 also cut off people who had saved the card (they keep the name + their
+  note; saving the new link again updates the same row and keeps the note). Own card → 400 `own`; unknown / private
+  slug → 404. Rules in `src/lib/card-holder.ts` (tested), queries in `card-holder-server.ts`, UI in
+  `src/components/card-holder.tsx`. Not built yet: 「也把我的名片給對方」 (needs a notification to the owner — think about
+  spam first) and linking a saved card to 家人生日.
+- Without the SQL: `GET /api/business-card` answers 503 (screen says 「還在準備中」) and `/c/<slug>` says the card isn't
+  public. The local `supabase` CLI binary is killed by macOS on the dev Mac (exit 137), so the SQL was checked in a
+  plain `postgres:16-alpine` container with stub `auth.users` / `storage.buckets`.
 
 ### 動動腦（腦力小遊戲, `subpage "brain"`, needs `supabase/add-brain-games.sql`）
-- 功能 → 動動腦 → 每日一題 (deep link `/?open=brain`, feature `brain_game`, free, no AI). Questions are generated in
+- 首頁 → 學新東西 → 每日一題 (deep link `/?open=brain`, feature `brain_game`, free, no AI). Questions are generated in
   `src/lib/brain-games.ts` from a seed: **每日一題 is the same for everyone that Taipei day** (`dailyQuestion(day)`,
   seed `brain:<day>`), the kind rotates daily (`dailyKind`: 算錢／記數字／找不同／成語填空／數字規律); practice questions use
   a random seed and are never recorded. All answers are big multiple-choice buttons; 記數字 shows the number for
@@ -380,8 +694,10 @@ stack works well for auth + meal/diary CRUD:
   in-month row (or live now) − the previous month's last row; null if any value in that window decreases (key rotated). The page uses that for the AI total when it covers the whole month, otherwise the itemized sum, and
   shows both as 對帳. `daysLeft` = balance ÷ last-7-day average.
 - Settings in `app_settings` key `costs` (`normalizeCostSettings`): 1 算力 = NT$ (default 4.8 = NT$96／20 點), USD→NT$,
-  金流手續費 %, fixed monthly costs (default Vercel Pro 20 + Supabase Pro 25 USD). Revenue = paying profiles (not admins)
-  × `subscription_plans.price_monthly_twd` — an estimate (admin-granted tiers count too).
+  金流手續費 %, fixed monthly costs (default Vercel Hobby 0 + Supabase Free 0 — production is on both free plans as of
+  2026-11; change to 20 / 25 USD in the page after upgrading). Revenue = basic/pro profiles (not admins) **with a
+  `stripe_customer_id`** × `subscription_plans.price_monthly_twd` — an estimate; admin-granted tiers (no Stripe id) are
+  shown as a separate count and never counted as income (`loadRevenue`).
 
 ### 研學團（study tours）
 - Home 「研學團」/ 我的 → 「研學護照」→ subpages `study-tours` / `study-passport` (free for all tiers).
@@ -514,6 +830,17 @@ stack works well for auth + meal/diary CRUD:
   meaningless). 「🖨️ 列印給醫生看」 prints chart + summary + every reading (`body.printing-trends`).
 - `GET /api/family/health-metrics?elder=&type=&days=` (≤180 days) needs an accepted link **and**
   `permissions.alerts`, same rule as the health rows in 家人狀況.
+- **量完馬上給回饋** (2026-12, no SQL, no AI; from market research — seeing one's own progress is what keeps elders
+  recording): after saving, `HealthMetricsScreen` shows a card above the latest value (`metricFeedback` in
+  `src/lib/metric-feedback.ts`, pure + tested; computed from the list **before** the reload): 「記好了：128/82」 + at most
+  three lines — whether this reading is in range (the same `bpLevel` / `glucoseLevel` as the badges), the difference
+  from the previous reading (「跟上次（昨天 135/85）比：收縮壓低了 7」; under 5 mmHg / 5 mg/dL / 0.3 kg = 「差不多」), and
+  「最近 7 天有 N 天量了」 from 3 days up. Glucose is only compared with the same context (fasting with fasting); bedtime
+  has no level, only the comparison. BP ≥ 180 or ≥ 120 → 「休息 5 分鐘再量一次」 + the 119 line (always the first two
+  lines); weight ± 2 kg within 7 days → 「回診時可以跟醫生提一下」 (checked against **every** reading of the last 7 days, not
+  only the previous one — daily 60 → 62 → 62.1 must still warn). Low BP / low glucose reuse the wording of
+  `health-alerts.ts`. It explains numbers only — never a diagnosis, never medication advice. Tones: good (green) /
+  note / care (berry border). Dismissed with 「知道了」 or by changing tab; `trackEvent("metric_feedback", {kind, tone})`.
 
 ### Book × App light coupling（書本／App）
 - Chapter openings live at `/smart/chapter/[id]` (public, printable). Shared rhythm: **一拍、二問、三記下**.
@@ -526,6 +853,38 @@ stack works well for auth + meal/diary CRUD:
   `record`, `scam`, `clinic`, `metrics`, `brain`, `video`, `greeting`, `tours`, `voice`). Phone-app chapters (相簿搜尋、
   備忘錄、修圖、行事曆、Wallet、Maps) map to what 暖暖 can do (故事集、回診提醒、拍照問暖暖、一題一題帶). Admin-added
   chapters fall back to `defaultQuick` (guided). When adding a built-in chapter, add its quick step too.
+- **第一部 V1.7 優化（2026-12-04, 郭教授的工程稿 `SMART55_第一部_暖暖優化工程_V1.7`）**: the quick card's
+  action `here` ("👇 就在這一頁做") opens 「想多了解」 and scrolls to `#chapter-practice` (the anchor above 今天的一小步) instead
+  of leaving the page; a `here` spec must carry a `fallback` for chapters whose more-content is `hidden` (a test checks).
+  KU0101 (「風起時，讓風成為前進力」, layout `launch-sentence`, `LaunchSentenceCard` + `src/lib/launch-sentence.ts`,
+  localStorage only) was missing from `CHAPTERS`, so the printed QR answered 404 — never drop a chapter id the book prints.
+  Chapter 2 per-page wording lives in data, not in the shared layouts: `visionFieldText` (0202 花和葉 / 0206 餐桌 labels,
+  extra field, `hideTrust`), `routeFollowPrompts` (0200), `photoSearchVerify` (0208 時間／地點／人物 確定／待查),
+  `HabitSceneOption.href` (0211). Example lines must be traceable to the example answer (0108/0201 「三記下」 can pull the
+  answer in; own observations go in brackets). Backup before this work: tag `backup/book-before-part1-20261204` +
+  `backups/book-20261204/restore.sql` (chapter_content rows + `app_settings.book`). Scores / what still needs a real phone:
+  `docs/書本第一部-暖暖優化測試回報-20261204.md`.
+- **第二部 V1.0 優化（2026-12-04, `SMART55_第二部_暖暖優化工程_V1.0`, KU0300–KU0710）**: all 55 quick cards are `here`
+  (fallback = the old quick). Shared, data-driven additions instead of new draft formats: `extraFields` (text or
+  `choice` chips under any layout; `defaultValue: "thisWeek"` → `thisWeekLabel()`), `promptBuilder` (fields → one reusable
+  question via `fillPromptTemplate`, send-to-暖暖 disabled until required fields exist, `importFrom` reads another page's
+  local draft: 0407←0406, 0607←0606, 0707←0706), `practiceNote`, `sensitiveCheck` (`sensitiveHits`: 網址／電話帳號／金額／身分證
+  → red note on 0506–0509), plus `seedFormOptions`/`seedFormOptional`, `stepsAfterTask`, `embarkDirectionChips`,
+  `pauseSteps`, `rockSafeLabel`, `familyWeeklyLabels`. Their values live in **`chapterExtraKey(id)`**
+  (`nuannuan_chapter<id>_extra`, localStorage only — not in the cloud draft) and are appended to the print card. New
+  layout `plan-b-debug` (0408 停／補／查／換, `chapter-extras.tsx`). 「👀 看看我的○○卡」 (`CardPreview`) shows the print card on
+  screen for every chapter — `printCardEl` is rendered twice (preview + hidden print div). SMART names are now **S 社交與分享、
+  M 意義、A 自主、R 韌性、T 信任與科技** everywhere (a test bans 「信賴」 in ch3–7). 0302 (`fiveReflectMode: "pick"`) prints only
+  the chosen direction; 0305/0306 print skipped directions as 「（略過）」. No DB rows exist for 03xx–07xx, so the backup is
+  the tag `backup/book-before-part2-20261204`. Scores: `docs/書本第二部-暖暖優化測試回報-20261204.md`.
+  **進階內容與影片** (2026-11-03): /admin/chapters has 「全部章節」 switches (`app_settings` key `book` =
+  `{ moreContent: collapsed|expanded|hidden, videoDisplay: inside|always }`, `GET/PUT /api/admin/book-settings`, read
+  on every chapter load by `loadBookSettings`) and per-chapter overrides (`overrides.moreContent` / `videoDisplay`;
+  empty = follow the global one, `resolveMoreContent` / `resolveVideoDisplay`). `expanded` only makes 「想多了解這一節」
+  start open (readers can still collapse it); `hidden` removes that button, everything under it **and** the footer
+  guide button (the guide lives inside the section) — only the quick card is left. `videoDisplay: always` pulls the
+  影片示範 + YouTube blocks out of the section and shows them under the quick card (`ChapterQuickCard` children), so
+  they appear once whatever the mode. No setting / no `app_settings` table → collapsed + inside (the old behaviour).
 - Optional save: 「把這句話點成光點」→ `/smart/spark?source=chapterXXXX` (sessionStorage seed).
 - Home 「書本練習」→ `/smart/guide`. Deep links `/?open=voice|camera&from=chapterXXXX` show intent tips.
 - Production DB may need `supabase/add-chapter-opening-sources.sql` if the old source check is still in place.

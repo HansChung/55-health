@@ -1,7 +1,5 @@
 import type { ChapterOpening } from "./chapter-opening";
 
-const CH2_ACCENT = "linear-gradient(180deg, #E8F5EE 0%, #FFF8EE 55%)";
-
 export const CHAPTER_0200: ChapterOpening = {
   id: "0200",
   qrCode: "0200",
@@ -9,7 +7,6 @@ export const CHAPTER_0200: ChapterOpening = {
   subtitle: "第二章｜章節開篇",
   layout: "routes",
   headerEmoji: "🌿",
-  accentGradient: CH2_ACCENT,
   quote: "看見世界、問問世界、記下世界，AI 才會成為可重複的生活節奏。",
   atAGlance:
     "這一章用一個簡單節奏，重新打開與世界相遇的方式：拍下不懂的事物、用自然的話問一句、留下真正有用的一句。牽涉食用、安全、健康或重要決定時，仍要查看可靠來源。",
@@ -42,6 +39,10 @@ export const CHAPTER_0200: ChapterOpening = {
     { id: "dish", label: "飲食｜料理", hint: "一道餐點、食材", emoji: "🥗", href: "/smart/chapter/0206" },
     { id: "album", label: "相簿｜照片", hint: "搜尋請用手機相簿", emoji: "🖼", href: "/smart/chapter/0208" },
   ],
+  routeFollowPrompts: [
+    { id: "knowWant", label: "我已經知道／還想知道", placeholder: "例如：知道它是花，還想知道叫什麼名字…" },
+    { id: "hopeWorry", label: "我期待／有點擔心", placeholder: "例如：期待叫得出名字，擔心 AI 說錯…" },
+  ],
 };
 
 export const CHAPTER_0201: ChapterOpening = {
@@ -51,14 +52,13 @@ export const CHAPTER_0201: ChapterOpening = {
   subtitle: "第二章",
   layout: "smart-flow",
   headerEmoji: "💃",
-  accentGradient: CH2_ACCENT,
   quote: "一拍、二問、三記下，讓 AI 成為新的生活直覺。",
   atAGlance:
     "「二問」是第二個步驟的名稱，不是規定問兩次。拍下、理解、保存串成一條可重複的流程，好奇心就變成日常動作。",
   tryPrompt:
     "拍下一個今天看到但不了解的東西，請 AI 簡單說明，再留下最有用的一句話。",
   reflectPrompt: "我今天留下了哪一句真正有用的話？",
-  reflectPlaceholder: "例如：今天認識了○○，我注意到○○…",
+  reflectPlaceholder: "例如：我留下的是回答裡「常清炒或煮湯」那一句…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
     "掃碼進入暖暖，可依序「拍一下→問一句」；「三記下」請寫在本頁或手機備忘錄，也可點成光點。",
@@ -72,7 +72,7 @@ export const CHAPTER_0201: ChapterOpening = {
   guideDuration: "約 30 秒",
   guideParagraphs: [
     "人本來就是透過看見、提問與記憶來認識世界。數位華爾滋把這份自然找回來。",
-    "一拍：把眼前不懂的事物拍下來。二問：用自己的話問 AI 一句。三記下：選出真正有用的一句保存。",
+    "一拍：把眼前不懂的事物拍下來。二問：用自己的話問 AI 一句。三記下：從這一次的回答裡，挑出真正有用的一句保存；自己另外看到的，用括號標「我自己加的」。",
     "若答案牽涉安全、健康或重要選擇，可加問：「我還需要向哪裡確認？」",
   ],
   guideFooterNote: "請先跟著本頁三步驟做一次；完成後可進暖暖再練。",
@@ -81,11 +81,11 @@ export const CHAPTER_0201: ChapterOpening = {
     {
       id: "waltz",
       label: "案例｜今天的小發現",
-      snapNote: "市場裡不認識的綠色蔬菜",
-      askQuestion: "這是什麼？請用簡單方式說明。",
-      askAnswer: "可能是某種瓜類或根莖類蔬菜；食用前請確認。",
-      savedLine: "今天認識了○○，我注意到葉片邊緣有鋸齒。",
-      reflectNote: "完成了第一支數位華爾滋，可以明天再試另一個場景。",
+      snapNote: "市場裡不認識的綠色蔬菜（葉子長長、莖是白的）",
+      askQuestion: "這是什麼蔬菜？通常怎麼煮？請用簡單方式說明。",
+      askAnswer: "看起來可能是青江菜一類的葉菜，常見做法是清炒或煮湯。實際是哪一種，可以問攤販。",
+      savedLine: "可能是青江菜一類的葉菜，常清炒或煮湯；是哪一種再問攤販。（我自己加的：莖是白的。）",
+      reflectNote: "留下的那句來自回答的第一句，括號裡是我自己看到的。明天可以換一個場景再跳一次。",
     },
   ],
 };
@@ -97,11 +97,10 @@ export const CHAPTER_0202: ChapterOpening = {
   subtitle: "第二章",
   layout: "vision-identify",
   headerEmoji: "🌸",
-  accentGradient: "linear-gradient(180deg, #E8F5EE 0%, transparent 55%)",
   quote: "當花有了名字，世界就多了一位朋友；重要用途仍要再查證。",
   atAGlance:
-    "在不影響植物與環境的距離拍下花朵，請 AI 說明可能名稱與特徵。若牽涉食用、藥用或寵物風險，請查閱可靠圖鑑或詢問專業人員。",
-  tryPrompt: "拍一朵低風險植物，請 AI 說明可能名稱與可辨認特徵。",
+    "在不影響植物與環境的距離，拍同一株植物的花，也拍它的葉子。請 AI 說明可能名稱，並各指出一個花和葉的特徵，讓您對照照片看得到的地方。名稱只是線索；若牽涉食用、藥用或寵物風險，請查閱可靠圖鑑或詢問專業人員。",
+  tryPrompt: "拍同一株植物的花和葉，請 AI 說明可能名稱，並各指出一個看得到的特徵。",
   reflectPrompt: "AI 的哪一點回答，需要我再查證？",
   reflectPlaceholder: "例如：能不能觸碰或採摘，需要查圖鑑…",
   continueTitle: "暖暖陪您繼續",
@@ -117,8 +116,8 @@ export const CHAPTER_0202: ChapterOpening = {
   guideDuration: "一則案例",
   guideParagraphs: [
     "散步時看到漂亮小花，現在可以用手機為好奇打開第一扇門。",
-    "AI 依影像提出可能答案，不等於植物學鑑定；欣賞名稱可以，食用藥用要查證。",
-    "留下一句：「今天認識了＿＿，我注意到＿＿。」",
+    "花和葉都拍，AI 才有東西可以比對：花瓣幾片、什麼顏色；葉子是圓是尖、邊緣有沒有鋸齒。",
+    "AI 依影像提出可能答案，不等於植物學鑑定。先對照一個看得到的特徵，再留一個待查點；欣賞名稱可以，食用藥用要查證。",
   ],
   guideFooterNote: "請先用本頁案例練習。",
   footerGuideLabel: "閱讀識花示範",
@@ -134,15 +133,23 @@ export const CHAPTER_0202: ChapterOpening = {
       items: ["能否食用或藥用", "寵物是否安全", "是否為保護植物"],
     },
   ],
+  visionFieldText: {
+    itemLabel: "我拍的花和葉（同一株，可選填）",
+    itemPlaceholder: "例如：公園長椅旁的小白花，花和葉各拍一張…",
+    answerLabel: "AI 說的可能名稱和特徵",
+    answerPlaceholder: "例如：可能是繁縷一類；花瓣五片裂開，葉子卵形對生…",
+    extraLabel: "我對照照片，對得上的一個特徵",
+    extraPlaceholder: "例如：葉子真的是兩片對生…",
+  },
   visionDemos: [
     {
       id: "flower",
       label: "案例｜路邊小白花",
-      itemLabel: "公園長椅旁的小白五瓣花",
-      askPrompt: "這可能是什麼植物？請說明特徵。",
-      aiAnswerSummary: "可能是十字花科或菊科的野花，春天常見。",
+      itemLabel: "公園長椅旁的小白花（花和葉各拍一張）",
+      askPrompt: "這可能是什麼植物？請從花和葉各說一個看得到的特徵。",
+      aiAnswerSummary: "可能是繁縷一類的野花。花：白色小花，花瓣看起來像十片，其實是五片各自裂成兩半。葉：小小的卵形，兩片對生。",
       trustLevel: "enjoy",
-      verifyNote: "欣賞名稱即可；能否採摘或食用需查圖鑑。",
+      verifyNote: "我對得上：葉子真的是兩片對生。待查：花瓣是不是五片裂開；能不能採摘要查圖鑑。",
     },
   ],
 };
@@ -154,13 +161,12 @@ export const CHAPTER_0203: ChapterOpening = {
   subtitle: "第二章",
   layout: "menu-translate",
   headerEmoji: "🍽",
-  accentGradient: "linear-gradient(180deg, #FFF0E8 0%, transparent 55%)",
   quote: "先翻譯、再問需要、現場確認，陌生菜單就能變成安心選擇。",
   atAGlance:
     "拍清楚菜單一小段，請 AI 翻譯菜名與食材，再補上清淡、少辣、過敏等需要。真正點餐前，請向現場人員確認。",
   tryPrompt: "找一張外文菜單，請 AI 翻譯兩道菜，再加入一項自己的飲食需要。",
   reflectPrompt: "哪一項資訊一定要向店家確認？",
-  reflectPlaceholder: "例如：是否含堅果、能否做少辣…",
+  reflectPlaceholder: "例如：能不能做不辣，要請店員確認…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
     "掃碼進入暖暖，用「拍照問暖暖」拍菜單，暖暖會把菜名翻成中文、點出哪些符合您的飲食需要。翻譯僅供參考，點餐前請務必向店家確認。",
@@ -184,9 +190,9 @@ export const CHAPTER_0203: ChapterOpening = {
       id: "jp",
       label: "案例｜日式菜單兩道菜",
       menuSnippet: "焼き鳥定食、野菜サラダ",
-      dietaryNeed: "少油、不要太辣",
-      translationSummary: "烤雞定食、蔬菜沙拉；醬料可能含醬油與糖。",
-      confirmWithStaff: "定食是否含白飯、醬料能否另放。",
+      dietaryNeed: "做不辣",
+      translationSummary: "焼き鳥定食＝烤雞肉串套餐（通常附白飯、味噌湯）；野菜サラダ＝蔬菜沙拉。有沒有辣，菜單上看不出來。",
+      confirmWithStaff: "請問「焼き鳥定食」可以做不辣嗎？",
     },
   ],
 };
@@ -198,11 +204,10 @@ export const CHAPTER_0204: ChapterOpening = {
   subtitle: "第二章",
   layout: "product-compare",
   headerEmoji: "🏷",
-  accentGradient: CH2_ACCENT,
   quote: "AI 幫忙整理差異；需要、適合與值得，仍由您判斷。",
   atAGlance:
     "拍下公開的商品標籤或規格，請 AI 整理用途、差異與待確認事項。請勿上傳收據個資、會員或付款資訊。",
-  tryPrompt: "挑兩件不含個資的商品標示，請 AI 整理三項差異與一項待確認資訊。",
+  tryPrompt: "挑兩件不含個資的商品標示，請 AI 整理三項差異與一項待確認資訊，再用需要、適合、值得三問自己決定。",
   reflectPrompt: "哪一個條件最影響我的最後決定？",
   reflectPlaceholder: "例如：使用頻率、收納空間、保固…",
   continueTitle: "暖暖陪您繼續",
@@ -226,12 +231,16 @@ export const CHAPTER_0204: ChapterOpening = {
   productCompareDemos: [
     {
       id: "kettle",
-      label: "案例｜兩款電熱壺",
-      productA: "A 牌 1.7L 快煮壺",
-      productB: "B 牌 1.5L 保溫壺",
-      threeDiffs: ["容量與是否保溫", "內膽材質標示", "保固年限"],
-      verifyItem: "實際耗電量與退換貨條件需看盒裝標示",
-      decisionFactor: "我每天早上只煮一次，容量 1.5L 就夠。",
+      label: "案例｜兩款電熱壺（虛構商品）",
+      productA: "A 款 1.7L 快煮壺（虛構）",
+      productB: "B 款 1.5L 保溫壺（虛構）",
+      threeDiffs: [
+        "容量：A 1.7 公升，B 1.5 公升",
+        "保溫：A 煮好就停，B 可保溫 4 小時",
+        "保固：A 一年，B 兩年",
+      ],
+      verifyItem: "兩款都只寫「不鏽鋼內膽」，是哪一種不鏽鋼，要看盒子或問店員",
+      decisionFactor: "需要：我每天早上只煮一次。適合：1.5 公升就夠，保溫正好。值得：多一年保固。先決定買 B，內膽材質問清楚再結帳。",
     },
   ],
 };
@@ -243,13 +252,12 @@ export const CHAPTER_0205: ChapterOpening = {
   subtitle: "第二章",
   layout: "curiosity-ask",
   headerEmoji: "✨",
-  accentGradient: "linear-gradient(180deg, #E8F0FA 0%, transparent 55%)",
   quote: "每天保留一個真心想問的問題，世界就會持續打開。",
   atAGlance:
     "把問題用自己的話說出來，請 AI 用簡單中文解釋，再追問與生活的關係。遇到歷史、科學、法律、醫療或最新消息，應再查看可靠來源。",
   tryPrompt: "問 AI 一個今天真正好奇的問題，請它用生活例子簡單說明。",
   reflectPrompt: "哪一個新理解，讓我想繼續探索？",
-  reflectPlaceholder: "例如：原來雲的顏色跟水滴大小有關…",
+  reflectPlaceholder: "例如：原來傍晚的陽光要走比較遠的路…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
     "掃碼進入暖暖，可用語音問出您的好奇心問題；本頁也可先寫好再列印問題卡。",
@@ -272,8 +280,8 @@ export const CHAPTER_0205: ChapterOpening = {
       id: "cloud",
       label: "案例｜為什麼雲會變色",
       question: "傍晚的雲為什麼有時特別紅？",
-      aiAnswer: "光線穿過大氣時，較長波長的紅光更容易被看見。",
-      insight: "以後看夕陽時，可以留意雲層厚薄與顏色變化。",
+      aiAnswer: "傍晚太陽低，陽光要斜斜穿過比中午更厚的空氣；藍光在路上被散掉，留下紅、橘光照在雲上。生活例子：傍晚的太陽本身也比中午看起來更橘、比較不刺眼。",
+      insight: "我懂了：傍晚陽光走的路比較長，所以雲偏紅。想再問：早上的朝霞也是同樣的道理嗎？",
     },
   ],
 };
@@ -285,13 +293,12 @@ export const CHAPTER_0206: ChapterOpening = {
   subtitle: "第二章",
   layout: "vision-identify",
   headerEmoji: "🥗",
-  accentGradient: "linear-gradient(180deg, #FFF8E8 0%, transparent 55%)",
   quote: "先看懂一道菜，再做適合自己的選擇；AI 不是醫療或營養診斷。",
   atAGlance:
     "拍下餐點請 AI 整理可能食材與烹調特色。若有過敏、慢性病或特殊飲食需求，請查看標示並諮詢合格專業人員。",
-  tryPrompt: "拍一道餐點，請 AI 整理可能食材與一項溫和觀察。",
+  tryPrompt: "拍一道餐點，請 AI 分開說：照片看得到的食材，和照片看不出來的配料或用量；再留下一句自己的觀察。",
   reflectPrompt: "今天哪一項觀察最貼近我的生活？",
-  reflectPlaceholder: "例如：這道菜蔬菜顏色很豐富…",
+  reflectPlaceholder: "例如：青菜只有一小份，下次可以多點一份…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
     "掃碼進入暖暖，可拍餐點做溫和觀察。這不是營養診斷；有過敏或特殊飲食請查標示或問專業人員。",
@@ -305,7 +312,7 @@ export const CHAPTER_0206: ChapterOpening = {
   guideDuration: "一則案例",
   guideParagraphs: [
     "一道熟悉料理裡，藏著食材、烹調與文化。",
-    "不必把每一餐變成考試；可以只觀察顏色、蔬菜與蛋白質來源。",
+    "不必把每一餐變成考試；先分清楚兩件事：照片看得到什麼（顏色、蔬菜、蛋白質來源），照片看不出什麼（油、鹽、糖用了多少）。",
     "身體感受與實際需要仍由您掌握。",
   ],
   guideFooterNote: "請先用本頁完成觀察練習。",
@@ -322,15 +329,24 @@ export const CHAPTER_0206: ChapterOpening = {
       items: ["過敏與用藥飲食", "精確營養計算", "疾病診斷"],
     },
   ],
+  visionFieldText: {
+    itemLabel: "我拍的餐點（可選填）",
+    itemPlaceholder: "例如：中午的雞腿便當…",
+    answerLabel: "照片看得到的食材",
+    answerPlaceholder: "例如：白飯、一隻雞腿、半顆滷蛋、一小份青菜…",
+    extraLabel: "照片看不出、要問店家的事",
+    extraPlaceholder: "例如：醬汁用了多少油和鹽…",
+    hideTrust: true,
+  },
   visionDemos: [
     {
       id: "lunch",
       label: "案例｜便當一份",
       itemLabel: "外食雞腿便當",
-      askPrompt: "請整理可能的主要食材、烹調特色，以及一項溫和觀察。",
-      aiAnswerSummary: "可能有米飯、雞腿、滷蛋與燙青菜；油鹽可能偏高。",
+      askPrompt: "請分開說：照片裡看得到的食材，和照片看不出來的配料或用量。",
+      aiAnswerSummary: "看得到：白飯、一隻雞腿、半顆滷蛋、一小份燙青菜。",
       trustLevel: "verify",
-      verifyNote: "過敏或控糖需看實際配料與店家說明。",
+      verifyNote: "照片看不出：醬汁和油、鹽用了多少，雞腿是炸的還是滷的。這些要問店家。",
     },
   ],
 };
@@ -342,7 +358,6 @@ export const CHAPTER_0207: ChapterOpening = {
   subtitle: "第二章",
   layout: "recipe-card",
   headerEmoji: "🌈",
-  accentGradient: CH2_ACCENT,
   quote: "少量、可回看的記錄，比一次精密卻難持續的計算更有用。",
   atAGlance:
     "用容易完成的格式記下一道料理：名稱、主要顏色、可能的蔬菜或全穀來源、一句感受。這不是健康評分，也不需要每天打卡。",
@@ -386,14 +401,13 @@ export const CHAPTER_0208: ChapterOpening = {
   subtitle: "第二章",
   layout: "photo-search",
   headerEmoji: "🔍",
-  accentGradient: "linear-gradient(180deg, #F5EEF8 0%, transparent 55%)",
-  quote: "一個有溫度的詞，可以讓被埋沒的回憶重新浮現。",
+  quote: "一個有溫度的詞，可以讓被埋沒的回憶重新浮現；寫下來的，是自己確認過的事。",
   atAGlance:
-    "請在手機「照片／相簿」App 搜尋海邊、生日、台南、朋友等詞。暖暖尚無相簿搜尋；回來後可在本頁寫回憶與列印。",
+    "請在手機「照片／相簿」App 用地名（例如淡水、台南）或大概的日期（例如 2019、去年夏天）搜尋，縮小範圍後選一張。回到本頁核對時間、地點、人物，哪些確定、哪些待查，只把確定的寫成一句。",
   tryPrompt:
-    "打開手機相簿，搜尋一個有溫度的詞，選一張照片，回到本頁寫下一句回憶。",
-  reflectPrompt: "這張照片讓我想起誰、哪裡或哪段人生？",
-  reflectPlaceholder: "例如：想起在台南與老朋友散步的那個黃昏…",
+    "在手機相簿用地名或日期搜尋，選一張照片；回到本頁核對時間、地點、人物，把已確認的寫成一句。",
+  reflectPrompt: "時間、地點、人物，哪些我能確認？",
+  reflectPlaceholder: "例如：地點確定是淡水，哪一年還要問老同學…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
     "搜尋請在您的手機相簿完成。回本頁寫下回憶、列印卡片，或把這句話點成光點。",
@@ -406,20 +420,21 @@ export const CHAPTER_0208: ChapterOpening = {
   guideTitle: "相簿搜尋示範",
   guideDuration: "文字案例",
   guideParagraphs: [
-    "手機裡有很多照片，真正想找時卻常滑不到。",
-    "搜尋讓相簿從堆疊檔案，變成會回應的記憶花園。",
-    "選出一張最有感覺的照片，寫下一句回憶。",
+    "手機裡有很多照片，真正想找時卻常滑不到。用地名或日期搜尋，可以一下子縮小範圍。",
+    "相簿給的是候選，回憶要由自己核對：時間、地點、人物，哪些確定，哪些還要問家人。",
+    "只把確定的寫成一句；不確定的先標「待查」，不要寫進去。",
   ],
-  guideFooterNote: "請先在手機相簿試搜尋，再回本頁書寫。",
+  guideFooterNote: "請先在手機相簿用地名或日期搜尋，再回本頁核對與書寫。",
   footerGuideLabel: "閱讀相簿搜尋示範",
-  warmKeywordSuggestions: ["海邊", "生日", "台南", "咖啡", "朋友"],
+  warmKeywordSuggestions: ["淡水", "台南", "2019", "去年夏天", "12月"],
+  photoSearchVerify: true,
   photoSearchDemos: [
     {
-      id: "sea",
-      label: "案例｜搜尋「海邊」",
-      searchKeyword: "海邊",
-      memoryNote: "七十歲生日，全家在東北角拍的第一張合照。",
-      reflectNote: "想起孩子們扶著我走向海堤的那一段路。",
+      id: "tamsui",
+      label: "案例｜搜尋「淡水」",
+      searchKeyword: "淡水",
+      memoryNote: "在淡水河邊，和兩位老同學一起看夕陽。",
+      reflectNote: "地點和人物確定；是哪一年拍的還不確定，先標待查，下次問老同學。",
     },
   ],
 };
@@ -431,12 +446,11 @@ export const CHAPTER_0209: ChapterOpening = {
   subtitle: "第二章",
   layout: "photo-edit-safe",
   headerEmoji: "✨",
-  accentGradient: CH2_ACCENT,
   quote: "先備份原檔，再移除干擾；修圖可以整理回憶，不應改寫事實。",
   atAGlance:
     "請用手機系統的照片編輯功能練習。開始前先複製一份或確認原檔仍在。證件、新聞、交易或需真實性的照片，不應誤導。",
   tryPrompt:
-    "挑一張非重要紀錄照片，在手機相簿先備份，再移除一個小干擾並比較前後；回本頁勾選檢查清單。",
+    "挑一張非重要紀錄照片，先留原檔、複製一份，只在副本上移除一個小干擾；放大比較前後，再決定保留哪一張。",
   reflectPrompt: "修改後更接近我想留下的感受嗎？",
   reflectPlaceholder: "例如：路人走開後，焦點回到孫子的笑容…",
   continueTitle: "暖暖陪您繼續",
@@ -452,7 +466,7 @@ export const CHAPTER_0209: ChapterOpening = {
   guideDuration: "約 30 秒",
   guideParagraphs: [
     "喜歡的照片有時被路人或雜物搶走注意力；編修可以讓焦點回到想保存的人與景。",
-    "開始前先複製一份；結果不理想可以撤回或保留原貌。",
+    "四步做：原檔留著、複製一份、在副本上修、放大比較後再決定。結果不理想，原檔還在。",
     "修圖是整理回憶，不是改寫事實。",
   ],
   guideFooterNote: "請先在手機完成修圖，再回本頁填寫檢查卡。",
@@ -475,7 +489,6 @@ export const CHAPTER_0210: ChapterOpening = {
   subtitle: "第二章",
   layout: "photo-curate",
   headerEmoji: "🖼",
-  accentGradient: "linear-gradient(180deg, #E8F0FA 0%, transparent 55%)",
   quote: "三張照片、一個主題，就能把零散記錄變成自己的生活作品。",
   atAGlance:
     "在手機相簿選三張照片，回到本頁取一個主題、為每張寫一句說明。不需要公開，也不必上傳照片到暖暖。",
@@ -484,7 +497,7 @@ export const CHAPTER_0210: ChapterOpening = {
   reflectPlaceholder: "例如：這一段時間我們常一起出門散步…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
-    "選照片請在手機相簿完成；策展卡請在本頁填寫或列印。暖暖尚無作品集相簿功能。",
+    "選照片請在手機相簿完成，照片留在手機；策展卡在本頁填寫、預覽或列印。要不要給別人看，由您決定。想做成影片，可另外到「出遊回憶影片」。",
   practiceWhere: "paper",
   capabilityNote:
     "照片留在您的手機；暖暖幫您整理主題與說明，並可點成光點。",
@@ -522,7 +535,6 @@ export const CHAPTER_0211: ChapterOpening = {
   subtitle: "第二章",
   layout: "sensory-habit",
   headerEmoji: "🌟",
-  accentGradient: CH2_ACCENT,
   quote: "感官全開不是每天打卡，而是隨時能重新開始看見、提問與保存。",
   atAGlance:
     "走過全章，練習的是共同節奏：看見、提問、保存。未來七天任選三天各完成一次即可，不需連續；中斷後隨時可再開始。",
@@ -548,19 +560,19 @@ export const CHAPTER_0211: ChapterOpening = {
   guideFooterNote: "沒有連續紀錄功能；請用下方欄位或紙本卡自己規劃即可。",
   footerGuideLabel: "閱讀七天溫和挑戰說明",
   habitSceneOptions: [
-    { id: "nature", label: "自然｜看見一朵花", hint: "0202 識花" },
-    { id: "menu", label: "旅行｜看懂菜單", hint: "0203 點餐" },
-    { id: "shop", label: "消費｜比較商品", hint: "0204 價值" },
-    { id: "ask", label: "知識｜問一個問題", hint: "0205 好奇" },
-    { id: "food", label: "飲食｜觀察一道菜", hint: "0206 餐桌" },
-    { id: "album", label: "相簿｜找回照片", hint: "0208 搜尋（手機相簿）" },
+    { id: "nature", label: "自然｜看見一朵花", hint: "0202 識花", href: "/smart/chapter/0202" },
+    { id: "menu", label: "旅行｜看懂菜單", hint: "0203 點餐", href: "/smart/chapter/0203" },
+    { id: "shop", label: "消費｜比較商品", hint: "0204 價值", href: "/smart/chapter/0204" },
+    { id: "ask", label: "知識｜問一個問題", hint: "0205 好奇", href: "/smart/chapter/0205" },
+    { id: "food", label: "飲食｜觀察一道菜", hint: "0206 餐桌", href: "/smart/chapter/0206" },
+    { id: "album", label: "相簿｜找回照片", hint: "0208 搜尋（手機相簿）", href: "/smart/chapter/0208" },
   ],
   habitDemos: [
     {
       id: "week",
       label: "案例｜溫和三天計畫",
       pickedScenes: ["nature", "food", "album"],
-      planNote: "週二散步識花、週四午餐觀察、週日在手機相簿搜尋「朋友」。",
+      planNote: "第 1 天散步識花、第 3 天午餐觀察、第 6 天在手機相簿搜尋「淡水」。",
       reflectNote: "散步時最容易自然停下來看見新事物。",
     },
   ],

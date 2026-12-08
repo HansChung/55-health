@@ -7,45 +7,23 @@ import { MOCK_RESULT } from "@/lib/mock-data";
 import { BottomNav } from "@/components/bottom-nav";
 import { SosButton } from "@/components/sos-button";
 import { AchievementToast } from "@/components/achievement-toast";
-import { HomeScreen } from "@/screens/home-screen";
-import { HistoryScreen } from "@/screens/history-screen";
+import { HomeScreen, type MenuSource } from "@/screens/home-screen";
+import { DietScreen } from "@/screens/diet-screen";
+import { CategoryScreen, type CategoryView } from "@/screens/category-screen";
 import { ProfileScreen } from "@/screens/profile-screen";
-import { CameraScreen } from "@/screens/camera-screen";
-import { ResultScreen } from "@/screens/result-screen";
-import { VoiceScreen } from "@/screens/voice-screen";
-import { SuggestionSheet } from "@/screens/suggestion-sheet";
+import { lazyScreen } from "@/components/lazy-screen";
+import { preloadInOrder } from "@/lib/lazy-loader";
 import { LoginScreen } from "@/screens/login-screen";
-import { OnboardingScreen } from "@/screens/onboarding-screen";
-import { ChronicDiseaseScreen } from "@/screens/chronic-disease-screen";
-import { FamilyShareScreen } from "@/screens/family-share-screen";
-import { NotificationScreen } from "@/screens/notification-screen";
-import { ExerciseScreen } from "@/screens/exercise-screen";
-import { FontSizeScreen } from "@/screens/font-size-screen";
-import { EditProfileScreen } from "@/screens/edit-profile-screen";
-import { HealthMetricsScreen } from "@/screens/health-metrics-screen";
-import { FeaturesScreen, type MenuActions } from "@/screens/features-screen";
-import { BrainGameScreen } from "@/screens/brain-game-screen";
-import { PrescriptionScanScreen } from "@/screens/prescription-scan-screen";
-import { WeeklyReportScreen } from "@/screens/weekly-report-screen";
-import { AlertsCenterScreen } from "@/screens/alerts-center-screen";
-import { AchievementsScreen } from "@/screens/achievements-screen";
-import { SmartScreen } from "@/screens/smart-screen";
-import { BlueprintScreen } from "@/screens/blueprint-screen";
-import { IotScreen } from "@/screens/iot-screen";
-import { CaregiverScreen } from "@/screens/caregiver-screen";
-import { TravelVideoScreen } from "@/screens/travel-video-screen";
-import { StudyToursScreen } from "@/screens/study-tours-screen";
-import { PhotoAskScreen } from "@/screens/photo-ask-screen";
-import { AskScreen } from "@/screens/ask-screen";
-import { StoriesScreen } from "@/screens/stories-screen";
-import { ScamCheckScreen } from "@/screens/scam-check-screen";
-import { ClinicScreen } from "@/screens/clinic-screen";
+import type { MenuActions, MenuId } from "@/lib/feature-menu";
+import { saveGreetingSeed } from "@/lib/greeting-video";
+import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
+import { clearPendingRedeem, peekPendingRedeem, savePendingRedeem } from "@/lib/promo-codes";
+import { IOS_PLAN_LIMIT_MESSAGE, isIosApp, useIsIosApp } from "@/lib/native-app";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
 import { lineErrorMessage } from "@/lib/line-login";
 import { StampResultSheet, type StampSheetState } from "@/components/stamp-result-sheet";
-import { MealDetailSheet } from "@/screens/meal-detail-sheet";
 import { PhotoSourceSheet } from "@/components/photo-source-sheet";
 import type { MealRecord, AiSuggestion, ProfileMedication, HealthMetric, FavoriteMeal, PartnerCampaign, AchievementsResponse } from "@/lib/api-client";
 import type { AchievementProgress } from "@/lib/achievements";
@@ -61,16 +39,78 @@ import type { FoodItem } from "@/lib/types";
 import { getPendingMedicationReminders, isSameLocalDay } from "@/lib/medication-utils";
 import { generateHealthAlerts } from "@/lib/health-alerts";
 import { applyPlanSettings, featureEnabled, hasFeature, requiredTierLabel, type FeatureKey, type SubscriptionTier } from "@/lib/feature-gates";
-import {
-  CHAPTER_INTENT_KEY,
-  getChapterDeepLinkHint,
-  type ChapterIntentHint,
-} from "@/lib/chapter-opening";
+import type { ChapterIntentHint } from "@/lib/chapter-opening";
+
+// ── 點到才載入的畫面（首頁只抓首頁要用的；順序＝趁空檔預先抓的順序，常用的排前面） ──
+const CameraScreen = lazyScreen(() => import("@/screens/camera-screen").then((m) => m.CameraScreen));
+const AskScreen = lazyScreen(() => import("@/screens/ask-screen").then((m) => m.AskScreen));
+const ResultScreen = lazyScreen(() => import("@/screens/result-screen").then((m) => m.ResultScreen));
+const VoiceScreen = lazyScreen(() => import("@/screens/voice-screen").then((m) => m.VoiceScreen));
+const MealDetailSheet = lazyScreen(() => import("@/screens/meal-detail-sheet").then((m) => m.MealDetailSheet));
+const SuggestionSheet = lazyScreen(() => import("@/screens/suggestion-sheet").then((m) => m.SuggestionSheet));
+const HealthMetricsScreen = lazyScreen(() => import("@/screens/health-metrics-screen").then((m) => m.HealthMetricsScreen));
+const ChronicDiseaseScreen = lazyScreen(() => import("@/screens/chronic-disease-screen").then((m) => m.ChronicDiseaseScreen));
+const CaregiverScreen = lazyScreen(() => import("@/screens/caregiver-screen").then((m) => m.CaregiverScreen));
+const FamilyShareScreen = lazyScreen(() => import("@/screens/family-share-screen").then((m) => m.FamilyShareScreen));
+const PhotoAskScreen = lazyScreen(() => import("@/screens/photo-ask-screen").then((m) => m.PhotoAskScreen));
+const ScamCheckScreen = lazyScreen(() => import("@/screens/scam-check-screen").then((m) => m.ScamCheckScreen));
+const ClinicScreen = lazyScreen(() => import("@/screens/clinic-screen").then((m) => m.ClinicScreen));
+const StoriesScreen = lazyScreen(() => import("@/screens/stories-screen").then((m) => m.StoriesScreen));
+const TravelVideoScreen = lazyScreen(() => import("@/screens/travel-video-screen").then((m) => m.TravelVideoScreen));
+const WeatherScreen = lazyScreen(() => import("@/screens/weather-screen").then((m) => m.WeatherScreen));
+const BrainGameScreen = lazyScreen(() => import("@/screens/brain-game-screen").then((m) => m.BrainGameScreen));
+const BirthdaysScreen = lazyScreen(() => import("@/screens/birthdays-screen").then((m) => m.BirthdaysScreen));
+const GreetingCardScreen = lazyScreen(() => import("@/screens/greeting-card-screen").then((m) => m.GreetingCardScreen));
+const TravelMapScreen = lazyScreen(() => import("@/screens/travel-map-screen").then((m) => m.TravelMapScreen));
+const RedeemSheet = lazyScreen(() => import("@/components/redeem-sheet").then((m) => m.RedeemSheet));
+const EmergencyCardScreen = lazyScreen(() => import("@/screens/emergency-card-screen").then((m) => m.EmergencyCardScreen));
+const BusinessCardScreen = lazyScreen(() => import("@/screens/business-card-screen").then((m) => m.BusinessCardScreen));
+const StudyToursScreen = lazyScreen(() => import("@/screens/study-tours-screen").then((m) => m.StudyToursScreen));
+const ExerciseScreen = lazyScreen(() => import("@/screens/exercise-screen").then((m) => m.ExerciseScreen));
+const WeeklyReportScreen = lazyScreen(() => import("@/screens/weekly-report-screen").then((m) => m.WeeklyReportScreen));
+const NotificationScreen = lazyScreen(() => import("@/screens/notification-screen").then((m) => m.NotificationScreen));
+const EditProfileScreen = lazyScreen(() => import("@/screens/edit-profile-screen").then((m) => m.EditProfileScreen));
+const FontSizeScreen = lazyScreen(() => import("@/screens/font-size-screen").then((m) => m.FontSizeScreen));
+const AlertsCenterScreen = lazyScreen(() => import("@/screens/alerts-center-screen").then((m) => m.AlertsCenterScreen));
+const AchievementsScreen = lazyScreen(() => import("@/screens/achievements-screen").then((m) => m.AchievementsScreen));
+const PrescriptionScanScreen = lazyScreen(() => import("@/screens/prescription-scan-screen").then((m) => m.PrescriptionScanScreen));
+const SmartScreen = lazyScreen(() => import("@/screens/smart-screen").then((m) => m.SmartScreen));
+const BlueprintScreen = lazyScreen(() => import("@/screens/blueprint-screen").then((m) => m.BlueprintScreen));
+const IotScreen = lazyScreen(() => import("@/screens/iot-screen").then((m) => m.IotScreen));
+const OnboardingScreen = lazyScreen(() => import("@/screens/onboarding-screen").then((m) => m.OnboardingScreen));
+const LAZY_SCREENS = [
+  CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
+  CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
+  BrainGameScreen, BirthdaysScreen, TravelMapScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
+  EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen, OnboardingScreen,
+];
 
 const PENDING_STAMP_KEY = "nuannuan_pending_stamp";
 
+/**
+ * 從書本連進來（?from=chapterXXXX）時，語音／相機上面的提示。
+ * 章節資料很大（整本書的內容），所以只有真的從書本來才載入，平常開首頁不抓。
+ */
+async function loadChapterHint(from: string | null, open: string | null): Promise<ChapterIntentHint | null> {
+  if (!from?.startsWith("chapter")) return null;
+  try {
+    const m = await import("@/lib/chapter-opening");
+    const hint = m.getChapterDeepLinkHint(from, open);
+    if (hint) {
+      try {
+        sessionStorage.setItem(m.CHAPTER_INTENT_KEY, JSON.stringify(hint));
+      } catch { /* ignore */ }
+    }
+    return hint;
+  } catch (e) {
+    console.warn("[chapter-hint] 沒載入:", e);
+    return null;
+  }
+}
+
 export default function Page() {
   const { user, profile, loading, refreshProfile, setProfileDirectly } = useAuth();
+  const signedIn = Boolean(user);
   const toast = useToast();
 
   // 如果用戶被 OAuth provider 丟回 /?code=xxx，自動轉到 /auth/callback
@@ -86,6 +126,8 @@ export default function Page() {
   const { fontScale, setFontScale } = useDisplaySettings(profile);
 
   const [tab, setTab] = useState<Tab>("home");
+  // 首頁羅盤點的那一類（null＝在羅盤那一頁；all＝全部功能）
+  const [category, setCategory] = useState<CategoryView | null>(null);
   const [modal, setModal] = useState<Modal>(null);
   const [subpage, setSubpage] = useState<Subpage>(null);
 
@@ -138,7 +180,7 @@ export default function Page() {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
-    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain"].includes(open)) {
+    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card"].includes(open)) {
       pendingOpenRef.current = open;
     }
     // 研學團站點 QR：/?stamp=代碼 → 先記下來（還沒登入的話登入後再蓋），網址上的代碼馬上拿掉
@@ -151,15 +193,33 @@ export default function Page() {
       const qs = url.searchParams.toString();
       window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
     }
-    const from = url.searchParams.get("from");
-    const hint = getChapterDeepLinkHint(from, url.searchParams.get("open"));
-    if (hint) {
-      try {
-        sessionStorage.setItem(CHAPTER_INTENT_KEY, JSON.stringify(hint));
-      } catch { /* ignore */ }
-      setChapterIntent(hint);
+    // 兌換連結（組織發的）：/?redeem=12345678 → 先記下來（可能要先登入），網址上的碼拿掉
+    const redeem = url.searchParams.get("redeem");
+    if (redeem) {
+      savePendingRedeem(redeem);
+      url.searchParams.delete("redeem");
+      const qs = url.searchParams.toString();
+      window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
     }
+    // 別人名片上的「收進我的名片夾」：/?open=business-card&save=代碼 → 先記下來（可能要先登入），網址上的代碼拿掉
+    const save = url.searchParams.get("save");
+    if (save) {
+      savePendingCardSave(save);
+      url.searchParams.delete("save");
+      const qs = url.searchParams.toString();
+      window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
+    }
+    const from = url.searchParams.get("from");
+    void loadChapterHint(from, url.searchParams.get("open")).then((hint) => {
+      if (hint) setChapterIntent(hint);
+    });
   }, []);
+
+  // 有一張等著收的名片（用 LINE 登入轉一圈回來，網址上的 open 已經不見了）→ 登入後打開名片，名片畫面會把它收下
+  useEffect(() => {
+    if (loading || !signedIn) return;
+    if (hasPendingCardSave() && featureEnabled("business_card")) setSubpage("business-card");
+  }, [loading, signedIn]);
 
   useEffect(() => {
     if (loading || !user || !pendingOpenRef.current) return;
@@ -171,13 +231,9 @@ export default function Page() {
     if (from) trackEvent("chapter_entry_open", { from, open });
 
     // 若首屏 effect 尚未寫入，再補一次意圖
-    const hint = getChapterDeepLinkHint(from, open) ?? chapterIntent;
-    if (hint) {
-      try {
-        sessionStorage.setItem(CHAPTER_INTENT_KEY, JSON.stringify(hint));
-      } catch { /* ignore */ }
-      setChapterIntent(hint);
-    }
+    void loadChapterHint(from, open).then((hint) => {
+      if (hint) setChapterIntent(hint);
+    });
 
     if (open === "voice") setModal("voice");
     else if (open === "camera") setModal("camera");
@@ -202,6 +258,29 @@ export default function Page() {
     // 動動腦（每日一題）：後台關掉就不開，方案不夠就說要升級
     else if (open === "brain") {
       if (featureEnabled("brain_game")) requireFeature("brain_game", () => setSubpage("brain"));
+    }
+    // 家人生日（生日提醒的推播點進來）
+    else if (open === "travel-map") {
+      if (featureEnabled("travel_map")) requireFeature("travel_map", () => setSubpage("travel-map"));
+    }
+    // 祝福卡片
+    else if (open === "greeting-card") {
+      if (featureEnabled("greeting_card")) requireFeature("greeting_card", () => setSubpage("greeting-card"));
+    }
+    else if (open === "birthdays") {
+      if (featureEnabled("birthday_reminder")) requireFeature("birthday_reminder", () => setSubpage("birthdays"));
+    }
+    // 緊急聯絡卡
+    else if (open === "emergency-card") {
+      if (featureEnabled("emergency_card")) requireFeature("emergency_card", () => setSubpage("emergency-card"));
+    }
+    // 今天天氣（沒設氣象署金鑰的話畫面會說還在準備中）
+    else if (open === "weather") {
+      if (featureEnabled("weather")) requireFeature("weather", () => setSubpage("weather"));
+    }
+    // 數位名片（別人名片分享頁上的「我也想做一張」）
+    else if (open === "business-card") {
+      if (featureEnabled("business_card")) requireFeature("business_card", () => setSubpage("business-card"));
     }
     // 打字問暖暖（書本練習的「打字問暖暖」：範例放在 sessionStorage，登入畫面也帶得過去）
     // 我的故事集（家人留言、按讚的推播點進來）
@@ -238,6 +317,18 @@ export default function Page() {
     window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
   }, [loading, user]);
 
+  // 首頁出來 3 秒後，趁空檔把其他畫面一個一個先抓好，之後點了不用等（手機開「省流量」就不抓）
+  useEffect(() => {
+    if (loading || !signedIn) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void preloadInOrder(LAZY_SCREENS.map((s) => () => (cancelled ? Promise.resolve() : s.preload())), 150);
+    }, 3000);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [loading, signedIn]);
+
   // 掃了研學團站點 QR（可能是登入前掃的）→ 登入後蓋章
   useEffect(() => {
     if (loading || !user) return;
@@ -260,10 +351,19 @@ export default function Page() {
 
   const totalCal = useMemo(() => meals.reduce((s, m) => s + (m.cal || 0), 0), [meals]);
   const calorieGoal = profile?.calorie_goal ?? 1800;
-  const tier = (profile?.subscription_tier ?? "free") as SubscriptionTier;
   // 後台「方案與次數」：登入後載入一次（功能開關、最低方案、自己的個別開通）；planTier 是 "admin" 時全部可用
+  // planTier 已經含兌換碼換來的方案（伺服器算好）；tier＝畫面上用的方案（管理員照個人資料上的）
   const [planTier, setPlanTier] = useState<SubscriptionTier | "admin" | null>(null);
+  const [promoUntil, setPromoUntil] = useState<string | null>(null);
+  const profileTier = (profile?.subscription_tier ?? "free") as SubscriptionTier;
+  const tier: SubscriptionTier = planTier && planTier !== "admin" ? planTier : profileTier;
+  // 輸入兌換碼：null＝關著；字串＝打開（兌換連結帶來的碼先填好，空字串＝自己打）
+  const [redeemCode, setRedeemCode] = useState<string | null>(null);
+  const iosApp = useIsIosApp();
+  const [planReload, setPlanReload] = useState(0);
   const [planVersion, setPlanVersion] = useState(0);
+  // 今天天氣要氣象署金鑰：伺服器說有設才顯示入口
+  const [weatherReady, setWeatherReady] = useState(false);
   const [travelVideoMode, setTravelVideoMode] = useState<"montage" | "mv" | "yearly" | "greeting" | null>(null);
   useEffect(() => {
     if (!user) return;
@@ -273,11 +373,22 @@ export default function Page() {
         if (!alive) return;
         applyPlanSettings(r.settings, r.grants);
         setPlanTier(r.tier);
+        setPromoUntil(r.promoUntil ?? null);
+        setWeatherReady(Boolean(r.services?.weather));
         setPlanVersion((v) => v + 1);
       })
       .catch(() => undefined); // 載不到就用預設規則（伺服器仍會把關）
     return () => { alive = false; };
-  }, [user, profile?.subscription_tier]);
+  }, [user, profile?.subscription_tier, planReload]);
+
+  // 兌換連結帶來的碼：登入後打開兌換畫面（碼先填好，按「兌換」才兌換）。碼在兌換畫面關掉時才清掉：
+  // 開發模式、登入狀態更新時畫面可能重新掛上，先清掉的話碼就不見了
+  useEffect(() => {
+    if (loading || !signedIn) return;
+    const code = peekPendingRedeem();
+    // iPhone App 裡不能用兌換碼開通功能（App Store 3.1.1）
+    if (code && !isIosApp()) setRedeemCode(code);
+  }, [loading, signedIn]);
   const gateTier = planTier ?? tier;
   const medicationReminders = useMemo(
     () =>
@@ -307,6 +418,11 @@ export default function Page() {
     }
     if (!featureEnabled(feature)) {
       toast.info("這個功能暫時停用，請稍後再試。");
+      return;
+    }
+    // iPhone App 裡不能提升級、不能帶去付款頁（App Store 3.1.1）
+    if (isIosApp()) {
+      toast.info(IOS_PLAN_LIMIT_MESSAGE);
       return;
     }
     toast.info(`這是${requiredTierLabel(feature)}功能，升級後就可以使用。`);
@@ -656,7 +772,7 @@ export default function Page() {
       setAnalyzing(false);
       console.error("[handleFileUpload] error:", err);
       const status = (err as { status?: number })?.status;
-      if (status === 429) toast.info("這個月的拍照次數用完了，升級方案就能繼續用。");
+      if (status === 429) toast.info(isIosApp() ? "這個月的拍照次數用完了。" : "這個月的拍照次數用完了，升級方案就能繼續用。");
       else if (status === 401) toast.error("請先登入再使用喔。");
       else toast.error("照片看不太清楚，換一張光線好一點的再試試。");
     }
@@ -729,7 +845,8 @@ export default function Page() {
     setPendingResult(null);
     setPendingPhoto(null);
     setModal(null);
-    setTab("home");
+    setCategory(null);
+    setTab("diet");
 
     // 2. 背景：先上傳照片到 Storage → 再存餐點記錄
     try {
@@ -767,7 +884,7 @@ export default function Page() {
     );
   }
 
-  // ── 功能入口：首頁「常用」、底部「功能」分頁共用（沒給的＝後台關掉，不顯示；方案不夠的照樣顯示，按下去再說要升級） ──
+  // ── 功能入口：首頁羅盤、類別頁、全部功能、找功能共用（沒給的＝後台關掉，不顯示；方案不夠的照樣顯示，按下去再說要升級） ──
   const openTravelVideo =
     featureEnabled("travel_video") || featureEnabled("travel_montage") || featureEnabled("travel_mv") || featureEnabled("travel_yearly") || featureEnabled("greeting_video")
       ? () =>
@@ -794,6 +911,7 @@ export default function Page() {
       ? () => requireFeature("greeting_video", () => { setTravelVideoMode("greeting"); setSubpage("travel-video"); })
       : undefined,
     stories: featureEnabled("life_stories") ? () => requireFeature("life_stories", () => { setStoriesAudio(false); setSubpage("stories"); }) : undefined,
+    weather: weatherReady && featureEnabled("weather") ? () => requireFeature("weather", () => setSubpage("weather")) : undefined,
     study_tours: () => {
       setStudyTourId(null);
       setStudyToursKey((k) => k + 1);
@@ -806,34 +924,55 @@ export default function Page() {
     // 一直顯示：還沒連上長輩的家人要從這裡輸入邀請碼
     caregiver: () => setSubpage("caregiver"),
     scam_check: featureEnabled("scam_check") ? () => requireFeature("scam_check", () => setSubpage("scam-check")) : undefined,
+    emergency_card: featureEnabled("emergency_card") ? () => requireFeature("emergency_card", () => setSubpage("emergency-card")) : undefined,
+    birthdays: featureEnabled("birthday_reminder") ? () => requireFeature("birthday_reminder", () => setSubpage("birthdays")) : undefined,
+    greeting_card: featureEnabled("greeting_card") ? () => requireFeature("greeting_card", () => setSubpage("greeting-card")) : undefined,
+    travel_map: featureEnabled("travel_map") ? () => requireFeature("travel_map", () => setSubpage("travel-map")) : undefined,
     iot: () => setSubpage("iot"),
     family: () => setSubpage("family"),
+    business_card: featureEnabled("business_card") ? () => requireFeature("business_card", () => setSubpage("business-card")) : undefined,
     brain_game: featureEnabled("brain_game") ? () => requireFeature("brain_game", () => setSubpage("brain")) : undefined,
     achievements: () => setSubpage("achievements"),
     smart: () => setSubpage("smart"),
   };
 
+  // 打開功能、選類別、換分頁都記一筆（只記點了哪一個，看大家找不找得到）
+  const openMenu = (id: MenuId, from: MenuSource | "nav") => {
+    trackEvent("menu_open", { id, from, ...(from === "category" || from === "all" ? { category } : {}) });
+    menuActions[id]?.();
+  };
+  const pickCategory = (next: CategoryView) => {
+    trackEvent("home_category", { key: next });
+    setCategory(next);
+  };
+  const changeTab = (next: Tab) => {
+    if (next !== tab) trackEvent("nav_tab", { tab: next });
+    setCategory(null);
+    setTab(next);
+  };
+
   return (
     <div className="app-root">
       <div className="safe-top" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        {tab === "home" && category && (
+          <CategoryScreen
+            key={category}
+            category={category}
+            actions={menuActions}
+            onOpen={(id) => openMenu(id, category === "all" ? "all" : "category")}
+            onHome={() => setCategory(null)}
+          />
+        )}
         {tab === "home" && (
           <HomeScreen
-            meals={meals}
-            calories={totalCal}
-            calorieGoal={calorieGoal}
+            hidden={category !== null}
             displayName={profile?.display_name}
             notificationSettings={profile?.notification_settings}
             onProfileUpdated={(updated) => setProfileDirectly(updated as AppProfile)}
-            suggestion={suggestion}
-            suggestionLoading={suggestionLoading}
             subscriptionTier={tier}
-            onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
-            onVoice={() => requireFeature("ai_voice", () => setModal("voice"))}
-            onMeal={(mealType) => openMealDetail(mealType)}
-            onSuggestion={() => setModal("suggestion")}
-            onExercise={() => setSubpage("exercise")}
-            repeatMeals={yesterdayMealsByType}
-            onRepeatMeal={handleRepeatYesterdayMeal}
+            menuActions={menuActions}
+            onOpen={openMenu}
+            onCategory={pickCategory}
             medicationReminders={medicationReminders}
             onTakeMedication={handleTakeMedication}
             healthAlerts={healthAlerts}
@@ -841,24 +980,42 @@ export default function Page() {
               setAlertsElder(null);
               setSubpage("alerts-center");
             }}
-            favoriteMeals={favoriteMeals}
-            onPickFavorite={(mealType) => setFavoritePickerMealType(mealType)}
             partnerCampaigns={partnerCampaigns}
             onPartnerClick={(campaign) => {
               api.trackPartnerCampaign(campaign.id, "click").catch(console.error);
               if (campaign.cta_url) window.open(campaign.cta_url, "_blank", "noopener,noreferrer");
             }}
-            menuActions={menuActions}
-            onAllFeatures={() => setTab("features")}
             onClinic={openClinic}
+            onBirthdays={menuActions.birthdays}
             caregiver={careElderCount > 0 ? { count: careElderCount, needsAttention: careNeedsAttention } : null}
             onCaregiver={() => setSubpage("caregiver")}
           />
         )}
-        {tab === "history" && <HistoryScreen onMeal={(meal) => setSelectedMeal(meal)} />}
-        {tab === "features" && <FeaturesScreen actions={menuActions} />}
+        {tab === "diet" && (
+          <DietScreen
+            meals={meals}
+            calories={totalCal}
+            calorieGoal={calorieGoal}
+            suggestion={suggestion}
+            suggestionLoading={suggestionLoading}
+            subscriptionTier={tier}
+            onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
+            onMeal={(mealType) => openMealDetail(mealType)}
+            onHistoryMeal={(meal) => setSelectedMeal(meal)}
+            onSuggestion={() => setModal("suggestion")}
+            onExercise={() => setSubpage("exercise")}
+            onWeeklyReport={menuActions.weekly_report}
+            repeatMeals={yesterdayMealsByType}
+            onRepeatMeal={handleRepeatYesterdayMeal}
+            favoriteMeals={favoriteMeals}
+            onPickFavorite={(mealType) => setFavoritePickerMealType(mealType)}
+          />
+        )}
         {tab === "profile" && (
           <ProfileScreen
+            tier={tier}
+            promoUntil={promoUntil}
+            onRedeem={iosApp ? undefined : () => setRedeemCode("")}
             onSubpage={(page) => {
               if (page === "weekly-report") return requireFeature("weekly_report", () => setSubpage(page));
               setSubpage(page);
@@ -868,7 +1025,17 @@ export default function Page() {
         )}
       </div>
 
-      {tab === "home" && !modal && !subpage && <SosButton />}
+      {tab === "home" && !category && !modal && !subpage && (
+        <SosButton onOpenCard={menuActions.emergency_card} />
+      )}
+
+      {redeemCode !== null && (
+        <RedeemSheet
+          initialCode={redeemCode || null}
+          onClose={() => { clearPendingRedeem(); setRedeemCode(null); }}
+          onRedeemed={() => { clearPendingRedeem(); setPlanReload((n) => n + 1); }}
+        />
+      )}
 
       {stampSheet && (
         <StampResultSheet
@@ -890,8 +1057,10 @@ export default function Page() {
       {!modal && !subpage && (
         <BottomNav
           tab={tab}
-          setTab={setTab}
+          setTab={changeTab}
           onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
+          onAsk={menuActions.ask ? () => openMenu("ask", "nav") : undefined}
+          onAllFeatures={() => { setTab("home"); pickCategory("all"); }}
         />
       )}
 
@@ -908,6 +1077,33 @@ export default function Page() {
       )}
       {subpage === "health-metrics" && <HealthMetricsScreen onBack={() => setSubpage(null)} />}
       {subpage === "brain" && <BrainGameScreen onBack={() => setSubpage(null)} />}
+      {subpage === "business-card" && <BusinessCardScreen onBack={() => setSubpage(null)} />}
+      {subpage === "travel-map" && (
+        <TravelMapScreen onBack={() => setSubpage(null)} onMakeVideo={menuActions.travel_video} name={profile?.display_name} />
+      )}
+      {subpage === "greeting-card" && <GreetingCardScreen onBack={() => setSubpage(null)} />}
+      {subpage === "birthdays" && (
+        <BirthdaysScreen
+          onBack={() => setSubpage(null)}
+          onMakeGreeting={menuActions.greeting_video ? (name) => { saveGreetingSeed(name); menuActions.greeting_video?.(); } : undefined}
+          onMakeCard={menuActions.greeting_card ? (name) => { saveGreetingSeed(name); menuActions.greeting_card?.(); } : undefined}
+        />
+      )}
+      {subpage === "emergency-card" && (
+        <EmergencyCardScreen
+          onBack={() => setSubpage(null)}
+          profile={profile}
+          onProfileUpdated={(updated) => setProfileDirectly(updated as AppProfile)}
+          onEditHealth={() => setSubpage("chronic")}
+        />
+      )}
+      {subpage === "weather" && (
+        <WeatherScreen
+          onBack={() => setSubpage(null)}
+          settings={profile?.notification_settings}
+          onProfileUpdated={(updated) => setProfileDirectly(updated as AppProfile)}
+        />
+      )}
       {subpage === "weekly-report" && <WeeklyReportScreen tier={tier} onBack={() => setSubpage(null)} />}
       {subpage === "alerts-center" && (
         <AlertsCenterScreen
@@ -963,7 +1159,9 @@ export default function Page() {
           }}
         />
       )}
-      {subpage === "ask" && <AskScreen seed={askSeed} onBack={() => setSubpage(null)} />}
+      {subpage === "ask" && (
+        <AskScreen seed={askSeed} onBack={() => setSubpage(null)} actions={menuActions} onOpenFeature={(id) => openMenu(id, "ask")} />
+      )}
       {subpage === "stories" && (
         <StoriesScreen key={storiesAudio ? "audio" : "list"} initialAudio={storiesAudio} onBack={() => setSubpage(null)} />
       )}
@@ -987,7 +1185,8 @@ export default function Page() {
         />
       )}
       {subpage === "family" && <FamilyShareScreen onBack={() => setSubpage(null)} />}
-      {subpage === "notif" && <NotificationScreen onBack={() => setSubpage(null)} />}
+      {/* 這裡會改報平安、天氣的設定：回首頁時重讀個人資料，首頁的卡片才會跟著變 */}
+      {subpage === "notif" && <NotificationScreen onBack={() => { setSubpage(null); void refreshProfile(); }} />}
       {subpage === "exercise" && <ExerciseScreen onBack={() => setSubpage(null)} />}
       {subpage === "font" && (
         <FontSizeScreen onBack={() => setSubpage(null)} fontScale={fontScale} setFontScale={setFontScale} />

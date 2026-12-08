@@ -9,9 +9,11 @@ import {
   DEFAULT_COST_SETTINGS,
   normalizeCostSettings,
   rateFromPricing,
+  rowPoints,
   taipeiDay,
   type CostSettings,
   type TokenRate,
+  type UsageRow,
   type UsageSnapshot,
 } from "@/lib/admin-costs";
 
@@ -100,14 +102,74 @@ export async function loadCostSettings(admin: Admin): Promise<CostSettings> {
   return normalizeCostSettings((data as { value: unknown }).value);
 }
 
-/** 付費會員數（不含管理員）和月費 → 訂閱收入估算 */
-export async function loadRevenue(admin: Admin): Promise<{ basic: number; pro: number; prices: { basic: number; pro: number } }> {
-  const [{ count: basic }, { count: pro }, { data: plans }] = await Promise.all([
-    admin.from("profiles").select("id", { count: "exact", head: true }).eq("subscription_tier", "basic").or("is_admin.is.null,is_admin.eq.false"),
-    admin.from("profiles").select("id", { count: "exact", head: true }).eq("subscription_tier", "pro").or("is_admin.is.null,is_admin.eq.false"),
+export interface RevenueCounts {
+  /** 透過 Stripe 付款的會員（有 stripe_customer_id），只有這些算收入 */
+  basic: number;
+  pro: number;
+  /** 後台手動開通、沒付款的（不算收入，只顯示人數） */
+  granted: { basic: number; pro: number };
+  prices: { basic: number; pro: number };
+}
+
+/**
+ * 付費會員數（不含管理員）和月費 → 訂閱收入估算
+ * 只算 Stripe 結帳過的人：後台手動改成標準版／專業版的沒有付錢（2026-11 正式站 14 人全是手動開通，收入卻顯示 NT$4,186）
+ */
+export async function loadRevenue(admin: Admin): Promise<RevenueCounts> {
+  const count = (tier: string, paid: boolean) => {
+    const q = admin.from("profiles").select("id", { count: "exact", head: true }).eq("subscription_tier", tier).or("is_admin.is.null,is_admin.eq.false");
+    return paid ? q.not("stripe_customer_id", "is", null) : q.is("stripe_customer_id", null);
+  };
+  const [{ count: basic }, { count: pro }, { count: grantedBasic }, { count: grantedPro }, { data: plans }] = await Promise.all([
+    count("basic", true),
+    count("pro", true),
+    count("basic", false),
+    count("pro", false),
     admin.from("subscription_plans").select("id, price_monthly_twd"),
   ]);
   const price = (id: string, fallback: number) =>
     Number(((plans ?? []) as { id: string; price_monthly_twd: number | null }[]).find((p) => p.id === id)?.price_monthly_twd) || fallback;
-  return { basic: basic ?? 0, pro: pro ?? 0, prices: { basic: price("basic", 199), pro: price("pro", 399) } };
+  return {
+    basic: basic ?? 0,
+    pro: pro ?? 0,
+    granted: { basic: grantedBasic ?? 0, pro: grantedPro ?? 0 },
+    prices: { basic: price("basic", 199), pro: price("pro", 399) },
+  };
+}
+
+export interface PricedUsageRow extends UsageRow {
+  service: string | null;
+  /** 這一筆花了幾算力（算法同「每月成本」：實際扣點 → 固定價 → lk888 單價 × token → Google 直連用美元換算） */
+  points: number;
+}
+
+const USAGE_PAGE = 1000;
+const USAGE_MAX_ROWS = 100_000;
+
+/**
+ * 某個時間之後的 AI 紀錄，每筆算好算力（後台總覽、Token 用量、會員管理共用）。
+ * ai_usage.cost_usd 只照 Google 官方價算，走 lk888 的呼叫一律是 0，不能拿來當成本。
+ * 先佔位還沒用的（reserved）不算一筆。讀取失敗回 null。
+ */
+export async function loadPricedUsage(admin: Admin, sinceIso: string): Promise<{ rows: PricedUsageRow[]; settings: CostSettings } | null> {
+  const raw: (UsageRow & { service: string | null })[] = [];
+  for (let from = 0; from < USAGE_MAX_ROWS; from += USAGE_PAGE) {
+    const { data, error } = await admin
+      .from("ai_usage")
+      .select("user_id, service, endpoint, model, input_tokens, output_tokens, success, metadata, cost_usd, created_at")
+      .gte("created_at", sinceIso)
+      .order("created_at", { ascending: true })
+      .range(from, from + USAGE_PAGE - 1);
+    if (error) {
+      console.error("[costs] load usage:", error);
+      return null;
+    }
+    raw.push(...((data ?? []) as (UsageRow & { service: string | null })[]));
+    if ((data ?? []).length < USAGE_PAGE) break;
+  }
+  const rows = raw.filter((r) => r.metadata?.reserved !== true);
+  const tokenModels = rows.filter((r) => typeof r.metadata?.platform_cost !== "number" && (r.input_tokens || r.output_tokens) && r.model).map((r) => r.model!);
+  const [rates, settings] = await Promise.all([fetchTokenRates(tokenModels), loadCostSettings(admin)]);
+  const usdToPoints = settings.usdNtd / settings.pointNtd;
+  return { rows: rows.map((r) => ({ ...r, points: rowPoints(r, rates, usdToPoints).points })), settings };
 }

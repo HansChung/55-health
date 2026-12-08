@@ -1,7 +1,5 @@
 import type { ChapterOpening } from "./chapter-opening";
 
-const CH5_ACCENT = "linear-gradient(180deg, #E8F0FA 0%, #FFF8EE 55%)";
-
 export const CHAPTER_0500: ChapterOpening = {
   id: "0500",
   qrCode: "0500",
@@ -9,11 +7,10 @@ export const CHAPTER_0500: ChapterOpening = {
   subtitle: "第五章｜章節開篇",
   layout: "routes",
   headerEmoji: "🛡",
-  accentGradient: CH5_ACCENT,
   quote: "防詐不是把世界關起來，而是讓信任有根據。",
   atAGlance:
     "本章練習優雅過濾：先暫停，後查證；先驗證，再信任。AI 是冷靜參謀，不是投資顧問，也不是身分驗證工具。",
-  tryPrompt: "圈出一個最容易讓自己緊張的數位情境：電話、簡訊、親友求助或投資邀約。",
+  tryPrompt: "從四種情境選一種想先練的：電話、簡訊、親友求助或投資邀約（可以改選）。用模擬情境練，不必截圖。",
   reflectPrompt: "我最需要在哪一種情境先慢一秒？",
   reflectPlaceholder: "例如：接到自稱銀行的電話時，我最需要先慢一秒…",
   continueTitle: "暖暖陪您繼續",
@@ -40,6 +37,9 @@ export const CHAPTER_0500: ChapterOpening = {
     { id: "family", label: "親友求助", hint: "打原本電話確認", emoji: "👨‍👩‍👧", href: "/smart/chapter/0504" },
     { id: "invest", label: "投資邀約", hint: "保證獲利先煞車", emoji: "📈", href: "/smart/chapter/0503" },
   ],
+  extraFields: [
+    { id: "slow", label: "我想先慢一秒的情境", placeholder: "例如：收到「包裹地址有誤」的簡訊，叫我點連結補資料" },
+  ],
   appDeepLink: { href: "/smart/fraud", label: "打開安心保鑣練習 →" },
 };
 
@@ -50,11 +50,10 @@ export const CHAPTER_0501: ChapterOpening = {
   subtitle: "第五章",
   layout: "verify-first",
   headerEmoji: "🕊",
-  accentGradient: CH5_ACCENT,
   quote: "防詐不是不信任世界，而是先驗證，再信任。",
   atAGlance:
     "更成熟的信任方式，不是立刻相信，也不是懷疑一切，而是先驗證，再信任。慢一秒是把主導權拿回來。",
-  tryPrompt: "完成一句：我願意先＿＿＿＿，再＿＿＿＿。",
+  tryPrompt: "寫一句「我願意先＿＿，再＿＿」，下面會出現完整的句子，兩段都可以改。不需要上傳任何資料。",
   reflectPrompt: "哪一種情境最容易讓我忘記先查證？",
   reflectPlaceholder: "例如：聽到「保證獲利」時最容易忘記先查證…",
   continueTitle: "暖暖陪您繼續",
@@ -78,10 +77,10 @@ export const CHAPTER_0501: ChapterOpening = {
   verifyFirstDemos: [
     {
       id: "pause",
-      label: "案例｜先暫停再查證",
-      firstAction: "暫停、不點連結",
-      thenAction: "用自己保存的官方電話查證",
-      reflectNote: "接到自稱銀行的電話時，最容易忘記先查證。",
+      label: "案例｜模擬簡訊",
+      firstAction: "停一下",
+      thenAction: "從自己查到的官方管道確認",
+      reflectNote: "收到「帳戶異常」簡訊、心裡一急的時候，最容易忘記先查證。",
     },
   ],
 };
@@ -93,11 +92,10 @@ export const CHAPTER_0502: ChapterOpening = {
   subtitle: "第五章",
   layout: "pause-reflex",
   headerEmoji: "✋",
-  accentGradient: CH5_ACCENT,
   quote: "防詐第一步不是判斷真假，而是先暫停。",
   atAGlance:
     "可疑訊息出現時：先不要點、不要回、不要輸入帳密或驗證碼。真正的機會不怕查證。",
-  tryPrompt: "記住：先截圖，後提問；沒確認前，絕不點擊。圈出最需要練習的一項。",
+  tryPrompt: "先停一下，再練不點、不回、不輸入：照下面三步走一次，最後圈出自己最需要練的一項。",
   reflectPrompt: "我最需要練習的是不點、不回，還是不輸入？",
   reflectPlaceholder: "例如：我最需要練習「不點連結」…",
   continueTitle: "暖暖陪您繼續",
@@ -123,6 +121,11 @@ export const CHAPTER_0502: ChapterOpening = {
     { id: "no-reply", label: "不回", hint: "不回覆要求個資或匯款的訊息" },
     { id: "no-input", label: "不輸入", hint: "不輸入帳密、驗證碼、身分資料" },
   ],
+  pauseSteps: [
+    "先停：手指離開螢幕，深呼吸三下，不急著回。",
+    "要截圖問人，先把姓名、帳號、電話遮起來（遮蔽）。",
+    "還沒查證前：不點連結、不回訊息、不輸入任何資料。",
+  ],
   pauseReflexDemos: [
     {
       id: "freeze",
@@ -141,11 +144,10 @@ export const CHAPTER_0503: ChapterOpening = {
   subtitle: "第五章",
   layout: "rock-check",
   headerEmoji: "🚦",
-  accentGradient: CH5_ACCENT,
   quote: "當貪婪來敲門，先讓理性替您踩煞車。",
   atAGlance:
     "保證獲利、帶單、內線、限時布局都是高風險字眼。AI 可列疑點，不能提供個人投資建議。",
-  tryPrompt: "用模擬邀約請 AI 只列三個詐騙疑點，不提供投資建議；或直接在本頁完成 ROCK 卡。",
+  tryPrompt: "用一則模擬邀約找三個疑點（都要指回同一段文字），再寫自己最容易被哪個字眼吸引。這裡不談怎麼投資。",
   reflectPrompt: "哪一個字眼最容易讓人失去查證耐心？",
   reflectPlaceholder: "例如：「保證獲利」最容易讓人失去耐心…",
   continueTitle: "暖暖陪您繼續",
@@ -179,6 +181,8 @@ export const CHAPTER_0503: ChapterOpening = {
     },
   ],
   appDeepLink: { href: "/smart/fraud", label: "打開安心保鑣｜ROCK 查證 →" },
+  rockSafeLabel: "我最容易被哪個字眼吸引",
+  rockSafePlaceholder: "例如：「今晚截止」——一急就想先加入",
 };
 
 export const CHAPTER_0504: ChapterOpening = {
@@ -188,11 +192,10 @@ export const CHAPTER_0504: ChapterOpening = {
   subtitle: "第五章",
   layout: "rock-check",
   headerEmoji: "🕯",
-  accentGradient: CH5_ACCENT,
   quote: "恐懼會催促立刻行動；韌性，是先停下來。",
   atAGlance:
     "假親友、假官方、假客服常用急迫恐懼劇本。親友求助打原本電話；要求驗證碼或帳密，立刻停止。",
-  tryPrompt: "用模擬假親友訊息，練習找疑點並說出安全確認方式。",
+  tryPrompt: "用模擬親友求助訊息練一次：找疑點，先停，再寫「我會用哪個原本就有的管道確認」——不用訊息裡給的電話或連結。",
   reflectPrompt: "哪一條原本可信任的路，值得先保存？",
   reflectPlaceholder: "例如：子女原本電話、銀行官方客服…",
   continueTitle: "暖暖陪您繼續",
@@ -226,6 +229,8 @@ export const CHAPTER_0504: ChapterOpening = {
     },
   ],
   appDeepLink: { href: "/smart/fraud", label: "打開安心保鑣｜恐懼訊息查證 →" },
+  rockSafeLabel: "我會用哪個原本就有的管道確認（掛斷／查單／主動回撥）",
+  rockSafePlaceholder: "例如：掛斷，打我自己原先存的女兒電話",
 };
 
 export const CHAPTER_0505: ChapterOpening = {
@@ -235,19 +240,18 @@ export const CHAPTER_0505: ChapterOpening = {
   subtitle: "第五章",
   layout: "muscle-record",
   headerEmoji: "💪",
-  accentGradient: CH5_ACCENT,
   quote: "AI 是陪練教練；真正要長出的是自己的判斷力。",
   atAGlance:
     "貪婪劇本與恐懼劇本都有相似模式。每一次沒有急著點擊、加入或匯款，都是主導權的累積。",
-  tryPrompt: "寫下一種已經能辨識的詐騙話術與自己的安全動作。",
+  tryPrompt: "先看下面的示範（一則模擬訊息），認出一個警訊，再用自己的話寫一個安全動作。",
   reflectPrompt: "哪一個警訊，我現在已經能一眼認出？",
   reflectPlaceholder: "例如：一看到「保證獲利」我就會停下來…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
-    "本頁完成防詐肌肉紀錄。可把「我停下來查證」點成圓夢藍圖 R（安全）光點。",
+    "本頁完成防詐肌肉紀錄。可把「我停下來查證」點成圓夢藍圖 R（韌性）光點。",
   practiceWhere: "paper",
   capabilityNote:
-    "紀錄卡在本頁完成；可持續累積請用圓夢藍圖點亮 R＝安全。",
+    "紀錄卡在本頁完成；可持續累積請用圓夢藍圖點亮 R＝韌性。",
   printCardTitle: "防詐肌肉紀錄卡",
   printCardDescription: "可列印：已能辨識的話術、我的安全動作、一眼認出的警訊。",
   printButtonLabel: "列印肌肉卡",
@@ -269,7 +273,7 @@ export const CHAPTER_0505: ChapterOpening = {
       reflectNote: "一看到「保證」就能一眼認出要煞車。",
     },
   ],
-  appDeepLink: { href: "/smart/radar", label: "打開圓夢藍圖，點亮 R＝安全 →" },
+  appDeepLink: { href: "/smart/radar", label: "打開圓夢藍圖，點亮 R＝韌性 →" },
 };
 
 export const CHAPTER_0506: ChapterOpening = {
@@ -279,11 +283,10 @@ export const CHAPTER_0506: ChapterOpening = {
   subtitle: "第五章",
   layout: "trust-lists",
   headerEmoji: "🗂",
-  accentGradient: CH5_ACCENT,
   quote: "防詐靠清單；信任靠驗證。",
   atAGlance:
     "黑名單記可疑話術與風險特徵；白名單記親自確認過的官方電話與可信管道。不要記錄密碼、驗證碼或完整金融帳號。",
-  tryPrompt: "建立兩則私密筆記：防詐黑名單與信任白名單（低敏感摘要即可）。",
+  tryPrompt: "先各寫一筆：黑名單寫騙術的樣子，白名單寫可信管道和怎麼查證。不寫帳號、密碼、完整連結或身分資料。",
   reflectPrompt: "哪一項資料適合保存，哪一項絕不能寫進去？",
   reflectPlaceholder: "例如：可記官方客服電話；絕不能記密碼與驗證碼…",
   continueTitle: "暖暖陪您繼續",
@@ -293,6 +296,10 @@ export const CHAPTER_0506: ChapterOpening = {
   capabilityNote:
     "清單不是密碼本。安心保鑣的黑白名單預設只存在本機，不作自動偵測或雲端封鎖。",
   printCardTitle: "黑白名單雙卡",
+  sensitiveCheck: true,
+  extraFields: [
+    { id: "keep", label: "我要怎麼留存", kind: "choice", options: ["只存在這台手機", "印出來放皮夾", "先不留"] },
+  ],
   printCardDescription: "可列印：黑名單摘要、白名單摘要、絕不能寫進去的項目。",
   printButtonLabel: "列印雙卡",
   guideTitle: "信任資料庫",
@@ -323,11 +330,10 @@ export const CHAPTER_0507: ChapterOpening = {
   subtitle: "第五章",
   layout: "list-entry",
   headerEmoji: "🚫",
-  accentGradient: CH5_ACCENT,
   quote: "記下騙術模式，讓一次查證變成下一次的免疫力。",
   atAGlance:
     "黑名單記錄劇本類型、可疑特徵與安全動作，不是危險連結或完整個資。提醒家人時只分享風險特徵。",
-  tryPrompt: "新增一筆低敏感黑名單：類型、特徵、安全行動。",
+  tryPrompt: "用文字記一筆黑名單：類型、特徵、安全動作。只記騙術的樣子，不轉傳原訊息、不貼連結。",
   reflectPrompt: "如何提醒家人，又不把危險內容傳出去？",
   reflectPlaceholder: "例如：只說「親友換號借錢要打原本電話」，不傳連結…",
   continueTitle: "暖暖陪您繼續",
@@ -349,6 +355,7 @@ export const CHAPTER_0507: ChapterOpening = {
   guideFooterNote: "請新增一筆低敏感黑名單。",
   footerGuideLabel: "閱讀黑名單說明",
   listEntryMode: "blacklist",
+  sensitiveCheck: true,
   listEntryDemos: [
     {
       id: "black",
@@ -369,11 +376,10 @@ export const CHAPTER_0508: ChapterOpening = {
   subtitle: "第五章",
   layout: "list-entry",
   headerEmoji: "✅",
-  accentGradient: CH5_ACCENT,
   quote: "對方自稱不算；您驗證過，才算。",
   atAGlance:
     "白名單保存親自確認過的路：親友原本電話、銀行官方客服、正式網站。可疑來電先掛斷，再用白名單主動查證。",
-  tryPrompt: "新增一筆可信對象、確認方式與聯絡摘要。",
+  tryPrompt: "記一條自己確認過的可信管道：可信對象、確認方式、聯絡摘要，再標「已親自確認」或「待確認」。",
   reflectPrompt: "我有哪些重要管道還沒有親自確認？",
   reflectPlaceholder: "例如：常用銀行的官方客服電話還沒親自查過…",
   continueTitle: "暖暖陪您繼續",
@@ -395,6 +401,10 @@ export const CHAPTER_0508: ChapterOpening = {
   guideFooterNote: "請新增一筆親自確認過的白名單。",
   footerGuideLabel: "閱讀白名單說明",
   listEntryMode: "whitelist",
+  sensitiveCheck: true,
+  extraFields: [
+    { id: "confirmed", label: "這一條我", kind: "choice", options: ["已親自確認", "待確認"] },
+  ],
   listEntryDemos: [
     {
       id: "white",
@@ -415,11 +425,10 @@ export const CHAPTER_0509: ChapterOpening = {
   subtitle: "第五章",
   layout: "family-weekly",
   headerEmoji: "☂",
-  accentGradient: CH5_ACCENT,
   quote: "防詐可以成為家族之間的互信與照顧。",
   atAGlance:
     "週末只回看三件事：新騙術、更新的安全紀錄、想提醒家人的一句話。不放電話、帳號、網址、金額或個資。",
-  tryPrompt: "完成三句低風險週報，不放電話、帳號、網址、金額或個資。",
+  tryPrompt: "寫三句家人看得懂的提醒：看見的模式、做過的查證、給家人的一句話。不寫電話、帳號、網址、金額或個資；分享由您決定，不會自動送出。",
   reflectPrompt: "怎樣的提醒能保護家人，而不增加恐懼？",
   reflectPlaceholder: "例如：溫和提醒「換號借錢先打原本電話」比轉傳截圖更好…",
   continueTitle: "暖暖陪您繼續",
@@ -429,6 +438,8 @@ export const CHAPTER_0509: ChapterOpening = {
   capabilityNote:
     "家族資安週報是手動低風險提醒，不是自動監控家人裝置。",
   printCardTitle: "家族安全傘週報",
+  familyWeeklyLabels: ["這週看見的騙術模式", "我做過的查證", "給家人的一句提醒"],
+  sensitiveCheck: true,
   printCardDescription: "可列印：三句週報、溫和提醒方式。",
   printButtonLabel: "列印週報卡",
   guideTitle: "互信與照顧",
@@ -457,24 +468,26 @@ export const CHAPTER_0509: ChapterOpening = {
 export const CHAPTER_0510: ChapterOpening = {
   id: "0510",
   qrCode: "0510",
-  title: "點亮信賴與韌性",
+  title: "點亮信任與韌性",
   subtitle: "第五章",
   layout: "tr-light",
   headerEmoji: "💡",
-  accentGradient: CH5_ACCENT,
   quote: "守住信任，不是把世界關起來，而是安全地走出去。",
   atAGlance:
     "T 的光是先驗證再信任；R 的光是風險來時能停下來，回到可信任管道。AI 始終只是冷靜參謀。",
-  tryPrompt: "完成點燈卡：我的信賴光點、韌性光點與下一步。",
-  reflectPrompt: "哪一句防詐心法，我最想帶進日常？",
+  tryPrompt: "寫三格：T 信任與科技光點、R 韌性光點，和一個下一步（停、查、記或分享都可以）。",
+  reflectPrompt: "回看這一章：停、查、記、分享，哪一句我最想帶進日常？",
   reflectPlaceholder: "例如：先暫停，後查證…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
-    "完成本頁點燈卡後，可到圓夢藍圖點亮 T（信賴科技）與 R（安全）。下一章會把同一份穩定帶到身體照顧。",
+    "完成本頁點燈卡後，可到圓夢藍圖點亮 T（信任與科技）與 R（韌性）。下一章會把同一份穩定帶到身體照顧。",
   practiceWhere: "mixed",
   capabilityNote:
     "點燈卡在本頁完成；可持續累積請用暖暖圓夢藍圖（不排名、不公開）。",
-  printCardTitle: "信賴與韌性點燈卡",
+  printCardTitle: "信任與韌性點燈卡",
+  extraFields: [
+    { id: "next", label: "③ 下一個動作", placeholder: "例如：這週把銀行官網電話存進手機聯絡人" },
+  ],
   printCardDescription: "可列印：T 光點、R 光點、下一步與想帶進日常的心法。",
   printButtonLabel: "列印點燈卡",
   guideTitle: "信任防線",

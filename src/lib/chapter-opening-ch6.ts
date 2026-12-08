@@ -1,7 +1,5 @@
 import type { ChapterOpening } from "./chapter-opening";
 
-const CH6_ACCENT = "linear-gradient(180deg, #E8F4F0 0%, #FFF8EE 55%)";
-
 export const CHAPTER_0600: ChapterOpening = {
   id: "0600",
   qrCode: "0600",
@@ -9,14 +7,13 @@ export const CHAPTER_0600: ChapterOpening = {
   subtitle: "第六章｜章節開篇",
   layout: "routes",
   headerEmoji: "🏃",
-  accentGradient: CH6_ACCENT,
   quote: "身體穩了，生活半徑也會慢慢打開。",
   atAGlance:
-    "從數據導航、Mode A、Mode B 到身體會議，點亮自主、信賴與韌性。AI 是冷靜的數據翻譯者，不是醫師、監工，也不替您打分數。",
+    "從數據導航、Mode A、Mode B 到身體會議，點亮自主、信任與科技、韌性。AI 是冷靜的數據翻譯者，不是醫師、監工，也不替您打分數。",
   tryPrompt:
-    "本章路線：數據導航｜一拍聽懂訊號｜一問產生週報｜週日身體會議。圈出今天想先走的一小步。",
-  reflectPrompt: "哪一條路線，最接近我現在照顧身體的方式？",
-  reflectPlaceholder: "例如：我想先從「一拍聽懂訊號」開始，因為數字常常看一眼就過去了…",
+    "先選一種想先理解的身體訊號（可以改選），再寫一個自己選的小步。不用輸入血壓、血糖。",
+  reflectPrompt: "為什麼想先看這個訊號？",
+  reflectPlaceholder: "例如：我常走很久才發現腳痠，想知道多久剛剛好…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
     "可先讀章首導讀並選路線。準備一張近期的運動或步數畫面——先看見，不急著評分。",
@@ -37,34 +34,13 @@ export const CHAPTER_0600: ChapterOpening = {
   guideFooterNote: "章首導讀請先閱讀以上文字，再選一條練習路線。",
   footerGuideLabel: "閱讀 2 分鐘章首導讀",
   entries: [
-    {
-      id: "nav",
-      label: "數據導航",
-      hint: "不靠感覺硬撐",
-      emoji: "🧭",
-      href: "/smart/chapter/0601",
-    },
-    {
-      id: "mode-a",
-      label: "Mode A",
-      hint: "一拍聽懂訊號",
-      emoji: "📸",
-      href: "/smart/chapter/0603",
-    },
-    {
-      id: "mode-b",
-      label: "Mode B",
-      hint: "一問產生週報",
-      emoji: "🗒",
-      href: "/smart/chapter/0606",
-    },
-    {
-      id: "meeting",
-      label: "身體會議",
-      hint: "點亮動能三角",
-      emoji: "🍵",
-      href: "/smart/chapter/0609",
-    },
+    { id: "walk", label: "健走時間", hint: "走多久剛剛好（0602）", emoji: "🚶", href: "/smart/chapter/0602" },
+    { id: "steps", label: "步數畫面", hint: "一拍聽懂訊號（0603）", emoji: "📸", href: "/smart/chapter/0603" },
+    { id: "sleep", label: "睡眠與疲勞", hint: "一週的身體提醒（0605）", emoji: "😴", href: "/smart/chapter/0605" },
+    { id: "feel", label: "運動後的感覺", hint: "週日身體會議（0609）", emoji: "🍵", href: "/smart/chapter/0609" },
+  ],
+  extraFields: [
+    { id: "step", label: "我選的一小步（可以略過）", placeholder: "例如：這週記下三次健走的時間就好", optional: true },
   ],
 };
 
@@ -75,12 +51,11 @@ export const CHAPTER_0601: ChapterOpening = {
   subtitle: "第六章｜第一節",
   layout: "mindset-shift",
   headerEmoji: "🌱",
-  accentGradient: CH6_ACCENT,
   quote: "真正的運動不是硬撐，而是用更聰明的方式，讓身體穩定續航。",
   atAGlance:
     "運動從硬撐、流汗、比較，轉向穩定、理解與長期保養。數據不是壓力分數，只是身體留下的小提醒。",
   tryPrompt:
-    "寫下我的運動轉念：我不想再只用「＿＿＿＿」判斷運動有沒有效；我想改成「＿＿＿＿」。",
+    "把一句運動壓力換成保養提醒：我不想再只用「＿＿＿＿」判斷運動有沒有效；我想改成「＿＿＿＿」。可以先聽或讀下面的引導。",
   reflectPrompt: "我知道運動不是一定要很累才有效嗎？",
   reflectPlaceholder: "例如：我知道數據是提醒，不是人生分數…",
   continueTitle: "暖暖陪您繼續",
@@ -118,21 +93,23 @@ export const CHAPTER_0602: ChapterOpening = {
   subtitle: "第六章｜第一節",
   layout: "dual-signal",
   headerEmoji: "⚖",
-  accentGradient: CH6_ACCENT,
   quote: "感覺很重要，但數據能提醒我們，看見感覺沒說完的地方。",
   atAGlance:
     "感覺與數據不是互相否定，而是彼此補充。流汗、痠痛、喘或不喘，都真實，但不一定完整。",
   tryPrompt:
-    "寫下我的雙軌判斷：我平常最常用「＿＿＿＿」判斷運動有沒有效；從今天開始，我願意多看一個訊號：「＿＿＿＿」。",
+    "把感受和一個活動訊號並排看：我平常用「＿＿＿＿」判斷；我願意多看一個訊號：「＿＿＿＿」，再寫一句自己的提醒。",
   reflectPrompt: "我願意多看一個身體訊號嗎？",
   reflectPlaceholder: "例如：我願意多看睡眠與運動後的疲勞感…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
-    "本頁完成雙軌判斷卡。Chapter 打卡點｜信賴光點 1：我願意把感覺和數據一起看。",
+    "本頁完成雙軌判斷卡。Chapter 打卡點｜信任與科技光點 1：我願意把感覺和數據一起看。",
   practiceWhere: "paper",
   capabilityNote:
     "雙軌判斷卡在本頁完成。AI 可協助整理訊號，不是醫師，不替您下診斷。",
   printCardTitle: "我的雙軌判斷卡",
+  extraFields: [
+    { id: "remind", label: "我給自己的提醒", placeholder: "例如：散步覺得輕鬆、又走滿 30 分鐘，就是剛剛好" },
+  ],
   printCardDescription: "可列印：最常依賴的感覺，與願意多看的一個身體訊號。",
   printButtonLabel: "列印雙軌卡",
   guideTitle: "感覺與數據",
@@ -162,12 +139,11 @@ export const CHAPTER_0603: ChapterOpening = {
   subtitle: "第六章｜第二節 Mode A",
   layout: "ground-snap",
   headerEmoji: "📷",
-  accentGradient: CH6_ACCENT,
   quote: "不用先懂所有數據，先把身體留下的訊號保存下來。",
   atAGlance:
     "一個簡單動作，就能把身體當下的訊號留下來。跑步機、血壓計、健康 App——先拍下來，訊號才不會悄悄消失。",
   tryPrompt:
-    "完成我的第一拍：今天我拍下的是＿＿＿＿。我想提醒自己：這只是提醒，不是分數。",
+    "拍下一個低敏感的活動訊號（例如走路步數和時間），先把姓名、生日、帳號裁掉，再寫今天拍下的是什麼。不拍照、只用寫的也可以。",
   reflectPrompt: "我知道這張照片不需要公開嗎？",
   reflectPlaceholder: "例如：這張照片只是留給自己看的身體訊號…",
   continueTitle: "暖暖陪您繼續",
@@ -206,12 +182,11 @@ export const CHAPTER_0604: ChapterOpening = {
   subtitle: "第六章｜第二節 Mode A",
   layout: "curiosity-ask",
   headerEmoji: "💬",
-  accentGradient: CH6_ACCENT,
   quote: "數字本身不是答案；被理解之後，才會成為方向。",
   atAGlance:
     "冷冰冰的數據，可以轉成自己聽得懂的身體提醒。AI 是冷靜的數據翻譯者，不是醫師，也不是監工。",
   tryPrompt:
-    "問出我的第一個身體提醒：請用簡單語言幫我看懂這些數字，給我一個安全、溫和、可執行的下次微調建議。請不要做醫療診斷，也不要用分數評價我。",
+    "把看得到的數字、已知的限制分開寫，組成一句安全的提問，最後留一個要問醫師或專業人員的問題。暖暖不做診斷、不打分數、不判斷強度安不安全。",
   reflectPrompt: "我知道 AI 可以協助解讀，但不是醫師嗎？",
   reflectPlaceholder: "例如：AI 提醒我下次先維持同樣時間，不急著加強度…",
   continueTitle: "暖暖陪您繼續",
@@ -221,6 +196,18 @@ export const CHAPTER_0604: ChapterOpening = {
   capabilityNote:
     "提問可在暖暖語音／相機完成；這不是醫療診斷或運動處方。牽涉不適請尋求專業建議。",
   printCardTitle: "我的第一個數據解讀卡",
+  promptBuilder: {
+    title: "組一句安全的數據解讀提問",
+    fields: [
+      { id: "numbers", label: "畫面上看得到的數字", placeholder: "例如：健走 30 分鐘、4200 步", required: true },
+      { id: "limits", label: "已知的限制", placeholder: "例如：只有今天一天；手錶戴得有點鬆", required: true },
+    ],
+    template: "請用簡單的話幫我看懂這些紀錄：{numbers}。已知限制：{limits}。請分開寫「看得到的事」和「還不能確定的事」，給一個一般性的提醒；不要做醫療診斷、不要打分數，也不要判斷運動強度安不安全。",
+    missingHint: "先寫數字和限制，暖暖才不會把一天的紀錄說成全部",
+  },
+  extraFields: [
+    { id: "proQ", label: "要問醫師或專業人員的問題", placeholder: "例如：我走完膝蓋有點緊，要怎麼調整比較好？" },
+  ],
   printCardDescription: "可列印：我問了什麼、AI 的一句提醒、自己的下一步。",
   printButtonLabel: "列印解讀卡",
   guideTitle: "從數字到提醒",
@@ -253,12 +240,11 @@ export const CHAPTER_0605: ChapterOpening = {
   subtitle: "第六章｜第二節 Mode A",
   layout: "week-rhythm",
   headerEmoji: "📅",
-  accentGradient: CH6_ACCENT,
   quote: "一次數據是提醒，一段趨勢才會慢慢形成方向。",
   atAGlance:
     "單日數字不用急著下結論，放進一週才看得出節奏。不需要每天填表，週末留下幾句話就夠。",
   tryPrompt:
-    "寫下我的一週身體提醒：這週身體提醒我＿＿＿＿；比較穩的時候是＿＿＿＿；下週只想微調＿＿＿＿。",
+    "用一週紀錄寫三句：這週身體提醒我＿＿；比較穩的時候是＿＿；下週只想微調＿＿。只有兩三天的紀錄也可以寫，資料不夠就寫「資料不足」。",
   reflectPrompt: "我願意用一句話記錄身體提醒嗎？",
   reflectPlaceholder: "例如：一天的數字，不代表全部身體狀態…",
   continueTitle: "暖暖陪您繼續",
@@ -283,6 +269,10 @@ export const CHAPTER_0605: ChapterOpening = {
     "這週，身體提醒我",
     "我覺得比較穩的時候是",
     "下週，我只想微調一件小事",
+  ],
+  practiceNote: "一天的數字不等於一整週。紀錄只有兩三天時，照實寫，不必說成趨勢。",
+  extraFields: [
+    { id: "enough", label: "這週的紀錄", kind: "choice", options: ["有五天以上", "只有兩三天（資料不足）"] },
   ],
   weekRhythmPlaceholders: [
     "例如：天氣熱時要放慢…",
@@ -310,12 +300,11 @@ export const CHAPTER_0606: ChapterOpening = {
   subtitle: "第六章｜第三節 Mode B",
   layout: "kinetic-guide",
   headerEmoji: "📘",
-  accentGradient: CH6_ACCENT,
   quote: "真正的智慧陪伴，不是每次重新解釋自己，而是先把自己的節奏寫進指南裡。",
   atAGlance:
     "動能指南是默契書，不是病歷。先把目標、節奏與邊界說清楚，AI 的回應才會更貼近自己。",
   tryPrompt:
-    "寫下我的動能默契書：運動目標、希望 AI 提醒、希望避免、安全邊界。",
+    "寫四欄，告訴 AI 怎麼陪您運動：運動目標、希望提醒、希望避免、安全邊界。每一欄都可以回去改，這不是病歷。",
   reflectPrompt: "我知道動能指南不是病歷嗎？",
   reflectPlaceholder: "例如：我寫下自己的運動目標與提醒重點…",
   continueTitle: "暖暖陪您繼續",
@@ -356,12 +345,11 @@ export const CHAPTER_0607: ChapterOpening = {
   subtitle: "第六章｜第三節 Mode B",
   layout: "curiosity-ask",
   headerEmoji: "✨",
-  accentGradient: CH6_ACCENT,
   quote: "好的 AI 陪伴，不是工具替您決定，而是它開始懂得配合您的節奏。",
   atAGlance:
     "清楚的啟動句，可以讓 AI 根據您的指南整理提醒。重點不是工具多厲害，而是您知道怎麼讓工具配合自己。",
   tryPrompt:
-    "寫下我的 AI Coach 啟動句：請依照我的 55+ 動能指南，幫我整理＿＿＿＿，並給我一個安全、低壓力、可持續的下週微調建議。",
+    "寫一句可以重複用的 AI Coach 啟動句：帶入自己的動能指南，寫要整理什麼、手上有哪些紀錄。缺資料時會先提醒補上，不會直接生出運動處方。",
   reflectPrompt: "我知道 AI Coach 要依照我的動能指南回應嗎？",
   reflectPlaceholder: "例如：啟動句不需要很複雜…",
   continueTitle: "暖暖陪您繼續",
@@ -371,6 +359,17 @@ export const CHAPTER_0607: ChapterOpening = {
   capabilityNote:
     "啟動句可以打字問暖暖（會一起帶上您在 0606 寫的動能指南），或用語音試用。暖暖不會自動讀取穿戴裝置的資料；請把一週提醒貼到打字對話，或把畫面拍給暖暖。",
   printCardTitle: "我的 AI Coach 啟動句",
+  promptBuilder: {
+    title: "組一句我的 AI Coach 啟動句",
+    fields: [
+      { id: "guide", label: "我的動能指南（目標、提醒、避免、邊界）", placeholder: "例如：目標穩定活動；提醒要溫和；避免分數評價；不適就停", required: true },
+      { id: "task", label: "請它整理什麼", placeholder: "例如：這週的身體提醒", required: true },
+      { id: "data", label: "我手上有的紀錄", placeholder: "例如：三次健走的時間和感覺", required: true },
+    ],
+    template: "請依照我的 55+ 動能指南（{guide}），幫我整理{task}。我的紀錄是：{data}。請給我一個安全、低壓力、可持續的下週微調建議；資料不夠就直接說不夠，不要猜，也不要開運動處方。",
+    missingHint: "指南或紀錄還沒寫——先補上（可以按上面帶入 0606 寫的指南）",
+    importFrom: { chapterId: "0606", label: "帶入我在 0606 寫的動能指南", map: { guide: ["goal", "prefer", "avoid", "boundary"] } },
+  },
   printCardDescription: "可列印：可重複使用的啟動句與 Plan B 提醒。",
   printButtonLabel: "列印啟動句卡",
   guideTitle: "一句話喚醒",
@@ -403,12 +402,11 @@ export const CHAPTER_0608: ChapterOpening = {
   subtitle: "第六章｜第三節 Mode B",
   layout: "week-rhythm",
   headerEmoji: "📊",
-  accentGradient: CH6_ACCENT,
   quote: "動能週報不是成績單，而是幫我們看見：身體這週如何陪我們走過來。",
   atAGlance:
     "零散身體訊號，可以整理成一份溫柔回顧：亮點、需要留意的提醒、下週一個安全低壓力的小微調。",
   tryPrompt:
-    "產生我的動能週報：這週身體亮點＿＿＿＿；需要留意＿＿＿＿；下週只想微調＿＿＿＿。",
+    "整理一週：先寫週別和資料從哪裡來（貼上低敏感週記或自己手填），再寫身體亮點、留意提醒、下週一個微調。缺的資料寫「沒有紀錄」。",
   reflectPrompt: "我願意看見這週的身體亮點嗎？",
   reflectPlaceholder: "例如：動能週報不是成績單…",
   continueTitle: "暖暖陪您繼續",
@@ -433,6 +431,10 @@ export const CHAPTER_0608: ChapterOpening = {
     "這週我的身體亮點是",
     "這週需要留意的提醒是",
     "下週我只想微調一件小事",
+  ],
+  extraFields: [
+    { id: "week", label: "週別", placeholder: "例如：12/1–12/7 這一週", defaultValue: "thisWeek" },
+    { id: "source", label: "資料來源（哪幾筆紀錄）", placeholder: "例如：週一、週三、週六的健走紀錄；週五沒有紀錄" },
   ],
   weekRhythmPlaceholders: [
     "例如：週三散步後感覺清爽…",
@@ -460,12 +462,11 @@ export const CHAPTER_0609: ChapterOpening = {
   subtitle: "第六章｜第四節",
   layout: "week-rhythm",
   headerEmoji: "🍵",
-  accentGradient: CH6_ACCENT,
   quote: "身體會議不是檢討自己，而是聽見身體後，做出下一週更溫和的決定。",
   atAGlance:
     "一個安靜的週末時刻，可以重新聽見身體。謝謝你這週陪我走過來——下週只調整一點點就好。",
   tryPrompt:
-    "開一場我的身體會議：這週身體提醒我＿＿＿＿；我想感謝身體＿＿＿＿；下週只想微調＿＿＿＿。",
+    "先聽暖暖帶一段（或自己讀），再照順序寫三句：身體提醒我＿＿；我想感謝身體＿＿；下週只想微調＿＿。不需要上傳任何健康資料。",
   reflectPrompt: "我願意聽見身體的疲累，而不是責備自己嗎？",
   reflectPlaceholder: "例如：身體會議不是檢討會…",
   continueTitle: "暖暖陪您繼續",
@@ -516,12 +517,11 @@ export const CHAPTER_0610: ChapterOpening = {
   subtitle: "第六章｜第四節",
   layout: "atr-light",
   headerEmoji: "🔺",
-  accentGradient: CH6_ACCENT,
   quote: "真正的動能，不是一天拚到極限，而是能長久照顧自己、信任身體、穩定回來。",
   atAGlance:
-    "從硬撐運動，走向更成熟的身體動能管理。A 自主、T 信賴、R 韌性——本章的動能黃金三角。",
+    "從硬撐運動，走向更成熟的身體動能管理。A 自主、T 信任與科技、R 韌性——本章的動能黃金三角。",
   tryPrompt:
-    "完成我的動能黃金三角：A｜自主光點、T｜信賴光點、R｜韌性光點。",
+    "各寫一個光點：A 自主、T 信任與科技、R 韌性，再選一個最想帶走的。",
   reflectPrompt: "我知道感覺與數據可以一起看嗎？",
   reflectPlaceholder: "例如：我願意看數據，但不把數字當成分數…",
   continueTitle: "暖暖陪您繼續",
@@ -531,13 +531,16 @@ export const CHAPTER_0610: ChapterOpening = {
   capabilityNote:
     "點燈卡在本頁完成；可持續累積請用暖暖圓夢藍圖（不排名、不公開）。AI 不是醫師、裁判或監工。",
   printCardTitle: "動能黃金三角點燈卡",
+  extraFields: [
+    { id: "carry", label: "我最想帶走的光點", kind: "choice", options: ["A 自主", "T 信任與科技", "R 韌性"] },
+  ],
   printCardDescription: "可列印：A／T／R 三個光點與想帶進日常的一句話。",
   printButtonLabel: "列印點燈卡",
   guideTitle: "動能黃金三角",
   guideDuration: "章末",
   guideParagraphs: [
     "A｜自主：我知道身體節奏要由自己決定。",
-    "T｜信賴：我願意看見數據，但不盲目服從數字。",
+    "T｜信任與科技：我願意看見數據，但不盲目服從數字。",
     "R｜韌性：我不靠一天硬撐，而是靠長期穩定回來。",
     "身體穩了，生活半徑也會慢慢打開。",
   ],

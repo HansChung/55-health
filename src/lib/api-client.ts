@@ -3,7 +3,7 @@
  * 在 Capacitor 環境用 NEXT_PUBLIC_API_URL 指向後端
  */
 
-import type { ChapterOverrides } from "./chapter-content";
+import type { BookSettings, ChapterOverrides } from "./chapter-content";
 import type { VideoCommentsView, VideoReaction } from "./video-comments";
 import type {
   MontageMusicId,
@@ -28,6 +28,7 @@ import type {
   StudyTourStampResult,
   StudyTourView,
 } from "./study-tours";
+import { isIosApp, scrubUpgradeText } from "./native-app";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -45,7 +46,8 @@ export class ApiError extends Error {
   /** 是否為網路/逾時等「連線層」錯誤（非伺服器回應的業務錯誤） */
   isNetwork: boolean;
   constructor(message: string, opts: { status?: number; data?: unknown; isNetwork?: boolean } = {}) {
-    super(message);
+    // iPhone App 裡不能叫人去升級（App Store 3.1.1）：伺服器訊息裡講升級的句子拿掉
+    super(isIosApp() ? scrubUpgradeText(message) : message);
     this.name = "ApiError";
     this.status = opts.status ?? 0;
     this.data = opts.data ?? null;
@@ -351,6 +353,10 @@ export const api = {
       settings: import("./plan-settings").PlanSettings;
       grants: import("./plan-settings").FeatureGrant[];
       tier: import("./plan-settings").SubscriptionTier | "admin";
+      /** 兌換碼換來的方案到哪一天（沒有是 null）；tier 已經算進去了 */
+      promoUntil?: string | null;
+      /** 要外部金鑰的功能有沒有設好（沒設好入口就不顯示） */
+      services?: { weather?: boolean };
     }>("/api/plan-settings"),
   // 轉檔＋送去平台複製約 10～30 秒
   createMyVoice: (input: ({ audioPath: string } | { audio: string }) & { consent: true }) =>
@@ -573,10 +579,20 @@ export const api = {
     apiFetch<{ profile: ProfileData }>("/api/profile/medications", { method: "POST", json: { action: "add", medications } }),
 
   dailyWeatherStatus: () => apiFetch<{ available: boolean }>("/api/daily-weather"),
+  /** 今天天氣；weather 是 null＝還不知道縣市，請他選 */
+  todayWeather: (county?: string | null) =>
+    apiFetch<{ weather: import("./today-weather").TodayWeather | null }>(
+      `/api/weather${county ? `?county=${encodeURIComponent(county)}` : ""}`,
+      // 拿不到的結果伺服器會記 5 分鐘，馬上重試也一樣
+      { retries: 0 }
+    ),
 
   // 每日平安打卡
   checkinToday: () => apiFetch<{ checkedAt: string | null }>("/api/checkin"),
   checkin: () => apiFetch<{ checkedAt: string; first: boolean }>("/api/checkin", { method: "POST" }),
+  /** 暫停報平安到 until（最後一天，YYYY-MM-DD）；null＝恢復 */
+  checkinPause: (until: string | null) =>
+    apiFetch<{ daily_checkin: { on: boolean; deadline: number; pause_until?: string } }>("/api/checkin/pause", { method: "POST", json: { until } }),
 
   getVapidPublicKey: () =>
     apiFetch<{ configured: boolean; publicKey: string | null }>("/api/push/vapid-public-key"),
@@ -645,6 +661,10 @@ export const api = {
     }),
   adminResetChapter: (id: string) =>
     apiFetch<{ ok: true }>(`/api/admin/chapters/${id}`, { method: "DELETE" }),
+  adminGetBookSettings: () =>
+    apiFetch<{ settings: BookSettings; ready: boolean }>("/api/admin/book-settings"),
+  adminSaveBookSettings: (settings: BookSettings) =>
+    apiFetch<{ settings: BookSettings }>("/api/admin/book-settings", { method: "PUT", json: { settings } }),
 
   // 書本目錄（公開）：已發布的新章節＋改過的標題
   chapterCatalog: () =>
@@ -667,6 +687,52 @@ export const api = {
   brainStats: () => apiFetch<{ stats: BrainStats }>("/api/brain"),
   brainAnswer: (input: { kind: string; correct: boolean }) =>
     apiFetch<{ stats: BrainStats; first: boolean }>("/api/brain", { method: "POST", json: input }),
+  // 數位名片
+  getBusinessCard: () =>
+    apiFetch<{
+      card: import("./business-card").BusinessCard | null;
+      works: import("./business-card").CardWork[];
+      choices: import("./business-card").CardWorkChoice[];
+      suggestedName: string;
+    }>("/api/business-card"),
+  saveBusinessCard: (fields: import("./business-card").CardFields) =>
+    apiFetch<{ card: import("./business-card").BusinessCard; works: import("./business-card").CardWork[] }>("/api/business-card", { method: "PUT", json: fields }),
+  businessCardSharing: (action: "share" | "unshare" | "new_link") =>
+    apiFetch<{ card: import("./business-card").BusinessCard }>("/api/business-card", { method: "POST", json: { action } }),
+  setBusinessCardPhoto: (photo: { photoPath: string } | { imageBase64: string; mimeType: string }) =>
+    apiFetch<{ card: import("./business-card").BusinessCard }>("/api/business-card/photo", { method: "POST", json: photo, timeoutMs: 30000 }),
+  removeBusinessCardPhoto: () =>
+    apiFetch<{ card: import("./business-card").BusinessCard | null }>("/api/business-card/photo", { method: "DELETE" }),
+  // 名片夾（收別人的名片）；retries: 0＝沒跑 SQL 時是 503，不要重試
+  savedCards: () => apiFetch<{ saved: import("./card-holder").SavedCard[] }>("/api/business-card/saved", { retries: 0 }),
+  saveReceivedCard: (slug: string) =>
+    apiFetch<{ saved: import("./card-holder").SavedCard; already: boolean }>("/api/business-card/saved", { method: "POST", json: { slug } }),
+  savedCard: (id: string) => apiFetch<{ saved: import("./card-holder").SavedCardDetail }>(`/api/business-card/saved/${id}`),
+  updateSavedCardNote: (id: string, met_note: string) =>
+    apiFetch<{ saved: import("./card-holder").SavedCard }>(`/api/business-card/saved/${id}`, { method: "PATCH", json: { met_note } }),
+  deleteSavedCard: (id: string) => apiFetch<{ ok: true }>(`/api/business-card/saved/${id}`, { method: "DELETE" }),
+  // 兌換碼（捐款活動等）
+  redeemPromoCode: (code: string) =>
+    apiFetch<{ ok: true; tier: "basic" | "pro"; until: string; days: number; campaign: string }>("/api/promo/redeem", { method: "POST", json: { code } }),
+  // 旅遊地圖（去過的縣市足跡）
+  travelMap: () => apiFetch<{ visits: import("./travel-map").CountyVisit[]; canMark: boolean }>("/api/travel-map"),
+  markTravelMapCounty: (county: string, visited: boolean) =>
+    apiFetch<{ visits: import("./travel-map").CountyVisit[]; canMark: boolean }>("/api/travel-map", { method: "POST", json: { county, visited } }),
+  // 旅遊地圖・世界地圖的圖釘；retries: 0＝沒跑 SQL 時是 503，不要重試
+  travelPins: () => apiFetch<{ pins: import("./travel-pins").TravelPin[] }>("/api/travel-map/pins", { retries: 0 }),
+  addTravelPin: (pin: import("./travel-pins").PinInput) =>
+    apiFetch<{ pin: import("./travel-pins").TravelPin }>("/api/travel-map/pins", { method: "POST", json: pin }),
+  deleteTravelPin: (id: string) => apiFetch<{ ok: true }>(`/api/travel-map/pins/${id}`, { method: "DELETE" }),
+  searchTravelPlaces: (q: string) =>
+    apiFetch<{ results: import("./travel-pins").PlaceResult[] }>(`/api/travel-map/search?${new URLSearchParams({ q })}`, { retries: 0, timeoutMs: 25000 }),
+  // 家人生日提醒
+  /** 首頁卡片用 retries: 0（沒跑 SQL 時是 503，不要每次開首頁都重試兩次） */
+  listBirthdays: (opts: { retries?: number } = {}) => apiFetch<{ birthdays: import("./birthdays").Birthday[] }>("/api/birthdays", opts),
+  createBirthday: (input: import("./birthdays").BirthdayInput) =>
+    apiFetch<{ birthday: import("./birthdays").Birthday }>("/api/birthdays", { method: "POST", json: input }),
+  updateBirthday: (id: string, input: import("./birthdays").BirthdayInput) =>
+    apiFetch<{ birthday: import("./birthdays").Birthday }>(`/api/birthdays/${id}`, { method: "PUT", json: input }),
+  deleteBirthday: (id: string) => apiFetch<{ ok: true }>(`/api/birthdays/${id}`, { method: "DELETE" }),
   // 回診提醒
   listAppointments: () => apiFetch<{ appointments: import("./clinic-appointments").ClinicAppointment[] }>("/api/clinic/appointments"),
   createAppointment: (input: import("./clinic-appointments").AppointmentInput) =>
@@ -691,6 +757,11 @@ export const api = {
     }>("/api/admin/plan-settings"),
   adminSavePlanSettings: (settings: import("./plan-settings").PlanSettings) =>
     apiFetch<{ settings: import("./plan-settings").PlanSettings }>("/api/admin/plan-settings", { method: "PUT", json: { settings } }),
+  adminPromoCampaigns: () => apiFetch<{ campaigns: AdminPromoCampaign[] }>("/api/admin/promo", { retries: 0 }),
+  adminCreatePromoCampaign: (input: import("./promo-codes").CampaignInput) =>
+    apiFetch<{ campaign: AdminPromoCampaign }>("/api/admin/promo", { method: "POST", json: input, timeoutMs: 60000 }),
+  adminSetPromoCampaignDisabled: (id: string, disabled: boolean) =>
+    apiFetch<{ ok: true }>("/api/admin/promo", { method: "PATCH", json: { id, disabled } }),
   adminFeatureGrants: () => apiFetch<{ grants: AdminFeatureGrant[]; ready: boolean }>("/api/admin/feature-grants"),
   adminGrantFeature: (input: { email: string; feature: string; tier: string; expiresAt?: string | null; note?: string }) =>
     apiFetch<{ grant: AdminFeatureGrant }>("/api/admin/feature-grants", { method: "POST", json: input }),
@@ -698,7 +769,7 @@ export const api = {
     apiFetch<{ ok: true }>(`/api/admin/feature-grants?id=${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   adminListUsers: () =>
-    apiFetch<{ users: AdminUserRow[] }>("/api/admin/users"),
+    apiFetch<{ users: AdminUserRow[]; pointNtd: number }>("/api/admin/users"),
 
   adminUpdateUser: (userId: string, patch: Partial<AdminUserRow>) =>
     apiFetch<{ user: AdminUserRow }>(`/api/admin/users/${userId}`, {
@@ -851,10 +922,8 @@ export interface ProfileData {
   is_admin: boolean;
 }
 
-export interface EmergencyContact {
-  name: string;
-  phone: string;
-}
+/** profiles.emergency_contact：第一位聯絡人（name／phone）＋緊急聯絡卡的其他資料，見 emergency-card.ts */
+export type EmergencyContact = import("./emergency-card").StoredEmergency;
 
 export interface ProfileMedication {
   name: string;
@@ -890,7 +959,7 @@ export interface NotificationSettings {
   /** 每天早上 7 點的天氣＋健康提醒（推播）；選好縣市就開 */
   daily_weather?: { on: boolean; county: string | null };
   /** 每日平安打卡：到 deadline 點（台北時間）還沒按「我今天很好」→ 提醒自己，兩小時後通知家人 */
-  daily_checkin?: { on: boolean; deadline: number };
+  daily_checkin?: { on: boolean; deadline: number; pause_until?: string };
 }
 
 export interface AiSuggestion {
@@ -918,7 +987,8 @@ export interface AdminCostsResponse {
   summary: Omit<import("./admin-costs").CostSummary, "topUsers"> & { topUsers: { user_id: string; points: number; calls: number; email: string | null }[] };
   rates: Record<string, import("./admin-costs").TokenRate>;
   lk888: { balance: number | null; monthUsed: { used: number; since: string } | null; daysLeft: number | null };
-  revenue: { basic: number; pro: number; prices: { basic: number; pro: number } };
+  /** basic／pro = Stripe 付款的人；granted = 後台手動開通、不算收入 */
+  revenue: { basic: number; pro: number; granted?: { basic: number; pro: number }; prices: { basic: number; pro: number } };
 }
 
 /** 動動腦的統計（/api/brain） */
@@ -946,7 +1016,7 @@ export interface ElderOverview {
   iot: { lastActivityAt: string | null; temp: number | null; recentCritical: boolean } | null;
   shi: number | null;
   /** 每日平安打卡（長輩沒開就是 null） */
-  checkin: { deadline: number; checked_at: string | null; state: "done" | "waiting" | "late" } | null;
+  checkin: { deadline: number; checked_at: string | null; state: "done" | "paused" | "waiting" | "late"; paused_until?: string | null } | null;
   /** 14 天內的下一次回診（長輩選了讓家人知道的才有） */
   next_appointment: import("./clinic-appointments").ClinicAppointment | null;
 }
@@ -996,6 +1066,10 @@ export interface AdminTelemetry {
   usage: { name: string; count: number; users: number }[];
   top_errors: { message: string; count: number }[];
   recent_errors: { name: string; message: string; path: string | null; at: string }[];
+  /** 事件太多、只讀到最近的一部分 */
+  truncated?: boolean;
+  /** 首頁點擊（羅盤類別、打開功能、下面的分頁）；舊版 API 沒有 */
+  clicks?: import("@/lib/admin-clicks").ClickStats;
 }
 
 /** IoT 居家感測裝置 */
@@ -1162,11 +1236,14 @@ export interface ExerciseRecord {
   performed_at: string;
 }
 
+/** points＝算力（算法同「每月成本」），pointNtd＝1 算力幾台幣 */
 export interface AdminUsageSummary {
-  totalCostUsd: number;
-  byService: { service: string; count: number; cost: number; tokens: number }[];
-  daily: { date: string; cost: number; count: number }[];
-  topUsers: { user_id: string; email: string | null; cost: number; count: number }[];
+  totalPoints: number;
+  pointNtd: number;
+  users: number;
+  byService: { service: string; count: number; points: number; tokens: number }[];
+  daily: { date: string; points: number; count: number }[];
+  topUsers: { user_id: string; email: string | null; points: number; count: number }[];
 }
 
 export interface AdminFeatureGrant {
@@ -1191,7 +1268,8 @@ export interface AdminUserRow {
   is_admin: boolean;
   created_at: string;
   meals_count?: number;
-  ai_cost_30d?: number;
+  /** 過去 30 天 AI 花了幾算力 */
+  ai_points_30d?: number;
 }
 
 export interface AdminConversationSession {
@@ -1261,4 +1339,18 @@ export interface FamilyElderVideos {
   elder_id: string;
   name: string;
   videos: TravelVideo[];
+}
+
+/** 後台：兌換碼活動 */
+export interface AdminPromoCampaign {
+  id: string;
+  name: string;
+  tier: "basic" | "pro";
+  days: number;
+  redeem_until: string | null;
+  note: string;
+  disabled: boolean;
+  created_at: string;
+  issued: number;
+  redeemed: number;
 }

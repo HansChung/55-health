@@ -23,6 +23,7 @@ import {
   photoAskSpeech,
   type PhotoAskResult,
 } from "@/lib/photo-ask";
+import { isIosApp } from "@/lib/native-app";
 
 interface PhotoAskScreenProps {
   onBack: () => void;
@@ -297,7 +298,7 @@ export function PhotoAskScreen({ onBack, initialPlace, initialQuestion, chapter 
       {error && (
         <div role="alert" className="card" style={{ marginTop: 18, border: "2px solid var(--berry-soft)" }}>
           <div style={{ fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--berry)" }}>{error.message}</div>
-          {error.upgrade && (
+          {error.upgrade && !isIosApp() && (
             <button onClick={() => { window.location.href = "/pricing"; }} className="btn-ghost" style={{ width: "100%", marginTop: 12 }}>
               看看升級方案
             </button>

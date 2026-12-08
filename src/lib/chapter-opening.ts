@@ -10,9 +10,12 @@ import { CHAPTER_9_OPENINGS } from "./chapter-opening-ch9";
 import { CHAPTER_10_OPENINGS } from "./chapter-opening-ch10";
 import { CHAPTER_11_OPENINGS } from "./chapter-opening-ch11";
 import { CHAPTER_12_OPENINGS } from "./chapter-opening-ch12";
+import { BOOK_PART_PALETTES, bookPaletteForChapterId, bookPartForChapter } from "./book-palette";
+import { LAUNCH_GUIDE } from "./launch-sentence";
 
 export type ChapterLayout =
   | "routes"
+  | "launch-sentence"
   | "ai-entry"
   | "question-rewrite"
   | "organize-decide"
@@ -117,7 +120,9 @@ export type ChapterLayout =
   | "activity-guide"
   | "elegant-replan"
   | "three-sight"
-  | "city-lights";
+  | "city-lights"
+  /** 0408 Plan B 除錯卡：原問題、原回答、不合用處、停／補／查／換、新一輪做法（書本第二部優化 2026-12） */
+  | "plan-b-debug";
 
 export type VisionTrustLevel = "enjoy" | "verify";
 
@@ -274,6 +279,76 @@ export interface HabitSceneOption {
   id: string;
   label: string;
   hint: string;
+  /** 回到對應 KU 練習 */
+  href?: string;
+}
+
+/** vision-identify 版型的欄位文字（0202 植物、0206 餐點各自的用語；未設則用 0105 原本的） */
+export interface VisionFieldText {
+  itemLabel?: string;
+  itemPlaceholder?: string;
+  answerLabel?: string;
+  answerPlaceholder?: string;
+  /** 回答後多一欄：0202 對得上的特徵、0206 照片看不出的事 */
+  extraLabel?: string;
+  extraPlaceholder?: string;
+  /** 0206 不用「欣賞／查證」二選一 */
+  hideTrust?: boolean;
+}
+
+/** routes 版型選好場景後可略過的短提示（0200） */
+export interface RouteFollowPrompt {
+  /** 0200 knowWant／hopeWorry；第二部各章首自訂（例如 why、wish） */
+  id: string;
+  label: string;
+  placeholder: string;
+}
+
+/**
+ * 書本第二部優化（2026-12）：任何版型都能在原本的欄位下面多幾格，不必為每頁改草稿格式。
+ * 值存在 localStorage `${draftKey}_extra`（chapterExtraKey），列印卡與「看看我的卡片」也會帶出來。
+ */
+export interface ChapterExtraField {
+  id: string;
+  label: string;
+  placeholder?: string;
+  /** choice＝幾個按鈕選一個（可改選）；沒寫就是一格文字 */
+  kind?: "text" | "choice";
+  options?: string[];
+  /** 一打開就先填好（例如「這一週」的日期） */
+  defaultValue?: "thisWeek";
+  /** 標成選填 */
+  optional?: boolean;
+}
+
+/** 用幾格自己的話組成一句可以重複用的提問句（0407 雙軌、0604 數據解讀、0607 AI Coach、0707 一日生活圈） */
+export interface ChapterPromptBuilder {
+  title: string;
+  fields: { id: string; label: string; placeholder: string; required?: boolean }[];
+  /** {欄位 id} 會換成讀者寫的字；沒寫的換成＿＿ */
+  template: string;
+  /** 必填欄位還空著時的提示（例如先補指南） */
+  missingHint?: string;
+  /** 「帶入我在某頁寫的」：把那一頁的草稿欄位帶進來（只讀這台手機的草稿） */
+  importFrom?: { chapterId: string; label: string; map: Record<string, string[]> };
+}
+
+/** 0408 Plan B 的四步 */
+export interface PlanBDebugStep {
+  id: string;
+  label: string;
+  hint: string;
+}
+
+export interface PlanBDebugDemo {
+  id: string;
+  label: string;
+  question: string;
+  answer: string;
+  problem: string;
+  stepId: string;
+  next: string;
+  reflectNote: string;
 }
 
 export interface SensoryHabitDemo {
@@ -1245,11 +1320,14 @@ export interface ChapterOpening {
   videoUrl?: string;
   /** 後台可新增：自訂內容區塊（文字／圖片／影片／練習範例／連結） */
   blocks?: import("./chapter-content").ChapterBlock[];
+  /** 後台可設定：「想多了解這一節」的內容要收起來還是全部顯示（沒設＝跟著全部章節的設定） */
+  moreContent?: import("./chapter-content").MoreContentMode;
+  /** 後台可設定：影片跟著進階內容，或一直顯示（沒設＝跟著全部章節的設定） */
+  videoDisplay?: import("./chapter-content").VideoDisplayMode;
   title: string;
   subtitle: string;
   layout?: ChapterLayout;
   headerEmoji?: string;
-  accentGradient?: string;
   /** 選填；無則不顯示「先帶走這一句」 */
   quote?: string;
   atAGlance?: string;
@@ -1290,6 +1368,37 @@ export interface ChapterOpening {
   /** vision-identify 版型：影像辨識示範 + 安全提醒 */
   visionDemos?: VisionIdentifyDemo[];
   visionSafetyTips?: VisionSafetyTip[];
+  visionFieldText?: VisionFieldText;
+  /** routes 版型：選好後可略過的兩組提示（0200） */
+  routeFollowPrompts?: RouteFollowPrompt[];
+  /** 練習區最上面的一行說明（例如「不想填的可以略過」「只在這台手機預覽，不會傳出去」） */
+  practiceNote?: string;
+  /** 原本欄位下面多幾格（見 ChapterExtraField） */
+  extraFields?: ChapterExtraField[];
+  /** 用自己的話組成一句提問句 */
+  promptBuilder?: ChapterPromptBuilder;
+  /** meaning-seed：作品形式的快選（0304） */
+  seedFormOptions?: string[];
+  /** meaning-seed：作品形式是選填（0308） */
+  seedFormOptional?: boolean;
+  /** three-steps：先寫想過順的小事，才出現三步（0307） */
+  stepsAfterTask?: boolean;
+  /** embark-card：方向用 SMART 五個按鈕選（0310） */
+  embarkDirectionChips?: boolean;
+  /** pause-reflex：選項前面先走的步驟（0502 先停、遮蔽） */
+  pauseSteps?: string[];
+  /** rock-check：最後一格的標題與提示（0503 吸引我的字眼、0504 原有管道） */
+  rockSafeLabel?: string;
+  rockSafePlaceholder?: string;
+  /** family-weekly：三句的標題（0509） */
+  familyWeeklyLabels?: [string, string, string];
+  /** 寫進電話、網址、帳號、金額時提醒（0507、0509） */
+  sensitiveCheck?: boolean;
+  /** plan-b-debug（0408） */
+  planBDebugSteps?: PlanBDebugStep[];
+  planBDebugDemos?: PlanBDebugDemo[];
+  /** photo-search 版型：搜尋後核對時間／地點／人物（0208） */
+  photoSearchVerify?: boolean;
   /** photo-search 版型：有溫度的搜尋詞建議 */
   warmKeywordSuggestions?: string[];
   photoSearchDemos?: PhotoSearchDemo[];
@@ -1437,7 +1546,7 @@ export const CHAPTER_0100: ChapterOpening = {
   atAGlance:
     "這一章不問您會不會用 AI，只問：今天想從哪一個小入口開始——問一句、拍一下、找照片，或記下一句話。選一條路，暖暖陪您慢慢走。",
   tryPrompt:
-    "從本章入口中，圈出一個最想先試的：問一句、拍一下、找照片，或記下一句話。",
+    "今天想從哪一件事開始？問一句、拍一下、找一張照片，或記下一句話。選好後，暖暖陪您做第一步；想換一個，隨時可以改選。",
   reflectPrompt: "哪一個入口，最接近我現在的生活？",
   reflectPlaceholder: "例如：我比較想先試「問一句」，因為最近有很多想問的事…",
   continueTitle: "暖暖陪您繼續",
@@ -1491,19 +1600,46 @@ export const CHAPTER_0100: ChapterOpening = {
   ],
 };
 
+/** QR 0101：紙本 p.32–33〈風起時，讓風成為前進力〉（2026-12 補上：原 QR 一直指向這裡，但頁面沒有建，掃了是 404） */
+export const CHAPTER_0101: ChapterOpening = {
+  id: "0101",
+  qrCode: "0101",
+  title: "風起時，讓風成為前進力",
+  subtitle: "章節開篇",
+  layout: "launch-sentence",
+  headerEmoji: "⛵",
+  quote: "風帆可以調整，願意開始就是前進。",
+  atAGlance:
+    "想起一項您曾經不熟、現在已經會用的科技，把它寫成一句自己的啟航句。寫完可以回去改。",
+  tryPrompt: "想一項您曾經學會的科技，寫進下面這一句：「我曾經學會＿＿＿，AI 也可以從一步開始。」",
+  reflectPrompt: "過去的哪一次學習，最能提醒我：我仍然有能力開始？",
+  reflectPlaceholder: "例如：第一次跟孫子視訊，按錯好幾次，後來就會了…",
+  continueTitle: "暖暖陪您繼續",
+  continueBody: "啟航句寫好了，下一頁〈喚醒沉睡的巨人〉帶您在手機裡找到暖暖，問出第一句。",
+  practiceWhere: "nuannuan",
+  capabilityNote: "啟航句只存在這支手機，不會上傳；隨時可以回來改。",
+  printCardTitle: "我的啟航句",
+  printCardDescription: "可列印：我曾經學會的科技、我的啟航句、回望。",
+  printButtonLabel: "列印我的啟航句",
+  guideTitle: "暖暖導讀：想起您學會過的一項科技",
+  guideDuration: "約 30 秒",
+  guideParagraphs: LAUNCH_GUIDE,
+  guideFooterNote: "聽完或讀完，在下面寫下您的啟航句。",
+  footerGuideLabel: "聽／讀暖暖導讀（約 30 秒）",
+};
+
 export const CHAPTER_0102: ChapterOpening = {
   id: "0102",
   qrCode: "0102",
-  title: "先找得到，再慢慢用",
+  title: "喚醒沉睡的巨人",
   subtitle: "章節開篇",
   layout: "ai-entry",
   headerEmoji: "📱",
-  accentGradient: "linear-gradient(180deg, #F0E8FF 0%, transparent 55%)",
   atAGlance:
-    "這一章只做一件事：在手機裡找到暖暖，並試問第一句。打字或用說的都可以，下面有文字版指引。",
+    "先找得到，再慢慢用：這一章只做一件事——在手機裡找到暖暖，問出第一句。打字或用說的都可以，下面有文字版指引。",
   tryPrompt:
     "打開暖暖，用打字或用說的，問下面這句話（可以複製，也可以按「打字問暖暖」直接帶過去）：",
-  samplePrompt: "請用簡單中文告訴我，你可以怎麼幫助生活。",
+  samplePrompt: "請用簡單中文告訴我，你可以怎麼幫助我的生活。",
   reflectPrompt: "我最希望暖暖先協助生活中的哪一件小事？",
   reflectPlaceholder: "例如：幫我記得吃藥、幫我辨識食物熱量、陪我聊天解悶…",
   continueTitle: "暖暖陪您繼續",
@@ -1511,7 +1647,7 @@ export const CHAPTER_0102: ChapterOpening = {
     "掃碼進入暖暖，可以打字或用說的試同一句話。下方有文字版的打開方法。",
   practiceWhere: "mixed",
   capabilityNote:
-    "暖暖可以打字問，也可以用說的問；把暖暖加到手機桌面，下次一點就打開。",
+    "暖暖可以打字問，也可以用說的問。問完第一句、看到回答後，想下次更快打開，再把暖暖加到手機桌面。",
   printCardTitle: "暖暖入口卡",
   printCardDescription:
     "沒有手機掃碼時，可列印這張卡，照著步驟打開暖暖。",
@@ -1520,8 +1656,8 @@ export const CHAPTER_0102: ChapterOpening = {
   guideDuration: "約 30 秒",
   guideParagraphs: [
     "先確認手機已連上網路，並把音量打開。",
-    "照下方步驟打開暖暖：首頁「問暖暖」可以打字問，「跟暖暖聊聊」可以用說的問。",
-    "第一次用時，把暖暖加到手機桌面，之後一點就打開。",
+    "照下方步驟打開暖暖：底部的「問暖暖」可以打字問；首頁中間的「問暖暖」裡有「跟暖暖聊聊」，可以用說的問。",
+    "問完第一句、看到暖暖的回答之後，想下次一點就打開，再把暖暖加到手機桌面（這一步可以之後再做）。",
   ],
   guideFooterNote: "請先閱讀文字版入口路徑（約 30 秒），再打開暖暖練習。",
   footerGuideLabel: "觀看／閱讀 30 秒入口示範",
@@ -1541,7 +1677,7 @@ export const CHAPTER_0102: ChapterOpening = {
       label: "打字問暖暖",
       emoji: "✍️",
       steps: [
-        "在首頁點「問暖暖」",
+        "點畫面底部的「問暖暖」",
         "貼上或輸入試用語句；不想打字可以按「用說的」",
         "按「送出」，暖暖就會回答，還可以接著追問",
       ],
@@ -1551,7 +1687,7 @@ export const CHAPTER_0102: ChapterOpening = {
       label: "用說的問暖暖",
       emoji: "🎙",
       steps: [
-        "在首頁往下滑點「跟暖暖聊聊」（或點底部「功能」→「跟暖暖聊聊」）",
+        "在首頁點羅盤中間的「問暖暖」，再點「跟暖暖聊聊」",
         "按麥克風，等畫面顯示在聽",
         "說出試用語句，暖暖會用聲音回答",
       ],
@@ -1576,7 +1712,6 @@ export const CHAPTER_0103: ChapterOpening = {
   subtitle: "章節開篇",
   layout: "question-rewrite",
   headerEmoji: "💬",
-  accentGradient: "linear-gradient(180deg, #FFF0E8 0%, transparent 55%)",
   quote: "好問題不必像口令；把真實需要說清楚，AI 才能真正幫上忙。",
   atAGlance:
     "很多人習慣只丟三個關鍵字給 AI，像在下口令。這一章練習把關鍵字改寫成完整的生活提問，並補上一點背景，讓回答更貼近您真正需要。",
@@ -1602,35 +1737,37 @@ export const CHAPTER_0103: ChapterOpening = {
   ],
   guideFooterNote: "請先閱讀三組文字示範，再改寫自己的問題；也可進暖暖語音試問。",
   footerGuideLabel: "看三組「關鍵字→自然提問」示範",
+  // 2026-12 第一部優化（工程稿 V1.7 KU0103）：家人視訊當主例、紙本的旅遊例第二；
+  // 原本的血壓飲食、膝蓋痛需要專業判斷，容易把焦點帶到健康問題，拿掉
   rewriteDemos: [
     {
-      id: "bp",
-      label: "示範 1｜健康飲食",
-      keywords: ["血壓", "偏高", "飲食"],
-      naturalQuestion:
-        "我有在吃血壓藥，最近量起來偏高，請用簡單中文告訴我，飲食上要注意什麼？",
-    },
-    {
       id: "video",
-      label: "示範 2｜跟家人視訊",
+      label: "示範 1｜跟家人視訊（補上：下週要用、想一步步學）",
       keywords: ["孫子", "視訊", "教"],
       naturalQuestion:
         "孫子下週要跟我視訊，我想學怎麼接視訊電話，可以一步一步慢慢教嗎？",
     },
     {
-      id: "knee",
-      label: "示範 3｜運動與身體",
-      keywords: ["膝蓋", "走路", "痛"],
+      id: "travel",
+      label: "示範 2｜出門旅遊（補上：同行有人走路容易累）",
+      keywords: ["東京", "三天", "旅遊"],
       naturalQuestion:
-        "我走路時膝蓋會痛，想問有什麼適合的運動，或該注意什麼？",
+        "我想去東京玩三天，同行有人走路容易累，可以幫我排一個不用走太多路的行程嗎？",
+    },
+    {
+      id: "dinner",
+      label: "示範 3｜今晚煮什麼（補上：冰箱有什麼、幾個人吃）",
+      keywords: ["晚餐", "簡單", "煮"],
+      naturalQuestion:
+        "冰箱裡有高麗菜、雞蛋和豆腐，今晚兩個人吃，可以教我做一道 20 分鐘內做得完的菜嗎？",
     },
   ],
   backgroundOptions: [
-    { id: "health", label: "健康或慢性病背景", hint: "例如高血壓、糖尿病" },
-    { id: "when", label: "時間、頻率或情境", hint: "例如最近一週、早上起床" },
-    { id: "goal", label: "想達成的目的", hint: "例如想知道該怎麼做" },
-    { id: "who", label: "跟誰有關", hint: "例如自己、家人、醫生" },
-    { id: "limit", label: "我的限制", hint: "例如只用語音、不太會打字" },
+    { id: "when", label: "時間、頻率或情境", hint: "例如下週要用、早上起床" },
+    { id: "who", label: "跟誰有關", hint: "例如孫子、同行的朋友" },
+    { id: "goal", label: "想達成的目的", hint: "例如想一步一步學會" },
+    { id: "limit", label: "我的限制", hint: "例如走路容易累、不太會打字" },
+    { id: "health", label: "健康或慢性病背景", hint: "例如高血壓（要怎麼做，仍請問醫師）" },
   ],
 };
 
@@ -1641,7 +1778,6 @@ export const CHAPTER_0104: ChapterOpening = {
   subtitle: "章節開篇",
   layout: "organize-decide",
   headerEmoji: "🧠",
-  accentGradient: "linear-gradient(180deg, #E8F5EE 0%, transparent 55%)",
   quote: "AI 可以整理資訊；方向、價值與最後決定，仍然由您掌握。",
   atAGlance:
     "這一章練習把「覺得繁雜」的事交給 AI 整理成三個重點與一個小步驟——但決定權留在您手上。請選不含敏感資料的生活小事來試。",
@@ -1669,22 +1805,8 @@ export const CHAPTER_0104: ChapterOpening = {
   footerGuideLabel: "看生活案例：整理三點，不替我決定",
   organizeDemos: [
     {
-      id: "handout",
-      label: "案例｜回診衛教單太多",
-      messyTask: "回診拿回家一疊衛教單和用藥說明，紙張多、字又小，不知道先看什麼。",
-      askPrompt:
-        "請幫我把下面這件事整理成三個重點，和一個今天可以先做的小步驟。請用簡單中文，不要替我決定，只要整理資訊：回診拿回家一疊衛教單和用藥說明，不知道先看什麼。",
-      threePoints: [
-        "先找出跟「今天就要做」有關的部分（例如用藥時間）",
-        "其次看飲食或運動建議，可以週末再細讀",
-        "其餘資料先收好，下次回診可問醫師",
-      ],
-      nextStep: "今晚先把用藥時間抄在一張大卡上，貼在藥盒旁。",
-      userDecision: "要不要調整用藥時間——這必須問醫師，不能自己改。",
-    },
-    {
       id: "trip",
-      label: "案例｜出門要帶什麼",
+      label: "案例 1｜出門要帶什麼",
       messyTask: "下週要跟朋友出遊，要帶的東西越想越亂，怕漏帶藥又怕冷。",
       askPrompt:
         "請幫我把下面這件事整理成三個重點，和一個今天可以先做的小步驟。請用簡單中文，不要替我決定，只要整理資訊：下週出遊要帶什麼，怕漏帶藥又怕冷。",
@@ -1696,6 +1818,20 @@ export const CHAPTER_0104: ChapterOpening = {
       nextStep: "今天先寫一張「必帶三樣」小卡放錢包。",
       userDecision: "要不要多帶一件厚外套——看我自己對冷暖的感覺。",
     },
+    {
+      id: "handout",
+      label: "案例 2｜回診衛教單太多（用藥時間要問醫師）",
+      messyTask: "回診拿回家一疊衛教單和用藥說明，紙張多、字又小，不知道先看什麼。",
+      askPrompt:
+        "請幫我把下面這件事整理成三個重點，和一個今天可以先做的小步驟。請用簡單中文，不要替我決定，只要整理資訊：回診拿回家一疊衛教單和用藥說明，不知道先看什麼。",
+      threePoints: [
+        "先找出跟「今天就要做」有關的部分（例如用藥時間）",
+        "其次看飲食或運動建議，可以週末再細讀",
+        "其餘資料先收好，下次回診可問醫師",
+      ],
+      nextStep: "今晚先把用藥時間抄在一張大卡上，貼在藥盒旁。",
+      userDecision: "今晚要先讀哪一張、讀到哪裡就好——由我自己決定。（用藥時間要不要調整，需向醫師確認，不由我或 AI 決定）",
+    },
   ],
 };
 
@@ -1706,7 +1842,6 @@ export const CHAPTER_0105: ChapterOpening = {
   subtitle: "章節開篇",
   layout: "vision-identify",
   headerEmoji: "👁",
-  accentGradient: "linear-gradient(180deg, #E8F0FA 0%, transparent 55%)",
   quote: "手機多一雙眼睛，生活就多一個理解世界的入口。",
   atAGlance:
     "這一章練習用手機拍照，請 AI 用簡單中文說明「看得見、但叫不出名字」的低風險物品——並學會分辨：哪些回答可以直接欣賞，哪些還需要查證。",
@@ -1778,12 +1913,11 @@ export const CHAPTER_0106: ChapterOpening = {
   subtitle: "章節開篇",
   layout: "photo-search",
   headerEmoji: "🖼",
-  accentGradient: "linear-gradient(180deg, #F5EEF8 0%, transparent 55%)",
   quote: "照片不只是檔案；一個有溫度的詞，可以喚回一段記憶。",
   atAGlance:
     "這一章練習用「有溫度的詞」在相簿裡搜尋——海邊、生日、台南、咖啡、朋友——讓被淹沒的回憶重新浮上來。搜尋結果可能受備份設定與辨識準確度影響，私人照片請先確認雲端同步與分享權限。",
   tryPrompt:
-    "打開手機「照片／相簿」App，搜尋一個有溫度的詞，選出最觸動的一張，回到本頁寫下一句回憶。",
+    "用「咖啡」或「台南」這樣有溫度的詞，在手機「照片／相簿」App 搜尋，選出最觸動的一張，回到本頁只寫一句它讓您想起的事。找不到時，換一個地點或時間的詞再試（例如「海邊」「2019」）。",
   reflectPrompt: "這張照片讓我想起了誰、哪裡，或哪一段人生？",
   reflectPlaceholder: "例如：想起在台南和老朋友一起喝咖啡的那個下午…",
   continueTitle: "暖暖陪您繼續",
@@ -1830,12 +1964,11 @@ export const CHAPTER_0107: ChapterOpening = {
   subtitle: "章節開篇",
   layout: "note-capture",
   headerEmoji: "📝",
-  accentGradient: "linear-gradient(180deg, #FFF8E8 0%, transparent 55%)",
   quote: "靈感不必靠硬記；留下一句、加一個標籤，日後就找得到。",
   atAGlance:
     "這一章練習把稍縱即逝的靈感，用最小單位存進數位便條：一個標題、一句話、一個簡單標籤。請避免把密碼、驗證碼或完整敏感資料放進一般筆記。",
   tryPrompt:
-    "建立一則最簡單的筆記：標題「今天的小發現」，內容只寫一句真正想留下的話。（可貼到手機備忘錄）",
+    "寫一則便條：標題「今天的小發現」、一句真正想留下的話、一個下次想得到的標籤。按「複製」貼到手機備忘錄，關掉再打開，用同一個標籤搜尋找回來。",
   reflectPrompt: "這句話為什麼值得送給未來的自己？",
   reflectPlaceholder: "例如：下次看到類似的花，我就能叫出名字了…",
   continueTitle: "暖暖陪您繼續",
@@ -1864,20 +1997,20 @@ export const CHAPTER_0107: ChapterOpening = {
   ],
   noteCaptureDemos: [
     {
-      id: "flower",
-      label: "案例｜花的名字",
-      noteTitle: "今天的小發現",
-      noteContent: "路邊那朵小白花可能叫「阿拉伯婆婆納」，春天常見。",
-      tagId: "discovery",
-      reflectNote: "下次散步看到，可以叫出名字，跟孙子分享。",
-    },
-    {
       id: "quote",
-      label: "案例｜想記住的一句話",
+      label: "案例 1｜想記住的一句話（標籤：和家人分享）",
       noteTitle: "今天的小發現",
       noteContent: "「慢下來，不是落後，是留給自己聽見生活的空隙。」",
       tagId: "share",
-      reflectNote: "下次心裡急躁時，提醒自己這句話。",
+      reflectNote: "下次心裡急躁時，在備忘錄搜尋「和家人分享」就找得到這句話。",
+    },
+    {
+      id: "flower",
+      label: "案例 2｜花的名字（標籤：今天的小發現）",
+      noteTitle: "今天的小發現",
+      noteContent: "路邊那朵小白花，暖暖說可能是「阿拉伯婆婆納」，花名改天再確認。",
+      tagId: "discovery",
+      reflectNote: "下次散步看到，在備忘錄搜尋「今天的小發現」，找回來跟孫子分享。",
     },
   ],
 };
@@ -1889,7 +2022,6 @@ export const CHAPTER_0108: ChapterOpening = {
   subtitle: "章節開篇",
   layout: "smart-flow",
   headerEmoji: "🚀",
-  accentGradient: "linear-gradient(180deg, #E8F4FA 0%, #FFF8EE 100%)",
   quote: "一拍、二問、三記下：看見、理解、保存，完成第一個 AI 生活流程。",
   atAGlance:
     "這一章把「一拍、二問、三記下」串成第一條可重複的生活流線：先拍下低風險事物，用自然的話問 AI，再把最有用的一句存進便條。「二問」是第二步的名稱，不是規定一定要問兩次。",
@@ -1922,14 +2054,15 @@ export const CHAPTER_0108: ChapterOpening = {
       snapNote: "公園長椅旁不知名小白花",
       askQuestion: "這是什麼？請用簡單中文說明。",
       askAnswer: "可能是十字花科的野花，春天常見，觀賞即可。",
-      savedLine: "那朵小白花可能叫「阿拉伯婆婆納」，春天公园常見。",
-      reflectNote: "我完成了第一次「看見→理解→保存」，可以跟家人分享这句话。",
+      savedLine: "這朵小白花可能是十字花科的野花，春天常見；花名可以改天再確認。",
+      reflectNote: "這句是從暖暖的回答挑的，我只加了「花名改天再確認」。我完成了第一次「看見→理解→保存」。",
     },
   ],
 };
 
 const CHAPTERS: Record<string, ChapterOpening> = {
   "0100": CHAPTER_0100,
+  "0101": CHAPTER_0101,
   "0102": CHAPTER_0102,
   "0103": CHAPTER_0103,
   "0104": CHAPTER_0104,
@@ -1971,22 +2104,23 @@ export interface BookGuideSection {
   id: BookGuideSectionId;
   title: string;
   intro: string;
+  /** 這一部的顏色（照書：一部一色） */
   accent: string;
+  /** 淺色底（目錄的部別標籤用） */
+  accentSoft: string;
+  /** 「第一部」… */
+  partLabel: string;
   chapters: BookGuideChapterLink[];
 }
 
-const BOOK_GUIDE_COLORS = [
-  "#5BA0C9",
-  "#9B7AD4",
-  "#E8845A",
-  "var(--sage)",
-  "#7B5BB8",
-  "var(--primary-deep)",
-  "#8B6F47",
-] as const;
+function bookGuidePartStyle(chapter: number): Pick<BookGuideSection, "accent" | "accentSoft" | "partLabel"> {
+  const p = BOOK_PART_PALETTES[bookPartForChapter(chapter)];
+  return { accent: p.deep, accentSoft: p.soft, partLabel: p.partLabel };
+}
 
 const BOOK_GUIDE_ALIASES: Record<string, string[]> = {
   "0100": ["智慧啟航", "開篇", "風帆"],
+  "0101": ["啟航句", "風", "前進力", "學會"],
   "0102": ["入口", "找 AI", "暖暖", "打字問", "主畫面"],
   "0103": ["關鍵字", "自然提問", "用人話"],
   "0104": ["第二個大腦", "整理", "繁雜"],
@@ -2174,8 +2308,8 @@ export function getBookGuideSections(extras: BookGuideExtras = {}): BookGuideSec
   for (const ch of all) {
     const sectionId = bookGuideSectionForId(ch.id);
     if (!sectionId) continue;
-    const color =
-      BOOK_GUIDE_COLORS[buckets[sectionId].length % BOOK_GUIDE_COLORS.length];
+    // 照書：同一部的章節同一個顏色
+    const color = bookPaletteForChapterId(ch.id)?.deep ?? "var(--primary-deep)";
     buckets[sectionId].push({
       id: ch.id,
       qrCode: ch.qrCode,
@@ -2191,84 +2325,84 @@ export function getBookGuideSections(extras: BookGuideExtras = {}): BookGuideSec
       id: "ch1",
       title: "第一章｜智慧啟航",
       intro: "先找得到 AI，再慢慢練提問、整理、拍照與記下。",
-      accent: "#5BA0C9",
+      ...bookGuidePartStyle(1),
       chapters: buckets.ch1,
     },
     {
       id: "ch2",
       title: "第二章｜感官覺醒",
       intro: "書教節奏，暖暖留下痕跡。共同節奏：一拍、二問、三記下。",
-      accent: "var(--sage)",
+      ...bookGuidePartStyle(2),
       chapters: buckets.ch2,
     },
     {
       id: "ch3",
       title: "第三章｜優雅導航",
       intro: "用 AI 電梯與 SMART 五方向，找到屬於自己的生活羅盤。",
-      accent: "#5B8FC9",
+      ...bookGuidePartStyle(3),
       chapters: buckets.ch3,
     },
     {
       id: "ch4",
       title: "第四章｜飲食文化",
       intro: "餐桌自主與日常韌性：邊界、雙軌，與 Plan B。",
-      accent: "#C98B5B",
+      ...bookGuidePartStyle(4),
       chapters: buckets.ch4,
     },
     {
       id: "ch5",
       title: "第五章｜理財防詐",
       intro: "先暫停、後查證；練出防詐肌肉與信任名單。",
-      accent: "#C95B5B",
+      ...bookGuidePartStyle(5),
       chapters: buckets.ch5,
     },
     {
       id: "ch6",
       title: "第六章｜運動健身",
       intro: "動能維修：用溫和數據提醒，建立可持續的身體節奏。",
-      accent: "#5BC98B",
+      ...bookGuidePartStyle(6),
       chapters: buckets.ch6,
     },
     {
       id: "ch7",
       title: "第七章｜城市漫遊",
       intro: "一日生活圈的數位優雅：彩排、通行、休息與備案。",
-      accent: "#8B5BC9",
+      ...bookGuidePartStyle(7),
       chapters: buckets.ch7,
     },
     {
       id: "ch8",
       title: "第八章｜財富智囊",
       intro: "資訊可由 AI 整理；生活的答案，不能外包。不推薦商品、不預測報酬。",
-      accent: "#8B6F47",
+      ...bookGuidePartStyle(8),
       chapters: buckets.ch8,
     },
     {
       id: "ch9",
       title: "第九章｜全人健康",
       intro: "資料是線索，不是判決；先理解一段生活，再準備一場健康對話。不診斷、不建議改藥。",
-      accent: "#5B9A8B",
+      ...bookGuidePartStyle(9),
       chapters: buckets.ch9,
     },
     {
       id: "ch10",
       title: "第十章｜旅遊研學",
       intro: "先決定為何值得，再安排去哪裡；動態資訊出發前重查官方來源。",
-      accent: "#5B8FC9",
+      ...bookGuidePartStyle(10),
       chapters: buckets.ch10,
     },
     {
       id: "ch11",
       title: "第十一章｜故事傳承",
       intro: "把生命經驗完成為可珍藏的作品；先珍藏，再由自己決定分享距離。",
-      accent: "#8B6F47",
+      ...bookGuidePartStyle(11),
       chapters: buckets.ch11,
     },
     {
       id: "ch12",
       title: "第十二章｜世界舞台",
       intro: "讓作品在合適的距離被看見；先點亮私人故事館，再由自己決定分享距離。",
-      accent: "#5B7A8B",
+      ...bookGuidePartStyle(12),
       chapters: buckets.ch12,
     },
   ];
@@ -2316,6 +2450,36 @@ export function chapterDraftKey(chapterId: string): string {
   return `nuannuan_chapter${chapterId}_draft`;
 }
 
+/** 書本第二部優化：extraFields／promptBuilder／plan-b-debug 的值 */
+export function chapterExtraKey(chapterId: string): string {
+  return `nuannuan_chapter${chapterId}_extra`;
+}
+
+/** 「這一週」的週別，例如「12/1–12/7 這一週」（台北時間，週一開始） */
+export function thisWeekLabel(now: Date = new Date()): string {
+  const taipei = new Date(now.getTime() + 8 * 3600_000);
+  const dow = (taipei.getUTCDay() + 6) % 7;
+  const start = new Date(taipei.getTime() - dow * 86400_000);
+  const end = new Date(start.getTime() + 6 * 86400_000);
+  const md = (d: Date) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+  return `${md(start)}–${md(end)} 這一週`;
+}
+
+/** 把 {欄位} 換成讀者寫的字；沒寫的換成＿＿ */
+export function fillPromptTemplate(template: string, values: Record<string, string | undefined>): string {
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, id: string) => (values[id] ?? "").trim() || "＿＿");
+}
+
+/** 低敏感檢查：電話、網址、長串數字（帳號）、金額。回傳要提醒的項目 */
+export function sensitiveHits(text: string): string[] {
+  const hits: string[] = [];
+  if (/(https?:\/\/|www\.|\.com\b|\.tw\b|line\.me|bit\.ly)/i.test(text)) hits.push("網址");
+  if (/(\d[\d\s-]{7,}\d)/.test(text)) hits.push("電話或帳號");
+  if (/(\$|NT|元|萬|塊)\s*\d|\d+\s*(元|萬|塊)/.test(text)) hits.push("金額");
+  if (/[A-Z][12]\d{8}/.test(text)) hits.push("身分證字號");
+  return hits;
+}
+
 export interface ChapterRewriteDraft {
   keywords: [string, string, string];
   naturalQuestion: string;
@@ -2336,12 +2500,17 @@ export interface ChapterVisionDraft {
   aiAnswerNote: string;
   trustLevel: VisionTrustLevel | "";
   reflectNote: string;
+  extraNote?: string;
 }
+
+export type PhotoVerifyMark = "ok" | "todo";
 
 export interface ChapterPhotoSearchDraft {
   searchKeyword: string;
   memoryNote: string;
   reflectNote: string;
+  /** 0208：時間／地點／人物 哪些確認了 */
+  verifyMarks?: Partial<Record<"time" | "place" | "people", PhotoVerifyMark>>;
 }
 
 export interface ChapterNoteCaptureDraft {
@@ -2373,6 +2542,9 @@ export interface ChapterProductCompareDraft {
   threeDiffs: [string, string, string];
   verifyItem: string;
   reflectNote: string;
+  /** 需要／適合／值得 各一句 */
+  valueAnswers?: [string, string, string];
+  buyChoice?: "" | "buy" | "later" | "skip";
 }
 
 export interface ChapterCuriosityDraft {
@@ -2395,6 +2567,9 @@ export interface ChapterPhotoEditDraft {
   editAction: string;
   compareNote: string;
   reflectNote: string;
+  copyDone?: boolean;
+  zoomDone?: boolean;
+  keepChoice?: "" | "edited" | "both" | "original";
 }
 
 export interface ChapterPhotoCurateDraft {
@@ -2407,6 +2582,10 @@ export interface ChapterSensoryHabitDraft {
   pickedScenes: string[];
   planNote: string;
   reflectNote: string;
+  /** 七天裡選的三天（1–7） */
+  habitDays?: number[];
+  /** 做過的那天留下的一句 */
+  dayLine?: string;
 }
 
 export interface ChapterDecisionStartDraft {
@@ -3054,7 +3233,16 @@ export interface ChapterCityLightsDraft {
 
 /** 0202：植物辨識提問句 */
 export function buildPlantAskPrompt(): string {
-  return "這可能是什麼植物？請說明特徵。如果不確定，請說明不確定的部分。";
+  return "照片裡是同一株植物的花和葉。這可能是什麼植物？請從花和葉各說一個照片裡看得到的特徵，讓我自己對照。如果不確定，請說明不確定的部分。";
+}
+
+/** 0203：把飲食需要寫成一句可以給店員看、或念給店員聽的確認句 */
+export function buildStaffConfirmLine(dietaryNeed?: string, dish?: string): string {
+  const need = dietaryNeed?.trim().replace(/[。.!！?？]+$/, "");
+  const d = dish?.trim();
+  const subject = d ? `「${d}」` : "這道菜";
+  if (!need) return `請問${subject}裡面有哪些食材？`;
+  return `請問${subject}可以${need}嗎？`;
 }
 
 /** 0203：菜單翻譯提問句 */
@@ -3070,7 +3258,7 @@ export function buildMenuTranslatePrompt(dietaryNeed?: string): string {
 export function buildProductComparePrompt(productA?: string, productB?: string): string {
   const a = productA?.trim() || "商品 A";
   const b = productB?.trim() || "商品 B";
-  return `請整理「${a}」與「${b}」的三項差異，以及一項我需要再向標示或店員確認的資訊。請用簡單中文，不要替我決定買哪一個。`;
+  return `請整理「${a}」與「${b}」的三項差異（每項寫出兩邊各是什麼），以及一項我需要再向標示或店員確認的資訊。請用簡單中文，不要替我決定買哪一個。`;
 }
 
 /** 0205：好奇心提問句 */

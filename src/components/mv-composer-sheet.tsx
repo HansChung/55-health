@@ -25,6 +25,7 @@ import {
   type TravelVideo,
   type TravelVideoQuota,
 } from "@/lib/travel-video";
+import { isIosApp } from "@/lib/native-app";
 
 function chip(active: boolean): React.CSSProperties {
   return {
@@ -123,8 +124,14 @@ export function MvComposerSheet({
 
           {!allowed ? (
             <>
-              <div style={{ lineHeight: 1.7 }}>遊記 MV 是<b>專業版</b>功能，升級後每個月可以做 6 首。</div>
-              <a href="/pricing" className="btn-primary" style={{ textAlign: "center", textDecoration: "none" }}>看看專業版</a>
+              {isIosApp() ? (
+                <div style={{ lineHeight: 1.7 }}>你目前的方案還不能做遊記 MV。</div>
+              ) : (
+                <>
+                  <div style={{ lineHeight: 1.7 }}>遊記 MV 是<b>專業版</b>功能，升級後每個月可以做 6 首。</div>
+                  <a href="/pricing" className="btn-primary" style={{ textAlign: "center", textDecoration: "none" }}>看看專業版</a>
+                </>
+              )}
             </>
           ) : (
             <>

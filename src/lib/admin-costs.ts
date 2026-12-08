@@ -26,9 +26,10 @@ export const DEFAULT_COST_SETTINGS: CostSettings = {
   pointNtd: 4.8,
   usdNtd: 32,
   feePct: 3.5,
+  // 2026-11 正式站還在免費方案（Vercel Hobby、Supabase Free）；升級後在頁面下方改成 20／25
   fixed: [
-    { name: "Vercel Pro", usd: 20 },
-    { name: "Supabase Pro", usd: 25 },
+    { name: "Vercel Hobby（免費）", usd: 0 },
+    { name: "Supabase Free（免費）", usd: 0 },
   ],
 };
 
@@ -72,6 +73,10 @@ export const FEATURE_LABELS: Record<string, string> = {
   "/api/ai/voice-clone": "錄「我的聲音」",
   "/api/stories/voice": "用我的聲音念故事",
 };
+
+// 後台顯示金額：小金額也看得出差別（一次拍照才幾分錢）
+export const formatNtd = (n: number) => (Math.abs(n) >= 100 ? `NT$ ${Math.round(n).toLocaleString()}` : `NT$ ${n.toFixed(Math.abs(n) >= 1 ? 1 : 2)}`);
+export const formatPoints = (n: number) => (n >= 10 ? n.toFixed(1) : n >= 0.1 ? n.toFixed(2) : n.toFixed(4));
 
 export function featureLabel(endpoint: string | null | undefined): string {
   if (!endpoint) return "其他";
