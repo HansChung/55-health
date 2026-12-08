@@ -13,12 +13,13 @@ export async function portalUrl(stripe: Stripe, customerId: string): Promise<str
 
 /**
  * 這位會員現在有沒有還在扣款的訂閱
- * 先看資料庫記的那一份；沒記到（這次改版前就訂閱的人）再用 Stripe 客戶、Email 去找
+ * 只認資料庫記的訂閱、Stripe 客戶（webhook 用 user_id 對過才寫進來的）；
+ * 不用 Email 找：結帳時填的 Email 可以是別人的，用 Email 對到的客戶不一定是他本人，會把別人的訂閱管理頁交給他
  * Stripe 連不上會丟錯（不知道就不放行，免得開出第二份訂閱）；訂閱已被刪掉才當作沒有
  */
 export async function findLiveSubscription(
   stripe: Stripe,
-  opts: { subscriptionId: string | null; customerId: string | null; email: string | null | undefined },
+  opts: { subscriptionId: string | null; customerId: string | null },
 ): Promise<Stripe.Subscription | null> {
   if (opts.subscriptionId) {
     try {
@@ -28,15 +29,7 @@ export async function findLiveSubscription(
       if ((e as { code?: string })?.code !== "resource_missing") throw e;
     }
   }
-  const customers = opts.customerId
-    ? [opts.customerId]
-    : opts.email
-      ? (await stripe.customers.list({ email: opts.email, limit: 10 })).data.map((c) => c.id)
-      : [];
-  for (const customer of customers) {
-    const { data } = await stripe.subscriptions.list({ customer, status: "all", limit: 20 });
-    const live = data.find((s) => isLiveStatus(s.status));
-    if (live) return live;
-  }
-  return null;
+  if (!opts.customerId) return null;
+  const { data } = await stripe.subscriptions.list({ customer: opts.customerId, status: "all", limit: 20 });
+  return data.find((s) => isLiveStatus(s.status)) ?? null;
 }

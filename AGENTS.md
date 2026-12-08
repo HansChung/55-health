@@ -171,9 +171,9 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   admin-granted tiers are never knocked to free. DB errors return 500 so Stripe retries. Checkout reuses the
   Stripe customer and, for members with a live subscription, returns the Billing Portal URL instead of a second
   subscription; `/api/stripe/portal` = 「管理我的訂閱」 on /pricing (the Customer Portal must be enabled in Stripe).
-  Checkout looks for a live subscription by stored id, then Stripe customer, then email
-  (`findLiveSubscription`, for members who paid before `stripe_subscription_id` existed), re-syncs it and sends
-  them to the portal; a Stripe lookup error fails closed (500), never opens a second subscription. An ended
+  Checkout looks for a live subscription by the stored subscription id, then the stored Stripe customer
+  (`findLiveSubscription`) — **never by email** (Checkout's email is editable, so an email match doesn't prove the
+  customer is theirs) — re-syncs it and sends them to the portal; a Stripe lookup error fails closed (500), never opens a second subscription. An ended
   subscription also downgrades when no id is stored but the Stripe customer matches.
 - 首頁 AI 建議 regenerations are capped per Taipei day via `reserveDailySlot` with the plan limit
   `suggest_daily` (後台「方案與次數」, default 20, admins unlimited); over the cap the latest suggestion of the

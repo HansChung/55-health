@@ -102,12 +102,12 @@ describe("findLiveSubscription", async () => {
 
   it("資料庫記的那一份還有效 → 就是它", async () => {
     const s = stripe({ subscriptions: { retrieve: vi.fn().mockResolvedValue({ id: "sub_1", status: "active" }) } });
-    expect(await findLiveSubscription(s as never, { subscriptionId: "sub_1", customerId: "cus_1", email: "a@x" })).toMatchObject({ id: "sub_1" });
+    expect(await findLiveSubscription(s as never, { subscriptionId: "sub_1", customerId: "cus_1" })).toMatchObject({ id: "sub_1" });
   });
 
   it("Stripe 暫時連不上 → 丟錯（不放行開第二份）", async () => {
     const s = stripe({ subscriptions: { retrieve: vi.fn().mockRejectedValue(Object.assign(new Error("timeout"), { code: "api_connection_error" })) } });
-    await expect(findLiveSubscription(s as never, { subscriptionId: "sub_1", customerId: "cus_1", email: "a@x" })).rejects.toThrow("timeout");
+    await expect(findLiveSubscription(s as never, { subscriptionId: "sub_1", customerId: "cus_1" })).rejects.toThrow("timeout");
   });
 
   it("記的那份被刪掉了 → 再用客戶找", async () => {
@@ -117,17 +117,17 @@ describe("findLiveSubscription", async () => {
         list: vi.fn().mockResolvedValue({ data: [{ id: "sub_2", status: "canceled" }, { id: "sub_3", status: "past_due" }] }),
       },
     });
-    expect(await findLiveSubscription(s as never, { subscriptionId: "sub_1", customerId: "cus_1", email: "a@x" })).toMatchObject({ id: "sub_3" });
+    expect(await findLiveSubscription(s as never, { subscriptionId: "sub_1", customerId: "cus_1" })).toMatchObject({ id: "sub_3" });
   });
 
-  it("改版前訂閱、什麼都沒記 → 用 Email 找 Stripe 客戶", async () => {
-    const list = vi.fn().mockResolvedValue({ data: [{ id: "sub_9", status: "active" }] });
-    const s = stripe({ subscriptions: { list }, customers: { list: vi.fn().mockResolvedValue({ data: [{ id: "cus_old" }] }) } });
-    expect(await findLiveSubscription(s as never, { subscriptionId: null, customerId: null, email: "a@x" })).toMatchObject({ id: "sub_9" });
-    expect(list).toHaveBeenCalledWith({ customer: "cus_old", status: "all", limit: 20 });
+  it("沒記客戶 → 不用 Email 去找（Email 對到的客戶不一定是本人）", async () => {
+    const customersList = vi.fn().mockResolvedValue({ data: [{ id: "cus_someone_else" }] });
+    const s = stripe({ customers: { list: customersList } });
+    expect(await findLiveSubscription(s as never, { subscriptionId: null, customerId: null })).toBeNull();
+    expect(customersList).not.toHaveBeenCalled();
   });
 
   it("都沒有 → null（可以開新的）", async () => {
-    expect(await findLiveSubscription(stripe({}) as never, { subscriptionId: null, customerId: null, email: "a@x" })).toBeNull();
+    expect(await findLiveSubscription(stripe({}) as never, { subscriptionId: null, customerId: null })).toBeNull();
   });
 });

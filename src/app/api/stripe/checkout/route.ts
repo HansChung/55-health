@@ -51,8 +51,8 @@ export async function POST(req: NextRequest) {
   const subscriptionId = (profile?.stripe_subscription_id as string | null) ?? null;
 
   try {
-    // 已經在訂閱（包含這次改版前訂閱、資料庫沒記到的人）→ 補記到資料庫，送去訂閱管理頁換方案
-    const live = await findLiveSubscription(stripe, { subscriptionId, customerId, email: user.email });
+    // 已經在訂閱（資料庫記的訂閱，或記的 Stripe 客戶底下有有效訂閱）→ 補記到資料庫，送去訂閱管理頁換方案
+    const live = await findLiveSubscription(stripe, { subscriptionId, customerId });
     if (live) {
       const liveCustomer = typeof live.customer === "string" ? live.customer : live.customer.id;
       await syncSubscription(stripe, createSupabaseAdmin(), live.id, user.id);
