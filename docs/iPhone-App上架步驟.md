@@ -23,10 +23,11 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
 
 在 Vercel 專案 `55-health` → Settings → Environment Variables 新增（只要 Production）：
 
-- `APP_REVIEW_EMAIL`：一個專門給審查員的 Email，例如您自己信箱加 `+review`。
+- `APP_REVIEW_EMAIL`：一個專門給審查員、**還沒註冊過暖暖**的 Email，例如您自己信箱加 `+review`。
+  （用已經有帳號的信箱會登不進去——為了安全，這個功能只登入它自己建立的帳號。）
 - `APP_REVIEW_CODE`：6～8 位數字，自己想一組。
 
-加完要 **Redeploy** 才會生效。審查員在登入畫面輸入這個 Email → 按「用 Email 收驗證碼登入」→ 輸入這組數字就能登入。
+加完要 **Redeploy** 才會生效。為了防止有人猜碼，這個 Email 全站每小時最多試 10 次，打錯太多次要等一下。審查員在登入畫面輸入這個 Email → 按「用 Email 收驗證碼登入」→ 輸入這組數字就能登入。
 建議先用這個帳號登入一次，填好基本資料、記一兩餐，審查員看到的才不是空的。
 
 ### 2. 打開 Xcode 專案

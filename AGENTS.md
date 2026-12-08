@@ -400,11 +400,15 @@ stack works well for auth + meal/diary CRUD:
 - **刪除帳號** (5.1.1(v), every platform): 我的 → bottom 「刪除帳號」 → `DeleteAccountSheet` (type 「刪除」) →
   `POST /api/account/delete`: admins refused (403); ① cancel Stripe subscriptions (profile `stripe_customer_id` + customers
   found by email; failure → 502, nothing deleted) ② remove the user's files (`USER_PREFIX_BUCKETS` listed recursively under
-  `{uid}/`, plus `study_tour_photos` paths; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
+  `{uid}/`, plus `study_tour_photos` paths and the user's voice comments on **other people's** videos, which live under the
+  video owner's prefix — `travel_video_comments.audio_path` by `author_id`; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
   `on delete cascade`／`set null`. Not run end to end yet (only against a dev server; no throwaway production account was deleted).
 - **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
   fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
-  signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404.
+  signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404. Brute-force guard (security
+  review on PR 118): a wrong email returns 404 without counting; with the right email every attempt counts against one **global**
+  `review` rate-limit bucket (10/hour, not per IP); and it only signs in to a user it created itself
+  (`app_metadata.app_review = true`, `isReviewAccount`) — pointing `APP_REVIEW_EMAIL` at a real member/admin can't take it over.
 - Web Push does not exist in WKWebView (`isWebPushSupported()` is false, so the push offers just stay hidden) — native APNs push
   is not built yet.
 

@@ -84,6 +84,18 @@ export async function removeUserFiles(admin: Admin, userId: string): Promise<num
       console.warn("[account-delete] files", bucket, e instanceof Error ? e.message : e);
     }
   }
+  // 在別人影片下的語音留言放在 {影片主人}/{影片}/comments/…：帳號刪了留言列也跟著刪，檔案之後就沒人清得到
+  try {
+    const { data, error } = await admin.from("travel_video_comments").select("*").eq("author_id", userId).limit(MAX_FILES_PER_BUCKET);
+    if (error) throw error;
+    const paths = ((data ?? []) as { audio_path?: unknown }[])
+      .map((r) => (typeof r.audio_path === "string" ? r.audio_path : ""))
+      .filter((p) => p.includes("/comments/") && !p.split("/").includes(".."));
+    await removePaths(admin, "travel-videos", paths);
+    removed += paths.length;
+  } catch (e) {
+    console.warn("[account-delete] voice comments", e instanceof Error ? e.message : e);
+  }
   // 研學團相簿是 {tour}/{user}/…，照資料表上的路徑刪
   try {
     const { data, error } = await admin.from("study_tour_photos").select("path").eq("user_id", userId).limit(MAX_FILES_PER_BUCKET);
