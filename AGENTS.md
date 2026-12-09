@@ -84,6 +84,19 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   (`LINE_ERRORS`, shown by the login screen or as a toast); success of linking as `?line=linked`. LINE-only accounts
   can't unlink and `sendEmail` skips their placeholder address. `LINE_LOGIN_REQUEST_EMAIL=1` only after LINE approves
   the email permission. Local test: `LINE_ACCESS_BASE` / `LINE_API_BASE` point at a fake LINE server.
+  **Diagnosis (2026-12-09: 「有人用 LINE 登不進來」)**: production `line_accounts` had only the admin's link — no account
+  had ever been created through LINE login. Vercel Hobby keeps logs 1 h, so every step now writes `app_events`
+  (`recordLineEvent`): `line_login_start` {mode, browser}, `line_login_ok` {mode, browser, new_account},
+  `line_login_failed` {code, reason, mode, browser} (`browserKind` = os:app, e.g. `ios:line_inapp`, `android:webview`;
+  no LINE id or email). `expired` + `no_cookie` = LINE returned to a different browser than the one that started.
+  Many starts with no ok/failed afterwards = people stuck on LINE's side — check the channel is **Published** in the LINE
+  Developers console (a channel in Developing only lets its admins/testers log in).
+- **Google 登入 in in-app browsers** (`src/lib/in-app-browser.ts`): Google refuses OAuth inside LINE／Facebook／Instagram
+  browsers and the Android app's WebView (`403 disallowed_useragent`), and elders mostly open links from LINE. The login
+  screen: in LINE the Google button reloads the page with LINE's official `?openExternalBrowser=1` (opens Safari／Chrome)
+  plus a hint to press Google again there; in FB／IG／WebView the button is hidden with a note to use Safari／Chrome.
+  Telemetry: `google_login_start`, `google_login_external`, `google_login_failed` {reason, browser}. Production had 37
+  Google identities on 2026-12-09, so the provider itself works.
 
 - **每日平安打卡** (needs `supabase/add-daily-checkin.sql` + VAPID + `CRON_SECRET`): the elder presses 「👋 我今天很好」 on
   the home card (`DailyCheckinCard`, asked once like the weather card; 「不用了」 stores `on:false`, 提醒通知 → 每日平安打卡

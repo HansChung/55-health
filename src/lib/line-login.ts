@@ -92,3 +92,24 @@ export type LineErrorCode = keyof typeof LINE_ERRORS;
 export function lineErrorMessage(code: unknown): string | null {
   return typeof code === "string" && code in LINE_ERRORS ? LINE_ERRORS[code as LineErrorCode] : null;
 }
+
+/**
+ * 記錄 LINE 登入是在哪一種瀏覽器裡做的（只記類別，不記完整 User-Agent）：
+ * LINE 內建瀏覽器、iPhone 的 Chrome、Android App 的 WebView…最常是「有的人成功、有的人失敗」的原因
+ */
+export function browserKind(ua: string | null | undefined): string {
+  const s = ua ?? "";
+  const os = /iPhone|iPad|iPod/i.test(s) ? "ios" : /Android/i.test(s) ? "android" : /Macintosh|Windows|Linux/i.test(s) ? "desktop" : "other";
+  let app = "browser";
+  if (/\bLine\//i.test(s)) app = "line_inapp";
+  else if (/NuanNuanApp-iOS/.test(s)) app = "ios_app";
+  else if (/FBAN|FBAV|Instagram/i.test(s)) app = "fb_inapp";
+  else if (os === "android" && /; wv\)/.test(s)) app = "webview";
+  else if (/CriOS/.test(s)) app = "chrome";
+  else if (/FxiOS|Firefox/.test(s)) app = "firefox";
+  else if (/EdgiOS|Edg\//.test(s)) app = "edge";
+  else if (/SamsungBrowser/.test(s)) app = "samsung";
+  else if (/Chrome\//.test(s)) app = "chrome";
+  else if (/Safari\//.test(s)) app = "safari";
+  return `${os}:${app}`;
+}

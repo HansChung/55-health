@@ -5,16 +5,17 @@
 //   連結：一定要已經登入，把這個 LINE 記到目前的帳號
 // 失敗一律轉回首頁帶 ?line_error=代碼（畫面顯示中文說明）
 // ────────────────────────────────────────────────
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { publicAppOrigin } from "@/lib/study-tours";
-import { LINE_STATE_COOKIE, lineConfig, lineMode, safeNext, type LineErrorCode } from "@/lib/line-login";
+import { LINE_STATE_COOKIE, browserKind, lineConfig, lineMode, safeNext, type LineErrorCode } from "@/lib/line-login";
 import {
   LineLoginError,
   createLineUser,
   exchangeLineCode,
   linkLineAccount,
   linkedUserId,
+  recordLineEvent,
   signInAsUser,
   verifyLineIdToken,
 } from "@/lib/line-login-server";
@@ -34,21 +35,31 @@ export async function GET(req: NextRequest) {
   const next = safeNext(saved.next);
   const mode = lineMode(saved.mode);
 
-  const finish = (code: LineErrorCode | null) => {
+  const browser = browserKind(req.headers.get("user-agent"));
+  // reason：給後台看的細節（哪一步、LINE 回了什麼），不含 LINE id／Email
+  const finish = (code: LineErrorCode | null, reason: string | null = null, userId: string | null = null, isNew = false) => {
     const target = code ? withParam(next, "line_error", code) : mode === "link" ? withParam(next, "line", "linked") : next;
     const res = NextResponse.redirect(`${origin}${target}`);
     res.cookies.set(LINE_STATE_COOKIE, "", { path: "/api/auth/line", maxAge: 0 });
+    after(() =>
+      code
+        ? recordLineEvent("line_login_failed", { code, reason: reason?.slice(0, 200) ?? null, mode, browser })
+        : recordLineEvent("line_login_ok", { mode, browser, new_account: isNew }, userId)
+    );
     return res;
   };
 
   const cfg = lineConfig();
   if (!cfg) return finish("not_configured");
   // 長輩在 LINE 按了取消
-  if (url.searchParams.get("error")) return finish("cancelled");
+  const lineErr = url.searchParams.get("error");
+  if (lineErr) return finish("cancelled", `${lineErr} ${url.searchParams.get("error_description") ?? ""}`.trim());
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  if (!saved.state || !saved.nonce || !state || state !== saved.state) return finish("expired");
-  if (!code) return finish("failed");
+  // 沒有 cookie＝LINE 轉回來的瀏覽器不是按「用 LINE 登入」的那個（例如 iPhone 跳到 LINE App 再回到 Safari），或超過 10 分鐘
+  if (!raw) return finish("expired", "no_cookie");
+  if (!saved.state || !saved.nonce || !state || state !== saved.state) return finish("expired", "state_mismatch");
+  if (!code) return finish("failed", "no_code");
 
   try {
     const idToken = await exchangeLineCode(cfg, code, `${origin}/api/auth/line/callback`);
@@ -60,18 +71,19 @@ export async function GET(req: NextRequest) {
       const { data: { user } } = await server.auth.getUser();
       if (!user) return finish("need_login");
       await linkLineAccount(admin, user.id, profile);
-      return finish(null);
+      return finish(null, null, user.id);
     }
 
-    const userId = (await linkedUserId(admin, profile.sub)) ?? (await createLineUser(admin, profile));
+    const existing = await linkedUserId(admin, profile.sub);
+    const userId = existing ?? (await createLineUser(admin, profile));
     await signInAsUser(admin, server, userId, profile);
-    return finish(null);
+    return finish(null, null, userId, !existing);
   } catch (e) {
     if (e instanceof LineLoginError) {
       if (e.code === "failed") console.warn("[line-login]", e.message);
-      return finish(e.code);
+      return finish(e.code, e.message);
     }
     console.error("[line-login] callback failed:", e);
-    return finish("failed");
+    return finish("failed", e instanceof Error ? e.message : "unknown");
   }
 }

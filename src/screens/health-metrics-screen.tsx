@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { SubPage } from "@/components/sub-page";
-import { api, type HealthMetric } from "@/lib/api-client";
+import { ApiError, api, type HealthMetric } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { HealthTrends } from "@/components/health-trends";
 import { bpLevel, glucoseLevel, splitPeriods, type GlucoseContext, type Level, type TrendRange } from "@/lib/health-trends";
 import { metricFeedback, type MetricFeedback } from "@/lib/metric-feedback";
-import { trackEvent } from "@/lib/telemetry";
+import { trackError, trackEvent } from "@/lib/telemetry";
+import { checkMetricInput } from "@/lib/metric-input";
 
 interface HealthMetricsScreenProps {
   onBack: () => void;
@@ -340,28 +341,36 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
+    // 先在手機上檢查：空白、填錯格、高低壓填反，直接告訴他哪一格（以前空白會變成 0 送出，只看到「沒存成功」）
+    const check = checkMetricInput(tab, { weight, systolic, diastolic, pulse, glucose });
+    if (!check.ok) {
+      toast.error(check.message);
+      trackEvent("metric_input_invalid", { kind: tab });
+      return;
+    }
     setSaving(true);
     try {
       const body: Partial<HealthMetric> = {
         metric_type: tab,
         measured_at: new Date().toISOString(),
-        notes: notes || null,
+        notes: notes.trim() || null,
+        ...check.values,
       };
-      if (tab === "weight") body.weight_kg = Number(weight);
-      if (tab === "blood_pressure") {
-        body.systolic = Number(systolic);
-        body.diastolic = Number(diastolic);
-        if (pulse) body.pulse = Number(pulse);
-      }
-      if (tab === "blood_glucose") {
-        body.glucose_mg_dl = Number(glucose);
-        body.glucose_context = glucoseContext;
-      }
+      if (tab === "blood_glucose") body.glucose_context = glucoseContext;
       const { metric } = await api.createMetric(body);
       onSaved(metric);
     } catch (e) {
       console.error("儲存健康記錄失敗:", e);
-      toast.error("沒存成功，請再試一次。");
+      const status = e instanceof ApiError ? e.status : 0;
+      const network = e instanceof ApiError && e.isNetwork;
+      trackError("metric_save_failed", { kind: tab, status, network });
+      toast.error(
+        status === 401
+          ? "登入過期了，請重新登入後再記一次。"
+          : e instanceof ApiError && !network && e.message
+            ? e.message
+            : "網路好像不太穩，沒存成功，請再按一次儲存。"
+      );
     }
     setSaving(false);
   };
@@ -396,20 +405,20 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
 
         {tab === "weight" && (
           <Field label="體重（公斤）">
-            <BigInput value={weight} onChange={setWeight} placeholder="65.5" suffix="kg" />
+            <BigInput value={weight} onChange={setWeight} placeholder="例 65.5" suffix="kg" />
           </Field>
         )}
 
         {tab === "blood_pressure" && (
           <>
             <Field label="收縮壓 / 高壓（上面那個數字）">
-              <BigInput value={systolic} onChange={setSystolic} placeholder="120" suffix="mmHg" />
+              <BigInput value={systolic} onChange={setSystolic} placeholder="例 120" suffix="mmHg" />
             </Field>
             <Field label="舒張壓 / 低壓（下面那個數字）">
-              <BigInput value={diastolic} onChange={setDiastolic} placeholder="80" suffix="mmHg" />
+              <BigInput value={diastolic} onChange={setDiastolic} placeholder="例 80" suffix="mmHg" />
             </Field>
             <Field label="脈搏（可選）">
-              <BigInput value={pulse} onChange={setPulse} placeholder="72" suffix="次/分" />
+              <BigInput value={pulse} onChange={setPulse} placeholder="例 72" suffix="次/分" />
             </Field>
           </>
         )}
@@ -417,7 +426,7 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
         {tab === "blood_glucose" && (
           <>
             <Field label="血糖值（mg/dL）">
-              <BigInput value={glucose} onChange={setGlucose} placeholder="100" suffix="mg/dL" />
+              <BigInput value={glucose} onChange={setGlucose} placeholder="例 100" suffix="mg/dL" />
             </Field>
             <Field label="什麼時候量的？">
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -494,7 +503,8 @@ function BigInput({ value, onChange, placeholder, suffix }: {
       borderRadius: 14, padding: "4px 16px",
     }}>
       <input
-        type="number"
+        className="metric-big-input"
+        type="text"
         inputMode="decimal"
         value={value}
         onChange={(e) => onChange(e.target.value)}

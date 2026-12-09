@@ -239,3 +239,11 @@ button {
   body.printing-certificate .certificate-paper { box-shadow: none !important; max-width: 560px !important; margin: 40px auto 0; }
   body.printing-certificate .certificate-no-print { display: none !important; }
 }
+
+/* 體重／血壓／血糖的大數字欄：提示字要看得出是「例子」，不能像已經填好的數字（2026-12 回報：長輩以為灰色 80 已經填了） */
+.metric-big-input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.6;
+  font-weight: 500;
+  font-size: var(--fs-lg);
+}
