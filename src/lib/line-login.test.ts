@@ -3,8 +3,10 @@ import {
   browserKind,
   buildLineAuthorizeUrl,
   isPlaceholderEmail,
+  lineAutoLoginLeavesBrowser,
   lineConfig,
   lineErrorMessage,
+  lineStartPath,
   lineMode,
   placeholderEmail,
   safeNext,
@@ -62,5 +64,48 @@ describe("LINE 登入：瀏覽器類別", () => {
     expect(browserKind("Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36")).toBe("android:webview");
     expect(browserKind("Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36")).toBe("android:chrome");
     expect(browserKind(null)).toBe("other:browser");
+  });
+});
+
+describe("LINE 自動登入會不會跳到別的瀏覽器", () => {
+  const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+  const iosChrome = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1";
+  const iosLine = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.20.0";
+  const iosFb = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/490.0.0.38.109]";
+  const androidChrome = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const androidWv = "Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36";
+  const androidLine = `${androidWv} Line/14.20.0`;
+  const desktop = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const leaves = (userAgent: string, standalone = false, androidApp = false) =>
+    lineAutoLoginLeavesBrowser({ userAgent, standalone, androidApp });
+
+  it("iPhone Safari、LINE 裡的瀏覽器、Android Chrome、電腦：照常自動登入", () => {
+    expect(leaves(safari)).toBe(false);
+    expect(leaves(iosLine)).toBe(false);
+    expect(leaves(androidLine)).toBe(false);
+    expect(leaves(androidChrome)).toBe(false);
+    expect(leaves(androidChrome, true)).toBe(false);
+    expect(leaves(desktop)).toBe(false);
+  });
+  it("iPhone 主畫面的暖暖、iPhone 的 Chrome／FB、Android WebView 與暖暖 Android App：關掉自動登入", () => {
+    expect(leaves(safari, true)).toBe(true);
+    expect(leaves(iosChrome)).toBe(true);
+    expect(leaves(iosFb)).toBe(true);
+    expect(leaves(androidWv)).toBe(true);
+    expect(leaves(androidChrome, false, true)).toBe(true);
+  });
+  it("開始登入的網址", () => {
+    expect(lineStartPath("login", "/", false)).toBe("/api/auth/line/start?mode=login&next=%2F");
+    expect(lineStartPath("link", "/", true)).toBe("/api/auth/line/start?mode=link&next=%2F&auto=0");
+    expect(lineStartPath("login", "//evil.com", false)).toBe("/api/auth/line/start?mode=login&next=%2F");
+  });
+  it("關掉自動登入時同意畫面網址帶 disable_auto_login", () => {
+    const cfg = lineConfig({ LINE_LOGIN_CHANNEL_ID: "123", LINE_LOGIN_CHANNEL_SECRET: "s" })!;
+    const opts = { redirectUri: "https://nuan55.com/api/auth/line/callback", state: "st", nonce: "no" };
+    expect(new URL(buildLineAuthorizeUrl(cfg, opts)).searchParams.has("disable_auto_login")).toBe(false);
+    expect(new URL(buildLineAuthorizeUrl(cfg, { ...opts, disableAutoLogin: true })).searchParams.get("disable_auto_login")).toBe("true");
+  });
+  it("接不回來有自己的說明", () => {
+    expect(lineErrorMessage("other_browser")).toContain("另一個瀏覽器");
   });
 });

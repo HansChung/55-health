@@ -5,7 +5,7 @@ import { Mascot } from "@/components/mascot";
 import { Icon } from "@/components/icons";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
-import { browserKind, lineErrorMessage } from "@/lib/line-login";
+import { browserKind, lineAutoLoginLeavesThisBrowser, lineErrorMessage, lineStartPath } from "@/lib/line-login";
 import { inAppBrowser, lineExternalUrl, type InAppBrowser } from "@/lib/in-app-browser";
 import { authErrorMessage } from "@/lib/google-login";
 import { trackError, trackEvent } from "@/lib/telemetry";
@@ -35,8 +35,12 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
   // 伺服器設好 Google 用戶端：走 nuan55.com 自己的登入流程（Google 同意畫面不再出現 supabase.co 網址）
   const [googleDirect, setGoogleDirect] = useState(false);
 
+  // iPhone 主畫面的暖暖等：LINE 自動登入會跳到別的瀏覽器、接不回來 → 關掉自動登入，先告訴他要輸入 LINE 帳密
+  const [lineNoAuto, setLineNoAuto] = useState(false);
+
   useEffect(() => {
     setInApp(inAppBrowser(navigator.userAgent));
+    setLineNoAuto(lineAutoLoginLeavesThisBrowser());
     fetch("/api/auth/line", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((d: { configured?: boolean }) => setLineEnabled(Boolean(d.configured)))
@@ -68,7 +72,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
   const signInWithLine = () => {
     setError("");
     setLoading(true);
-    window.location.href = "/api/auth/line/start?mode=login&next=/";
+    window.location.href = lineStartPath("login", "/", lineAutoLoginLeavesThisBrowser());
   };
 
   const sendOtp = async () => {
@@ -198,6 +202,11 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
                 </svg>
                 {loading ? "登入中…" : "用 LINE 登入"}
               </button>
+            )}
+            {showLine && lineNoAuto && (
+              <p style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
+                在這裡用 LINE 登入，LINE 會請你輸入 LINE 的 Email 和密碼。記不得的話，請改用下面的 Email 登入。
+              </p>
             )}
             {showLine && (
               <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>

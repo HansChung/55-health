@@ -86,9 +86,13 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   the email permission. Local test: `LINE_ACCESS_BASE` / `LINE_API_BASE` point at a fake LINE server.
   **Diagnosis (2026-12-09: 「有人用 LINE 登不進來」)**: production `line_accounts` had only the admin's link — no account
   had ever been created through LINE login. Vercel Hobby keeps logs 1 h, so every step now writes `app_events`
-  (`recordLineEvent`): `line_login_start` {mode, browser}, `line_login_ok` {mode, browser, new_account},
+  (`recordLineEvent`): `line_login_start` {mode, browser, auto_login}, `line_login_ok` {mode, browser, new_account},
   `line_login_failed` {code, reason, mode, browser} (`browserKind` = os:app, e.g. `ios:line_inapp`, `android:webview`;
-  no LINE id or email). `expired` + `no_cookie` = LINE returned to a different browser than the one that started.
+  no LINE id or email). `other_browser` + `no_cookie` = LINE returned to a different browser than the one that started
+  (LINE's auto login hands the callback to the default browser; an iPhone home-screen app has its own cookies). So
+  `lineAutoLoginLeavesBrowser` (home-screen app, iPhone Chrome／FB／IG, Android WebView, the Android app) makes the
+  button call `start?auto=0` → `disable_auto_login=true`: LINE asks for the LINE email + password in the same browser.
+  iPhone Safari and LINE's own browser keep auto login. `expired` + `state_mismatch` = same browser, pressed twice.
   Many starts with no ok/failed afterwards = people stuck on LINE's side — check the channel is **Published** in the LINE
   Developers console (a channel in Developing only lets its admins/testers log in).
 - **Google 登入 in in-app browsers** (`src/lib/in-app-browser.ts`): Google refuses OAuth inside LINE／Facebook／Instagram

@@ -1,6 +1,6 @@
 // ────────────────────────────────────────────────
 // LINE 登入第一步：記下 state、nonce（httpOnly cookie），轉到 LINE 的同意畫面
-// GET ?mode=login|link&next=/…（link＝已登入的人連結 LINE，到 callback 才確認是誰）
+// GET ?mode=login|link&next=/…[&auto=0]（link＝已登入的人連結 LINE，到 callback 才確認是誰；auto=0＝關掉 LINE 自動登入）
 // 一律在正式網址上進行（NEXT_PUBLIC_APP_URL）：LINE 只會轉回登記過的 callback，cookie 也要在同一個網址
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse, after } from "next/server";
@@ -33,12 +33,19 @@ export async function GET(req: NextRequest) {
 
   // 記「開始」：跟 callback 的成功／失敗筆數比，就知道有多少人卡在 LINE 那邊沒回來（例如頻道還在開發中）
   const browser = browserKind(req.headers.get("user-agent"));
-  after(() => recordLineEvent("line_login_start", { mode, browser }));
+  const disableAutoLogin = url.searchParams.get("auto") === "0";
+  after(() => recordLineEvent("line_login_start", { mode, browser, auto_login: !disableAutoLogin }));
 
   const state = randomToken();
   const nonce = randomToken();
   const res = NextResponse.redirect(
-    buildLineAuthorizeUrl(cfg, { redirectUri: `${origin}/api/auth/line/callback`, state, nonce })
+    buildLineAuthorizeUrl(cfg, {
+      redirectUri: `${origin}/api/auth/line/callback`,
+      state,
+      nonce,
+      // 畫面判斷自動登入會跳到別的瀏覽器（iPhone 主畫面的暖暖等）→ 關掉，改在原本的畫面輸入 LINE 帳密
+      disableAutoLogin,
+    })
   );
   res.cookies.set(LINE_STATE_COOKIE, JSON.stringify({ state, nonce, mode, next }), {
     httpOnly: true,

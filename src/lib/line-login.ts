@@ -43,7 +43,10 @@ export function lineConfig(env: Env = process.env): LineConfig | null {
   };
 }
 
-export function buildLineAuthorizeUrl(cfg: LineConfig, opts: { redirectUri: string; state: string; nonce: string }): string {
+export function buildLineAuthorizeUrl(
+  cfg: LineConfig,
+  opts: { redirectUri: string; state: string; nonce: string; disableAutoLogin?: boolean }
+): string {
   const p = new URLSearchParams({
     response_type: "code",
     client_id: cfg.channelId,
@@ -53,7 +56,47 @@ export function buildLineAuthorizeUrl(cfg: LineConfig, opts: { redirectUri: stri
     nonce: opts.nonce,
     ui_locales: "zh-TW",
   });
+  if (opts.disableAutoLogin) p.set("disable_auto_login", "true");
   return `${cfg.accessBase}/oauth2/v2.1/authorize?${p.toString()}`;
+}
+
+/**
+ * LINE 的「自動登入」會跳到 LINE App（iOS Universal Links／Android App Links），按完同意再把網址交給手機的
+ * 預設瀏覽器打開。這幾種地方的 cookie 跟預設瀏覽器不是同一份，回來的那個瀏覽器沒有我們記的 state，
+ * 登入一定接不上（以前顯示「登入時間太久了」，再按幾次都一樣）：
+ * - iPhone「加到主畫面」的暖暖（standalone，cookie 跟 Safari 分開）
+ * - iPhone 上不是 Safari 的瀏覽器（Chrome、Firefox、FB／IG 等 App 內的瀏覽器；LINE 文件說自動登入只支援 Safari）
+ * - Android 的 WebView（暖暖 Android App、FB／IG 等 App 內的瀏覽器）
+ * LINE 自己的 App 內瀏覽器不會跳出去，照常自動登入。
+ * 這些地方改關掉自動登入（disable_auto_login）：LINE 會在原本的畫面請他輸入 LINE 的 Email 和密碼。
+ */
+export function lineAutoLoginLeavesBrowser(env: { userAgent: string; standalone: boolean; androidApp?: boolean }): boolean {
+  const ua = env.userAgent || "";
+  if (env.androidApp) return true;
+  if (/\sLine\//i.test(ua)) return false;
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  if (ios) {
+    if (env.standalone) return true;
+    return /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|FBIOS|Instagram|GSA\/|YaBrowser|DuckDuckGo|Snapchat|MicroMessenger/i.test(ua);
+  }
+  return /Android/i.test(ua) && /;\s*wv\)/i.test(ua);
+}
+
+/** 瀏覽器端：這裡用 LINE 自動登入會不會跳到別的瀏覽器（伺服器上一律 false） */
+export function lineAutoLoginLeavesThisBrowser(): boolean {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  const standalone = nav.standalone === true || Boolean(window.matchMedia?.("(display-mode: standalone)").matches);
+  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean; getPlatform?: () => string } }).Capacitor;
+  const androidApp = Boolean(cap?.isNativePlatform?.() && cap.getPlatform?.() === "android");
+  return lineAutoLoginLeavesBrowser({ userAgent: nav.userAgent, standalone, androidApp });
+}
+
+/** 「用 LINE 登入」／「連結 LINE」按鈕要去的網址 */
+export function lineStartPath(mode: LineMode, next: string, disableAutoLogin: boolean): string {
+  const p = new URLSearchParams({ mode, next: safeNext(next) });
+  if (disableAutoLogin) p.set("auto", "0");
+  return `/api/auth/line/start?${p.toString()}`;
 }
 
 /** 登入後要回去的地方：只收站內路徑（/ 開頭、不是 //別的網站） */
@@ -79,6 +122,7 @@ export function isPlaceholderEmail(email: string | null | undefined): boolean {
 export const LINE_ERRORS = {
   cancelled: "沒有完成 LINE 登入，可以再試一次。",
   expired: "登入時間太久了，請再按一次「用 LINE 登入」。",
+  other_browser: "LINE 登入沒有接上：LINE 可能把你帶到了另一個瀏覽器。請回到原本打開暖暖的地方再按一次「用 LINE 登入」，或改用 Email 登入。",
   failed: "LINE 登入沒有成功，請再試一次，或改用 Email 登入。",
   not_configured: "LINE 登入還沒開放，請先用 Email 或 Google 登入。",
   need_login: "要先登入暖暖，才能連結 LINE。",
