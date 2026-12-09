@@ -485,6 +485,19 @@ stack works well for auth + meal/diary CRUD:
   `?from=chapterXXXX` links (types are fine). Check with `npm run build` (the `/` row) after touching home imports.
   Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
 
+### 常見問題（`/faq`, no SQL, no AI）
+- Public page (no login — people stuck at login can read it; family can pass the link around), written for elders and
+  family. Content lives in `src/lib/faq.ts` (`FAQ_SECTIONS`; blocks `p` / `steps` / `table`); tables with more than two
+  columns render as one small card per row (a 5-column table needs sideways scrolling at 320 px). Entry points: 我的 →
+  使用設定 → 常見問題 (help, next to 重新看教學 — not a feature row) and 「一直收不到？看常見問題」 under the OTP box
+  (`/faq#otp`). Item ids are URL anchors — don't rename them.
+- **iPhone App version**: the page reads the User-Agent (`isIosAppUserAgent`) and shows `faqFor(true)`: the 方案與付款
+  section is dropped and items with an `ios` variant use it (`ios: null` hides an item), so the App never mentions
+  prices, tiers, payment, 兌換碼 or LINE／Google login. `faq.test.ts` fails if any of those words appear in the App
+  version — keep it passing when editing answers.
+- Numbers (quotas, prices) are copied from the `plan-settings.ts` defaults and `subscription_plans`; change both when
+  they change. 「找我們」 uses `SUPPORT_EMAIL` (same address as /privacy and /terms). The source document is 「暖暖 55+ 常見問題」 (2026-12-08).
+
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
