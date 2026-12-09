@@ -271,6 +271,8 @@ import {
   thisWeekLabel,
 } from "@/lib/chapter-opening";
 import {
+  CardExtrasContext,
+  CardExtrasSlot,
   CardPreview,
   ChipRow,
   ExtraFieldsBlock,
@@ -278,6 +280,7 @@ import {
   PlanBDebugBlock,
   PromptBuilderBlock,
   SensitiveNote,
+  SimulatedSample,
 } from "@/components/chapter-extras";
 import { savePhotoAskSeed } from "@/lib/photo-ask";
 import {
@@ -4771,8 +4774,19 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   );
 
   // 列印卡＝畫面上「看看我的卡片」的內容（書本第二部優化：可以先在手機上看，不用先列印）
+  const extraPrintCells = (
+    <ExtraPrintCells
+      fields={chapter.extraFields}
+      builder={chapter.promptBuilder}
+      builderValues={extras}
+      builderAnswer={chapter.builderAnswer ? extras.b_answer ?? "" : undefined}
+      builderAnswerLabel={chapter.builderAnswer?.label}
+      steps={layout === "plan-b-debug" ? chapter.planBDebugSteps : undefined}
+      values={extras}
+    />
+  );
   const printCardEl = (
-    <>
+    <CardExtrasContext.Provider value={layout === "plan-b-debug" ? null : extraPrintCells}>
       {layout === "plan-b-debug" ? (
         <div style={{ maxWidth: 480, margin: "0 auto" }}>
           <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>{chapter.printCardTitle} · QR {chapter.qrCode}</h1>
@@ -5104,19 +5118,13 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         lightKeep={lightKeep}
       />
       )}
-      <ExtraPrintCells
-        fields={chapter.extraFields}
-        builder={chapter.promptBuilder}
-        builderValues={extras}
-        steps={layout === "plan-b-debug" ? chapter.planBDebugSteps : undefined}
-        values={extras}
-      />
+      {layout === "plan-b-debug" && extraPrintCells}
       {layout === "plan-b-debug" && (
         <div style={{ maxWidth: 480, margin: "12px auto 0" }}>
           <PrintGridCell title={chapter.reflectPrompt} minHeight={56}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
       )}
-    </>
+    </CardExtrasContext.Provider>
   );
 
   return (
@@ -5329,6 +5337,8 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
               {chapter.practiceNote}
             </div>
           )}
+
+          {chapter.simulatedSample && <SimulatedSample sample={chapter.simulatedSample} />}
 
           {layout === "launch-sentence" && <LaunchSentenceCard />}
 
@@ -6287,7 +6297,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             </div>
           )}
 
-          {layout === "curiosity-ask" && (
+          {layout === "curiosity-ask" && !chapter.builderAnswer && (
             <div style={{ marginBottom: 16 }}>
               <div style={{
                 fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)",
@@ -8806,6 +8816,14 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           {layout === "rock-check" && (
             <div style={{ marginBottom: 16 }}>
               <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>模擬訊息（請勿當真）</div>
+              {chapter.simulatedSample && (
+                <button type="button" onClick={() => {
+                  const text = chapter.simulatedSample!.lines.join("");
+                  setRockScenario(text); saveDraft({ scenario: text });
+                }} style={{ width: "100%", padding: "10px", marginBottom: 8, borderRadius: "var(--r-pill)", border: "1px solid var(--primary)", background: "var(--surface)", color: "var(--primary-deep)", fontWeight: 800, fontSize: "var(--fs-xs)", cursor: "pointer", fontFamily: "inherit" }}>
+                  🧪 帶入模擬訊息
+                </button>
+              )}
               <textarea value={rockScenario} onChange={(e) => { setRockScenario(e.target.value); saveDraft({ scenario: e.target.value }); }}
                 placeholder="貼上或改寫一則模擬邀約／假親友訊息…" rows={2}
                 style={{ width: "100%", padding: "12px 14px", marginBottom: 10, borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
@@ -8875,7 +8893,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
               {[
                 { key: "entryType", label: chapter.listEntryMode === "whitelist" ? "可信對象" : "騙術類型", value: entryType, set: setEntryType, ph: "例如：假客服／A 銀行官方客服…" },
                 { key: "features", label: chapter.listEntryMode === "whitelist" ? "確認方式" : "可疑特徵", value: entryFeatures, set: setEntryFeatures, ph: "例如：從官網查到的電話／保證獲利…" },
-                { key: "safeAction", label: "安全動作", value: entrySafeAction, set: setEntrySafeAction, ph: "例如：掛斷後用白名單回撥…" },
+                { key: "safeAction", label: chapter.listEntryMode === "whitelist" ? "聯絡摘要（存在哪裡，不寫完整號碼）" : "安全動作", value: entrySafeAction, set: setEntrySafeAction, ph: chapter.listEntryMode === "whitelist" ? "例如：存在手機通訊錄「A 銀行客服」；可疑來電先掛斷再回撥" : "例如：掛斷後用白名單回撥…" },
               ].map((row) => (
                 <div key={row.key}>
                   <div style={{ fontSize: "var(--fs-xs)", fontWeight: 800, color: "var(--ink-3)", marginBottom: 6 }}>{row.label}</div>
@@ -9386,12 +9404,18 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           {layout === "plan-b-debug" && chapter.planBDebugSteps && (
             <PlanBDebugBlock steps={chapter.planBDebugSteps} values={extras} onChange={setExtra} />
           )}
-          {chapter.extraFields && chapter.extraFields.length > 0 && (
-            <ExtraFieldsBlock fields={chapter.extraFields} values={extras} onChange={setExtra} />
+          {chapter.extraFields && chapter.extraFields.length > 0 && !chapter.builderAnswer && (
+            <ExtraFieldsBlock
+              fields={chapter.extraFields}
+              values={extras}
+              onChange={setExtra}
+              onImported={(found) => { if (found) toast.success("已帶入，可以再改。"); }}
+            />
           )}
           {chapter.promptBuilder && (
             <PromptBuilderBlock
               builder={chapter.promptBuilder}
+              answer={chapter.builderAnswer}
               values={extras}
               onChange={setExtra}
               onAsk={(text) => tryAskNuannuan(text, "先把上面的欄位寫好。")}
@@ -9409,8 +9433,14 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
               }}
             />
           )}
+          {chapter.extraFields && chapter.extraFields.length > 0 && chapter.builderAnswer && (
+            <ExtraFieldsBlock fields={chapter.extraFields} values={extras} onChange={setExtra} />
+          )}
           {chapter.sensitiveCheck && (
-            <SensitiveNote texts={[...familyLines, blackSummary, whiteSummary, entryType, entryFeatures, entrySafeAction, ...Object.values(extras)]} />
+            <SensitiveNote
+              message={chapter.sensitiveMessage}
+              texts={[...familyLines, blackSummary, whiteSummary, entryType, entryFeatures, entrySafeAction, ...Object.values(extras)]}
+            />
           )}
 
           <StepCard title="回望一下" body={chapter.reflectPrompt} />
@@ -9867,7 +9897,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   ))}
                 </div>
               )}
-              {layout === "curiosity-ask" && chapter.curiosityDemos && (
+              {layout === "curiosity-ask" && !chapter.builderAnswer && chapter.curiosityDemos && (
                 <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
                   {chapter.curiosityDemos.map((demo) => (
                     <div key={demo.id} style={{
@@ -12394,6 +12424,7 @@ function PrintCard({
         <PrintGridCell title="需向店家確認" minHeight={64}>
           {confirmWithStaff || reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -12435,6 +12466,27 @@ function PrintCard({
         <PrintGridCell title="最影響決定的一項" minHeight={64}>
           {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
+        <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
+          掃碼網址：{origin}/smart/chapter/{chapter.id}
+        </p>
+      </div>
+    );
+  }
+
+  if (layout === "curiosity-ask" && chapter.builderAnswer) {
+    return (
+      <div style={{ maxWidth: 480, margin: "0 auto" }}>
+        <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>
+          {chapter.printCardTitle} · QR {chapter.qrCode}
+        </h1>
+        {chapter.quote && (
+          <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px" }}>{chapter.quote}</p>
+        )}
+        <CardExtrasSlot />
+        <div style={{ margin: "12px 0" }}>
+          <PrintGridCell title="回望" minHeight={48}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        </div>
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -12462,6 +12514,7 @@ function PrintCard({
         <PrintGridCell title="想繼續探索的一點" minHeight={64}>
           {reflectNote || insight || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -12499,6 +12552,7 @@ function PrintCard({
             {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
           </PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -12531,6 +12585,7 @@ function PrintCard({
             {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
           </PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -12562,6 +12617,7 @@ function PrintCard({
         <PrintGridCell title="最想保留的意義" minHeight={64}>
           {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -12589,6 +12645,7 @@ function PrintCard({
         <PrintGridCell title="最容易重新開始的場景" minHeight={64}>
           {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -12605,6 +12662,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="真正影響的生活" minHeight={48}>{dsLifeImpact || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="今天最想看清楚" minHeight={48}>{dsWantClear || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12619,6 +12677,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="真正問題" minHeight={48}>{seatRealQ || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="最不能犧牲" minHeight={48}>{seatMustKeep || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12633,6 +12692,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="可確認／不能證明" minHeight={48}>{(srcConfirms || "＿＿") + "／" + (srcCannot || "＿＿")}</PrintGridCell></div>
         <PrintGridCell title="待補查" minHeight={40}>{srcToCheck || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12647,6 +12707,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="費用／限制" minHeight={48}>{clausePayLimit || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="生活後果／待確認" minHeight={48}>{clauseLifeUnknown || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12661,6 +12722,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="生活底線" minHeight={48}>{baseLife || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="關係底線" minHeight={48}>{baseRel || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12675,6 +12737,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="下一小步" minHeight={40}>{hatsNext || "＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="重看日" minHeight={40}>{hatsReview || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12689,6 +12752,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="四項尺度" minHeight={48}>{scaleNotes || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="忽略的代價" minHeight={48}>{scaleIgnored || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12703,6 +12767,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="停止條件" minHeight={48}>{stressStop || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="專業確認" minHeight={40}>{stressPro || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12717,6 +12782,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="旋鈕" minHeight={40}>{thirdKnob || "＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="新方案／重看條件" minHeight={48}>{thirdPlan || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12731,6 +12797,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="問題 2" minHeight={40}>{proQ2 || "＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="問題 3" minHeight={40}>{proQ3 || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12745,6 +12812,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="理由／底線" minHeight={48}>{memoReason || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="待確認／重看" minHeight={48}>{memoPending || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12760,6 +12828,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="牽動面向" minHeight={48}>{hsLifeArea || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="最想看清楚" minHeight={48}>{hsWantClear || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12774,6 +12843,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="已知／未知" minHeight={48}>{jrKnown || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="可觀察問題" minHeight={48}>{jrObserveQ || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12788,6 +12858,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="例外／未知" minHeight={48}>{(sdException || "＿＿") + "／" + (sdUnknown || "＿＿")}</PrintGridCell></div>
         <PrintGridCell title="待確認" minHeight={40}>{sdPending || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12802,6 +12873,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="空白／待確認" minHeight={40}>{tnBlank || "＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="繼續觀察" minHeight={40}>{tnOpenQ || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12816,6 +12888,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="同步／反例" minHeight={48}>{(coSync || "＿＿") + "／" + (coException || "＿＿")}</PrintGridCell></div>
         <PrintGridCell title="缺口／不能證明" minHeight={48}>{(coGap || "＿＿") + "／" + (coCannot || "＿＿")}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12829,6 +12902,7 @@ function PrintCard({
         <PrintGridCell title="事實／感受" minHeight={48}>{(fsFact || "＿＿") + "／" + (fsFeeling || "＿＿")}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="猜測／待確認" minHeight={48}>{(fsGuess || "＿＿") + "／" + (fsPending || "＿＿")}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12843,6 +12917,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="跨期比較" minHeight={64}>{srCompare || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回查結果" minHeight={48}>{srCheck || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12857,6 +12932,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="負擔／停止／求助" minHeight={48}>{gtBurden || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="第三條路／重看" minHeight={48}>{(gtThird || "＿＿") + "／" + (gtReview || "＿＿")}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12871,6 +12947,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="限制" minHeight={40}>{ncLimit || "＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="非因果摘要" minHeight={64}>{ncSummary || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12885,6 +12962,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="必問／再問" minHeight={48}>{(hqMust || "＿＿") + "／" + (hqLater || "＿＿")}</PrintGridCell></div>
         <PrintGridCell title="分享範圍" minHeight={40}>{hqShare || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12900,6 +12978,7 @@ function PrintCard({
         <PrintGridCell title="安全界線" minHeight={48}>{wpSafety || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="行動與重看" minHeight={48}>{wpAction || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望／署名" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12914,6 +12993,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="不能犧牲" minHeight={48}>{trMust || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="希望帶回" minHeight={48}>{trBring || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12928,6 +13008,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="共同經歷" minHeight={48}>{tmShare || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="帶回成果" minHeight={48}>{tmBring || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12942,6 +13023,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="可調" minHeight={48}>{gbFlex || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="未知" minHeight={48}>{gbUnknown || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12956,6 +13038,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="文化" minHeight={48}>{smCulture || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="經驗" minHeight={48}>{smExperience || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12970,6 +13053,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="共同價值" minHeight={48}>{ftKeep || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="留白／界線" minHeight={48}>{ftBlank || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12984,6 +13068,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="代價／停止" minHeight={48}>{vcCost || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="取消後繼續" minHeight={48}>{vcContinue || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -12998,6 +13083,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="高潮／休息" minHeight={48}>{srPeak || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="可取消段" minHeight={40}>{srCancel || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13012,6 +13098,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="保留價值" minHeight={48}>{pbKeep || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="重查／取消" minHeight={48}>{pbRecheck || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13026,6 +13113,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="各站" minHeight={64}>{prStations || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回看" minHeight={40}>{prLook || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13040,6 +13128,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="私人界線" minHeight={48}>{caPrivate || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="狀態" minHeight={48}>{caStatus || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13054,6 +13143,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="來源／節奏" minHeight={64}>{tpSource || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="備援／分享" minHeight={48}>{tpPlanB || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望／署名" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13068,6 +13158,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="生命意義" minHeight={48}>{p4Meaning || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="分享對象／距離" minHeight={48}>{(p4Who || "＿＿") + "／" + (p4Distance || "＿＿")}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13082,6 +13173,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="希望感受到" minHeight={48}>{ssHope || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="保存狀態" minHeight={40}>{ssStatus || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13097,6 +13189,7 @@ function PrintCard({
         <PrintGridCell title="暫時不碰" minHeight={40}>{tbNotTouch || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="今天開始" minHeight={40}>{tbStart || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13111,6 +13204,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="線索二" minHeight={48}>{tc2 || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="線索三" minHeight={48}>{tc3 || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13125,6 +13219,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="黃標" minHeight={48}>{tcolYellow || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="綠標" minHeight={48}>{tcolGreen || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13139,6 +13234,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="選擇" minHeight={48}>{scChose || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="今天留下" minHeight={48}>{scLeave || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13153,6 +13249,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="改變時刻" minHeight={48}>{vdChange || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="原聲詞語" minHeight={40}>{vdWords || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13167,6 +13264,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="材料" minHeight={48}>{fbMaterials || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="最小完成版" minHeight={48}>{fbMin || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13181,6 +13279,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="問黃" minHeight={48}>{ceYellow || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="留綠" minHeight={48}>{ceGreen || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13195,6 +13294,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="如何呈現" minHeight={48}>{smPresent || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="調整／撤回" minHeight={48}>{smAdjust || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13209,6 +13309,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="開啟測試" minHeight={40}>{hkOpen || "＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="喝采" minHeight={40}>{hkCheer || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13223,6 +13324,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="心意／期限" minHeight={48}>{spIntent || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="撤回方式" minHeight={48}>{spWithdraw || "＿＿＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13248,6 +13350,7 @@ function PrintCard({
         <PrintGridCell title="這張照片讓我想起…" minHeight={72}>
           {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -13282,6 +13385,7 @@ function PrintCard({
             {reflectNote || "＿＿＿＿＿＿"}
           </PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -13317,6 +13421,7 @@ function PrintCard({
         <PrintGridCell title="這一次我帶走了什麼" minHeight={64}>
           {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -13360,6 +13465,7 @@ function PrintCard({
             ))}
           </div>
         )}
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -13398,6 +13504,7 @@ function PrintCard({
             {userDecision || "＿＿＿＿＿＿"}
           </PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -13415,6 +13522,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="值得留下的理由" minHeight={48}>{stWhyKeep || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="目前距離" minHeight={40}>{stDistance || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13429,6 +13537,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="為何重要／給誰看" minHeight={48}>{laWhyWho || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="先進館" minHeight={40}>{laEnterPick || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13443,6 +13552,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="本人導覽" minHeight={48}>{sgGuide || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="三個展區" minHeight={40}>{sgZones || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13457,6 +13567,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="本人導覽" minHeight={48}>{weGuides || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="展示副本／權限" minHeight={40}>{weCopyTest || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13471,6 +13582,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="以前／現在" minHeight={48}>{sbaBeforeNow || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="作品證據" minHeight={40}>{sbaEvidence || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13485,6 +13597,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="五維輪廓" minHeight={48}>{cvFive || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="我看見自己" minHeight={40}>{cvSeeMyself || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13499,6 +13612,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="導覽詞" minHeight={72}>{gsDraft || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="刪修筆記" minHeight={40}>{gsTrim || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13513,6 +13627,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="開啟／停止" minHeight={48}>{fdWhoOpen || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="撤回方式" minHeight={40}>{fdWithdraw || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13527,6 +13642,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="邀請說明" minHeight={48}>{ipNote || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="是否發送" minHeight={40}>{ipSend || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13541,6 +13657,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="抵達筆記" minHeight={48}>{omoArrived || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="下一版修正" minHeight={40}>{omoNext || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13555,6 +13672,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="九十日小事" minHeight={48}>{lhNinety || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="開始／回看／備案" minHeight={40}>{lhDates || "＿＿＿＿"}</PrintGridCell>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13577,6 +13695,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}>
           <PrintGridCell title="我想前往的方向" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13597,6 +13716,7 @@ function PrintCard({
           <PrintGridCell title="需要的角色" minHeight={48}>{roleLabel || "＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="希望先安頓的事" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13623,6 +13743,7 @@ function PrintCard({
               {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
             </PrintGridCell>
           </div>
+          <CardExtrasSlot />
           <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
         </div>
       );
@@ -13649,6 +13770,7 @@ function PrintCard({
         <PrintGridCell title="最小步驟／溫柔下一步" minHeight={64}>
           {fiveNextStep || reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
         </PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13674,6 +13796,7 @@ function PrintCard({
           </PrintGridCell>
         </div>
         <PrintGridCell title="最有餘裕的一步" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13696,6 +13819,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}>
           <PrintGridCell title="想留給誰／回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13718,6 +13842,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}>
           <PrintGridCell title="希望帶來的幫助" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13740,6 +13865,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}>
           <PrintGridCell title="出發的小事" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13759,6 +13885,7 @@ function PrintCard({
           <PrintGridCell title="我可以有底線地選擇" minHeight={64}>{canChooseLine || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="我的重要底線" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13781,6 +13908,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}>
           <PrintGridCell title="享受後仍自在的做法" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13800,6 +13928,7 @@ function PrintCard({
           <PrintGridCell title="靈魂軌" minHeight={72}>{soulTrack || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="最能幫助 AI 不越界的資訊" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13825,6 +13954,7 @@ function PrintCard({
           <PrintGridCell title="下週想保留" minHeight={48}>{keepPractice || "＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="最能代表自主或韌性的一刻" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13844,6 +13974,7 @@ function PrintCard({
           <PrintGridCell title="R｜韌性小動作" minHeight={64}>{resilienceAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="哪一盞已亮／下一步" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13857,6 +13988,7 @@ function PrintCard({
         <PrintGridCell title="我願意先" minHeight={48}>{firstAction || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="再" minHeight={48}>{thenAction || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="容易忘記查證的情境" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13871,6 +14003,7 @@ function PrintCard({
         <PrintGridCell title="不點／不回／不輸入" minHeight={64}>先截圖，後提問；沒確認前，絕不點擊。</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="我最需要練習" minHeight={48}>{focusLabel || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13891,7 +14024,9 @@ function PrintCard({
             </ol>
           </PrintGridCell>
         </div>
-        <PrintGridCell title={chapter.rockSafeLabel ?? "安全確認方式"} minHeight={64}>{rockSafeAction || reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <PrintGridCell title={chapter.rockSafeLabel ?? "安全確認方式"} minHeight={64}>{rockSafeAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <div style={{ margin: "12px 0" }}><PrintGridCell title="回望" minHeight={48}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13905,6 +14040,7 @@ function PrintCard({
         <PrintGridCell title="已能辨識的話術" minHeight={48}>{scamPattern || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="安全動作" minHeight={48}>{muscleSafeAction || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="一眼認出的警訊" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13918,6 +14054,7 @@ function PrintCard({
         <PrintGridCell title="黑名單摘要" minHeight={64}>{blackSummary || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="白名單摘要" minHeight={64}>{whiteSummary || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="可記／絕不可記" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13928,10 +14065,11 @@ function PrintCard({
       <div style={{ maxWidth: 480, margin: "0 auto" }}>
         <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>{chapter.printCardTitle} · QR {chapter.qrCode}</h1>
         {chapter.quote && (<p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px" }}>{chapter.quote}</p>)}
-        <PrintGridCell title="類型／對象" minHeight={48}>{entryType || "＿＿＿＿＿＿"}</PrintGridCell>
-        <div style={{ margin: "12px 0" }}><PrintGridCell title="特徵／確認方式" minHeight={64}>{entryFeatures || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
-        <PrintGridCell title="安全動作" minHeight={48}>{entrySafeAction || "＿＿＿＿＿＿"}</PrintGridCell>
+        <PrintGridCell title={chapter.listEntryMode === "whitelist" ? "可信對象" : "類型／對象"} minHeight={48}>{entryType || "＿＿＿＿＿＿"}</PrintGridCell>
+        <div style={{ margin: "12px 0" }}><PrintGridCell title={chapter.listEntryMode === "whitelist" ? "確認方式" : "特徵／確認方式"} minHeight={64}>{entryFeatures || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <PrintGridCell title={chapter.listEntryMode === "whitelist" ? "聯絡摘要" : "安全動作"} minHeight={48}>{entrySafeAction || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13950,6 +14088,7 @@ function PrintCard({
           </ol>
         </PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="溫和提醒方式" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13963,6 +14102,7 @@ function PrintCard({
         <PrintGridCell title="T｜信任與科技光點" minHeight={64}>{trustAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="R｜韌性光點" minHeight={64}>{trResilienceAction || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="想帶進日常的心法" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13978,6 +14118,7 @@ function PrintCard({
           <PrintGridCell title="我想改成" minHeight={64}>{carePhrase || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -13993,6 +14134,7 @@ function PrintCard({
           <PrintGridCell title="願意多看的訊號" minHeight={64}>{dataSignal || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
         </div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14008,6 +14150,7 @@ function PrintCard({
           <PrintGridCell title="低敏感提醒" minHeight={48}>{softReminder || "這只是提醒，不是分數"}</PrintGridCell>
         </div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14025,6 +14168,7 @@ function PrintCard({
           </div>
         ))}
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14040,6 +14184,7 @@ function PrintCard({
         <PrintGridCell title="希望 AI 避免" minHeight={48}>{guideAvoid || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="安全邊界" minHeight={48}>{guideBoundary || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14054,6 +14199,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="T｜信任與科技光點" minHeight={48}>{atrTrustAction || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="R｜韌性光點" minHeight={48}>{atrResilienceAction || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="想帶進日常" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14085,6 +14231,7 @@ function PrintCard({
             {reflectNote || "＿＿＿＿＿＿＿＿＿＿"}
           </PrintGridCell>
         </div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>
           掃碼網址：{origin}/smart/chapter/{chapter.id}
         </p>
@@ -14100,6 +14247,7 @@ function PrintCard({
         <PrintGridCell title="我想重新打開的城市角落" minHeight={48}>{cityPlace || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="它對我的生活意義" minHeight={48}>{cityMeaning || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14116,6 +14264,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="備案" minHeight={40}>{rehearsalBackup || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="需向官方確認" minHeight={40}>{officialCheck || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14132,6 +14281,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="休息時刻" minHeight={32}>{restAt || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回程時間" minHeight={32}>{returnAt || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14147,6 +14297,7 @@ function PrintCard({
         <PrintGridCell title="官方來源" minHeight={40}>{officialSource || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="備案" minHeight={40}>{passBackup || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14162,6 +14313,7 @@ function PrintCard({
         <PrintGridCell title="安心休息點" minHeight={40}>{restSpot || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="備案" minHeight={40}>{cornerBackup || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14178,6 +14330,7 @@ function PrintCard({
         <div style={{ margin: "12px 0" }}><PrintGridCell title="交通偏好" minHeight={40}>{transitPref || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="同行偏好" minHeight={40}>{companion || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell></div>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666" }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14193,6 +14346,7 @@ function PrintCard({
         <PrintGridCell title="備案 B" minHeight={40}>{planB || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="一句不硬撐提醒" minHeight={40}>{replanSoftReminder || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14206,6 +14360,7 @@ function PrintCard({
         <PrintGridCell title="今天我看見的是" minHeight={48}>{sawNote || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="今天的感受" minHeight={48}>{feltNote || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="想帶回生活裡的一件小事" minHeight={48}>{bringHome || "＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14221,6 +14376,7 @@ function PrintCard({
         <PrintGridCell title="重排光點" minHeight={40}>{lightReplan || "＿＿＿＿＿＿"}</PrintGridCell>
         <div style={{ margin: "12px 0" }}><PrintGridCell title="留下光點" minHeight={40}>{lightKeep || "＿＿＿＿＿＿"}</PrintGridCell></div>
         <PrintGridCell title="回望" minHeight={64}>{reflectNote || "＿＿＿＿＿＿＿＿＿＿"}</PrintGridCell>
+        <CardExtrasSlot />
         <p style={{ fontSize: 12, color: "#666", marginTop: 16 }}>掃碼網址：{origin}/smart/chapter/{chapter.id}</p>
       </div>
     );
@@ -14288,6 +14444,7 @@ function PrintCard({
       }}>
         {reflectNote || " "}
       </p>
+      <CardExtrasSlot />
       <p style={{ fontSize: 12, color: "#666" }}>
         掃碼網址：{origin}/smart/chapter/{chapter.id}
       </p>

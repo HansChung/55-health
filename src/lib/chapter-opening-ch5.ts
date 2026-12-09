@@ -121,6 +121,14 @@ export const CHAPTER_0502: ChapterOpening = {
     { id: "no-reply", label: "不回", hint: "不回覆要求個資或匯款的訊息" },
     { id: "no-input", label: "不輸入", hint: "不輸入帳密、驗證碼、身分資料" },
   ],
+  simulatedSample: {
+    label: "模擬簡訊（練習用，請勿當真）",
+    lines: [
+      "【○○銀行】您的帳戶異常，將於今日 17:00 凍結。",
+      "請立即點擊連結驗證身分，逾時將無法使用：（模擬連結）",
+    ],
+    note: "看到這種訊息，先照下面三步：停、遮蔽、不點不回不輸入。",
+  },
   pauseSteps: [
     "先停：手指離開螢幕，深呼吸三下，不急著回。",
     "要截圖問人，先把姓名、帳號、電話遮起來（遮蔽）。",
@@ -216,6 +224,11 @@ export const CHAPTER_0504: ChapterOpening = {
   ],
   guideFooterNote: "請用模擬訊息練習；不要輸入真實驗證碼。",
   footerGuideLabel: "閱讀恐懼劇本說明",
+  simulatedSample: {
+    label: "模擬假親友訊息（練習用，請勿當真）",
+    lines: ["媽，我換號了，這是新號碼。", "急用三萬，今天就要，先轉到這個帳號，晚點還你。"],
+    note: "按「帶入模擬訊息」放進下面，再找三個疑點，最後寫您自己原本存的聯絡方式。",
+  },
   samplePrompt:
     "這是一則模擬假親友訊息（請勿當真）：「媽，我換號了，急用三萬，先轉到這個帳號」。請只列出疑點，並告訴我安全確認方式。不要要求我提供任何個資。",
   rockCheckDemos: [
@@ -402,6 +415,7 @@ export const CHAPTER_0508: ChapterOpening = {
   footerGuideLabel: "閱讀白名單說明",
   listEntryMode: "whitelist",
   sensitiveCheck: true,
+  sensitiveMessage: "白名單只記「是誰、怎麼確認過、存在哪裡」；完整電話、帳號、密碼留在手機通訊錄或官方 App，請從這裡刪掉。",
   extraFields: [
     { id: "confirmed", label: "這一條我", kind: "choice", options: ["已親自確認", "待確認"] },
   ],
@@ -411,7 +425,7 @@ export const CHAPTER_0508: ChapterOpening = {
       label: "案例｜銀行客服",
       entryType: "A 銀行官方客服",
       features: "從銀行官網／信用卡背面親自查到的電話",
-      safeAction: "可疑來電先掛斷，再用此號碼回撥",
+      safeAction: "存在手機通訊錄「A 銀行客服」；可疑來電先掛斷，再用這個號碼回撥",
       reflectNote: "另一家常用銀行的客服電話也要親自確認。",
     },
   ],
