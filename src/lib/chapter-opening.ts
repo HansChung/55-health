@@ -1326,6 +1326,8 @@ export interface ChapterOpening {
   moreContent?: import("./chapter-content").MoreContentMode;
   /** 後台可設定：影片跟著進階內容，或一直顯示（沒設＝跟著全部章節的設定） */
   videoDisplay?: import("./chapter-content").VideoDisplayMode;
+  /** 書本第三部 V1.1（2026-12）：這一頁的主任務卡（練習區最上面；原本的欄位變成「想多寫再寫」） */
+  mainTask?: import("./chapter-part3").Part3Task;
   title: string;
   subtitle: string;
   layout?: ChapterLayout;
