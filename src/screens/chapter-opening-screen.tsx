@@ -13,6 +13,9 @@ import {
   bookThemeCss,
 } from "@/lib/book-palette";
 import { ChapterQuickCard } from "@/components/chapter-quick-card";
+// 書本第三部 V1.1（KU0800–1010）：每頁的主任務卡
+import { Part3TaskBlock, Part3TaskPrint } from "@/components/chapter-part3-task";
+import { chapterQuick } from "@/lib/chapter-quick";
 import { LaunchSentenceCard } from "@/components/launch-sentence-card";
 import { PhotoEditBeforeAfter } from "@/components/photo-edit-before-after";
 import { Icon } from "@/components/icons";
@@ -5104,6 +5107,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         lightKeep={lightKeep}
       />
       )}
+      {chapter.mainTask && <Part3TaskPrint task={chapter.mainTask} values={extras} />}
       <ExtraPrintCells
         fields={chapter.extraFields}
         builder={chapter.promptBuilder}
@@ -5328,6 +5332,21 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             }}>
               {chapter.practiceNote}
             </div>
+          )}
+
+          {chapter.mainTask && (
+            <Part3TaskBlock
+              chapterId={chapter.id}
+              task={chapter.mainTask}
+              values={extras}
+              onChange={setExtra}
+              extension={chapterQuick(chapter.id, chapter.title).fallback}
+              guideParagraphs={chapter.guideParagraphs}
+              onAsk={(prompt, guided) => tryAskNuannuan(prompt, "找不到要問的話。", { guided })}
+              onPhotoAsk={(question) => tryPhotoAskNuannuan(question)}
+              onOpen={(href) => router.push(href)}
+              notify={(msg) => toast.info(msg)}
+            />
           )}
 
           {layout === "launch-sentence" && <LaunchSentenceCard />}
@@ -6737,7 +6756,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   placeholder="例如：退出與重新選擇的空間到底有多大…" rows={2}
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
               </div>
-              {chapter.entries && chapter.entries.length > 0 && (
+              {!chapter.mainTask && chapter.entries && chapter.entries.length > 0 && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 4 }}>
                   {chapter.entries.map((entry) => (
                     <EntryButton key={entry.id} entry={entry} selected={picked === entry.id}
@@ -6967,7 +6986,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   placeholder="例如：這是偶發還是重複模式…" rows={2}
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
               </div>
-              {chapter.entries && chapter.entries.length > 0 && (
+              {!chapter.mainTask && chapter.entries && chapter.entries.length > 0 && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 4 }}>
                   {chapter.entries.map((entry) => (
                     <EntryButton key={entry.id} entry={entry} selected={picked === entry.id}
@@ -7277,7 +7296,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
                   placeholder="例如：一頁可分享的地方閱讀短記…" rows={2}
                   style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "2px solid var(--line-strong)", background: "var(--surface)", fontSize: "var(--fs-sm)", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
               </div>
-              {chapter.entries && chapter.entries.length > 0 && (
+              {!chapter.mainTask && chapter.entries && chapter.entries.length > 0 && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 4 }}>
                   {chapter.entries.map((entry) => (
                     <EntryButton key={entry.id} entry={entry} selected={picked === entry.id}
