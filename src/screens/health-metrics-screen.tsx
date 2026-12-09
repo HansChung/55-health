@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { SubPage } from "@/components/sub-page";
-import { api, type HealthMetric } from "@/lib/api-client";
+import { ApiError, api, type HealthMetric } from "@/lib/api-client";
+import { checkMetricInput } from "@/lib/metric-input";
 import { useToast } from "@/hooks/use-toast";
 import { HealthTrends } from "@/components/health-trends";
 import { bpLevel, glucoseLevel, splitPeriods, type GlucoseContext, type Level, type TrendRange } from "@/lib/health-trends";
@@ -340,28 +341,27 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
+    // 先檢查：空格（灰色的提示數字不算填了）、亂打、填反，直接說是哪一格
+    const check = checkMetricInput(tab, { weight, systolic, diastolic, pulse, glucose });
+    if (!check.ok) {
+      toast.error(check.message);
+      return;
+    }
     setSaving(true);
     try {
       const body: Partial<HealthMetric> = {
         metric_type: tab,
         measured_at: new Date().toISOString(),
-        notes: notes || null,
+        notes: notes.trim() || null,
+        ...check.values,
       };
-      if (tab === "weight") body.weight_kg = Number(weight);
-      if (tab === "blood_pressure") {
-        body.systolic = Number(systolic);
-        body.diastolic = Number(diastolic);
-        if (pulse) body.pulse = Number(pulse);
-      }
-      if (tab === "blood_glucose") {
-        body.glucose_mg_dl = Number(glucose);
-        body.glucose_context = glucoseContext;
-      }
+      if (tab === "blood_glucose") body.glucose_context = glucoseContext;
       const { metric } = await api.createMetric(body);
       onSaved(metric);
     } catch (e) {
       console.error("儲存健康記錄失敗:", e);
-      toast.error("沒存成功，請再試一次。");
+      // 伺服器說了原因（例如「請填收縮壓與舒張壓」）就照說；斷線、忙線才用通用的話
+      toast.error(e instanceof ApiError && !e.isNetwork && e.status < 500 && e.message ? e.message : "沒存成功，請再試一次。");
     }
     setSaving(false);
   };
@@ -396,20 +396,20 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
 
         {tab === "weight" && (
           <Field label="體重（公斤）">
-            <BigInput value={weight} onChange={setWeight} placeholder="65.5" suffix="kg" />
+            <BigInput value={weight} onChange={setWeight} placeholder="例如 65.5" suffix="kg" />
           </Field>
         )}
 
         {tab === "blood_pressure" && (
           <>
             <Field label="收縮壓 / 高壓（上面那個數字）">
-              <BigInput value={systolic} onChange={setSystolic} placeholder="120" suffix="mmHg" />
+              <BigInput value={systolic} onChange={setSystolic} placeholder="例如 120" suffix="mmHg" />
             </Field>
             <Field label="舒張壓 / 低壓（下面那個數字）">
-              <BigInput value={diastolic} onChange={setDiastolic} placeholder="80" suffix="mmHg" />
+              <BigInput value={diastolic} onChange={setDiastolic} placeholder="例如 80" suffix="mmHg" />
             </Field>
             <Field label="脈搏（可選）">
-              <BigInput value={pulse} onChange={setPulse} placeholder="72" suffix="次/分" />
+              <BigInput value={pulse} onChange={setPulse} placeholder="例如 72" suffix="次/分" />
             </Field>
           </>
         )}
@@ -417,7 +417,7 @@ function AddMetricSheet({ tab, previousMetric, onClose, onSaved }: {
         {tab === "blood_glucose" && (
           <>
             <Field label="血糖值（mg/dL）">
-              <BigInput value={glucose} onChange={setGlucose} placeholder="100" suffix="mg/dL" />
+              <BigInput value={glucose} onChange={setGlucose} placeholder="例如 100" suffix="mg/dL" />
             </Field>
             <Field label="什麼時候量的？">
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -496,6 +496,7 @@ function BigInput({ value, onChange, placeholder, suffix }: {
       <input
         type="number"
         inputMode="decimal"
+        className="metric-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

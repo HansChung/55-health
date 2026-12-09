@@ -239,3 +239,12 @@ button {
   body.printing-certificate .certificate-paper { box-shadow: none !important; max-width: 560px !important; margin: 40px auto 0; }
   body.printing-certificate .certificate-no-print { display: none !important; }
 }
+
+/* 健康紀錄的大數字格：提示字要一眼看得出「還沒填」（以前灰色的 80、72 被長輩當成已經填好） */
+.metric-input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.7;
+  font-weight: 500;
+  font-size: var(--fs-base);
+  font-family: inherit;
+}
