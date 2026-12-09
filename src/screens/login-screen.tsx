@@ -7,6 +7,7 @@ import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
 import { browserKind, lineErrorMessage } from "@/lib/line-login";
 import { inAppBrowser, lineExternalUrl, type InAppBrowser } from "@/lib/in-app-browser";
+import { authErrorMessage } from "@/lib/google-login";
 import { trackError, trackEvent } from "@/lib/telemetry";
 import { useIsIosApp } from "@/lib/native-app";
 
@@ -31,6 +32,8 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
   // Google 不准在 App 內建瀏覽器登入（LINE／Facebook／Android App）：LINE 裡改用手機瀏覽器打開，其他的不顯示 Google
   const [inApp, setInApp] = useState<InAppBrowser | null>(null);
   const showGoogle = !iosApp && inApp !== "facebook" && inApp !== "instagram" && inApp !== "webview";
+  // 伺服器設好 Google 用戶端：走 nuan55.com 自己的登入流程（Google 同意畫面不再出現 supabase.co 網址）
+  const [googleDirect, setGoogleDirect] = useState(false);
 
   useEffect(() => {
     setInApp(inAppBrowser(navigator.userAgent));
@@ -38,15 +41,21 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
       .then((r) => r.json())
       .then((d: { configured?: boolean }) => setLineEnabled(Boolean(d.configured)))
       .catch(() => setLineEnabled(false));
+    fetch("/api/auth/google", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((d: { direct?: boolean }) => setGoogleDirect(Boolean(d.direct)))
+      .catch(() => setGoogleDirect(false));
     // LINE／Google 登入沒成功轉回來：顯示原因，網址上的代碼拿掉
     const url = new URL(window.location.href);
     const lineErr = lineErrorMessage(url.searchParams.get("line_error"));
     const authErr = url.searchParams.get("auth_error");
     if (lineErr) setError(lineErr);
     else if (authErr) {
-      setError("登入沒有成功，請再試一次，或改用 Email 登入。");
-      // 以前 Google 登入失敗沒有任何紀錄
-      trackError("google_login_failed", { reason: authErr.slice(0, 200), browser: browserKind(navigator.userAgent) });
+      setError(authErrorMessage(authErr) ?? "");
+      // 舊的 Supabase 流程失敗：伺服器沒記，這裡記（google_ 開頭的是新流程，伺服器已經記了）
+      if (!authErr.startsWith("google_")) {
+        trackError("google_login_failed", { reason: authErr.slice(0, 200), browser: browserKind(navigator.userAgent) });
+      }
     }
     if (lineErr || authErr) {
       url.searchParams.delete("line_error");
@@ -83,8 +92,12 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
       window.location.href = lineExternalUrl(window.location.href);
       return;
     }
-    trackEvent("google_login_start", { browser });
+    trackEvent("google_login_start", { browser, direct: googleDirect });
     setLoading(true);
+    if (googleDirect) {
+      window.location.href = "/api/auth/google/start?next=/";
+      return;
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {

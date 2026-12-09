@@ -97,6 +97,17 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   plus a hint to press Google again there; in FB／IG／WebView the button is hidden with a note to use Safari／Chrome.
   Telemetry: `google_login_start`, `google_login_external`, `google_login_failed` {reason, browser}. Production had 37
   Google identities on 2026-12-09, so the provider itself works.
+- **Google 登入走 nuan55.com** (2026-12-09; elders asked why Google's consent screen said 「登入「ydnv…supabase.co」」): with
+  `GOOGLE_LOGIN_CLIENT_ID` / `GOOGLE_LOGIN_CLIENT_SECRET` set (the **same** OAuth client as Supabase's Google provider, so
+  the `aud` is accepted), `GET /api/auth/google` says `direct: true` and the button goes to `/api/auth/google/start`
+  (state + raw nonce in an httpOnly cookie, path `/api/auth/google`, 10 min; Google gets the **SHA-256 hex** of the nonce)
+  → Google → `/api/auth/google/callback` (must be listed in the client's 已授權的重新導向 URI) exchanges the code and calls
+  `signInWithIdToken({ provider: "google", token, access_token, nonce })` on the server client (Supabase checks the
+  signature, aud, nonce and at_hash; same Google `sub` = same account, session cookies written). Errors →
+  `?auth_error=google_cancelled|expired|failed` (`GOOGLE_ERRORS`). Without the env vars the old client-side
+  `signInWithOAuth` + `/auth/callback` is used. `app_events`: `google_direct_start|ok|failed` (`recordLoginEvent`,
+  shared with LINE). Local test: `GOOGLE_TOKEN_URL` / `GOOGLE_AUTH_URL` at a fake server (only up to the token exchange —
+  `signInWithIdToken` needs a real Google token).
 
 - **每日平安打卡** (needs `supabase/add-daily-checkin.sql` + VAPID + `CRON_SECRET`): the elder presses 「👋 我今天很好」 on
   the home card (`DailyCheckinCard`, asked once like the weather card; 「不用了」 stores `on:false`, 提醒通知 → 每日平安打卡

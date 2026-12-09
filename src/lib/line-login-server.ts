@@ -6,6 +6,7 @@
 
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { placeholderEmail, type LineConfig, type LineErrorCode } from "@/lib/line-login";
+import { recordLoginEvent } from "@/lib/login-events-server";
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 type ServerClient = Awaited<ReturnType<typeof createSupabaseServer>>;
@@ -200,24 +201,11 @@ export async function signInAsUser(admin: Admin, server: ServerClient, userId: s
   await touchLineAccount(admin, profile);
 }
 
-/**
- * LINE 登入每一步記一筆到 app_events（Vercel Hobby 的日誌只留 1 小時，查不到誰失敗、卡在哪一步）。
- * 只記代碼、步驟、瀏覽器類別，不記 LINE id、Email。寫不進去也不影響登入
- */
-export async function recordLineEvent(
+/** LINE 登入的紀錄（共用 recordLoginEvent） */
+export function recordLineEvent(
   name: "line_login_start" | "line_login_ok" | "line_login_failed",
   detail: Record<string, string | boolean | null>,
   userId: string | null = null
 ): Promise<void> {
-  try {
-    await createSupabaseAdmin().from("app_events").insert({
-      kind: name === "line_login_failed" ? "error" : "usage",
-      name,
-      detail,
-      path: "/api/auth/line",
-      user_id: userId,
-    });
-  } catch (e) {
-    console.warn("[line-login] record event:", e instanceof Error ? e.message : e);
-  }
+  return recordLoginEvent(name, detail, userId);
 }
