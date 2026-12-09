@@ -429,9 +429,10 @@ function InviteCodeModal({ link, onClose }: { link: FamilyLink; onClose: () => v
           <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", marginBottom: 8 }}>
             {link.family_name} 的邀請碼
           </div>
+          {/* 一定要在同一行：斷成「3816-」「2047」兩行，長輩抄給家人時很容易抄錯（320 px＋超大字也放得下） */}
           <div style={{
-            fontSize: "var(--fs-3xl)", fontWeight: 800,
-            color: "var(--primary-deep)", letterSpacing: "8px",
+            fontSize: "min(var(--fs-3xl), 10vw)", fontWeight: 800,
+            color: "var(--primary-deep)", letterSpacing: "0.1em", whiteSpace: "nowrap",
             fontFamily: "ui-monospace, monospace",
           }}>{link.invite_code}</div>
           <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-2)", marginTop: 8 }}>
