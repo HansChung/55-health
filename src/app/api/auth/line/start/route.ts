@@ -3,16 +3,18 @@
 // GET ?mode=login|link&next=/…（link＝已登入的人連結 LINE，到 callback 才確認是誰）
 // 一律在正式網址上進行（NEXT_PUBLIC_APP_URL）：LINE 只會轉回登記過的 callback，cookie 也要在同一個網址
 // ────────────────────────────────────────────────
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { publicAppOrigin } from "@/lib/study-tours";
 import {
   LINE_STATE_COOKIE,
   LINE_STATE_MAX_AGE,
+  browserKind,
   buildLineAuthorizeUrl,
   lineConfig,
   lineMode,
   safeNext,
 } from "@/lib/line-login";
+import { recordLineEvent } from "@/lib/line-login-server";
 
 function randomToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
@@ -28,6 +30,10 @@ export async function GET(req: NextRequest) {
   if (!cfg) return NextResponse.redirect(`${origin}${next.includes("?") ? `${next}&` : `${next}?`}line_error=not_configured`);
   // 從別的網址（例如 Vercel 預覽網址）進來：先換到正式網址再開始
   if (url.origin !== origin) return NextResponse.redirect(`${origin}${url.pathname}${url.search}`);
+
+  // 記「開始」：跟 callback 的成功／失敗筆數比，就知道有多少人卡在 LINE 那邊沒回來（例如頻道還在開發中）
+  const browser = browserKind(req.headers.get("user-agent"));
+  after(() => recordLineEvent("line_login_start", { mode, browser }));
 
   const state = randomToken();
   const nonce = randomToken();
