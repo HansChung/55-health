@@ -279,6 +279,8 @@ import {
   PromptBuilderBlock,
   SensitiveNote,
 } from "@/components/chapter-extras";
+import { Part4PracticeCard, Part4PrintCard } from "@/components/chapter-part4-practice";
+import { part4PracticeFor, part4SparkLine } from "@/lib/chapter-part4";
 import { savePhotoAskSeed } from "@/lib/photo-ask";
 import {
   buildGuideContext,
@@ -316,7 +318,11 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   const chapterVideo = youtubeEmbedUrl(chapter.videoUrl);
   const pickKey = chapterPickKey(chapter.id);
   const draftKey = chapterDraftKey(chapter.id);
-  const cloudDraftEnabled = supportsCloudDraft(layout);
+  // 書本第四部（1100–1110、1200–1210）：本頁練習卡（值放在 extras）
+  const part4Spec = part4PracticeFor(chapter.id);
+  const cloudDraftEnabled = supportsCloudDraft(layout) || !!part4Spec?.cloud;
+  // 私人雲端草稿在這台手機對應的 key：第四部練習卡存在 extras
+  const cloudLocalKey = part4Spec ? chapterExtraKey(chapter.id) : draftKey;
 
   const [picked, setPicked] = useState<string | null>(null);
   const [reflectNote, setReflectNote] = useState("");
@@ -1766,7 +1772,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         setCloudUpdatedAt(draft.updated_at);
         let localRaw: string | null = null;
         try {
-          localRaw = localStorage.getItem(draftKey);
+          localRaw = localStorage.getItem(cloudLocalKey);
         } catch {
           localRaw = null;
         }
@@ -1783,7 +1789,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         }
         applyCloudPayload(draft.payload);
         try {
-          localStorage.setItem(draftKey, JSON.stringify(draft.payload));
+          if (!part4Spec) localStorage.setItem(draftKey, JSON.stringify(draft.payload));
         } catch {
           /* ignore */
         }
@@ -1798,9 +1804,10 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 僅在登入／章節切換時拉取
-  }, [cloudDraftEnabled, authLoading, user?.id, chapter.id, draftKey]);
+  }, [cloudDraftEnabled, authLoading, user?.id, chapter.id, draftKey, cloudLocalKey]);
 
   const buildCloudPayload = (): Record<string, unknown> | null => {
+    if (part4Spec) return { ...extras, reflectNote };
     if (layout === "recipe-card") {
       return { dishName, colors, fiberSource, feeling, reflectNote };
     }
@@ -1816,6 +1823,13 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   };
 
   const applyCloudPayload = (payload: Record<string, unknown>) => {
+    if (part4Spec) {
+      const next: Record<string, string> = {};
+      for (const [k, v] of Object.entries(payload)) if (typeof v === "string" && k !== "reflectNote") next[k] = v;
+      setExtrasPatch(next);
+      if (typeof payload.reflectNote === "string") setReflectNote(payload.reflectNote);
+      return;
+    }
     if (layout === "recipe-card") {
       const d = payload as Partial<ChapterRecipeDraft>;
       if (typeof d.dishName === "string") setDishName(d.dishName);
@@ -1853,7 +1867,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
         payload,
       });
       try {
-        localStorage.setItem(draftKey, JSON.stringify(payload));
+        if (!part4Spec) localStorage.setItem(draftKey, JSON.stringify(payload));
       } catch {
         /* ignore */
       }
@@ -1888,7 +1902,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
       }
       applyCloudPayload(draft.payload);
       try {
-        localStorage.setItem(draftKey, JSON.stringify(draft.payload));
+        if (!part4Spec) localStorage.setItem(draftKey, JSON.stringify(draft.payload));
       } catch {
         /* ignore */
       }
@@ -1922,6 +1936,15 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   const setExtra = (id: string, value: string) => {
     setExtras((prev) => {
       const next = { ...prev, [id]: value };
+      try { localStorage.setItem(chapterExtraKey(chapter.id), JSON.stringify(next)); } catch { /* 空間滿了就只留在畫面上 */ }
+      return next;
+    });
+  };
+
+  /** 一次改好幾格（第四部練習卡：帶入示例、核可） */
+  const setExtrasPatch = (patch: Record<string, string>) => {
+    setExtras((prev) => {
+      const next = { ...prev, ...patch };
       try { localStorage.setItem(chapterExtraKey(chapter.id), JSON.stringify(next)); } catch { /* 空間滿了就只留在畫面上 */ }
       return next;
     });
@@ -3104,7 +3127,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
       "這是我從書本練習留下的一句話。";
 
     let action = "";
-    switch (layout) {
+    // 第四部練習卡：本人核可稿／合成句優先
+    if (part4Spec) action = part4SparkLine(part4Spec, extras);
+    else switch (layout) {
       case "question-rewrite":
         action = naturalQuestion.trim() || keywords.filter(Boolean).join(" · ");
         break;
@@ -4773,7 +4798,9 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   // 列印卡＝畫面上「看看我的卡片」的內容（書本第二部優化：可以先在手機上看，不用先列印）
   const printCardEl = (
     <>
-      {layout === "plan-b-debug" ? (
+      {part4Spec ? (
+        <Part4PrintCard spec={part4Spec} values={extras} qrCode={chapter.qrCode} reflectPrompt={chapter.reflectPrompt} reflectNote={reflectNote} />
+      ) : layout === "plan-b-debug" ? (
         <div style={{ maxWidth: 480, margin: "0 auto" }}>
           <h1 style={{ fontSize: 22, margin: "0 0 8px" }}>{chapter.printCardTitle} · QR {chapter.qrCode}</h1>
           {chapter.quote && <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>{chapter.quote}</p>}
@@ -7562,6 +7589,10 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
             </div>
           )}
 
+          {/* 書本第四部：本頁練習卡取代原本的三格（V1.1 工程稿） */}
+          {part4Spec ? (
+            <Part4PracticeCard spec={part4Spec} values={extras} onChange={setExtrasPatch} />
+          ) : (<>
           {layout === "story-start" && (
             <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
               <div>
@@ -8124,6 +8155,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
               ))}
             </div>
           )}
+          </>)}
 
           {layout === "elevator-wish" && (
             <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
