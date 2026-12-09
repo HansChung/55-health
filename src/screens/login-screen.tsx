@@ -5,7 +5,9 @@ import { Mascot } from "@/components/mascot";
 import { Icon } from "@/components/icons";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
-import { lineErrorMessage } from "@/lib/line-login";
+import { browserKind, lineErrorMessage } from "@/lib/line-login";
+import { inAppBrowser, lineExternalUrl, type InAppBrowser } from "@/lib/in-app-browser";
+import { trackError, trackEvent } from "@/lib/telemetry";
 import { useIsIosApp } from "@/lib/native-app";
 
 interface LoginScreenProps {
@@ -26,8 +28,12 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
   // Google 也不准在 App 內嵌的瀏覽器登入
   const iosApp = useIsIosApp();
   const showLine = lineEnabled && !iosApp;
+  // Google 不准在 App 內建瀏覽器登入（LINE／Facebook／Android App）：LINE 裡改用手機瀏覽器打開，其他的不顯示 Google
+  const [inApp, setInApp] = useState<InAppBrowser | null>(null);
+  const showGoogle = !iosApp && inApp !== "facebook" && inApp !== "instagram" && inApp !== "webview";
 
   useEffect(() => {
+    setInApp(inAppBrowser(navigator.userAgent));
     fetch("/api/auth/line", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((d: { configured?: boolean }) => setLineEnabled(Boolean(d.configured)))
@@ -37,7 +43,11 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
     const lineErr = lineErrorMessage(url.searchParams.get("line_error"));
     const authErr = url.searchParams.get("auth_error");
     if (lineErr) setError(lineErr);
-    else if (authErr) setError("登入沒有成功，請再試一次，或改用 Email 登入。");
+    else if (authErr) {
+      setError("登入沒有成功，請再試一次，或改用 Email 登入。");
+      // 以前 Google 登入失敗沒有任何紀錄
+      trackError("google_login_failed", { reason: authErr.slice(0, 200), browser: browserKind(navigator.userAgent) });
+    }
     if (lineErr || authErr) {
       url.searchParams.delete("line_error");
       url.searchParams.delete("auth_error");
@@ -66,6 +76,14 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
 
   const signInWithGoogle = async () => {
     setError("");
+    const browser = browserKind(navigator.userAgent);
+    if (inApp === "line") {
+      // LINE 內建瀏覽器：Google 會擋（disallowed_useragent），先換到手機的瀏覽器打開暖暖，再按一次 Google
+      trackEvent("google_login_external", { browser });
+      window.location.href = lineExternalUrl(window.location.href);
+      return;
+    }
+    trackEvent("google_login_start", { browser });
     setLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -176,7 +194,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
             )}
 
             {/* Google 登入 */}
-            {!iosApp && <button
+            {showGoogle && <button
               onClick={signInWithGoogle}
               disabled={loading}
               style={{
@@ -199,9 +217,19 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
               </svg>
               {loading ? "登入中…" : "用 Google 帳號登入"}
             </button>}
+            {showGoogle && inApp === "line" && (
+              <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
+                在 LINE 裡面不能用 Google 登入：按上面的按鈕，會換到手機的瀏覽器打開暖暖，再按一次「用 Google 帳號登入」就可以。
+              </p>
+            )}
+            {!iosApp && !showGoogle && (
+              <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: 0, lineHeight: 1.5 }}>
+                想用 Google 帳號登入？請用手機的瀏覽器（Safari 或 Chrome）打開 nuan55.com。
+              </p>
+            )}
 
             {/* 分隔線 */}
-            {!iosApp && <div style={{
+            {(showGoogle || showLine) && <div style={{
               display: "flex", alignItems: "center", gap: 12,
               margin: "4px 0", color: "var(--ink-3)", fontSize: "var(--fs-sm)",
             }}>

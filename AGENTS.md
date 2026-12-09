@@ -91,6 +91,12 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   no LINE id or email). `expired` + `no_cookie` = LINE returned to a different browser than the one that started.
   Many starts with no ok/failed afterwards = people stuck on LINE's side — check the channel is **Published** in the LINE
   Developers console (a channel in Developing only lets its admins/testers log in).
+- **Google 登入 in in-app browsers** (`src/lib/in-app-browser.ts`): Google refuses OAuth inside LINE／Facebook／Instagram
+  browsers and the Android app's WebView (`403 disallowed_useragent`), and elders mostly open links from LINE. The login
+  screen: in LINE the Google button reloads the page with LINE's official `?openExternalBrowser=1` (opens Safari／Chrome)
+  plus a hint to press Google again there; in FB／IG／WebView the button is hidden with a note to use Safari／Chrome.
+  Telemetry: `google_login_start`, `google_login_external`, `google_login_failed` {reason, browser}. Production had 37
+  Google identities on 2026-12-09, so the provider itself works.
 
 - **每日平安打卡** (needs `supabase/add-daily-checkin.sql` + VAPID + `CRON_SECRET`): the elder presses 「👋 我今天很好」 on
   the home card (`DailyCheckinCard`, asked once like the weather card; 「不用了」 stores `on:false`, 提醒通知 → 每日平安打卡
