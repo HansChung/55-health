@@ -367,7 +367,7 @@ export function CardPreview({ title, children }: { title: string; children: Reac
           fontFamily: "inherit",
         }}
       >
-        {open ? "收起我的卡片" : `👀 看看我的${title}`}
+        {open ? "收起我的卡片" : `👀 看看我的${title.replace(/^我的/, "")}`}
       </button>
       {open && (
         <div style={{
