@@ -302,8 +302,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { api, ApiError } from "@/lib/api-client";
 import {
   isBlankDraftPayload,
+  isPart4CloudPayload,
+  legacyDraftTexts,
+  PART4_CLOUD_FORMAT,
   supportsCloudDraft,
 } from "@/lib/chapter-cloud-draft";
+import { part3SparkLine } from "@/lib/chapter-part3";
 
 interface ChapterOpeningScreenProps {
   chapter: ChapterOpening;
@@ -396,6 +400,23 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   const [routeFollow, setRouteFollow] = useState<Record<string, string>>({});
   // 書本第二部優化：extraFields／promptBuilder／plan-b-debug 的值（另存一個 key，不動各版型的草稿格式）
   const [extras, setExtras] = useState<Record<string, string>>({});
+  // 第四部：改版前（舊版格子）在這頁寫過的字，換成新卡片後仍看得到
+  const [legacyTexts, setLegacyTexts] = useState<string[]>([]);
+  const [legacyOpen, setLegacyOpen] = useState(false);
+  useEffect(() => {
+    setLegacyOpen(false);
+    if (!part4Spec) {
+      setLegacyTexts([]);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(draftKey);
+      setLegacyTexts(raw ? legacyDraftTexts(JSON.parse(raw)) : []);
+    } catch {
+      setLegacyTexts([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 換章節時重讀
+  }, [chapter.id]);
   const [dsChoice, setDsChoice] = useState("");
   const [dsLifeImpact, setDsLifeImpact] = useState("");
   const [dsWantClear, setDsWantClear] = useState("");
@@ -1813,7 +1834,7 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
   }, [cloudDraftEnabled, authLoading, user?.id, chapter.id, draftKey, cloudLocalKey]);
 
   const buildCloudPayload = (): Record<string, unknown> | null => {
-    if (part4Spec) return { ...extras, reflectNote };
+    if (part4Spec) return { ...extras, reflectNote, __format: PART4_CLOUD_FORMAT };
     if (layout === "recipe-card") {
       return { dishName, colors, fiberSource, feeling, reflectNote };
     }
@@ -1830,10 +1851,24 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
 
   const applyCloudPayload = (payload: Record<string, unknown>) => {
     if (part4Spec) {
-      const next: Record<string, string> = {};
-      for (const [k, v] of Object.entries(payload)) if (typeof v === "string" && k !== "reflectNote") next[k] = v;
-      setExtrasPatch(next);
       if (typeof payload.reflectNote === "string") setReflectNote(payload.reflectNote);
+      if (!isPart4CloudPayload(payload)) {
+        // 改版前存的舊版格子：不蓋掉新卡片，留在這台手機、放進「你之前寫過的字」
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(payload));
+        } catch {
+          /* ignore */
+        }
+        setLegacyTexts(legacyDraftTexts(payload));
+        return;
+      }
+      // 整張換成雲端那一版（不是合併：雲端沒有的格子，例如之後才核可的版本，要清掉）
+      const next: Record<string, string> = {};
+      for (const [k, v] of Object.entries(payload)) {
+        if (typeof v === "string" && k !== "reflectNote" && !k.startsWith("__")) next[k] = v;
+      }
+      setExtras(next);
+      try { localStorage.setItem(chapterExtraKey(chapter.id), JSON.stringify(next)); } catch { /* 空間滿了就只留在畫面上 */ }
       return;
     }
     if (layout === "recipe-card") {
@@ -3134,7 +3169,10 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
 
     let action = "";
     // 第四部練習卡：本人核可稿／合成句優先
+    // 第三部主任務卡：讀者寫的最後一句優先；主任務卡還沒寫才用下面舊版格子
+    const part3Line = !part4Spec && chapter.mainTask ? part3SparkLine(chapter.mainTask, extras) : "";
     if (part4Spec) action = part4SparkLine(part4Spec, extras);
+    else if (part3Line) action = part3Line;
     else switch (layout) {
       case "question-rewrite":
         action = naturalQuestion.trim() || keywords.filter(Boolean).join(" · ");
@@ -7624,9 +7662,29 @@ export function ChapterOpeningScreen({ chapter, moreMode = "collapsed", videosAl
           )}
 
           {/* 書本第四部：本頁練習卡取代原本的三格（V1.1 工程稿） */}
-          {part4Spec ? (
+          {part4Spec ? (<>
+            {legacyTexts.length > 0 && (
+              <div style={{ marginBottom: 12, padding: "12px 14px", borderRadius: 14, border: "2px dashed var(--line-strong)", background: "var(--surface)" }}>
+                <button type="button" onClick={() => setLegacyOpen((v) => !v)} aria-expanded={legacyOpen}
+                  style={{ width: "100%", textAlign: "left", background: "none", border: "none", padding: 0, fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)", fontFamily: "inherit", cursor: "pointer" }}>
+                  {legacyOpen ? "▾" : "▸"} 📝 您之前在這頁寫過的字（{legacyTexts.length} 段）
+                </button>
+                {legacyOpen && (
+                  <div style={{ marginTop: 8 }}>
+                    <p style={{ margin: "0 0 8px", fontSize: "var(--fs-xs)", color: "var(--ink-3)", lineHeight: 1.6 }}>
+                      這一頁換成新的卡片了。舊的字都還留著，可以照著填進下面的新卡片。
+                    </p>
+                    {legacyTexts.map((t, i) => (
+                      <div key={i} style={{ padding: "8px 10px", marginBottom: 6, borderRadius: 10, background: "var(--paper, var(--surface))", fontSize: "var(--fs-sm)", lineHeight: 1.6, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                        {t}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             <Part4PracticeCard spec={part4Spec} values={extras} onChange={setExtrasPatch} />
-          ) : (<>
+          </>) : (<>
           {layout === "story-start" && (
             <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
               <div>

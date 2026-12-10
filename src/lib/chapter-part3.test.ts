@@ -23,6 +23,7 @@ import {
   summarizeBlocks,
   taskKey,
   taskValuesSnapshot,
+  part3SparkLine,
 } from "./chapter-part3";
 
 // 書本第三部〈躍升〉V1.1（2026-12-08）：KU0800–0810、0900–0910、1000–1010
@@ -201,5 +202,16 @@ describe("書本第三部：chapter-part3 的小工具", () => {
     expect(judgmentHits("我是不是變差了")).toEqual(["變差"]);
     expect(medicalHits(task("0907").demo!.values.tweak)).toEqual([]);
     expect(medicalHits("晚上的藥減半")).toContain("藥");
+  });
+});
+
+describe("第三部：點成光點用讀者寫的句子", () => {
+  const task = getChapterOpening("0810")!.mainTask!;
+  it("最後一句優先，不拿署名", () => {
+    expect(part3SparkLine(task, { t_last: "我決定先暫停。", t_sign: "王美玉", t_reason: "還沒問清楚" })).toBe("我決定先暫停。");
+  });
+  it("沒寫最後一句就用前幾格的字", () => {
+    expect(part3SparkLine(task, { t_sign: "王美玉", t_reason: "還沒問清楚" })).toBe("還沒問清楚");
+    expect(part3SparkLine(task, {})).toBe("");
   });
 });

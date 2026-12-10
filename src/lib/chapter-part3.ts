@@ -368,3 +368,18 @@ export function signoffReady(task: Part3Task, values: Record<string, string | un
   const sign = task.fields.filter((f) => f.kind === "signoff");
   return sign.length > 0 && sign.every((f) => (values[taskKey(f.id)] ?? "").trim().length > 0);
 }
+
+/** 「把這句話點成光點」：讀者自己寫的最後一句優先（不拿署名），沒有就用前幾格寫的字 */
+export function part3SparkLine(task: Part3Task, values: Record<string, string | undefined>): string {
+  for (const f of task.fields) {
+    if (f.kind !== "signoff" || f.id === "sign") continue;
+    const v = (values[taskKey(f.id)] ?? "").trim();
+    if (v) return v;
+  }
+  return task.fields
+    .filter((f) => f.kind === "text" || f.kind === "pending")
+    .map((f) => (values[taskKey(f.id)] ?? "").trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join("｜");
+}
