@@ -1,6 +1,229 @@
 import type { ChapterOpening } from "./chapter-opening";
+import type { Part3Task } from "./chapter-part3";
 const CH10_DISCLAIMER =
   "交通、票價、開放時間、天候與入境規則會變動；重要資訊請在出發前回到最新官方來源重查。不輸入護照、票券碼、付款資料、完整地址或不必要的健康細節。";
+
+// ── 書本第三部 V1.1（2026-12-08）：每頁的主任務卡（chapter-part3.ts；首屏按鈕捲到這張卡） ──
+const CH10_RULE =
+  "開放時間、票價、交通會變：寫下官方來源和重查日期。同行者的話照原話記；要不要分享，一項一項問過才算。這張卡只在這台手機，不會傳出去。";
+
+const TASK_1000: Part3Task = {
+  cardTitle: "旅遊研學起點卡",
+  lead: "只寫一個出發理由：這趟最想帶回來的一件事。不用先看活動、不用先排行程。",
+  rule: CH10_RULE,
+  showGuide: true,
+  fields: [
+    { id: "reason", kind: "text", label: "這趟我想帶回的一件事", placeholder: "例如：帶回一段對家鄉河岸的新理解" },
+  ],
+  demo: { label: "家鄉河岸", values: { reason: "帶回一段對家鄉河岸的新理解" } },
+  extensionNote: "想找現成的研學團再打開",
+};
+
+const TASK_1001: Part3Task = {
+  cardTitle: "我的意義種子句",
+  lead: "寫一件值得投入的事和「因為」，組成一句意義種子。寫完回頭看：少去一個熱門景點，這句還成立嗎？",
+  rule: CH10_RULE,
+  fields: [
+    { id: "worth", kind: "text", label: "這趟值得投入的事", placeholder: "例如：陪媽媽慢慢走一次她小時候的河岸" },
+    { id: "because", kind: "text", label: "因為", placeholder: "例如：她常說起那裡，我想聽她在現場說" },
+    { id: "seed", kind: "text", label: "我的意義種子句（可以改）", starter: "這趟我想{worth}，因為{because}。", placeholder: "按「用句架起個頭」，再改成您的話" },
+    { id: "spots", kind: "text", optional: true, removable: true, label: "原本想去的熱門景點", placeholder: "例如：老街、觀景台、夜市" },
+    {
+      id: "still", kind: "choice", label: "少去一個景點，這句還成立嗎？",
+      options: [{ id: "成立", label: "還成立", hint: "主線不靠景點" }, { id: "要改", label: "要改一改", hint: "回上面改句子" }],
+    },
+  ],
+  demo: {
+    label: "陪媽媽走河岸",
+    values: {
+      worth: "陪媽媽慢慢走一次她小時候的河岸",
+      because: "她常說起那裡，我想聽她在現場說",
+      seed: "這趟我想陪媽媽慢慢走一次她小時候的河岸，因為她常說起那裡，我想聽她在現場說。",
+      spots: "老街、觀景台、夜市",
+    },
+  },
+};
+
+const TASK_1002: Part3Task = {
+  cardTitle: "我的現況基線卡",
+  lead: "先放一項旅程條件：它是固定、可調，還是未知？未知的會標「待查」；查到官方資料後可以改成固定，原本的問題會留著。",
+  rule: CH10_RULE,
+  fields: [
+    { id: "item", kind: "text", label: "一項旅程條件（照原本的問題寫）", placeholder: "例如：博物館當天是否開館" },
+    {
+      id: "place", kind: "choice", label: "放在哪裡（單選）", trackChange: true,
+      options: [
+        { id: "固定", label: "固定", hint: "已經確定，不會變" },
+        { id: "可調", label: "可調", hint: "可以換時間或方式" },
+        { id: "未知", label: "未知", hint: "還沒查到" },
+      ],
+      optionNotes: { 未知: "待查：請回官方來源確認" },
+    },
+    { id: "source", kind: "pending", optional: true, label: "官方來源與查到的日期", pendingLabel: "待查", linkable: true, placeholder: "例如：博物館官網「參觀資訊」，12/8 查" },
+  ],
+  demo: { label: "博物館是否開館", values: { item: "博物館當天是否開館", place: "未知" } },
+};
+
+const TASK_1003: Part3Task = {
+  cardTitle: "我的來源地圖卡",
+  lead: "先做一張來源卡：要查的資訊、官方來源（可以貼網址，回得到原頁）、更新日或「待查」，再寫什麼時候重查。暖暖不會替您填日期。",
+  rule: CH10_RULE,
+  fields: [
+    { id: "info", kind: "text", label: "要查的資訊", placeholder: "例如：○○館開放時間" },
+    { id: "source", kind: "text", label: "官方來源（名稱或網址）", linkable: true, placeholder: "例如：https://… 或「○○館官網」" },
+    { id: "date", kind: "pending", label: "更新日", pendingLabel: "待查", placeholder: "例如：2026-12-01（看不到就標待查）" },
+    { id: "recheck", kind: "text", label: "重查註記", placeholder: "例如：出發前一天再查一次", quickFills: ["出發前一天再查", "出發當天早上再查"] },
+  ],
+  demo: { label: "測試來源", values: { info: "○○館開放時間（測試）", source: "https://example.org/hours", date: "2026-12-01", recheck: "出發前一天再查" } },
+};
+
+const TASK_1004: Part3Task = {
+  cardTitle: "我的感受與價值卡",
+  lead: "照原話記一位同行者的期待，一個字都不改。看得到的界線可以補上；對方還沒確認前，這張卡保持私人、狀態是「待確認」。",
+  rule: CH10_RULE,
+  fields: [
+    { id: "who", kind: "text", label: "同行者（稱呼就好）", placeholder: "例如：姊姊" },
+    { id: "words", kind: "text", label: "對方的原話（一字不改）", placeholder: "例如：我不想一直趕車，中午想坐下來好好吃飯。" },
+    { id: "boundary", kind: "text", optional: true, label: "看得到的界線", placeholder: "例如：一天不超過兩次轉車" },
+    {
+      id: "status", kind: "choice", label: "狀態", defaultOption: "待確認",
+      options: [{ id: "待確認", label: "待確認", hint: "還沒請對方看過" }, { id: "對方確認過", label: "對方確認過", hint: "對方說這樣記可以" }],
+    },
+  ],
+  demo: { label: "測試同行者的一句話", values: { who: "同行的姊姊（測試）", words: "我不想一直趕車，中午想坐下來好好吃飯。" } },
+  extensionNote: "想請暖暖幫忙整理大家的期待，可以用這個（原話仍以您記的為準）",
+};
+
+const TASK_1005: Part3Task = {
+  cardTitle: "我的價值與代價取捨卡",
+  lead: "只看一項安排：值得的地方和最大的代價並排寫，再由您決定保留、暫留或先不排。",
+  rule: CH10_RULE,
+  fields: [
+    { id: "item", kind: "text", label: "一項安排", placeholder: "例如：下午加一站文化館參觀" },
+    { id: "value", kind: "text", label: "值得的地方", placeholder: "例如：能看到家鄉的老照片展" },
+    { id: "cost", kind: "text", label: "最大的代價", besideOf: "value", placeholder: "例如：要多轉一趟車，約 40 分鐘" },
+    {
+      id: "decide", kind: "choice", label: "我的決定（單選）",
+      options: [{ id: "保留", label: "保留" }, { id: "暫留", label: "暫留", hint: "當天看體力再說" }, { id: "先不排", label: "先不排" }],
+    },
+    { id: "why", kind: "text", label: "我的取捨說明", placeholder: "例如：值得看，但轉車太累，先暫留，當天精神好再去" },
+    { id: "risk", kind: "text", optional: true, label: "風險細項", placeholder: "例如：最後一班回程車的時間要查" },
+  ],
+  demo: { label: "文化館＋多一趟轉乘", values: { item: "下午加一站文化館參觀", value: "能看到家鄉的老照片展", cost: "要多轉一趟車，約 40 分鐘" } },
+};
+
+const TASK_1006: Part3Task = {
+  cardTitle: "我的七段研學節奏",
+  lead: "先把一段休息留白放在最上面，例如 14:00–14:30。七段可以上下調換；哪一段的時間碰到留白，會馬上提醒您。",
+  rule: CH10_RULE,
+  fields: [
+    {
+      id: "rhythm", kind: "rest", label: "休息留白＋七段節奏",
+      items: [
+        { id: "settle", label: "安頓" }, { id: "locate", label: "定位" }, { id: "read", label: "閱讀" },
+        { id: "explore", label: "探索" }, { id: "refill", label: "補給" }, { id: "review", label: "回看" },
+        { id: "close", label: "收束" },
+      ],
+    },
+  ],
+  demo: {
+    label: "虛構的一日行程",
+    values: {
+      rhythm_start: "14:00", rhythm_end: "14:30", rhythm_how: "坐在河邊的長椅喝水，不趕下一站",
+      rhythm_0_time: "09:30–10:00", rhythm_1_time: "10:00–10:30", rhythm_2_time: "10:30–12:00",
+      rhythm_3_time: "13:00–14:00", rhythm_4_time: "12:00–13:00", rhythm_5_time: "14:30–15:30",
+      rhythm_6_time: "15:30–16:00",
+    },
+  },
+};
+
+const TASK_1007: Part3Task = {
+  cardTitle: "我的備援方案轉向卡",
+  lead: "寫一條轉向規則：當某件事發生，把原本的安排改成替代安排，而且還保住這趟的主線。需要再查的地方標「需重查」。",
+  rule: CH10_RULE,
+  fields: [
+    { id: "trigger", kind: "text", label: "當這件事發生", placeholder: "例如：下雨" },
+    { id: "original", kind: "text", label: "原本的安排", placeholder: "例如：下午河岸散步" },
+    { id: "alt", kind: "text", label: "改成", placeholder: "例如：去河邊的地方文史館看老照片" },
+    { id: "rule", kind: "text", label: "我的轉向規則", starter: "當{trigger}，把{original}改為{alt}。", placeholder: "按「用句架起個頭」，再改成您的話" },
+    { id: "mainline", kind: "text", label: "還保住的主線", placeholder: "例如：仍是讀懂這條河" },
+    { id: "recheck", kind: "pending", label: "需要重查的地方", pendingLabel: "需重查", placeholder: "例如：文史館週一有沒有開" },
+  ],
+  demo: {
+    label: "雨天改去文史館",
+    values: {
+      trigger: "下雨", original: "下午河岸散步", alt: "去河邊的地方文史館看老照片",
+      rule: "當下雨，把下午河岸散步改為去河邊的地方文史館看老照片。",
+      mainline: "仍是讀懂這條河", recheck: "文史館週一有沒有開", recheck__pending: "1",
+    },
+  },
+};
+
+const TASK_1008: Part3Task = {
+  cardTitle: "我的地方閱讀問題卡",
+  lead: "選一個在地主題，寫一個到現場想追問的問題就完成。資料和現場觀察可以略過；拍照放在延伸。",
+  rule: CH10_RULE,
+  fields: [
+    { id: "theme", kind: "text", label: "在地主題", placeholder: "例如：家鄉河岸的舊渡口" },
+    { id: "question", kind: "text", label: "我到現場想追問的問題", placeholder: "例如：以前的人每天怎麼過河？現在還看得到哪些痕跡？" },
+    { id: "source", kind: "text", optional: true, linkable: true, label: "可以回查的資料", placeholder: "例如：鄉公所的地方誌網頁" },
+    { id: "observe", kind: "text", optional: true, label: "現場觀察", placeholder: "到了再寫" },
+    { id: "views", kind: "text", optional: true, label: "不同來源的說法", placeholder: "例如：地方誌說…；在地阿伯說…" },
+  ],
+  demo: { label: "河岸舊渡口", values: { theme: "家鄉河岸的舊渡口", question: "以前的人每天怎麼過河？現在還看得到哪些痕跡？" } },
+  extensionNote: "到了現場想拍照問暖暖再打開",
+};
+
+const TASK_1009: Part3Task = {
+  cardTitle: "我的同行者共編摘要",
+  lead: "把一個行程區塊交給同行者：寫下交給對方的原話。對方可以說可改、分流、拒絕或撤回；還沒回就是「未回覆」。改一個區塊，不會動到其他區塊。",
+  rule: CH10_RULE,
+  fields: [
+    { id: "blocks", kind: "blocks", label: "交出去的行程區塊" },
+  ],
+  demo: {
+    label: "測試同行者兩個區塊",
+    values: {
+      blocks__n: "2",
+      blocks_0_name: "下午 14:00–16:00 河岸散步", blocks_0_who: "測試同行者：小明",
+      blocks_0_words: "這段你想怎麼走都可以改，也可以分開走，四點在橋頭會合。",
+      blocks_1_name: "晚餐地點", blocks_1_who: "測試同行者：小明",
+      blocks_1_words: "晚餐你想吃什麼都可以提，不想一起吃也沒關係。",
+    },
+  },
+  extensionNote: "旅行結束後想把照片做成影片送給同伴",
+};
+
+const TASK_1010: Part3Task = {
+  cardTitle: "我的 55+ 旅遊研學策展書",
+  lead: "可以帶入前面幾節：意義、基線、來源、節奏、備援、共編，逐項確認、修改或撤掉，勾一項要重查的。最後一句和署名一定由您自己寫；按確認才私人保存，要不要分享另外由您決定。",
+  rule: CH10_RULE,
+  confirmSave: true,
+  fields: [
+    { id: "meaning", kind: "text", removable: true, label: "意義", importFrom: [{ chapterId: "1001", keys: ["seed"] }, { chapterId: "1000", keys: ["reason"] }] },
+    { id: "baseline", kind: "text", removable: true, label: "基線", importFrom: [{ chapterId: "1002", keys: ["item", "place"] }] },
+    { id: "sources", kind: "text", removable: true, label: "來源與重查日期", importFrom: [{ chapterId: "1003", keys: ["info", "source", "date", "recheck"] }] },
+    { id: "rhythm", kind: "text", removable: true, label: "節奏與留白", importFrom: [{ chapterId: "1006", keys: ["@rest:rhythm"] }] },
+    { id: "backup", kind: "text", removable: true, label: "備援", importFrom: [{ chapterId: "1007", keys: ["rule"] }] },
+    { id: "coauthor", kind: "text", removable: true, label: "共編（區塊與回覆）", importFrom: [{ chapterId: "1009", keys: ["@blocks:blocks"] }] },
+    { id: "recheck", kind: "pending", label: "勾一項出發前要重查的", pendingLabel: "待重查", placeholder: "例如：文史館開館時間" },
+    { id: "last", kind: "signoff", label: "最後一句", placeholder: "例如：這趟不求多，只求陪媽媽把河岸走完。" },
+    { id: "sign", kind: "signoff", label: "署名", placeholder: "寫您的名字或稱呼" },
+  ],
+  demo: {
+    label: "用測試草案",
+    values: {
+      meaning: "這趟我想陪媽媽慢慢走一次她小時候的河岸，因為她常說起那裡。",
+      baseline: "博物館當天是否開館（未知，待查）",
+      sources: "○○館開放時間｜https://example.org/hours｜2026-12-01｜出發前一天再查",
+      rhythm: "留白 14:00–14:30：坐在河邊喝水",
+      backup: "當下雨，把下午河岸散步改為去河邊的地方文史館看老照片。",
+      coauthor: "下午 14:00–16:00 河岸散步（未回覆）",
+      recheck: "文史館開館時間", recheck__pending: "1",
+    },
+  },
+  extensionNote: "旅行之後想做成回憶影片再打開",
+};
 
 export const CHAPTER_1000: ChapterOpening = {
   id: "1000",
@@ -8,13 +231,13 @@ export const CHAPTER_1000: ChapterOpening = {
   title: "旅遊研學｜把一次出發策展成有意義的旅程",
   subtitle: "第十章｜章節開篇",
   layout: "travel-start",
+  mainTask: TASK_1000,
   headerEmoji: "🧭",
   quote: "先決定為何值得，再安排去哪裡；先守住旅程主線，再為驚艷留下空間。",
   atAGlance:
     "本章路線：從排行程到旅遊研學策展。十個小步把意義、基線、來源、同行價值、取捨、七段節奏、備援與地方閱讀線收進《55+ 旅遊研學策展書》。" +
     CH10_DISCLAIMER,
-  tryPrompt:
-    "先留下此行真正值得的理由：想理解／完成／共同經歷的事、不能犧牲的價值，以及希望帶回的成果。",
+  tryPrompt: "只寫一個出發理由：這趟最想帶回來的一件事。不用先看活動頁。",
   reflectPrompt: "我是在蒐集景點，還是在策展一段值得記住與分享的生活？",
   reflectPlaceholder: "例如：我比較像在塞滿景點，而不是守住想陪家人好好吃飯的主線…",
   continueTitle: "暖暖陪您繼續",
@@ -24,7 +247,7 @@ export const CHAPTER_1000: ChapterOpening = {
   practiceWhere: "mixed",
   capabilityNote:
     "問題卡與路線可在本頁完成；提問可進暖暖。暖暖不替您決定去哪裡，也不輸入護照、票券或付款資料。",
-  printCardTitle: "我的旅遊研學理由卡",
+  printCardTitle: "我的旅遊研學起點卡",
   printCardDescription: "可列印：為何值得、不能犧牲的價值，以及希望帶回的成果。",
   printButtonLabel: "列印理由卡",
   guideTitle: "章首導讀｜旅遊研學",
@@ -84,12 +307,13 @@ export const CHAPTER_1001: ChapterOpening = {
   title: "從排行程到生活策展",
   subtitle: "第十章",
   layout: "travel-meaning",
+  mainTask: TASK_1001,
   headerEmoji: "🌱",
   quote: "先決定這段時間為何值得，再決定去哪裡。",
   atAGlance:
     "先收束三個問題：為何出發、希望帶回什麼、什麼不能犧牲。把答案收成一則意義種子句；少去一個熱門景點後仍要成立。" +
     CH10_DISCLAIMER,
-  tryPrompt: "完成一則意義種子句：真正想完成、共同經歷或重新理解，以及希望帶回的成果。",
+  tryPrompt: "寫一句旅程的意義種子：值得投入的事＋因為；再回頭看，少去一個景點這句還成立嗎？",
   reflectPrompt: "少去一個熱門景點後，這句意義是否仍然成立？",
   reflectPlaceholder: "例如：少去一個名店後，陪家人好好吃飯仍然成立…",
   continueTitle: "暖暖陪您繼續",
@@ -130,12 +354,13 @@ export const CHAPTER_1002: ChapterOpening = {
   title: "先寫下現況基線",
   subtitle: "第十章",
   layout: "ground-baseline",
+  mainTask: TASK_1002,
   headerEmoji: "📋",
   quote: "先把真實條件說清楚，人工智慧的建議才有可用的地面。",
   atAGlance:
     "把條件分成固定、可調與未知。後續每項建議都必須回到這張現況基線卡接受檢驗。" +
     CH10_DISCLAIMER,
-  tryPrompt: "完成現況基線三欄卡：固定、可調與未知。",
+  tryPrompt: "把一項旅程條件放在正確位置：固定、可調或未知（單選）；未知標待查，查到官方資料再改。",
   reflectPrompt: "哪些條件是本人說出的，哪些只是我或人工智慧的推測？",
   reflectPlaceholder: "例如：日期是固定；體力推測不應寫進固定欄…",
   continueTitle: "暖暖陪您繼續",
@@ -175,12 +400,13 @@ export const CHAPTER_1003: ChapterOpening = {
   title: "建立可回查的來源地圖",
   subtitle: "第十章",
   layout: "source-map",
+  mainTask: TASK_1003,
   headerEmoji: "🗺",
   quote: "可信不等於永遠有效；來源與重查日期同樣重要。",
   atAGlance:
     "建立官方、文化與經驗三張來源卡：留下日期、適用範圍、限制與重查點。衝突只並列，不猜誰正確。" +
     CH10_DISCLAIMER,
-  tryPrompt: "建立三張來源卡：官方、文化、經驗，並標明重查點。",
+  tryPrompt: "做一張回得到原頁的來源卡：資訊、官方來源、更新日或「待查」、什麼時候重查。",
   reflectPrompt: "我能否在一分鐘內回到每個重要說法的原始來源？",
   reflectPlaceholder: "例如：交通說法可回到官方頁；貼文不能取代開放時間…",
   continueTitle: "暖暖陪您繼續",
@@ -220,12 +446,13 @@ export const CHAPTER_1004: ChapterOpening = {
   title: "讓感受與價值進入策展桌",
   subtitle: "第十章",
   layout: "feeling-table",
+  mainTask: TASK_1004,
   headerEmoji: "🪑",
   quote: "最好的路線不只走得通，也要讓同行者願意一起走。",
   atAGlance:
     "完成感受與價值四句：最期待、最擔心、最值得保留的體驗，以及希望保留的留白或私人界線。" +
     CH10_DISCLAIMER,
-  tryPrompt: "完成感受與價值四句對話；每個人可分開回答。",
+  tryPrompt: "照原話記一個同行期待，一字不改；看得到的界線可以補上，對方確認前保持「待確認」、不分享。",
   reflectPrompt: "我是否真正聽見同行者，而不是替對方解釋？",
   reflectPlaceholder: "例如：我聽見對方怕趕車，而不是替他說「其實沒關係」…",
   continueTitle: "暖暖陪您繼續",
@@ -265,12 +492,13 @@ export const CHAPTER_1005: ChapterOpening = {
   title: "看清價值、代價與風險",
   subtitle: "第十章",
   layout: "value-cost",
+  mainTask: TASK_1005,
   headerEmoji: "⚖",
   quote: "每加入一個安排，都要知道它會拿走哪一段時間與餘裕。",
   atAGlance:
     "比較三項候選：支持哪個核心價值、最大代價與依賴、取消後主線如何繼續。只保留能支持意義且有停止條件的安排。" +
     CH10_DISCLAIMER,
-  tryPrompt: "比較三項候選安排：價值、代價／停止條件、取消後如何繼續。",
+  tryPrompt: "寫出一項安排的價值和最大代價，並排比較，再由自己決定保留、暫留或先不排。",
   reflectPrompt: "我是在保護旅程主線，還是在保護一張塞滿的清單？",
   reflectPlaceholder: "例如：刪掉一個熱門餐廳後，主線仍成立…",
   continueTitle: "暖暖陪您繼續",
@@ -309,12 +537,13 @@ export const CHAPTER_1006: ChapterOpening = {
   title: "設計七段有呼吸的研學節奏",
   subtitle: "第十章",
   layout: "seven-rhythm",
+  mainTask: TASK_1006,
   headerEmoji: "⏱",
   quote: "留白不是沒有安排，而是把選擇權留在現場。",
   atAGlance:
     "把一天整理成七段：安頓、定位、閱讀、探索、補給、回看、收束。每天只保留一個真正高潮，並標出休息灣、緩衝與可取消段。" +
     CH10_DISCLAIMER,
-  tryPrompt: "畫出一日或多日七段節奏：核心閱讀、自由探索、休息灣、緩衝與可取消段。",
+  tryPrompt: "先保留一段可以安心休息的時間，放在七段節奏最上面；其他段怎麼調，都不能占用它。",
   reflectPrompt: "這張節奏圖是否讓人走得更穩，也仍有臨場選擇？",
   reflectPlaceholder: "例如：午後可取消段讓我們有餘裕臨時停留…",
   continueTitle: "暖暖陪您繼續",
@@ -353,12 +582,13 @@ export const CHAPTER_1007: ChapterOpening = {
   title: "建立真正的備援方案",
   subtitle: "第十章",
   layout: "travel-plan-b",
+  mainTask: TASK_1007,
   headerEmoji: "🔀",
   quote: "好的備援方案保留旅程意義，不必保留原來每個景點。",
   atAGlance:
     "完成備援轉向卡：啟動條件與共同確認、轉向後仍保留的核心價值、需重查／取消／通知的項目。" +
     CH10_DISCLAIMER,
-  tryPrompt: "完成一張備援方案轉向卡：觸發、保留價值與重查項目。",
+  tryPrompt: "寫一條轉向規則：當＿＿發生，把＿＿改為＿＿，而且還保住旅程主線；要再查的標「需重查」。",
   reflectPrompt: "轉向後，我們仍知道為何出發嗎？",
   reflectPlaceholder: "例如：換地點後仍是「讀懂這條河與好好吃飯」…",
   continueTitle: "暖暖陪您繼續",
@@ -397,12 +627,13 @@ export const CHAPTER_1008: ChapterOpening = {
   title: "建立地方閱讀線",
   subtitle: "第十章",
   layout: "place-reading",
+  mainTask: TASK_1008,
   headerEmoji: "📖",
   quote: "真正的旅遊研學，不只抵達一個地方，也讀懂它如何成為今天的樣子。",
   atAGlance:
     "完成三至五站地方閱讀線：每站一個核心問題、可信來源、現場觀察與回看問題。衝突並列，重要句子回原頁。" +
     CH10_DISCLAIMER,
-  tryPrompt: "完成三至五站地方閱讀線：問題、來源、現場觀察與回看。",
+  tryPrompt: "寫一個到現場想追問的地方問題：一個在地主題、一個問題；資料和照片可以略過。",
   reflectPrompt: "這條閱讀線是在增加知識，還是幫我重新理解地方與自己的關係？",
   reflectPlaceholder: "例如：它幫我看見河流與今日生活的關係，而不只是知識點…",
   continueTitle: "暖暖陪您繼續",
@@ -442,12 +673,13 @@ export const CHAPTER_1009: ChapterOpening = {
   title: "把第二支筆交給同行者",
   subtitle: "第十章",
   layout: "coauthor-pen",
+  mainTask: TASK_1009,
   headerEmoji: "✍️",
   quote: "分享企劃的目的，不是展示用心，而是把第二支筆真正留給同行者。",
   atAGlance:
     "完成同行者共編摘要：最期待、想修改、保持私人；保留確認／待決定／不參與／保持私人／撤回五種狀態。" +
     CH10_DISCLAIMER,
-  tryPrompt: "完成同行者共編摘要，並逐項確認照片、聲音、姓名、路線與故事的分享。",
+  tryPrompt: "把一個行程區塊交給同行者修改：寫下交給對方的原話，記下可改、分流、拒絕、撤回或未回覆。",
   reflectPrompt: "企劃是否真的容許對方說不、分流或稍後再決定？",
   reflectPlaceholder: "例如：對方可以只參加半天，或撤回照片分享…",
   continueTitle: "暖暖陪您繼續",
@@ -486,12 +718,13 @@ export const CHAPTER_1010: ChapterOpening = {
   title: "完成《55+ 旅遊研學策展書》",
   subtitle: "第十章",
   layout: "travel-portfolio",
+  mainTask: TASK_1010,
   headerEmoji: "📔",
   quote: "真正可執行，不是全部確定，而是意義清楚、來源可查、遇到變化仍有下一步。",
   atAGlance:
     "整合意義、現況基線、來源、七段節奏與備援方案；標示已確認、待確認、來源衝突與重查日期。由您與同行者確認、修改、決定分享並親自署名。" +
     CH10_DISCLAIMER,
-  tryPrompt: "整理策展書草案後親自署名：意義、基線、來源、節奏、備援與分享界線。",
+  tryPrompt: "整理策展書草案：意義、基線、來源、節奏、備援、共編逐項確認；最後一句和署名由您親自寫，確認後私人保存。",
   reflectPrompt: "這份成果是否仍屬於我與同行者，而不是屬於工具？",
   reflectPlaceholder: "例如：最後重查日期與署名是我親自寫下的…",
   continueTitle: "暖暖陪您繼續",

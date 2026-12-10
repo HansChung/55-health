@@ -152,6 +152,14 @@ export const CHAPTER_0603: ChapterOpening = {
   practiceWhere: "mixed",
   capabilityNote:
     "拍照可在暖暖或手機完成。請先遮蔽個資與過細健康細節；暖暖不自動同步穿戴裝置。",
+  simulatedSample: {
+    label: "示範：先裁掉個資，再留下訊號",
+    lines: [
+      "裁切前：會員 王○○｜生日 ○○/○○｜會員編號 ●●●●｜今日步數 6,240｜活動 52 分鐘",
+      "裁切後：今日步數 6,240｜活動 52 分鐘",
+    ],
+    note: "拍照或截圖後，用手機的「編輯 → 裁切」把名字、生日、帳號那一段切掉，只留您想保留的數字。",
+  },
   printCardTitle: "我的第一筆 Ground Truth",
   printCardDescription: "可列印：今天拍下的來源，與一句低敏感提醒。",
   printButtonLabel: "列印 Ground Truth 卡",
@@ -196,6 +204,10 @@ export const CHAPTER_0604: ChapterOpening = {
   capabilityNote:
     "提問可在暖暖語音／相機完成；這不是醫療診斷或運動處方。牽涉不適請尋求專業建議。",
   printCardTitle: "我的第一個數據解讀卡",
+  builderAnswer: {
+    label: "AI 給我的一個提醒是",
+    placeholder: "例如：先維持同樣時間，不急著加強度；心率的問題下次回診問醫師…",
+  },
   promptBuilder: {
     title: "組一句安全的數據解讀提問",
     fields: [
@@ -359,6 +371,10 @@ export const CHAPTER_0607: ChapterOpening = {
   capabilityNote:
     "啟動句可以打字問暖暖（會一起帶上您在 0606 寫的動能指南），或用語音試用。暖暖不會自動讀取穿戴裝置的資料；請把一週提醒貼到打字對話，或把畫面拍給暖暖。",
   printCardTitle: "我的 AI Coach 啟動句",
+  builderAnswer: {
+    label: "暖暖回的下週微調（重點）",
+    placeholder: "例如：下週先把散步從 20 分鐘加到 25 分鐘，覺得累就停…",
+  },
   promptBuilder: {
     title: "組一句我的 AI Coach 啟動句",
     fields: [
@@ -434,7 +450,12 @@ export const CHAPTER_0608: ChapterOpening = {
   ],
   extraFields: [
     { id: "week", label: "週別", placeholder: "例如：12/1–12/7 這一週", defaultValue: "thisWeek" },
-    { id: "source", label: "資料來源（哪幾筆紀錄）", placeholder: "例如：週一、週三、週六的健走紀錄；週五沒有紀錄" },
+    {
+      id: "source",
+      label: "資料來源（哪幾筆紀錄）",
+      placeholder: "例如：週一、週三、週六的健走紀錄；週五沒有紀錄",
+      importFrom: { chapterId: "0603", label: "帶入我在 0603 拍下的那一筆", keys: ["snapSource"] },
+    },
   ],
   weekRhythmPlaceholders: [
     "例如：週三散步後感覺清爽…",

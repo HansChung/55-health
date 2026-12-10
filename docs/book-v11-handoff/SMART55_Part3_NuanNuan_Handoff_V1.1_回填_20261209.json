@@ -1,0 +1,2437 @@
+{
+  "schema_version": "1.1",
+  "project": "SMART 55+｜暖暖優化工程",
+  "scope": "第三部〈躍升〉 KU0800–KU1010",
+  "review_date": "2026-12-08",
+  "handoff_recipient": "鍾志鴻主任與工程協作者",
+  "book_reference": {
+    "meeting_baseline_url": "https://drive.google.com/file/d/10KEJKJaBZ9kWTCm51nyXqi17D5xuMaFP/view",
+    "publisher_revision": "1204",
+    "publisher_revision_url": "https://drive.google.com/file/d/11N6CMzXwlWOEx6sr-OVWmmJj6O0rVHmZ/view",
+    "keep_printed_qr_and_existing_public_urls": true,
+    "edit_surface": "暖暖",
+    "print_pages_use_printed_folios": true
+  },
+  "sources": {
+    "previous_work": [
+      "https://drive.google.com/file/d/1fjpOe50uRVe8Dhupt8e2qm4rqOgMsMGs/view",
+      "https://drive.google.com/file/d/1m3tfmSrJp3cnH1Thp5iptjXkU4TG-HQg/view"
+    ],
+    "register": "https://drive.google.com/file/d/1PYZA9tmexR1XQmIpc4hDp8IZbd3NaRbc/view",
+    "meeting_packet": "https://drive.google.com/file/d/1TGzh1aQ1QzOnkPpKJJzodPqWOQvAHJVL/view"
+  },
+  "evidence_boundary": {
+    "public_site": "公開伺服器回應、頁面文案、可見控制及卡面文字",
+    "qr_verification": "出版社 1204 版 PDF 的 33 枚 QR 已逐枚解碼，皆與暖暖公開網址相符。印刷樣張的手機實掃仍待驗。",
+    "mobile": "待驗登入後互動、出聲、錄音與影片、跨 App 續接、私人保存與取回、權限及撤回"
+  },
+  "score_rubric": {
+    "A": 15,
+    "B": 25,
+    "C": 25,
+    "D": 25,
+    "E": 10,
+    "target": 85,
+    "minimum_on_mobile_when_primary_task_is_completed": 80
+  },
+  "implementation_order": [
+    "KU0800",
+    "KU0809",
+    "KU0810",
+    "KU0900",
+    "KU0902",
+    "KU0903",
+    "KU0904",
+    "KU0906",
+    "KU0908",
+    "KU0910",
+    "KU1000",
+    "KU1008",
+    "KU1009",
+    "KU1010"
+  ],
+  "chapter_walkthroughs": [
+    "0800 → 0809 → 0810｜四選一 → 一個事實問題 → 本人署名的私人備忘錄。",
+    "0900 → 0902 → 0908 → 0910｜生活觀察入口 → 一筆線索 → 含例外及限制的摘要 → 本人確認的白皮書。",
+    "1000 → 1009 → 1010｜一句出發理由 → 同行者能修改或分流 → 同一份策展書。"
+  ],
+  "tickets": [
+    {
+      "ku_id": "KU0800",
+      "title": "財富智囊｜把複雜選擇放上自己的決策桌",
+      "chapter": 8,
+      "book_pages": [
+        200,
+        201
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0800",
+      "ui_anchors": [
+        "說一個你最近在想的選擇",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀 2 分鐘章首導讀",
+        "我的真實問題卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "先由本人界定選擇，工具協助整理。",
+        "right_page_key_message": "先把問題、來源、選擇與決定 放回自己的生活。 重要決定不必一次完成。",
+        "right_page_printed_task_and_reflection": "先選一個決策起點：從圖中的四站，只圈出此刻最想 先釐清的一站：＿＿＿＿＿＿＿＿。 只選一站後，我是否更容易開始？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您確認同 一個決策起點，帶走私人決策起點卡。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "重要選擇",
+          "真正影響的生活",
+          "今天最想看清楚",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0800",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 101
+      },
+      "primary_task": "直接選一個決策起點",
+      "proposed_copy": "直接選一個決策起點",
+      "target_reader_artifact": "私人決策起點卡：坐回主位／看清材料／打開選擇／留下決定，單選與回望",
+      "changes": "把章首導讀接在四站單選旁，現有真實問題卡改為保留所選站；具體選擇可後填。",
+      "acceptance": {
+        "mobile": "先選看清材料再改為留下決定，預覽只顯示後者；讀者說得出為何從這站開始。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0800",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "先選「坐回主位」再改選「留下決定」→ 預覽只剩「留下決定」；寫一句為什麼從這站開始。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0801",
+      "title": "坐回決策主位",
+      "chapter": 8,
+      "book_pages": [
+        202,
+        203
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0801",
+      "ui_anchors": [
+        "請暖暖幫你把問題說清楚",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀決策主位說明",
+        "我的問題改寫卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "把外界催促改成自己真正在意的問題。",
+        "right_page_key_message": "真正的主導權， 從重新說出自己的問題開始。 先把自己的聲音聽清楚，再邀請資料進場。",
+        "right_page_printed_task_and_reflection": "把問題改寫成自己的話：將「這個方案好不好？」 改寫成：「這個選擇能否幫我守住＿＿＿＿＿＿＿＿？」 改寫後，這個問題是否更貼近我的生活？",
+        "printed_qr_promise": "掃描二維碼， 讓暖暖陪您把外界的問法改寫成一個屬於自己的生活問 題，帶走真正問題卡。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相符；依紙本補足操作順序、回望或可驗成果。",
+        "seen_card_labels": [
+          "表面問題／已知未知",
+          "真正問題",
+          "最不能犧牲",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0801",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 102
+      },
+      "primary_task": "把外界的問題改寫成自己的生活問題",
+      "proposed_copy": "把外界的問題改寫成自己的生活問題",
+      "target_reader_artifact": "外界問法＋本人改寫句＋想守住的事",
+      "changes": "問題改寫卡顯示原問與句架「這個選擇能否幫我守住＿＿」，保留本人編修。",
+      "acceptance": {
+        "mobile": "把「這個方案好不好」改成守住陪家人的時間，驗原問與改寫並列。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0801",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0802",
+      "title": "建立可信來源階梯",
+      "chapter": 8,
+      "book_pages": [
+        204,
+        205
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0802",
+      "ui_anchors": [
+        "想想你的資料是從哪裡來的",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀來源階梯說明",
+        "我的來源階梯卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "資訊可用到哪裡，取決於它的來源、日期與目的。",
+        "right_page_key_message": "先看誰寫、為何寫、何時更新， 再看它說了什麼。 資料說得再肯定，也值得先問來源。",
+        "right_page_printed_task_and_reflection": "查清一份資料的來源：從目前最重要的一份資料中， 寫下發布者與更新日期；找不到的地方就註記「待補查」。 知道來源後，我是否更清楚這份資料可以信到哪裡？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖 陪您查清同一份資料的發布者與日期，留下待補查註記。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "資料／層級",
+          "可確認／不能證明",
+          "待補查",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0802",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 103
+      },
+      "primary_task": "查清一份資料的發布者與更新日期",
+      "proposed_copy": "查清一份資料的發布者與更新日期",
+      "target_reader_artifact": "來源階梯、發布者、更新日或待補查",
+      "changes": "讓來源階梯卡從一份資料起步；日期未知可直接標待補查，顯示原始來源位置。",
+      "acceptance": {
+        "mobile": "以無日期模擬截圖試做，驗待補查保留且不生成日期，讀者可指出發布者欄。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0802",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0803",
+      "title": "把條款翻成生活語言",
+      "chapter": 8,
+      "book_pages": [
+        206,
+        207
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0803",
+      "ui_anchors": [
+        "貼上一小段條款，請暖暖翻成白話",
+        "💬 問暖暖",
+        "想多了解這一節 ▼",
+        "閱讀條款轉譯說明",
+        "我的條款白話摘要卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "白話說明須能回指原條款及其適用界線。",
+        "right_page_key_message": "好的白話摘要，不只容易懂， 也知道每一句從哪裡來。 條款看得懂，生活影響才看得見。",
+        "right_page_printed_task_and_reflection": "把一小段條款翻成一句生活話： 摘錄一小段真正影響決定的條款，完成這句話 「這表示我的生活可能會＿＿＿＿＿＿＿＿。」 寫成一句生活話後，我是否更看得見它真正影響什麼？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪 您把同一小段原文翻成一句生活話，並保留原文位置。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相符；依紙本補足操作順序、回望或可驗成果。",
+        "seen_card_labels": [
+          "條款要旨",
+          "費用／限制",
+          "生活後果／待確認",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0803",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 104
+      },
+      "primary_task": "把一小段條款翻成一句生活話",
+      "proposed_copy": "把一小段條款翻成一句生活話",
+      "target_reader_artifact": "原文、頁／條位置、可編修生活話、未知",
+      "changes": "條款卡先用模擬片段；原文與白話並列，保留定位及可能／待確認提示。",
+      "acceptance": {
+        "mobile": "輸入虛構取消條款第 3 條，改寫一句生活影響，能回到第 3 條。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0803",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0804",
+      "title": "守住三項生活底線",
+      "chapter": 8,
+      "book_pages": [
+        208,
+        209
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0804",
+      "ui_anchors": [
+        "寫下你絕對不能放棄的三件事",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀生活底線說明",
+        "我的三項生活底線卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "先確立生活、安全、關係的底線，再談方案。",
+        "right_page_key_message": "看懂方案不等於適合生活； 底線要在比較與推薦之前先被看見。 底線先清楚，選擇才不會被漂亮數字帶走。",
+        "right_page_printed_task_and_reflection": "寫下一項不能犧牲的底線： 面對這項選擇，我最不能犧牲的是＿＿＿＿＿＿＿＿， 因為＿＿＿＿＿＿＿＿。 底線寫清楚後，我是否更容易看出不適合的選項？",
+        "printed_qr_promise": "掃描二維碼， 讓暖暖陪您說清楚同一項生活底線，留下生活羅盤的一個 核心標記。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "安全底線",
+          "生活底線",
+          "關係底線",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0804",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 105
+      },
+      "primary_task": "選一項不能犧牲的底線",
+      "proposed_copy": "選一項不能犧牲的底線",
+      "target_reader_artifact": "底線類型、一項本人底線＋因為",
+      "changes": "三項底線作分類，不設三項必填；先完成一個羅盤標記。",
+      "acceptance": {
+        "mobile": "只填關係底線「每週留一晚陪家人」及理由，能預覽並回望。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0804",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0805",
+      "title": "召開一人董事會",
+      "chapter": 8,
+      "book_pages": [
+        210,
+        211
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0805",
+      "ui_anchors": [
+        "請暖暖從不同角度幫你想一想",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀一人董事會說明",
+        "我的一人董事會摘要卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "六種觀點依次進場，由本人收束。",
+        "right_page_key_message": "成熟的決定，不讓最大聲的意見勝出， 而讓重要角度各自說完。 六種角度都被聽見，決定才會更完整。",
+        "right_page_printed_task_and_reflection": "完成一次一人董事會：依序看過六種角度， 最後寫下一句最需要帶走的提醒：＿＿＿＿＿＿＿＿。 哪一個角度，讓我看見原本忽略的事？",
+        "printed_qr_promise": "掃描二維碼，讓暖 暖一次只問一題，陪您完成同一場可暫停的一人董事會； 最後只留下那一句關鍵提醒。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "待查事項",
+          "下一小步",
+          "重看日",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0805",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 106
+      },
+      "primary_task": "走完一場可暫停的一人董事會",
+      "proposed_copy": "走完一場可暫停的一人董事會",
+      "target_reader_artifact": "六角度依序查看、最後一句本人提醒",
+      "changes": "摘要卡逐次只問一角度，保留暫停續作；結尾引用本人寫的關鍵提醒。",
+      "acceptance": {
+        "mobile": "用虛構選擇走過六帽，中途暫停後續接原角度，最後改寫一句並指出哪一帽有幫助。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0805",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0806",
+      "title": "用同一把生活尺度比較",
+      "chapter": 8,
+      "book_pages": [
+        212,
+        213
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0806",
+      "ui_anchors": [
+        "用同一把尺比較兩個選擇",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀同尺比較說明",
+        "我的同尺比較卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "在共同尺度上看差異與未知，保留取捨主位。",
+        "right_page_key_message": "不打分、不加總、不推薦； 先讓每條路的代價與未知清楚出現。 比較不是選冠軍，而是看清每條路的代價。",
+        "right_page_printed_task_and_reflection": "用一項生活尺度比較：選定一項最重要的生活尺度， 寫下方案甲與方案乙在這一項上的差異。 只用同一把尺比較後，兩個方案的差異是否更清楚？",
+        "printed_qr_promise": "掃描二維碼， 讓暖暖陪您用同一項生活尺度比較兩個方案，留下差異 註記。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相符；依紙本補足操作順序、回望或可驗成果。",
+        "seen_card_labels": [
+          "三條路",
+          "四項尺度",
+          "忽略的代價",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0806",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 107
+      },
+      "primary_task": "用同一項生活尺度比較甲乙",
+      "proposed_copy": "用同一項生活尺度比較甲乙",
+      "target_reader_artifact": "一項本人尺度、甲乙差異、缺口",
+      "changes": "同尺卡共用一個尺度欄，甲乙分欄；維持現況可延伸，呈現差異與未知。",
+      "acceptance": {
+        "mobile": "用「能否改時間」對比兩案，一項未知仍保留；頁面無排名或推薦。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0806",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0807",
+      "title": "進行最壞情境壓力測試",
+      "chapter": 8,
+      "book_pages": [
+        214,
+        215
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0807",
+      "ui_anchors": [
+        "想想最壞的情況，先想好退路",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀壓力測試說明",
+        "我的壓力測試卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "韌性來自看清可承受程度、出口與求助。",
+        "right_page_key_message": "韌性不是相信不會出事， 而是在決定前看見承重、出口與求助。 看見出口，不是悲觀，而是把韌性放進決定。",
+        "right_page_printed_task_and_reflection": "寫下一個停止條件：寫下最不利情況出現時， 會讓我暫停或重新評估的一個明確訊號：＿＿＿＿＿＿＿。 先寫好這個訊號，是否讓我面對選擇時更踏實？",
+        "printed_qr_promise": "掃描二維碼， 讓暖暖陪您把同一份擔心整理成一個可辨認的停止條件。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相符；依紙本補足操作順序、回望或可驗成果。",
+        "seen_card_labels": [
+          "最不利情況",
+          "停止條件",
+          "專業確認",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0807",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 108
+      },
+      "primary_task": "寫下一個可辨認的停止訊號",
+      "proposed_copy": "寫下一個可辨認的停止訊號",
+      "target_reader_artifact": "最不利情境＋停止／重看訊號，可選退路",
+      "changes": "壓力測試卡讓停止訊號成為主欄位，退路和求助接在其後。",
+      "acceptance": {
+        "mobile": "寫「取消條件仍無法查證就先暫停」，預覽保留訊號，讀者能說何時停。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0807",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0808",
+      "title": "打開第三條路",
+      "chapter": 8,
+      "book_pages": [
+        216,
+        217
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0808",
+      "ui_anchors": [
+        "卡住了？請暖暖幫你想第三條路",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀第三條路說明",
+        "我的第三條路卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "在做與不做之間，可以縮小或重設選擇。",
+        "right_page_key_message": "成熟的選擇，不只接受現成答案； 也可以重新設計下一步。 做與不做之間，還可以重新設計。",
+        "right_page_printed_task_and_reflection": "只轉動一個旋鈕：在時間、範圍、條件、資料或目標中， 只選一項微調，寫下新的小嘗試：＿＿＿＿＿＿＿＿。 這一項微調，是否讓我看見做與不做之外的第三條路？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪 您只轉動同一個選擇旋鈕，留下第三條路的一句草案。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "僵局",
+          "旋鈕",
+          "新方案／重看條件",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0808",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 109
+      },
+      "primary_task": "只轉動一個旋鈕，寫一句第三條路",
+      "proposed_copy": "只轉動一個旋鈕，寫一句第三條路",
+      "target_reader_artifact": "單選時間／範圍／條件／資料／目標＋小嘗試",
+      "changes": "第三條路卡先單選旋鈕，再用可改草稿呈現改動；其餘原條件保留。",
+      "acceptance": {
+        "mobile": "只選範圍，把一次做完改成先試小部分；確認日期等其他條件未被改寫。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0808",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0809",
+      "title": "決定前完成專業確認",
+      "chapter": 8,
+      "book_pages": [
+        218,
+        219
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0809",
+      "ui_anchors": [
+        "想好要問專業人士的三個問題",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀專業確認說明",
+        "我的專業確認提問卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "專業人員協助釐清依據、限制和例外。",
+        "right_page_key_message": "專業確認要把事實問清楚， 而不是把決定交出去。 專業確認是把事實問清楚，不是交出決定。",
+        "right_page_printed_task_and_reflection": "寫下一個您準備向合格專業人士確認的一個事實問題： ＿＿＿＿＿＿＿＿。 這個問題是在釐清事實，還是把決定交給對方？",
+        "printed_qr_promise": "掃描二維碼， 讓暖暖陪您把同一個疑問整理成可回查的專業問題，再由 您帶去確認。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "問題 1",
+          "問題 2",
+          "問題 3",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0809",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 110
+      },
+      "primary_task": "寫一個帶去請教合格專業人士的事實問題",
+      "proposed_copy": "寫一個帶去請教合格專業人士的事實問題",
+      "target_reader_artifact": "事實問題＋原文定位或待查欄",
+      "changes": "專業確認提問卡先完成一題，依據與例外作輔助提示；移除首屏三題要求。",
+      "acceptance": {
+        "mobile": "針對虛構條款問「取消限制載在哪一條」，只寫一題即可完成，無代答與商品建議。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0809",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "問「提前解約的手續費寫在哪一條？」，原文定位按「待查」→ 卡片只有這一題，沒有代答、沒有商品建議。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0810",
+      "title": "完成私人決策備忘錄",
+      "chapter": 8,
+      "book_pages": [
+        220,
+        221
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0810",
+      "ui_anchors": [
+        "把你的決定整理成一段話",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀決策備忘錄說明",
+        "我的私人決策備忘錄"
+      ],
+      "book_alignment": {
+        "left_page_concept": "留下決定當時的理由、未知和重看條件。",
+        "right_page_key_message": "決定可以改變； 清楚留下理由，讓未來的自己有路可回。 一路累積的材料，現在可以收成一頁。",
+        "right_page_printed_task_and_reflection": "親自完成最後一句：在備忘錄最後寫下： 「我現在決定＿＿＿＿＿＿＿＿。」並親自署名。 親自寫下這句話後，我是否更清楚自己現在站在哪裡？",
+        "printed_qr_promise": "掃描二維碼，讓 暖暖陪您整理私人決策備忘錄草案；最後一句留給您親 自完成。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "目前狀態",
+          "理由／底線",
+          "待確認／重看",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0810",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 111
+      },
+      "primary_task": "完成私人備忘錄最後一句並親自署名",
+      "proposed_copy": "完成私人備忘錄最後一句並親自署名",
+      "target_reader_artifact": "一頁可編修草案＋本人決定句、署名、重看安排",
+      "changes": "備忘錄收攝已確認資料，未知保留；最後一句及署名由本人輸入；確認後私人保存。",
+      "acceptance": {
+        "mobile": "模擬選擇「暫停」，寫自己的理由與重看安排，驗署名無自填、重開取回同版。",
+        "common": "以模擬選擇測試。保留底線、事實問題、未知及重看條件；呈現來源與比較，工具輸出不得包含商品推薦、報酬預測或自動替人署名。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0810",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "按「帶入前幾節」→ 0809 的問題填進空格；選「暫停」、寫理由；沒寫最後一句和署名前確認鈕不能按；寫好後確認 →「✅ 已確認」，重新整理後同一版還在。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0900",
+      "title": "全人健康｜從生活線索到健康對話",
+      "chapter": 9,
+      "book_pages": [
+        224,
+        225
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0900",
+      "ui_anchors": [
+        "看看自己最近的身體數字",
+        "📈 看我的血壓血糖",
+        "想多了解這一節 ▼",
+        "閱讀 2 分鐘章首導讀",
+        "我的生活訊號問題卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "健康訊號放回飲食、活動、睡眠與身心生活理解。",
+        "right_page_key_message": "資料是線索，不是判決； 先理解一段生活，再準備一場健康對話。 健康不是成績，而是可以慢慢理解的生活。",
+        "right_page_printed_task_and_reflection": "只選一個觀察起點：從睡眠、活動、飲食或身心感受中， 只圈出此刻最想理解的一項：＿＿＿＿＿＿＿＿。 只選一項後，我是否更容易開始， 而不再把健康看成一張成績單？",
+        "printed_qr_promise": "掃描二維碼， 讓暖暖陪您確認同一個觀察起點，帶走一張私人觀察起 點卡。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "生活訊號",
+          "牽動面向",
+          "最想看清楚",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0900",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 113
+      },
+      "primary_task": "從四種生活線索選一個觀察起點",
+      "proposed_copy": "從四種生活線索選一個觀察起點",
+      "target_reader_artifact": "私人觀察起點卡：睡眠／活動／飲食／身心感受",
+      "changes": "讓四選一成為主入口；血壓血糖工具置於延伸，章首導讀可就地讀。",
+      "acceptance": {
+        "mobile": "用匿名狀態選睡眠後改身心感受，無需開啟健康紀錄即可預覽。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0900",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "未登入，先選睡眠再改身心感受 → 預覽只顯示身心感受；沒有打開健康紀錄。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0901",
+      "title": "把判決句改成可觀察問題",
+      "chapter": 9,
+      "book_pages": [
+        226,
+        227
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0901",
+      "ui_anchors": [
+        "把擔心的話，改成可以觀察的問題",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀判決句改寫說明",
+        "我的可觀察問題卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "觀察問題須有時間範圍和可辨認的變化。",
+        "right_page_key_message": "真正的健康主位， 從把判決句改成可觀察問題開始。 先放下判決，才看得見變化。",
+        "right_page_printed_task_and_reflection": "改寫一句判決句：嘗試把最近一句「我是不是變差了？」 改寫成：「在＿＿期間，＿＿出現了什麼變化？」 改寫後，我是否更想理解變化，而不是急著評價自己？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您把 同一句判決改寫成一個可觀察問題。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相符；依紙本補足操作順序、回望或可驗成果。",
+        "seen_card_labels": [
+          "感受",
+          "已知／未知",
+          "可觀察問題",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0901",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 114
+      },
+      "primary_task": "把一句判決改成可以觀察的問題",
+      "proposed_copy": "把一句判決改成可以觀察的問題",
+      "target_reader_artifact": "原句＋期間、可觀察線索與變化問句",
+      "changes": "可觀察問題卡採用「在＿＿期間，＿＿出現了什麼變化」的句架。",
+      "acceptance": {
+        "mobile": "以「我是不是變差了」起步，改成一週的活動問題，確認沒有健康評分或診斷文字。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0901",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0902",
+      "title": "先整理，不急著歸因",
+      "chapter": 9,
+      "book_pages": [
+        228,
+        229
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0902",
+      "ui_anchors": [
+        "看看這幾天的血壓血糖記錄",
+        "📈 看我的血壓血糖",
+        "想多了解這一節 ▼",
+        "閱讀七日整理說明",
+        "我的七日生活線索表"
+      ],
+      "book_alignment": {
+        "left_page_concept": "事件先後與身體感受可以記錄，歸因需要證據。",
+        "right_page_key_message": "線索可以並排； 原因需要更多證據與專業判斷。 先後可以記錄，原因需要證據。",
+        "right_page_printed_task_and_reflection": "記下一個生活片段：選最近最有感的一次， 只寫下大約時間、當時發生的事與身體感受，不推測原因。 只記錄這個片段後，我是否更能看見線索， 而不急著歸因？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您 整理同一個生活片段，留下「原因待確認」。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "七日摘要",
+          "例外／未知",
+          "待確認",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0902",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 115
+      },
+      "primary_task": "記下一個生活片段",
+      "proposed_copy": "記下一個生活片段",
+      "target_reader_artifact": "大約時間、發生的事、身體感受、原因待確認",
+      "changes": "七日生活線索表先增一筆；七天總覽留作後續，血壓血糖入口保留供延伸。",
+      "acceptance": {
+        "mobile": "以示例記午休後的感受，只填一筆也可完成，原因仍為待確認。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0902",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "用示例記「午休後頭昏、手腳沉」一筆 → 卡片完成，原因欄為「待確認」。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0903",
+      "title": "把零散線索排成時間軸",
+      "chapter": 9,
+      "book_pages": [
+        230,
+        231
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0903",
+      "ui_anchors": [
+        "看看身體數字怎麼變化",
+        "📈 看我的血壓血糖",
+        "想多了解這一節 ▼",
+        "閱讀時間軸說明",
+        "我的七日時間軸"
+      ],
+      "book_alignment": {
+        "left_page_concept": "時間軸用來看順序、空白與例外。",
+        "right_page_key_message": "把片段放回時間， 先看見先後、例外與仍待確認的地方。 時間軸不必填滿。",
+        "right_page_printed_task_and_reflection": "排出三個時間節點：從現有記錄中選三個節點， 依先後排好；不清楚的地方留白。 排好三個節點後，我是否更看得見先後， 而不急著補上答案？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您排好同樣三個 節點，保留尚未說明的空白。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "節點",
+          "空白／待確認",
+          "繼續觀察",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0903",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 116
+      },
+      "primary_task": "把三個節點排成時間軸",
+      "proposed_copy": "把三個節點排成時間軸",
+      "target_reader_artifact": "三個有先後的節點＋可留白的待確認處",
+      "changes": "以七日時間軸接首屏，讓讀者增加、重排或留白，未知不自動補寫。",
+      "acceptance": {
+        "mobile": "使用三則亂序示例，重排後只有日期順序變化，第三則未知時刻仍可空白。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0903",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0904",
+      "title": "看見重複、例外與變化",
+      "chapter": 9,
+      "book_pages": [
+        232,
+        233
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0904",
+      "ui_anchors": [
+        "看看哪幾天的數字比較不一樣",
+        "📈 看我的血壓血糖",
+        "想多了解這一節 ▼",
+        "閱讀交叉觀察說明",
+        "我的全人交叉觀察卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "重複、例外和缺口都能增加觀察的完整度。",
+        "right_page_key_message": "重複值得觀察； 例外與缺口同樣值得保留。 重複值得留意，例外也值得被看見。",
+        "right_page_printed_task_and_reflection": "寫下一個重複與例外：用一句話完成： 「我重複看見＿＿＿＿；但也有一次＿＿＿＿。」 把重複與例外並列後，我是否更能保留判斷空間？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖 陪您整理同一句觀察，保留反例，不急著下結論。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "四面向線索",
+          "同步／反例",
+          "缺口／不能證明",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0904",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 117
+      },
+      "primary_task": "寫下一個重複與一個例外",
+      "proposed_copy": "寫下一個重複與一個例外",
+      "target_reader_artifact": "一則並列觀察；可選飲食、活動、睡眠、身心線索",
+      "changes": "將交叉觀察卡與句架前移，用等量欄位呈現重複及例外，私人數據由本人選用。",
+      "acceptance": {
+        "mobile": "用兩則早睡及一次例外的模擬記錄，各填一句，驗摘要保留例外與本人措辭。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0904",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0905",
+      "title": "分清四種訊息",
+      "chapter": 9,
+      "book_pages": [
+        234,
+        235
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0905",
+      "ui_anchors": [
+        "把一句健康傳言分清楚",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀四種訊息說明",
+        "我的四種訊息卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "事實、感受、猜測、待確認各自有不同用途。",
+        "right_page_key_message": "保留感受，也讓推測清楚標示為推測。 感受可以真實，猜測也要清楚標示。",
+        "right_page_printed_task_and_reflection": "為一句話標示四種訊息：選一句最近說過的健康描述， 把每一小段標成「事實、感受、猜測或待確認」。 分清四種訊息後，我是否更知道什麼已知、 什麼仍要確認？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖 陪您拆開同一句話，讓四種訊息各自回到正確位置。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "事實／感受",
+          "猜測／待確認",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0905",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 118
+      },
+      "primary_task": "把一句描述標成四種訊息",
+      "proposed_copy": "把一句描述標成四種訊息",
+      "target_reader_artifact": "原句各段標記事實／感受／猜測／待確認",
+      "changes": "重用四種訊息卡，讓本人修正標籤或保留空類；題材由本人描述起步。",
+      "acceptance": {
+        "mobile": "用模擬觀察標記事實與感受，將工具標成事實的一段改為猜測，結果保留修訂。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0905",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0906",
+      "title": "用來源筆記工具回看長期資料",
+      "chapter": 9,
+      "book_pages": [
+        236,
+        237
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0906",
+      "ui_anchors": [
+        "回頭看看這幾個月的變化",
+        "📈 看我的血壓血糖",
+        "想多了解這一節 ▼",
+        "閱讀來源筆記說明",
+        "我的跨期回看摘要"
+      ],
+      "book_alignment": {
+        "left_page_concept": "跨期觀察要保留可回查來源和例外。",
+        "right_page_key_message": "跨期回看要能回到來源， 也允許資料不足時沒有答案。 長期回看不求一次找到答案。",
+        "right_page_printed_task_and_reflection": "寫下一句可回到來源的觀察：從兩個不同日期的記錄中， 只寫一句：「在＿＿與＿＿，我都看見＿＿＿＿。」 這句話是否能回到兩個來源日期，而不只是憑印象？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您整 理同一句跨期觀察，並保留兩個來源日期。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "選定來源",
+          "跨期比較",
+          "回查結果",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0906",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 119
+      },
+      "primary_task": "寫一句能查回兩個日期的觀察",
+      "proposed_copy": "寫一句能查回兩個日期的觀察",
+      "target_reader_artifact": "兩個來源日期、共同觀察與可回查位置",
+      "changes": "跨期摘要先選兩份低敏記錄；沒有兩個可回查來源就顯示缺口。",
+      "acceptance": {
+        "mobile": "用兩筆示例顯示共同活動線索，再移除一個日期，驗來源缺口清楚可見。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0906",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0907",
+      "title": "設計可承受的生活微調",
+      "chapter": 9,
+      "book_pages": [
+        238,
+        239
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0907",
+      "ui_anchors": [
+        "想一個做得到的生活小調整",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀微調說明",
+        "我的可承受微調卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "生活微調由本人決定，保留停止及求助條件。",
+        "right_page_key_message": "微調時，要考量日常生活所需， 也要預先留下停止與求助的出口。 小改變要能承受，也要能停止。",
+        "right_page_printed_task_and_reflection": "設計一個可隨時停止的微調：只選一項非治療、低負擔的 生活微調，完成：「我先試＿＿＿＿；若不舒服就停止。」 有了停止出口後，這個微調是否更容易承受？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您 把同一個微調縮小到做得到、停得下來。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相符；依紙本補足操作順序、回望或可驗成果。",
+        "seen_card_labels": [
+          "價值",
+          "負擔／停止／求助",
+          "第三條路／重看",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0907",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 120
+      },
+      "primary_task": "選一個做得到、能停下來的微調",
+      "proposed_copy": "選一個做得到、能停下來的微調",
+      "target_reader_artifact": "本人選的非治療微調＋停止條件，可選重看日",
+      "changes": "微調卡先確認做法與停止句，遇治療或用藥題材提示請專業確認。",
+      "acceptance": {
+        "mobile": "用「午休後留五分鐘整理筆記」示例及本人停止句，驗兩欄與本人編修可見。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0907",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0908",
+      "title": "完成非因果趨勢摘要",
+      "chapter": 9,
+      "book_pages": [
+        240,
+        241
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0908",
+      "ui_anchors": [
+        "看看暖暖幫你整理的變化摘要",
+        "📈 看我的血壓血糖",
+        "想多了解這一節 ▼",
+        "閱讀非因果摘要說明",
+        "我的非因果趨勢摘要"
+      ],
+      "book_alignment": {
+        "left_page_concept": "同步、例外與限制並列，保留因果未知。",
+        "right_page_key_message": "同步、反例與限制同時留下， 摘要才不會假裝成因果。 可靠的摘要不假裝成因果。",
+        "right_page_printed_task_and_reflection": "寫下一句非因果摘要：用一句話完成：「在＿＿期間，＿ ＿與＿＿同時出現；也有＿＿例外；目前不能證明因果。」 這一句是否同時保留了同步、例外與限制？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您整理 同一句摘要，同時保留同步、例外與限制。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "同步／反例",
+          "限制",
+          "非因果摘要",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0908",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 121
+      },
+      "primary_task": "寫一句同時保留例外與限制的摘要",
+      "proposed_copy": "寫一句同時保留例外與限制的摘要",
+      "target_reader_artifact": "期間、同步線索、例外、資料限制",
+      "changes": "非因果摘要卡用並列句架，把健康工具移到延伸；證據不足時可寫未見穩定趨勢。",
+      "acceptance": {
+        "mobile": "用模擬週記試有一則例外的摘要；檢查結果同時保留例外與不能證明因果。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0908",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "用示例（一週週記、週四是例外）→ 按「用句架起個頭」得到一句同時寫出例外與「只是同時出現，不能證明誰造成誰」的摘要；檢查清單兩項都打勾。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0909",
+      "title": "把觀察變成好問題",
+      "chapter": 9,
+      "book_pages": [
+        242,
+        243
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/0909",
+      "ui_anchors": [
+        "回診前，把要問醫生的話整理好",
+        "🩺 打開看診小幫手",
+        "想多了解這一節 ▼",
+        "閱讀好問題說明",
+        "我的健康對話問題單"
+      ],
+      "book_alignment": {
+        "left_page_concept": "從可說明的生活觀察出發準備健康對話。",
+        "right_page_key_message": "好的健康對話， 讓生活影響、未知與求助界線都能被聽見。 帶著一項觀察與一個問題進場，對話會更有方向。",
+        "right_page_printed_task_and_reflection": "把一項觀察變成一個問題：選一項已記錄的生活線索， 寫成想向合格專業人員確認的一個問題：＿＿＿＿＿＿＿。 這個問題是在釐清事實，而不是把答案先放進問題裡嗎？",
+        "printed_qr_promise": "掃描二 維碼，讓暖暖陪您把同一項線索整理成一個好問題。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "開場",
+          "必問／再問",
+          "分享範圍",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0909",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 122
+      },
+      "primary_task": "把一個已記錄的線索變成好問題",
+      "proposed_copy": "把一個已記錄的線索變成好問題",
+      "target_reader_artifact": "一個生活觀察＋一題給合格專業人員的問題",
+      "changes": "問題單先完成一題；三至五題及看診小幫手作延伸，AI 協助整理已知和未知。",
+      "acceptance": {
+        "mobile": "用虛構生活線索寫一題，讀者可改寫；完成後再自選開延伸工具。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0909",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0910",
+      "title": "完成全人健康戰略白皮書",
+      "chapter": 9,
+      "book_pages": [
+        244,
+        245
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/0910",
+      "ui_anchors": [
+        "把身體狀況整理成看診小卡",
+        "🩺 打開看診小幫手",
+        "想多了解這一節 ▼",
+        "閱讀白皮書說明",
+        "我的 55+ 全人健康戰略白皮書"
+      ],
+      "book_alignment": {
+        "left_page_concept": "白皮書先聚合本人確認的線索、未知、行動與求助。",
+        "right_page_key_message": "白皮書由您確認、修改、決定分享 並親自署名。 一路累積的線索，現在可以收成一頁。",
+        "right_page_printed_task_and_reflection": "親自完成白皮書最後一句：在白皮書最後寫下： 「我目前最想先釐清的是＿＿＿＿＿＿＿。」並親自署名。 親自完成最後一句後，我是否更清楚接下來要先談什麼？",
+        "printed_qr_promise": "掃描二維碼，讓暖 暖陪您整理同一份白皮書草案；最後一句與署名仍由您親 自完成。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "生活問題",
+          "線索與反例",
+          "安全界線",
+          "行動與重看",
+          "回望／署名"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0910",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "若採紙本所述語音導讀，複驗實際出聲，與文字皆保留本人確認、未知及求助界線。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 123
+      },
+      "primary_task": "親自完成全人健康白皮書最後一句",
+      "proposed_copy": "親自完成全人健康白皮書最後一句",
+      "target_reader_artifact": "一頁線索／未知／行動／求助草案＋親寫最後一句與署名",
+      "changes": "白皮書卡做主任務，允許個別確認、撤除素材、修改和私人保存；看診小卡另列。",
+      "acceptance": {
+        "mobile": "用模擬資料形成草案，修改最想釐清的事並署名；重開可取回，未確認前無傳送。",
+        "common": "以低敏感模擬週記測試。保留觀察、例外、未知與求助，健康內容不使用診斷、因果定論或用藥調整作為任務結果。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0910",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "帶入 0902、0908 → 改「最想釐清的事」、寫最後一句、署名 → 確認；重新整理後同一版還在。過程中沒有任何把卡片內容送出去的網路請求。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1000",
+      "title": "旅遊研學｜把一次出發策展成有意義的旅程",
+      "chapter": 10,
+      "book_pages": [
+        248,
+        249
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/1000",
+      "ui_anchors": [
+        "看看有什麼研學團可以參加",
+        "🧭 看看研學團",
+        "想多了解這一節 ▼",
+        "閱讀 2 分鐘章首導讀",
+        "我的旅遊研學理由卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "先說清楚為何出發，才能決定地點與安排。",
+        "right_page_key_message": "先決定為何值得，再安排去哪裡； 先守住旅程主線，再為驚豔留下空間。 先決定為何值得，再打開地圖。",
+        "right_page_printed_task_and_reflection": "只寫下一個出發理由：用一句話完成： 「這趟旅程，我最想帶回的是＿＿＿＿＿＿＿＿。」 只留下這個理由後，我是否更容易過濾不必要的安排？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您 說清楚同一個出發理由，帶走旅遊研學起點卡。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "為何出發",
+          "不能犧牲",
+          "希望帶回",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1000",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 125
+      },
+      "primary_task": "只寫一個出發理由",
+      "proposed_copy": "只寫一個出發理由",
+      "target_reader_artifact": "旅遊研學起點卡、本人想帶回的一件事",
+      "changes": "把理由卡前移，研學團入口放在完成後延伸。",
+      "acceptance": {
+        "mobile": "用「帶回一段對家鄉河岸的新理解」完成一則理由，無需進活動頁。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1000",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "只寫「帶回一段對家鄉河岸的新理解」→ 卡片完成，沒有進研學團活動頁。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1001",
+      "title": "從排行程到生活策展",
+      "chapter": 10,
+      "book_pages": [
+        250,
+        251
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/1001",
+      "ui_anchors": [
+        "說說你這趟旅行最想做的事",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀生活策展說明",
+        "我的意義種子句"
+      ],
+      "book_alignment": {
+        "left_page_concept": "意義能引導取捨，也在行程變動時保住主線。",
+        "right_page_key_message": "先清楚意義，景點才有亮點， 備案也不至於像無效提案。 意義清楚，景點才有角色。",
+        "right_page_printed_task_and_reflection": "寫下一句意義種子：用一句話完成： 「這趟旅程最值得我投入時間的是＿＿＿，因為＿＿＿。」 即使少去一個熱門景點，這句意義是否仍然成立？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您完成 同一句意義種子，辨認真正值得保留的安排。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "想完成",
+          "共同經歷",
+          "帶回成果",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1001",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 126
+      },
+      "primary_task": "寫一句旅程的意義種子",
+      "proposed_copy": "寫一句旅程的意義種子",
+      "target_reader_artifact": "值得投入的事＋因為",
+      "changes": "重用意義種子句，先編修自己的話，再回望少去一個景點是否仍成立。",
+      "acceptance": {
+        "mobile": "刪掉示例熱門景點，意義句仍成立；改稿後預覽保留本人理由。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1001",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1002",
+      "title": "先寫下現況基線",
+      "chapter": 10,
+      "book_pages": [
+        252,
+        253
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/1002",
+      "ui_anchors": [
+        "想想出門前要先知道的事",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀現況基線說明",
+        "我的現況基線卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "固定、可調和未知分開，工具才有真實條件可用。",
+        "right_page_key_message": "固定、可調與未知分開後， 推薦才不會把人帶著走。 推薦之前，先回到真實條件。",
+        "right_page_printed_task_and_reflection": "為一項條件找到正確位置：選一項最影響旅程的真實條件， 只放進「固定、可調或未知」其中一欄。 放對位置後，我是否更清楚這一項該接受、調整或查證？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您判 定同一項條件的位置，留下現況基線註記。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "固定",
+          "可調",
+          "未知",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1002",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 127
+      },
+      "primary_task": "把一項旅程條件放在正確位置",
+      "proposed_copy": "把一項旅程條件放在正確位置",
+      "target_reader_artifact": "一項條件、固定／可調／未知單選",
+      "changes": "基線卡先做一筆分類，可調整分類，未知顯示待查。",
+      "acceptance": {
+        "mobile": "將「是否開館」放到未知，確認官方資料後可編修轉為固定，保留原問題。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1002",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1003",
+      "title": "建立可回查的來源地圖",
+      "chapter": 10,
+      "book_pages": [
+        254,
+        255
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/1003",
+      "ui_anchors": [
+        "想想要去哪裡查可靠的資料",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀來源地圖說明",
+        "我的來源地圖卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "官方動態、文化材料與實地經驗各有用途，來源可回查。",
+        "right_page_key_message": "來源地圖的價值，不在連結多， 而是每個答案都能回到原頁。 重要答案都要能回到原頁。",
+        "right_page_printed_task_and_reflection": "建立一張來源卡：選一項最重要的景點或交通資訊， 寫下官方來源與最後更新日期。 需要確認時，我能否從這張卡直接回到原始資料？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您完成 同一張來源卡，保留官方來源與更新日期。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "官方",
+          "文化",
+          "經驗",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1003",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 128
+      },
+      "primary_task": "做一張可以回到原頁的來源卡",
+      "proposed_copy": "做一張可以回到原頁的來源卡",
+      "target_reader_artifact": "資訊、官方來源、更新日或待查、重查註記",
+      "changes": "來源地圖卡先做一張，來源可開原頁；動態資訊保留重查入口。",
+      "acceptance": {
+        "mobile": "輸入測試來源與日期，能回查原頁；未知日期不被自動填補。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1003",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1004",
+      "title": "讓感受與價值進入策展桌",
+      "chapter": 10,
+      "book_pages": [
+        256,
+        257
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/1004",
+      "ui_anchors": [
+        "說說你和同行者最想要的感覺",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀策展桌說明",
+        "我的感受與價值卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "同行者的期待、擔心和界線本身是策展條件。",
+        "right_page_key_message": "先聽見期待與擔心， 再把共同價值放進路線。 同行不是接受一份完成的安排，而是讓期待被聽見。",
+        "right_page_printed_task_and_reflection": "原話記下一個同行期待：請同行者完成一句： 「這趟旅程，我最希望保留的是＿＿＿。」並照原話記下。 我是否真正聽見對方，而沒有替對方解釋？",
+        "printed_qr_promise": "掃描 二維碼，讓暖暖陪您保留同一句同行期待，不代替任何人 作主。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "期待／擔心",
+          "共同價值",
+          "留白／界線",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1004",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 129
+      },
+      "primary_task": "照原話記一個同行期待",
+      "proposed_copy": "照原話記一個同行期待",
+      "target_reader_artifact": "同行者原句、可見界線與待確認狀態",
+      "changes": "感受與價值卡前移原話欄；AI 整理可選，未確認時保持私人。",
+      "acceptance": {
+        "mobile": "用測試同行者原句入卡，記待確認，預覽保留逐字原話且無分享動作。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1004",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1005",
+      "title": "看清價值、代價與風險",
+      "chapter": 10,
+      "book_pages": [
+        258,
+        259
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/1005",
+      "ui_anchors": [
+        "比一比兩個行程哪個比較好",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀取捨說明",
+        "我的價值與代價取捨卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "旅程安排須看見支持的價值及拿走的時間、餘裕或費用。",
+        "right_page_key_message": "取捨不是把旅程變少， 而是保護真正重要的主線。 每加入一項安排，也看見它會拿走什麼。",
+        "right_page_printed_task_and_reflection": "看清一項安排的最大代價：選一項最想加入的安排，完成： 「它值得的是＿＿＿＿；最大的代價是＿＿＿＿。」 看見最大代價後，我是否仍願意把這項安排放進旅程？",
+        "printed_qr_promise": "掃描二維碼，讓 暖暖陪您完成同一句價值與代價比較。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相符；依紙本補足操作順序、回望或可驗成果。",
+        "seen_card_labels": [
+          "價值",
+          "代價／停止",
+          "取消後繼續",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1005",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 130
+      },
+      "primary_task": "寫出一項安排的價值和最大代價",
+      "proposed_copy": "寫出一項安排的價值和最大代價",
+      "target_reader_artifact": "一項安排＋值得之處＋最大代價",
+      "changes": "在取捨卡並列兩欄，由本人决定是否保留該安排；風險細項可展開。",
+      "acceptance": {
+        "mobile": "把一站文化參觀和額外轉乘時間寫成一組，驗讀者可選暫留並說明取捨。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1005",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1006",
+      "title": "設計七段有呼吸的研學節奏",
+      "chapter": 10,
+      "book_pages": [
+        260,
+        261
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/1006",
+      "ui_anchors": [
+        "請暖暖幫你排一個不累的行程",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀七段節奏說明",
+        "我的七段研學節奏"
+      ],
+      "book_alignment": {
+        "left_page_concept": "七段是節奏功能，休息與留白支持臨場選擇。",
+        "right_page_key_message": "走得更穩，不是降低期待， 而是讓理解、關係與驚豔真正發生。 有呼吸的行程，才能走得更穩。",
+        "right_page_printed_task_and_reflection": "先保留一段休息留白：在行程表上，只圈出一段不安排景 點、可以安心休息的時間：＿＿＿＿＿＿＿＿。 先守住這段留白後，整天的節奏是否更有呼吸？",
+        "printed_qr_promise": "掃描二維碼，讓暖暖陪您 守住同一段休息留白，不再被其他安排占滿。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "七段節奏",
+          "高潮／休息",
+          "可取消段",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1006",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 131
+      },
+      "primary_task": "先保留一段可以安心休息的時間",
+      "proposed_copy": "先保留一段可以安心休息的時間",
+      "target_reader_artifact": "一段休息留白＋適用的七段節奏",
+      "changes": "將休息留白置於七段卡上方，設為可編修的本人選擇；例中留白保持可見。",
+      "acceptance": {
+        "mobile": "在虛構行程設 14:00–14:30 留白，重排其它段後留白可辨識且無其他活動占用。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1006",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "實際點過：把一段時間改成蓋到休息留白，馬上出現「探索的時間和留白重疊了」，預覽也標出來。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1007",
+      "title": "建立真正的備援方案",
+      "chapter": 10,
+      "book_pages": [
+        262,
+        263
+      ],
+      "priority": "逐頁微調",
+      "public_url": "https://nuan55.com/smart/chapter/1007",
+      "ui_anchors": [
+        "想好下雨或累了的備案",
+        "💬 讓暖暖帶我做",
+        "想多了解這一節 ▼",
+        "閱讀備援方案說明",
+        "我的備援方案轉向卡"
+      ],
+      "book_alignment": {
+        "left_page_concept": "備援可以換地點、形式或範圍，保留出發的理由。",
+        "right_page_key_message": "先守住意義， 再選擇換地點、換形式或縮短範圍。 轉向不等於失敗，只要核心意義仍在。",
+        "right_page_printed_task_and_reflection": "寫下一條轉向規則：用一句話完成： 「當＿＿＿＿發生，我就把＿＿＿＿改為＿＿＿＿。」 這次轉向是否仍守住此行最重要的意義？",
+        "printed_qr_promise": "掃描二維碼，讓暖 暖陪您完成同一條轉向規則，帶走備援方案卡。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏方向相關；須對齊紙本指定的數量、條件或成果。",
+        "seen_card_labels": [
+          "觸發",
+          "保留價值",
+          "重查／取消",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1007",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 132
+      },
+      "primary_task": "寫一條仍保住旅程意義的轉向規則",
+      "proposed_copy": "寫一條仍保住旅程意義的轉向規則",
+      "target_reader_artifact": "當某條件發生，把原安排改為替代安排",
+      "changes": "備援卡改用觸發／原段／替代欄；可回望同一主線及待重查處。",
+      "acceptance": {
+        "mobile": "改一個雨天安排，驗預覽同時保留觸發條件、替代去處及需重查標記。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1007",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1008",
+      "title": "建立地方閱讀線",
+      "chapter": 10,
+      "book_pages": [
+        264,
+        265
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/1008",
+      "ui_anchors": [
+        "拍下旅途中的景點，問暖暖它的故事",
+        "📷 拍照問暖暖",
+        "想多了解這一節 ▼",
+        "閱讀地方閱讀線說明",
+        "我的地方閱讀線"
+      ],
+      "book_alignment": {
+        "left_page_concept": "地方閱讀把來源、現場觀察和追問連起來。",
+        "right_page_key_message": "一條好的地方閱讀線， 讓來源、現場與自己的問題彼此相遇。 抵達一個地方，也可以讀懂它如何成為今天的樣子。",
+        "right_page_printed_task_and_reflection": "寫下一個地方閱讀問題：選一個在地主題， 寫下抵達現場後最想追問的一個問題：＿＿＿＿＿＿＿＿。 帶著這個問題出發，是否讓拍照打卡開始變成地方閱讀？",
+        "printed_qr_promise": "掃描 二維碼，讓暖暖陪您整理同一個地方問題，帶走地方閱讀 問題卡。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "地方問題",
+          "各站",
+          "回看",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1008",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 133
+      },
+      "primary_task": "寫一個到現場想追問的地方問題",
+      "proposed_copy": "寫一個到現場想追問的地方問題",
+      "target_reader_artifact": "在地主題、本人問題、可回查資料／現場觀察選填",
+      "changes": "地方閱讀線先接一題；拍照放延伸，示範可保留多個來源觀點。",
+      "acceptance": {
+        "mobile": "用一項河岸主題完成問題，略過照片仍可完成；同一問題可回到文字卡。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1008",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。（本頁沒有逐項照驗收案例走。）",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1009",
+      "title": "把第二支筆交給同行者",
+      "chapter": 10,
+      "book_pages": [
+        266,
+        267
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/1009",
+      "ui_anchors": [
+        "把旅行照片做成影片送給同伴",
+        "🎬 做出遊影片",
+        "想多了解這一節 ▼",
+        "閱讀共編說明",
+        "我的同行者共編摘要"
+      ],
+      "book_alignment": {
+        "left_page_concept": "真正共編容許同行者修改、分流、拒絕及撤回。",
+        "right_page_key_message": "同意、修改、分流與撤回都清楚， 才是真正的共同策展。 第二支筆真正留在同行者手中，才是共同策展。",
+        "right_page_printed_task_and_reflection": "交出一個可被修改的區塊：圈出一個行程區塊，直接寫給 同行者：「這一段請由你修改，或決定是否分流。」 我是否真的準備好接受對方修改、分流或說不？",
+        "printed_qr_promise": "掃描二維 碼，讓暖暖把同一區塊整理成共編卡；同行者可以拒絕或 撤回。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "期待／修改",
+          "私人界線",
+          "狀態",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1009",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 134
+      },
+      "primary_task": "把一個行程區塊交給同行者修改",
+      "proposed_copy": "把一個行程區塊交給同行者修改",
+      "target_reader_artifact": "共編區塊、交給對方的句子、可改／分流／拒絕／撤回",
+      "changes": "讓共編摘要卡取代影片入口；用原話交付區塊，保留未回覆與撤回；不以已讀取得同意。",
+      "acceptance": {
+        "mobile": "以測試同行者將一段標為分流再撤回，預覽保留新狀態，原路線其他區塊未受影響。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1009",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "示例兩個區塊；第一個標「分流」再「撤回」→ 卡片寫「未回覆 → 分流 → 撤回」，第二個區塊仍是「未回覆」。對方回覆由讀者自己記，沒有寄給同行者。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU1010",
+      "title": "完成《55+ 旅遊研學策展書》",
+      "chapter": 10,
+      "book_pages": [
+        268,
+        269
+      ],
+      "priority": "優先修正",
+      "public_url": "https://nuan55.com/smart/chapter/1010",
+      "ui_anchors": [
+        "把這趟旅行做成一支回憶影片",
+        "🎬 做出遊影片",
+        "想多了解這一節 ▼",
+        "閱讀策展書說明",
+        "我的 55+ 旅遊研學策展書"
+      ],
+      "book_alignment": {
+        "left_page_concept": "策展書是本人與同行者可回查、可調整的出發依據。",
+        "right_page_key_message": "策展書由您確認、修改、 決定分享並親自署名。 一路累積的材料，現在可以收成一頁策展書。",
+        "right_page_printed_task_and_reflection": "親自完成策展書最後一句：在策展書最後寫下： 「這趟旅程，我們最想守住的是＿＿＿＿。」並親自署名。 親自完成最後一句後，我是否更清楚如何優雅出發？",
+        "printed_qr_promise": "掃描二維碼， 讓暖暖陪您整理同一份草案；最後一句與署名仍由您親自 完成。"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "首屏導向不同操作；紙本對應卡可見於公開頁文字。",
+        "seen_card_labels": [
+          "意義／基線",
+          "來源／節奏",
+          "備援／分享",
+          "回望／署名"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/1010",
+        "printed_qr_status": "出版社 1204 版 PDF 已解碼，與暖暖公開網址相符",
+        "media_assessment": "可見文字導讀入口。若部署頁有聲音或影片，複驗其內容、可播放性及等義文字。",
+        "media_urls_in_public_html": [],
+        "printed_qr_pdf_page": 135
+      },
+      "primary_task": "親自完成策展書最後一句並署名",
+      "proposed_copy": "親自完成策展書最後一句並署名",
+      "target_reader_artifact": "一頁意義、基線、來源、節奏、備援及共編草案＋親寫末句、署名",
+      "changes": "策展書卡前移；影音置延伸；只有本人確認才保存，另由本人選擇分享。",
+      "acceptance": {
+        "mobile": "用測試草案補末句與署名，勾出一項待重查，重開驗可取回本人版本。",
+        "common": "動態資訊可回原官方來源及重查日期。同意及分享素材逐項由本人與同行者確認；待回覆與撤回必須可辨識。",
+        "hi_observation": "請讀者用自己的話說明剛完成了哪個選擇或行動，以及用什麼證據或條件決定。",
+        "public_entry_check": "以原印刷 QR 在手機驗落地、KU 名稱與實際操作；遇登入或外部工具時驗原 KU 續接。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/1010",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "帶入 1000、1009；勾「河岸步道是否開放（待重查）」、寫最後一句、署名 → 確認；重新整理後卡片顯示「本人確認過的版本」與同一內容。 另在 320 寬、大字模式下 33 頁逐頁點過：首屏按鈕、示例、預覽、延伸都正常，沒有矮於 44px 的按鈕。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    }
+  ],
+  "version_note": "補回出版社 1204 版 PDF 圖碼逐枚解碼的證據；複核公開頁首屏、按鈕、卡片位置及 HTTP 回應。"
+}

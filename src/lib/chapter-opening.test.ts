@@ -224,7 +224,7 @@ describe("chapter-opening", () => {
     expect(hub?.layout).toBe("stage-start");
     expect(hub?.title).toContain("世界舞台");
     expect(hub?.entries).toHaveLength(4);
-    expect(hub?.capabilityNote).toContain("意向卡");
+    expect(hub?.capabilityNote).toContain("起點卡");
 
     expect(getChapterOpening("1201")?.layout).toBe("life-assets");
     expect(getChapterOpening("1202")?.layout).toBe("story-gallery");
@@ -241,6 +241,55 @@ describe("chapter-opening", () => {
     expect(light?.layout).toBe("lighthouse");
     expect(light?.appDeepLink?.href).toBe("/smart/radar");
     expect(light?.atAGlance).toContain("九十天");
+  });
+
+  it("第四部 V1.1：22 頁首屏都是「就在這一頁做」，原本的工具留作 fallback；每頁都有練習卡", async () => {
+    const { CHAPTER_QUICK } = await import("./chapter-quick");
+    const { PART4_PRACTICES, BOUNDARY_OPTIONS, FORM_OPTIONS, PERSON_STATES, PASSPORT_DISTANCES, FIVE_DISTANCES, GROWTH_POSITIONS } =
+      await import("./chapter-part4");
+    const ids = [
+      ...Array.from({ length: 11 }, (_, i) => `11${String(i).padStart(2, "0")}`),
+      ...Array.from({ length: 11 }, (_, i) => `12${String(i).padStart(2, "0")}`),
+    ];
+    for (const id of ids) {
+      const q = CHAPTER_QUICK[id];
+      expect(q.action, id).toBe("here");
+      expect(q.fallback?.action, id).not.toBe("here");
+      expect([...q.goal].length, id).toBeLessThanOrEqual(20);
+      const spec = PART4_PRACTICES[id];
+      expect(spec, id).toBeTruthy();
+      // 必填欄位都真的存在；示例只填存在的欄位（或其子欄位）
+      const fieldIds = spec.fields.map((f) => f.id);
+      for (const r of spec.requiredIds) expect(fieldIds, `${id} ${r}`).toContain(r);
+      for (const k of Object.keys(spec.demo.values)) expect(fieldIds.some((f) => k === f || k.startsWith(`${f}_`)), `${id} ${k}`).toBe(true);
+      // 卡片標題＝列印卡標題
+      expect(getChapterOpening(id)?.printCardTitle, id).toBe(spec.cardTitle);
+    }
+    expect(Object.keys(PART4_PRACTICES).sort()).toEqual(ids);
+    // 單選的選項照紙本
+    expect(BOUNDARY_OPTIONS.map((o) => o.label)).toEqual(["想留下", "只供珍藏", "暫時不碰"]);
+    expect(FORM_OPTIONS.map((o) => o.label)).toEqual(["故事卡", "圖文小冊", "聲音故事", "微影音"]);
+    expect(PERSON_STATES.map((o) => o.label)).toEqual(["可呈現", "調整後呈現", "待確認", "不使用或撤回"]);
+    expect(PASSPORT_DISTANCES.map((o) => o.label)).toEqual(["只給自己", "家人或指定對象", "受邀社群", "公開世界"]);
+    expect(FIVE_DISTANCES.map((o) => o.label)).toEqual(["D1 只給自己", "D2 親近家人", "D3 同行夥伴", "D4 社區舞台", "D5 公共世界"]);
+    expect(GROWTH_POSITIONS.map((o) => o.label)).toEqual(["起步", "正在形成", "已能運用", "願意帶人"]);
+    const choice = (id: string, field: string) => {
+      const f = PART4_PRACTICES[id].fields.find((x) => x.id === field);
+      return f?.kind === "choice" ? f.options : [];
+    };
+    expect(choice("1101", "boundary")).toBe(BOUNDARY_OPTIONS);
+    expect(choice("1106", "form")).toBe(FORM_OPTIONS);
+    expect(choice("1108", "state")).toBe(PERSON_STATES);
+    expect(choice("1110", "distance")).toBe(PASSPORT_DISTANCES);
+    expect(choice("1207", "dist")).toBe(FIVE_DISTANCES);
+    expect(choice("1205", "pos")).toBe(GROWTH_POSITIONS);
+    // 錄音頁：三分鐘、六十秒
+    const rec = (id: string) => PART4_PRACTICES[id].fields.find((f) => f.kind === "record");
+    expect(rec("1105")).toMatchObject({ targetSeconds: 180 });
+    expect(rec("1206")).toMatchObject({ targetSeconds: 60 });
+    // 原本的工具不再是第一步：只出現在卡片後的延伸
+    expect(PART4_PRACTICES["1105"].extend?.[0].href).toBe("/?open=stories&audio=1&from=chapter1105");
+    expect(PART4_PRACTICES["1208"].extend?.[0].href).toContain("mode=greeting");
   });
 
   it("buildStaffConfirmLine：用飲食需要寫一句給店員的確認句", () => {

@@ -906,6 +906,14 @@ stack works well for auth + meal/diary CRUD:
   guide button (the guide lives inside the section) — only the quick card is left. `videoDisplay: always` pulls the
   影片示範 + YouTube blocks out of the section and shows them under the quick card (`ChapterQuickCard` children), so
   they appear once whatever the mode. No setting / no `app_settings` table → collapsed + inside (the old behaviour).
+- **第三部主任務卡** (KU0800–1010, spec V1.1 2026-12-08; no SQL): every ch8–10 chapter has `mainTask` (`Part3Task`, data
+  in `chapter-opening-ch8/9/10.ts`, pure helpers in `src/lib/chapter-part3.ts`, UI `src/components/chapter-part3-task.tsx`).
+  The quick card is `here` → opens 「想多了解這一節」 and the task card sits at the top of the practice area; the old
+  layout fields stay below it, the old quick tool (metrics／clinic／tours／photo／video／guided ask) is the `fallback` and
+  shows as 「延伸（可略過）」 after the card. Values live in the chapter's extras (`t_<field>…`, localStorage only).
+  0810／0910／1010 (`confirmSave`): fields can be imported from earlier chapters (only empty ones) and removed one by one;
+  `signoff` fields (最後一句、署名) are never filled by demo or import, saving needs both, and the confirmed snapshot can be
+  restored. Tests: `src/lib/chapter-part3.test.ts`.
 - Optional save: 「把這句話點成光點」→ `/smart/spark?source=chapterXXXX` (sessionStorage seed).
 - Home 「書本練習」→ `/smart/guide`. Deep links `/?open=voice|camera&from=chapterXXXX` show intent tips.
 - Production DB may need `supabase/add-chapter-opening-sources.sql` if the old source check is still in place.

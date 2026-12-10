@@ -37,7 +37,7 @@ describe("一步完成", () => {
     }
   });
   it("guided prompts ask one question at a time; unknown chapters fall back to guided", () => {
-    expect(quickPrompt(CHAPTER_QUICK["0801"])).toContain("一次只問我一題");
+    expect(quickPrompt(CHAPTER_QUICK["0801"].fallback!)).toContain("一次只問我一題");
     expect(chapterQuick("9999", "新章節")).toEqual(defaultQuick("新章節"));
     expect(defaultQuick("新章節").prompt).toContain("新章節");
   });
