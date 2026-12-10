@@ -6,7 +6,7 @@ import { Subpage } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
 import { tierLabel } from "@/lib/feature-gates";
 import { promoUntilLabel } from "@/lib/promo-codes";
-import { isPlaceholderEmail } from "@/lib/line-login";
+import { isPlaceholderEmail, lineAutoLoginLeavesThisBrowser, lineStartPath } from "@/lib/line-login";
 import { useIsIosApp } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
 
@@ -218,7 +218,7 @@ function LineLinkSection() {
   const onClick = async () => {
     if (busy) return;
     if (!status.linked) {
-      window.location.href = "/api/auth/line/start?mode=link&next=/";
+      window.location.href = lineStartPath("link", "/", lineAutoLoginLeavesThisBrowser());
       return;
     }
     if (!status.canUnlink) {

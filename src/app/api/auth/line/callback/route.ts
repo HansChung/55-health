@@ -56,8 +56,9 @@ export async function GET(req: NextRequest) {
   if (lineErr) return finish("cancelled", `${lineErr} ${url.searchParams.get("error_description") ?? ""}`.trim());
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  // 沒有 cookie＝LINE 轉回來的瀏覽器不是按「用 LINE 登入」的那個（例如 iPhone 跳到 LINE App 再回到 Safari），或超過 10 分鐘
-  if (!raw) return finish("expired", "no_cookie");
+  // 完全沒有 cookie：多半是 LINE App 把網址交給了另一個瀏覽器（iPhone 主畫面的暖暖 → Safari），
+  // 也可能真的過了 10 分鐘。跟 state 對不上（同一個瀏覽器、按了兩次）分開說，免得他一直重按
+  if (!raw) return finish("other_browser", "no_cookie");
   if (!saved.state || !saved.nonce || !state || state !== saved.state) return finish("expired", "state_mismatch");
   if (!code) return finish("failed", "no_code");
 
