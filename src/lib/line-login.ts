@@ -113,9 +113,22 @@ export function placeholderEmail(lineUserId: string): string {
   return `line-${lineUserId.toLowerCase().replace(/[^a-z0-9]/g, "")}@${LINE_PLACEHOLDER_DOMAIN}`;
 }
 
-/** 只用 LINE 登入的帳號（沒有真的 Email）：不寄信、不能解除 LINE 連結 */
+/** Apple 登入沒有 Email 時用的網域（apple-login.ts 的 APPLE_PLACEHOLDER_DOMAIN；寫在這裡免得互相 import） */
+const APPLE_PLACEHOLDER = "apple-login.invalid";
+
+/** 只用 LINE（或 Apple）登入、沒有真的 Email 的帳號：不寄信、不能解除連結 */
 export function isPlaceholderEmail(email: string | null | undefined): boolean {
-  return Boolean(email && email.toLowerCase().endsWith(`@${LINE_PLACEHOLDER_DOMAIN}`));
+  const e = email?.toLowerCase() ?? "";
+  return Boolean(e && (e.endsWith(`@${LINE_PLACEHOLDER_DOMAIN}`) || e.endsWith(`@${APPLE_PLACEHOLDER}`)));
+}
+
+/** 「我的」最上面顯示的登入方式：沒有真的 Email 的帳號顯示「用 LINE 登入」／「用 Apple 登入」 */
+export function placeholderLoginLabel(email: string | null | undefined): string | null {
+  const e = email?.toLowerCase() ?? "";
+  if (e.endsWith(`@${LINE_PLACEHOLDER_DOMAIN}`)) return "用 LINE 登入";
+  // Apple 的轉寄地址照樣顯示：在電腦上要用 Email 驗證碼登入時，得知道這個地址
+  if (e.endsWith(`@${APPLE_PLACEHOLDER}`)) return "用 Apple 登入";
+  return null;
 }
 
 /** 失敗時帶回網址的代碼 → 給長輩看的話 */

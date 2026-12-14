@@ -6,7 +6,8 @@ import { Subpage } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
 import { tierLabel } from "@/lib/feature-gates";
 import { promoUntilLabel } from "@/lib/promo-codes";
-import { isPlaceholderEmail, lineAutoLoginLeavesThisBrowser, lineStartPath } from "@/lib/line-login";
+import { lineAutoLoginLeavesThisBrowser, lineStartPath, placeholderLoginLabel } from "@/lib/line-login";
+import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginResult } from "@/lib/native-auth";
 import { useIsIosApp } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
 
@@ -118,7 +119,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: "var(--fs-lg)", fontWeight: 700 }}>{name}</div>
             <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {isPlaceholderEmail(user?.email) ? "用 LINE 登入" : user?.email}
+              {placeholderLoginLabel(user?.email) ?? user?.email}
             </div>
             <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
               {subtitle || "尚未設定個人資料"}　·　已使用 {memberDays} 天
@@ -137,7 +138,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
         <Row icon="book" iconColor="var(--primary-deep)" label="每週健康報告" value="查看本週摘要" arrow onClick={() => onSubpage("weekly-report")} />
       </Section>
 
-      {!iosApp && <LineLinkSection />}
+      <LoginMethodsSection iosApp={iosApp} />
 
       <Section title="訂閱方案">
         <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!iosApp} onClick={iosApp ? undefined : () => window.location.href = "/pricing"} />
@@ -198,55 +199,119 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
   );
 }
 
-/** 登入方式：連結 LINE 之後就能直接用 LINE 登入（LINE 登入還沒設定好就不顯示） */
-function LineLinkSection() {
-  const [status, setStatus] = useState<{ configured: boolean; linked: boolean; name?: string | null; canUnlink?: boolean } | null>(null);
+/**
+ * 登入方式：連結 LINE／Apple 之後就能直接用它登入（沒設定好的不顯示）。
+ * iPhone App 裡用原生登入（LINE App、Face ID）；舊版 App 沒有原生外掛就整段不顯示。
+ * 網頁版沒有「用 Apple 登入」，只在已經連結時顯示（可以解除）
+ */
+function LoginMethodsSection({ iosApp }: { iosApp: boolean }) {
+  const nativeAuth = useHasNativeAuth();
+  const [line, setLine] = useState<{ configured: boolean; linked: boolean; name?: string | null; canUnlink?: boolean } | null>(null);
+  const [apple, setApple] = useState<{ configured: boolean; linked: boolean; email?: string | null; canUnlink?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () =>
+  const load = () => {
     fetch("/api/auth/line", { credentials: "same-origin" })
       .then((r) => r.json())
-      .then(setStatus)
-      .catch(() => setStatus(null));
+      .then(setLine)
+      .catch(() => setLine(null));
+    fetch("/api/auth/apple", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then(setApple)
+      .catch(() => setApple(null));
+  };
 
   useEffect(() => {
     load();
   }, []);
 
-  if (!status?.configured) return null;
+  const native = iosApp && nativeAuth;
+  // App 裡有 LINE 就一定要有 Apple（App Store 4.8）
+  const appleAvailable = native && Boolean(apple?.configured);
+  const showLine = Boolean(line?.configured) && (!iosApp || appleAvailable);
+  const showApple = appleAvailable || Boolean(apple?.linked);
+  if (!showLine && !showApple) return null;
 
-  const onClick = async () => {
-    if (busy) return;
-    if (!status.linked) {
-      window.location.href = lineStartPath("link", "/", lineAutoLoginLeavesThisBrowser());
+  const afterNative = async (r: NativeLoginResult, what: string) => {
+    if (r.ok) alert(`連好了！之後可以直接${what}。`);
+    else if (!r.cancelled) alert(r.message);
+    load();
+    setBusy(false);
+  };
+
+  const onLine = async () => {
+    if (busy || !line) return;
+    if (!line.linked) {
+      if (native) {
+        setBusy(true);
+        await afterNative(await nativeLineLogin("link"), "用 LINE 登入");
+      } else {
+        window.location.href = lineStartPath("link", "/", lineAutoLoginLeavesThisBrowser());
+      }
       return;
     }
-    if (!status.canUnlink) {
+    if (!line.canUnlink) {
       alert("這個帳號是用 LINE 登入的，所以不能解除連結。");
       return;
     }
-    if (!confirm("要解除和 LINE 的連結嗎？之後就要用 Email 或 Google 登入。")) return;
+    if (!confirm("要解除和 LINE 的連結嗎？之後就要用其他方式登入。")) return;
     setBusy(true);
     const res = await fetch("/api/auth/line", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
     if (!res?.ok) alert("沒有解除成功，請再試一次。");
-    await load();
+    load();
+    setBusy(false);
+  };
+
+  const onApple = async () => {
+    if (busy || !apple) return;
+    if (!apple.linked) {
+      if (!native) return;
+      setBusy(true);
+      await afterNative(await nativeAppleLogin("link"), "用 Apple 登入");
+      return;
+    }
+    if (!apple.canUnlink) {
+      alert("這個帳號是用 Apple 登入的，所以不能解除連結。");
+      return;
+    }
+    if (!confirm("要解除和 Apple 的連結嗎？之後就要用其他方式登入。")) return;
+    setBusy(true);
+    const res = await fetch("/api/auth/apple", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
+    if (!res?.ok) alert("沒有解除成功，請再試一次。");
+    load();
     setBusy(false);
   };
 
   return (
     <Section title="登入方式">
-      <Row
-        icon="user"
-        iconColor="#06C755"
-        label="LINE 帳號"
-        value={
-          status.linked
-            ? `已連結${status.name ? `：${status.name}` : ""}${status.canUnlink ? "（按這裡可以解除）" : ""}`
-            : "還沒連結，連好之後就能用 LINE 登入"
-        }
-        arrow
-        onClick={onClick}
-      />
+      {showLine && line && (
+        <Row
+          icon="user"
+          iconColor="#06C755"
+          label="LINE 帳號"
+          value={
+            line.linked
+              ? `已連結${line.name ? `：${line.name}` : ""}${line.canUnlink ? "（按這裡可以解除）" : ""}`
+              : "還沒連結，連好之後就能用 LINE 登入"
+          }
+          arrow
+          onClick={onLine}
+        />
+      )}
+      {showApple && apple && (
+        <Row
+          icon="user"
+          iconColor="#000"
+          label="Apple ID"
+          value={
+            apple.linked
+              ? `已連結${apple.email ? `：${apple.email}` : ""}${apple.canUnlink ? "（按這裡可以解除）" : ""}`
+              : "還沒連結，連好之後就能用 Apple 登入"
+          }
+          arrow
+          onClick={onApple}
+        />
+      )}
     </Section>
   );
 }

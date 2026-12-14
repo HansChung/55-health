@@ -31,6 +31,12 @@ export default function PrivacyPage() {
               未取得 Email 的帳號只能用 LINE 登入，也不會收到電子郵件。已有其他登入方式的帳號可在「我的 → 登入方式」解除連結；
               您也可以依第 4 節要求刪除帳號資料。
             </li>
+            <li id="apple-login">
+              <strong>Apple 登入</strong>（iPhone App）：使用「透過 Apple 登入」或在「我的」連結 Apple ID 時，經您在 Apple 畫面上同意後，
+              取得您的 Apple 使用者識別碼、您選擇提供的姓名（只有第一次登入時提供），以及 Email——您可以選擇「隱藏我的電子郵件」，
+              這時我們只會拿到 Apple 的轉寄地址。Email 的用途與上面 LINE 登入相同，不會用來寄廣告。
+              我們另外保存 Apple 給的授權代碼，只用於在您刪除帳號或解除連結時，請 Apple 撤銷暖暖的登入授權。
+            </li>
             <li><strong>健康資料</strong>：您自行輸入的年齡、性別、慢性病、目標卡路里，以及血壓、血糖、體重、用藥與回診紀錄等。</li>
             <li><strong>飲食記錄</strong>：您拍攝的食物照片、辨識結果、用餐時間。</li>
             <li><strong>運動記錄</strong>：您手動記錄的運動類型與時間。</li>
@@ -58,6 +64,7 @@ export default function PrivacyPage() {
           <ul>
             <li><strong>Supabase</strong>：資料庫與認證服務（資料儲存於亞洲區域）。</li>
             <li><strong>LY Corporation（LINE）</strong>：LINE 登入（僅在您選擇用 LINE 登入或連結時，由 LINE 驗證您的身分）。</li>
+            <li><strong>Apple</strong>：Apple 登入（僅在您選擇用 Apple 登入或連結時，由 Apple 驗證您的身分；刪除帳號時請 Apple 撤銷授權）。</li>
             <li><strong>邁笙 AI 影音創作平台（lk888）／Google Gemini</strong>：食物與藥袋照片 AI 辨識、「拍照問暖暖」的景物解說、每日飲食建議（照片、您輸入的問題與地點，以及稱呼、年齡、慢性病與當日飲食摘要，會經由該平台傳送給 Gemini 模型處理；「拍照問暖暖」的照片不會存到本服務）。</li>
             <li><strong>邁笙 AI 影音創作平台（lk888）／Google Gemini</strong>：「問暖暖」打字對話與「跟暖暖聊聊」語音對話（您輸入的文字或說話的錄音，以及稱呼、年齡、慢性病，會經由該平台傳送給 Gemini 模型理解並回答；錄音在伺服器轉檔送出後就刪除，不會保存；回答由您手機內建的語音念出來）。</li>
             <li><strong>邁笙 AI 影音創作平台（lk888）／MiniMax</strong>：出遊回憶影片（您選擇的照片會經由該平台傳送給 MiniMax 海螺模型生成影片；若選擇口白，口白文字會傳送給 Gemini 配音模型，照片也可能用於 AI 撰寫口白；完成的影片與口白音檔存放在本服務的儲存空間）；多張照片遊記影片：照片會經由該平台傳送給 Gemini 模型協助撰寫每張的一句話（若您按「AI 幫我寫」），口白文字傳送給配音模型，影片本身在本服務的伺服器上製作。</li>
@@ -72,7 +79,7 @@ export default function PrivacyPage() {
         <Section title="4. 資料保留與刪除">
           <p>
             您可以隨時登入後在「我的 → 編輯個人資料」中查看或修改您的資料。
-            要刪除帳號與所有資料，可以在「我的」頁面最下面按「刪除帳號」，會立即刪除（付費訂閱會一併取消）；
+            要刪除帳號與所有資料，可以在「我的」頁面最下面按「刪除帳號」，會立即刪除（付費訂閱會一併取消，用 Apple 登入過的帳號也會一併請 Apple 撤銷授權）；
             也可以寄信至 <a href="mailto:sunboy1120@gmail.com">sunboy1120@gmail.com</a>，我們會在 7 天內完成刪除。
           </p>
         </Section>

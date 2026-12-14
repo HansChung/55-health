@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { isDeleteConfirmed } from "@/lib/account-deletion";
 import { cancelStripeSubscriptions, removeUserFiles } from "@/lib/account-deletion-server";
+import { appleConfig } from "@/lib/apple-login";
+import { revokeAppleForUser } from "@/lib/apple-login-server";
 
 // 刪除自己的帳號（我的 → 刪除帳號）。App Store 5.1.1(v) 規定 App 裡要能自己刪。
 // 檔案多的話要一點時間
@@ -40,7 +42,12 @@ export async function POST(req: NextRequest) {
   // ② 檔案（盡量刪）
   await removeUserFiles(admin, user.id);
 
-  // ③ 帳號：資料表跟著刪（on delete cascade／set null）
+  // ③ 用 Apple 登入過的話，撤銷暖暖的 Apple 授權（App Store 5.1.1(v)）。撤銷不了不擋刪除（記 log）
+  await revokeAppleForUser(admin, appleConfig(), user.id).catch((e) =>
+    console.warn("[account-delete] apple revoke", e instanceof Error ? e.message : e)
+  );
+
+  // ④ 帳號：資料表跟著刪（on delete cascade／set null）
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {
     console.error("[account-delete] auth", error.message);

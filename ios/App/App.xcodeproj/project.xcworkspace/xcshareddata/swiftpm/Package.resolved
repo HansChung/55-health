@@ -1,5 +1,5 @@
 {
-  "originHash" : "52172444224cf31443146a9f6017894a69c80d9a37d4b43e58ab8f82998fd059",
+  "originHash" : "1e9e146dad488ef447607c5479fe07ff04eb73642b8b4777dc662eef5df5568a",
   "pins" : [
     {
       "identity" : "capacitor-swift-pm",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "e2c1be47d0dfe249c2f1659a54c9dc0875beaf64",
         "version" : "8.6.3"
+      }
+    },
+    {
+      "identity" : "line-sdk-ios-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/line/line-sdk-ios-swift",
+      "state" : {
+        "revision" : "8267c975c7ad76451cdc2ae9a26ca50ab0aa1b23",
+        "version" : "5.18.0"
       }
     }
   ],
