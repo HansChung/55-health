@@ -483,6 +483,32 @@ stack works well for auth + meal/diary CRUD:
   downloads the URL, `PHAssetCreationRequest`; no 「暖暖」 album — that would need full library access) registered in
   `MainViewController.capacitorDidLoad` (Main.storyboard's class). `saveMode()` returns `native` on iOS only when
   `Capacitor.isPluginAvailable("GallerySaver")`, so older app builds keep the share-sheet path. Tested in the simulator.
+- **連接 Apple 健康（HealthKit, iPhone app only; needs `supabase/add-apple-health.sql` — applied to production 2026-12-15）**:
+  `ios/App/App/AppleHealthPlugin.swift` (`AppleHealth`, read-only: entitlement `com.apple.developer.healthkit`,
+  `NSHealthShareUsageDescription`, no share/update description because we never write). Blood pressure (correlation), glucose
+  (mg/dL; `HKMetadataKeyBloodGlucoseMealTime` 1/2 → before_meal/after_meal), weight use **`HKAnchoredObjectQuery`** with a 30-day
+  floor — anchors (base64 `NSKeyedArchiver`) are kept by the web side in `localStorage nuannuan_apple_health:<uid>` and only
+  advanced **after the server accepted the batch**, so late writes from a BP-cuff app are picked up and a reading deleted in 暖暖
+  doesn't come back. ≤1000 per type per read, `more` → up to 5 rounds. Steps = `HKStatisticsCollectionQuery` daily sums (30 days the
+  first time, then 7; HealthKit de-duplicates iPhone + Watch) → `daily_steps` (one row per user/day, overwritten; server-only RLS).
+  Client: `src/lib/apple-health-client.ts` — `AppleHealthCard` at the top of 血壓血糖 (`HealthMetricsScreen`), shown only when
+  `Capacitor.isPluginAvailable("AppleHealth")`; `useAppleHealthAutoSync` in `page.tsx` syncs on launch and on `visibilitychange`
+  (≥10 min apart) for accounts connected **on this device** (state is per device × user, so a shared phone never imports someone
+  else's Health data). HealthKit never says whether read access was denied (queries just return nothing) → the card says 「沒有讀到
+  資料」 + the Settings path. `POST /api/health-metrics/apple` (`normalizeAppleImport`, same ranges as manual entry) writes
+  `health_metrics` with `source='apple_health'`, `source_id` = HealthKit UUID, `upsert(onConflict user_id,source_id,
+  ignoreDuplicates)` → the unique index makes re-sends no-ops (manual rows have null `source_id`, never conflict); a reading the elder
+  also typed in by hand (same type + value, ±15 min, `isManualDuplicate`) is skipped. `DELETE` (「取消連接」 + 「也刪掉」) removes only
+  imported rows + steps. Rows show 「來自 Apple 健康」. Trends, family trends, weekly report and clinic summaries read them like manual
+  ones; **check-anomalies ignores imported readings measured >48 h ago** (`alertableReading`; manual rows unchanged) so the first
+  30-day import can't flood family with alerts — those queries use `select("*")` so they still work where the SQL hasn't run.
+  Steps show on 運動記錄 (`StepsCard`, `GET /api/health-metrics/apple`). Never send HealthKit data to an AI model (5.1.3; privacy
+  policy `#apple-health` promises it). A continuous glucose monitor writing to Health could add hundreds of readings a day — not
+  filtered yet.
+  Checked in the iOS 26 simulator (2026-12-15): a read before authorization, or with every type switched off, returns empty and
+  still hands back anchors — reading with those anchors after access is (re)granted **still returns the existing samples**, so no
+  special anchor handling is needed. iOS also asks how much history to share (「過去 30 天」 or 「所有」); 30 days matches our floor.
+  The Settings path on iOS 26 is 設定 → App → 健康 → 資料權限與裝置 → 暖暖 (older iOS: 設定 → 健康 → 資料取用權限與裝置).
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via

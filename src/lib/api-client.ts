@@ -545,6 +545,10 @@ export const api = {
   createMetric: (input: Partial<HealthMetric>) =>
     apiFetch<{ metric: HealthMetric }>("/api/health-metrics", { method: "POST", json: input }),
 
+  /** iPhone App 從 Apple 健康同步來的每天步數（新的在前） */
+  appleSteps: (days = 7) =>
+    apiFetch<{ steps: { day: string; steps: number; updated_at: string }[]; ready?: boolean }>(`/api/health-metrics/apple?days=${days}`),
+
   familyMetrics: (elderId: string, type: "weight" | "blood_pressure" | "blood_glucose", days: number) =>
     apiFetch<{ metrics: HealthMetric[] }>(`/api/family/health-metrics?${new URLSearchParams({ elder: elderId, type, days: String(days) })}`),
 
@@ -1167,6 +1171,8 @@ export interface HealthMetric {
   glucose_mg_dl: number | null;
   glucose_context: "fasting" | "before_meal" | "after_meal" | "bedtime" | null;
   notes: string | null;
+  /** "apple_health" = 從 iPhone 的「健康」App 匯入；手動記的是 null（舊資料沒有這欄） */
+  source?: string | null;
 }
 
 export interface WeeklyReport {

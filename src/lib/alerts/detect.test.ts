@@ -7,9 +7,9 @@ const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString();
 interface Fixtures {
   /** 近期是否有活動記錄（餐點/量測/對話/運動任一） */
   hasActivity?: boolean;
-  bp?: { systolic: number | null; diastolic: number | null } | null;
-  glucose?: { glucose_mg_dl: number; glucose_context?: string } | null;
-  weights?: { weight_kg: number | null }[];
+  bp?: { systolic: number | null; diastolic: number | null; source?: string; measured_at?: string } | null;
+  glucose?: { glucose_mg_dl: number; glucose_context?: string; source?: string; measured_at?: string } | null;
+  weights?: { weight_kg: number | null; source?: string; measured_at?: string }[];
 }
 
 /**
@@ -228,5 +228,36 @@ describe("規則 5：漏吃藥", () => {
 
   it("沒有藥物資料時不報", async () => {
     expect(types(await run(HEALTHY, null))).not.toContain("missed_medication");
+  });
+});
+
+describe("從 Apple 健康匯入的讀數", () => {
+  const apple = (daysBack: number) => ({ source: "apple_health", measured_at: daysAgo(daysBack) });
+
+  it("匯入的舊血壓（3 天前）不通知 —— 第一次連接會匯入 30 天的資料", async () => {
+    const alerts = await run({ ...HEALTHY, bp: { systolic: 175, diastolic: 105, ...apple(3) } });
+    expect(types(alerts)).not.toContain("blood_pressure");
+  });
+
+  it("匯入的新血壓（今天量的）照常通知", async () => {
+    const alerts = await run({ ...HEALTHY, bp: { systolic: 175, diastolic: 105, ...apple(0.2) } });
+    expect(types(alerts)).toContain("blood_pressure");
+  });
+
+  it("手動記的舊血壓照舊（不受 48 小時限制）", async () => {
+    const alerts = await run({ ...HEALTHY, bp: { systolic: 175, diastolic: 105, measured_at: daysAgo(3) } });
+    expect(types(alerts)).toContain("blood_pressure");
+  });
+
+  it("匯入的舊血糖不通知、新的通知", async () => {
+    expect(types(await run({ ...HEALTHY, glucose: { glucose_mg_dl: 45, ...apple(5) } }))).not.toContain("blood_glucose");
+    expect(types(await run({ ...HEALTHY, glucose: { glucose_mg_dl: 45, ...apple(0.5) } }))).toContain("blood_glucose");
+  });
+
+  it("體重：最新一筆是匯入的舊資料就不通知", async () => {
+    const weights = [{ weight_kg: 55, ...apple(3) }, { weight_kg: 60, ...apple(6) }];
+    expect(types(await run({ ...HEALTHY, weights }))).not.toContain("weight_change");
+    const fresh = [{ weight_kg: 55, ...apple(0.5) }, { weight_kg: 60, ...apple(6) }];
+    expect(types(await run({ ...HEALTHY, weights: fresh }))).toContain("weight_change");
   });
 });

@@ -5,6 +5,8 @@ import { Icon } from "@/components/icons";
 import { SubPage } from "@/components/sub-page";
 import { api, type ExerciseRecord } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
+import { APPLE_HEALTH_LABEL, formatSteps } from "@/lib/apple-health";
+import { APPLE_HEALTH_SYNCED_EVENT } from "@/lib/apple-health-client";
 
 interface ExerciseScreenProps {
   onBack: () => void;
@@ -115,6 +117,7 @@ export function ExerciseScreen({ onBack }: ExerciseScreenProps) {
         <div style={{ textAlign: "center", padding: 40, color: "var(--ink-2)" }}>載入中…</div>
       ) : (
         <>
+          <StepsCard />
           <div className="card" style={{
             padding: 20, marginBottom: 20,
             background: "linear-gradient(180deg, #FFF9EF 0%, #FFFFFF 100%)",
@@ -251,5 +254,60 @@ export function ExerciseScreen({ onBack }: ExerciseScreenProps) {
         </>
       )}
     </SubPage>
+  );
+}
+
+/** 這支手機的日期（YYYY-MM-DD），跟 iPhone 外掛加總步數用的日曆一樣 */
+function localDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** 從 Apple 健康同步來的步數（iPhone App 連接後才有；沒有資料就不顯示） */
+function StepsCard() {
+  const [steps, setSteps] = useState<{ day: string; steps: number }[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      api.appleSteps(7)
+        .then(({ steps }) => { if (alive) setSteps(steps); })
+        .catch(() => { if (alive) setSteps([]); });
+    };
+    load();
+    window.addEventListener(APPLE_HEALTH_SYNCED_EVENT, load);
+    return () => { alive = false; window.removeEventListener(APPLE_HEALTH_SYNCED_EVENT, load); };
+  }, []);
+
+  if (!steps || steps.length === 0) return null;
+  const today = localDay(new Date());
+  const todaySteps = steps.find((s) => s.day === today)?.steps ?? 0;
+  const days = ["日", "一", "二", "三", "四", "五", "六"];
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const key = localDay(d);
+    return { label: i === 6 ? "今天" : days[d.getDay()], v: steps.find((s) => s.day === key)?.steps ?? 0, today: i === 6 };
+  });
+  const max = Math.max(...week.map((w) => w.v), 3000);
+
+  return (
+    <div className="card" style={{ padding: 20, marginBottom: 20, background: "linear-gradient(180deg, #EEF6EC 0%, #FFFFFF 100%)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+        <span style={{ fontSize: "var(--fs-base)", fontWeight: 700 }}>👣 今天走了</span>
+        <span style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>來自{APPLE_HEALTH_LABEL}</span>
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 14 }}>
+        <span style={{ fontSize: "var(--fs-3xl)", fontWeight: 800, color: "#3F6B3E" }}>{formatSteps(todaySteps)}</span>
+        <span style={{ fontSize: "var(--fs-lg)", color: "var(--ink-2)" }}>步</span>
+      </div>
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 70 }} aria-label="最近 7 天步數">
+        {week.map((w, i) => (
+          <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, height: "100%", justifyContent: "flex-end" }}>
+            <div title={`${formatSteps(w.v)} 步`} style={{ width: "100%", maxWidth: 28, height: `${Math.max((w.v / max) * 52, w.v > 0 ? 4 : 2)}px`, borderRadius: 6, background: w.today ? "#7AA779" : "#C3DDBB" }} />
+            <span style={{ fontSize: 13, color: "var(--ink-2)", fontWeight: w.today ? 800 : 500 }}>{w.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

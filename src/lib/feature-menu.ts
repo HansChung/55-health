@@ -27,9 +27,9 @@ export interface MenuItem {
 
 export const MENU_ITEMS: Record<MenuId, MenuItem> = {
   clinic: { label: "看診小幫手", emoji: "🩺", desc: "回診提醒、看懂報告", keywords: ["看醫生", "醫院", "回診", "掛號", "檢驗", "報告"] },
-  health_metrics: { label: "血壓血糖", emoji: "📈", desc: "記錄和看趨勢", keywords: ["量血壓", "血糖", "體重", "趨勢"] },
+  health_metrics: { label: "血壓血糖", emoji: "📈", desc: "記錄和看趨勢", keywords: ["量血壓", "血糖", "體重", "趨勢", "Apple 健康", "健康App"] },
   chronic: { label: "慢性病用藥", emoji: "💊", desc: "病史、藥物時間", keywords: ["吃藥", "藥", "用藥", "高血壓", "糖尿病"] },
-  exercise: { label: "運動記錄", emoji: "🚶", desc: "散步、太極", keywords: ["走路", "散步", "運動"] },
+  exercise: { label: "運動記錄", emoji: "🚶", desc: "散步、太極", keywords: ["走路", "散步", "運動", "步數", "走幾步"] },
   weekly_report: { label: "每週報告", emoji: "📊", desc: "這週吃得怎樣", keywords: ["飲食", "吃飯", "報告"] },
   ask: { label: "問暖暖", emoji: "💬", desc: "打字或用說的", keywords: ["問問題", "打字", "聊天"] },
   voice: { label: "跟暖暖聊聊", emoji: "🎙️", desc: "按著說話", keywords: ["說話", "聊天", "語音"] },
