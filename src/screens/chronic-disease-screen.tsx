@@ -353,7 +353,8 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
                 <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--line)" }}>
                   {!canUseMedicationReminders ? (
                     <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
-                      用藥提醒需升級標準版後使用。
+                      {/* 家人模式（含 iPhone App）不出現升級字樣 */}
+                      {elder ? "這個方案還沒有用藥提醒。" : "用藥提醒需升級標準版後使用。"}
                     </div>
                   ) : (
                     <>

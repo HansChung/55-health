@@ -20,6 +20,8 @@ const SETUP_COLUMNS = "display_name, age, chronic_conditions, medications, alert
 const PatchSchema = z.object({
   chronic_conditions: z.array(z.string().max(40)).max(20).optional(),
   medications: MedicationListSchema.optional(),
+  /** 家人打開畫面時看到的藥（認藥用）：拿來分辨家人刪的藥、長輩這段時間自己加的藥 */
+  medications_base: z.array(z.object({ name: z.string().max(200), added_at: z.string().max(60).nullable().optional() })).max(100).optional(),
   alert_thresholds: AlertThresholdsSchema.optional(),
   emergency_contact: z.record(z.string(), z.unknown()).nullable().optional()
     .refine((v) => v == null || JSON.stringify(v).length <= 2000, "太長了"),
@@ -96,7 +98,11 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ elderId: 
     if (body.alert_thresholds !== undefined) patch.alert_thresholds = body.alert_thresholds;
     if (body.medications !== undefined) {
       const meds = (Array.isArray(cur.medications) ? cur.medications : []) as ProfileMedication[];
-      patch.medications = mergeFamilyMedications(meds, body.medications as ProfileMedication[]);
+      patch.medications = mergeFamilyMedications(
+        meds,
+        body.medications as ProfileMedication[],
+        body.medications_base?.map((m) => ({ name: m.name, added_at: m.added_at ?? undefined })),
+      );
     }
     if (body.emergency_contact !== undefined) {
       patch.emergency_contact = mergeEmergencyPatch((cur.emergency_contact as never) ?? null, body.emergency_contact);

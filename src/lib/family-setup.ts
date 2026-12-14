@@ -26,13 +26,27 @@ export type SetupPart = keyof typeof SETUP_PARTS;
 /** 給長輩看的「家人可以幫你做什麼」 */
 export const SETUP_PERMISSION_HINT = `${SETUP_PARTS.health}、${SETUP_PARTS.appointment}、${SETUP_PARTS.emergency}、${SETUP_PARTS.checkin}`;
 
+/** 家人打開畫面時看到的那份清單（只要認得出是哪顆藥） */
+export type MedicationRef = Pick<ProfileMedication, "name" | "added_at">;
+
 /**
- * 家人存回來的用藥清單和伺服器上最新的那份合併：
+ * 家人存回來的用藥清單和伺服器上最新的那份合併（三方：家人打開時看到的 base、家人改好的 incoming、現在的 current）：
  * - 吃藥紀錄一律用伺服器的（家人的畫面可能是幾分鐘前讀的，長輩這段時間按了「已吃」不能被蓋掉；吃藥是長輩自己按的）
  * - 藥袋照片只留原本就有的（家人不能塞一個外面的圖片網址進長輩的畫面）
+ * - 家人改的這段時間長輩自己新加的藥（拍藥袋、手動）留著，排在後面；長輩刪掉的藥不會被家人的舊畫面加回來
+ *   沒有 base（舊的畫面）就只能照家人送來的整份
  */
-export function mergeFamilyMedications(current: ProfileMedication[], incoming: ProfileMedication[]): ProfileMedication[] {
-  return incoming.map((med) => {
+export function mergeFamilyMedications(
+  current: ProfileMedication[],
+  incoming: ProfileMedication[],
+  base?: MedicationRef[],
+): ProfileMedication[] {
+  const inBase = (m: MedicationRef) => base?.some((b) => sameMedication(b, m)) ?? false;
+  const kept = base
+    // 家人打開時就有、現在伺服器上已經沒有 = 長輩這段時間刪掉了
+    ? incoming.filter((m) => !inBase(m) || current.some((c) => sameMedication(c, m)))
+    : incoming;
+  const merged = kept.map((med) => {
     const { taken_times: _tt, last_taken_at: _lt, taken_today: _td, photo_url: _p, ...rest } = med;
     const old = current.find((m) => sameMedication(m, med));
     if (!old) return rest;
@@ -44,6 +58,9 @@ export function mergeFamilyMedications(current: ProfileMedication[], incoming: P
       ...(old.taken_today !== undefined ? { taken_today: old.taken_today } : {}),
     };
   });
+  if (!base) return merged;
+  const addedMeanwhile = current.filter((c) => !inBase(c) && !incoming.some((m) => sameMedication(m, c)));
+  return [...merged, ...addedMeanwhile];
 }
 
 /** 報平安的新設定：換時間時暫停要留著，關掉就一起清掉（和長輩自己改的規則一樣） */

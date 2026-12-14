@@ -34,6 +34,29 @@ describe("mergeFamilyMedications", () => {
     expect(out).toEqual([{ name: "新藥", added_at: "a3" }]);
   });
 
+  it("家人改的時候長輩自己新加的藥留著（不會被家人的舊清單刪掉）", () => {
+    const base = [{ name: "降血壓藥", added_at: "a1" }, { name: "鈣片", added_at: "a2" }];
+    const now = [...current, { name: "長輩剛拍的藥", added_at: "a9", reminder_times: ["21:00"] }];
+    const incoming = [{ name: "降血壓藥", added_at: "a1", dose: "飯後一顆" }, { name: "鈣片", added_at: "a2" }];
+    expect(mergeFamilyMedications(now, incoming, base).map((m) => m.name)).toEqual(["降血壓藥", "鈣片", "長輩剛拍的藥"]);
+  });
+
+  it("家人刪掉的藥就刪掉；長輩這段時間刪掉的，家人的舊畫面也不會加回來", () => {
+    const base = [{ name: "降血壓藥", added_at: "a1" }, { name: "鈣片", added_at: "a2" }];
+    // 家人刪了鈣片
+    expect(mergeFamilyMedications(current, [{ name: "降血壓藥", added_at: "a1" }], base).map((m) => m.name)).toEqual(["降血壓藥"]);
+    // 長輩刪了鈣片，家人沒動
+    const elderDeleted = [current[0]];
+    expect(mergeFamilyMedications(elderDeleted, [{ name: "降血壓藥", added_at: "a1" }, { name: "鈣片", added_at: "a2" }], base).map((m) => m.name))
+      .toEqual(["降血壓藥"]);
+  });
+
+  it("家人新加的藥照樣加進去", () => {
+    const base = [{ name: "降血壓藥", added_at: "a1" }, { name: "鈣片", added_at: "a2" }];
+    const incoming = [...base, { name: "新藥", added_at: "a3" }];
+    expect(mergeFamilyMedications(current, incoming, base).map((m) => m.name)).toEqual(["降血壓藥", "鈣片", "新藥"]);
+  });
+
   it("藥袋照片只留原本的", () => {
     const withPhoto = [{ name: "鈣片", added_at: "a2", photo_url: "https://x.supabase.co/meal-photos/u/1.jpg" }];
     expect(mergeFamilyMedications(withPhoto, [{ name: "鈣片", added_at: "a2", photo_url: "https://evil.example/t.gif" }])[0].photo_url)

@@ -1210,6 +1210,8 @@ export interface FamilySetupPatch {
   alert_thresholds?: AlertThresholdSettings;
   emergency_contact?: EmergencyContact | null;
   daily_checkin?: { on: boolean; deadline: number };
+  /** familySetupBackend 自己帶：上次讀到的藥，伺服器拿來和長輩這段時間的改動合併 */
+  medications_base?: { name: string; added_at?: string | null }[];
 }
 
 /**
@@ -1236,9 +1238,16 @@ export const selfBackend: ProfileBackend = {
 
 export function familySetupBackend(elderId: string): ProfileBackend {
   const base = `/api/family/setup/${elderId}`;
+  // 上次讀到的藥：存的時候一起送，長輩在這段時間自己加的藥才不會被家人的舊清單刪掉
+  let loadedMeds: { name: string; added_at?: string | null }[] | null = null;
+  const remember = <T extends { profile: ProfileData }>(r: T): T => {
+    loadedMeds = (r.profile.medications ?? []).map((m) => ({ name: m.name, added_at: m.added_at ?? null }));
+    return r;
+  };
   return {
-    getProfile: () => api.familySetup(elderId),
-    updateProfile: (patch) => api.updateFamilySetup(elderId, patch),
+    getProfile: () => api.familySetup(elderId).then(remember),
+    updateProfile: (patch) =>
+      api.updateFamilySetup(elderId, patch.medications && loadedMeds ? { ...patch, medications_base: loadedMeds } : patch).then(remember),
     listAppointments: () => apiFetch(`${base}/appointments`),
     createAppointment: (input) => apiFetch(`${base}/appointments`, { method: "POST", json: input }),
     updateAppointment: (id, input) => apiFetch(`${base}/appointments/${id}`, { method: "PUT", json: input }),
