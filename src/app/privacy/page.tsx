@@ -4,7 +4,7 @@ export const metadata = {
 };
 
 export default function PrivacyPage() {
-  const updated = "2026 年 10 月 13 日";
+  const updated = "2026 年 12 月 14 日";
 
   return (
     <div style={{
@@ -31,11 +31,13 @@ export default function PrivacyPage() {
               未取得 Email 的帳號只能用 LINE 登入，也不會收到電子郵件。已有其他登入方式的帳號可在「我的 → 登入方式」解除連結；
               您也可以依第 4 節要求刪除帳號資料。
             </li>
-            <li><strong>健康資料</strong>：您自行輸入的年齡、性別、慢性病、目標卡路里等。</li>
+            <li><strong>健康資料</strong>：您自行輸入的年齡、性別、慢性病、目標卡路里，以及血壓、血糖、體重、用藥與回診紀錄等。</li>
             <li><strong>飲食記錄</strong>：您拍攝的食物照片、辨識結果、用餐時間。</li>
             <li><strong>運動記錄</strong>：您手動記錄的運動類型與時間。</li>
             <li><strong>AI 對話內容</strong>：您與「暖暖」AI 助理的語音/文字對話。</li>
             <li><strong>研學團報名與集章</strong>：報名時填寫的參加者姓名、聯絡電話、人數與備註（家人代為報名時亦同），以及各站掃碼蓋章的時間。這些資料會提供給該活動的主辦單位，用於聯絡與行程安排。</li>
+            <li><strong>照片與錄音</strong>：您選擇放進故事集、出遊回憶影片或留言的照片、錄音。</li>
+            <li><strong>通知用的裝置代碼</strong>：您允許通知後，瀏覽器或 iPhone 會給一組代碼，我們只用它把提醒（報平安、回診、生日、天氣等）送到您的裝置；登出、關閉通知或刪除帳號時就刪掉。</li>
             <li><strong>使用記錄</strong>：登入時間、功能使用頻率等匿名統計資料。</li>
           </ul>
         </Section>
@@ -61,6 +63,7 @@ export default function PrivacyPage() {
             <li><strong>邁笙 AI 影音創作平台（lk888）／MiniMax</strong>：出遊回憶影片（您選擇的照片會經由該平台傳送給 MiniMax 海螺模型生成影片；若選擇口白，口白文字會傳送給 Gemini 配音模型，照片也可能用於 AI 撰寫口白；完成的影片與口白音檔存放在本服務的儲存空間）；多張照片遊記影片：照片會經由該平台傳送給 Gemini 模型協助撰寫每張的一句話（若您按「AI 幫我寫」），口白文字傳送給配音模型，影片本身在本服務的伺服器上製作。</li>
             <li><strong>邁笙 AI 影音創作平台（lk888）／MiniMax 海螺語音</strong>：專業版「我的聲音」（您勾選同意後錄的一段聲音，會經由該平台傳送給 MiniMax 複製成配音用的聲音，原始錄音不保存）；之後用這個聲音念遊記口白或「我的故事集」的故事時，要念的文字會傳送給該平台合成，做好的錄音存放在本服務的儲存空間，並標示為 AI 合成。</li>
             <li><strong>Vercel</strong>：網站託管。</li>
+            <li><strong>Apple 推播服務（APNs）、瀏覽器的推播服務</strong>：把通知送到您的 iPhone 或瀏覽器（只傳送通知的標題與內容）。</li>
             <li><strong>Resend</strong>：電子郵件寄送（如使用 Email 登入）。</li>
             <li><strong>Stripe</strong>：訂閱付款處理（如訂閱付費方案）。</li>
           </ul>
@@ -69,8 +72,8 @@ export default function PrivacyPage() {
         <Section title="4. 資料保留與刪除">
           <p>
             您可以隨時登入後在「我的 → 編輯個人資料」中查看或修改您的資料。
-            如需刪除帳號與所有資料，請寄信至 <a href="mailto:sunboy1120@gmail.com">sunboy1120@gmail.com</a>，
-            我們會在 7 天內完成刪除。
+            要刪除帳號與所有資料，可以在「我的」頁面最下面按「刪除帳號」，會立即刪除（付費訂閱會一併取消）；
+            也可以寄信至 <a href="mailto:sunboy1120@gmail.com">sunboy1120@gmail.com</a>，我們會在 7 天內完成刪除。
           </p>
         </Section>
 

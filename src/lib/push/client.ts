@@ -1,6 +1,15 @@
-/** 瀏覽器端：註冊 SW + 訂閱／取消 Web Push */
+/** 瀏覽器端：註冊 SW + 訂閱／取消 Web Push；iPhone App 改走 native.ts（最下面的 *Push 函式會自己選） */
 
 import { api } from "@/lib/api-client";
+import {
+  disableNativePush,
+  enableNativePush,
+  hasNativePush,
+  isNativePushAvailable,
+  nativePushPermission,
+  releaseNativePush,
+  syncNativePush,
+} from "./native";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -103,4 +112,70 @@ export async function enableWebPush(): Promise<void> {
     keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
     userAgent: navigator.userAgent.slice(0, 400),
   });
+}
+
+// ────────────────────────────────────────────────
+// 不管是網頁還是 iPhone App 都用下面這幾個：
+// 網頁、Android App → 網頁推播（上面）；iPhone App → Apple 推播（native.ts）
+// ────────────────────────────────────────────────
+
+/** 這台裝置收得到通知嗎（網頁推播，或 iPhone App 裡的 Apple 推播） */
+export function isPushSupported(): boolean {
+  return isNativePushAvailable() || isWebPushSupported();
+}
+
+/** 不支援、或這台已經拒絕通知 → true（就不要再問了） */
+export async function pushUnavailable(): Promise<boolean> {
+  if (isNativePushAvailable()) {
+    try {
+      return (await nativePushPermission()) === "denied";
+    } catch {
+      return true;
+    }
+  }
+  if (!isWebPushSupported()) return true;
+  return Notification.permission === "denied";
+}
+
+/** 伺服器有沒有設好這台裝置用的那一種推播（網頁：VAPID；iPhone：APNs） */
+export async function pushServerReady(): Promise<boolean> {
+  if (isNativePushAvailable()) return (await api.nativePushStatus()).configured;
+  const { configured, publicKey } = await api.getVapidPublicKey();
+  return Boolean(configured && publicKey);
+}
+
+/** 可以提供「開啟通知」嗎：裝置支援、沒被拒絕、伺服器也設好了 */
+export async function canOfferPush(): Promise<boolean> {
+  if (await pushUnavailable()) return false;
+  return pushServerReady();
+}
+
+export async function hasPushSubscription(): Promise<boolean> {
+  return isNativePushAvailable() ? hasNativePush() : hasWebPushSubscription();
+}
+
+/** 開啟這台裝置的通知（要權限、存到伺服器）；呼叫端再自行更新 notification_settings.web_push */
+export async function enablePush(): Promise<void> {
+  return isNativePushAvailable() ? enableNativePush() : enableWebPush();
+}
+
+/** 關掉這台裝置的通知：伺服器那筆刪掉，網頁的訂閱也取消 */
+export async function disablePush(): Promise<void> {
+  if (isNativePushAvailable()) return disableNativePush();
+  const reg = await navigator.serviceWorker?.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (sub) {
+    await api.unsubscribePush(sub.endpoint).catch(() => undefined);
+    await unsubscribeWebPush();
+  }
+}
+
+/** 登入後：這台裝置已經允許通知 → 綁到現在登入的人 */
+export async function syncPushSubscription(): Promise<void> {
+  return isNativePushAvailable() ? syncNativePush() : syncWebPushSubscription();
+}
+
+/** 登出前：伺服器不再把這個人的通知送到這台裝置 */
+export async function releasePushSubscription(): Promise<void> {
+  return isNativePushAvailable() ? releaseNativePush() : releaseWebPushSubscription();
 }

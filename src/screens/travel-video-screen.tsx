@@ -13,7 +13,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { compressImage } from "@/lib/image-utils";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported } from "@/lib/push/client";
+import { canOfferPush, enablePush, hasPushSubscription } from "@/lib/push/client";
 import { TravelMontageForm } from "@/components/travel-montage-form";
 import { VideoComments } from "@/components/video-comments";
 import { MvComposerSheet } from "@/components/mv-composer-sheet";
@@ -243,11 +243,10 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
 
   // 這台裝置還沒開推播 → 提供「做好時通知我」
   useEffect(() => {
-    if (!isWebPushSupported() || Notification.permission === "denied") return;
     let cancelled = false;
-    Promise.all([api.getVapidPublicKey(), hasWebPushSubscription()])
-      .then(([vapid, subscribed]) => {
-        if (!cancelled) setPushOffer(Boolean(vapid.configured && vapid.publicKey) && !subscribed);
+    Promise.all([canOfferPush(), hasPushSubscription()])
+      .then(([canOffer, subscribed]) => {
+        if (!cancelled) setPushOffer(canOffer && !subscribed);
       })
       .catch(() => { /* 查不到就不顯示 */ });
     return () => { cancelled = true; };
@@ -410,7 +409,7 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
   const handleEnablePush = async () => {
     setPushBusy(true);
     try {
-      await enableWebPush();
+      await enablePush();
       setPushOffer(false);
       trackEvent("travel_video_push_enabled");
       toast.success("已開啟通知，影片做好會提醒你");

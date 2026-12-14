@@ -714,12 +714,19 @@ export default function Page() {
     loadSuggestion();
   }, [user]);
 
+  // iPhone App：按了通知就打開通知裡的那一頁（網頁推播由 sw.js 處理）
+  useEffect(() => {
+    import("@/lib/push/native")
+      .then((m) => m.listenForNotificationTaps())
+      .catch((e) => console.warn("[push] tap listener:", e));
+  }, []);
+
   // 這台裝置的推播訂閱綁到現在登入的人（同一支手機換人登入時，通知跟著人走）
   const userId = user?.id;
   useEffect(() => {
     if (!userId) return;
     import("@/lib/push/client")
-      .then((m) => m.syncWebPushSubscription())
+      .then((m) => m.syncPushSubscription())
       .catch((e) => console.warn("[push] sync:", e));
   }, [userId]);
 

@@ -597,6 +597,13 @@ export const api = {
   getVapidPublicKey: () =>
     apiFetch<{ configured: boolean; publicKey: string | null }>("/api/push/vapid-public-key"),
 
+  // iPhone App 的 Apple 推播
+  nativePushStatus: () => apiFetch<{ configured: boolean }>("/api/push/native"),
+  registerNativePush: (token: string) =>
+    apiFetch<{ ok: true }>("/api/push/native", { method: "POST", json: { token } }),
+  unregisterNativePush: (token: string) =>
+    apiFetch<{ ok: true }>("/api/push/native", { method: "DELETE", json: { token } }),
+
   subscribePush: (input: {
     endpoint: string;
     keys: { p256dh: string; auth: string };

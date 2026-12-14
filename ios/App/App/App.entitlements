@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Apple 推播。上傳 App Store 時 Xcode 會自動換成 production -->
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>

@@ -1,6 +1,7 @@
 // ────────────────────────────────────────────────
 // 存到手機相簿
 // ・暖暖 App（Android）：原生外掛 GallerySaver 直接放進相簿的「暖暖」資料夾
+// ・暖暖 App（iPhone）：同名的原生外掛（ios/App/App/GallerySaverPlugin.swift）直接存進「照片」；舊版 App 沒有外掛就照網頁的方式
 // ・iPhone／支援分享檔案的手機瀏覽器：先把檔案下載好，再用系統分享選單（選「儲存影片／儲存影像」就進相簿）。
 //   分享選單一定要在使用者按下的當下打開（下載太久就會被擋），所以分兩步：準備好 → 再按一次
 // ・其他（電腦、不支援分享檔案）：直接下載（Android 的「下載」資料夾相簿也看得到）
@@ -15,6 +16,14 @@ const GallerySaver = registerPlugin<GallerySaverPlugin>("GallerySaver");
 
 export type SaveMode = "native" | "share" | "download";
 
+/** App 裡有原生的「存到相簿」嗎（Android 一定有；iPhone 要新版 App 才有） */
+function hasNativeGallerySaver(): boolean {
+  if (!Capacitor.isNativePlatform()) return false;
+  const platform = Capacitor.getPlatform();
+  if (platform === "android") return true;
+  return platform === "ios" && Capacitor.isPluginAvailable("GallerySaver");
+}
+
 /** 手機、平板（iPadOS 會假裝是 Mac：看有沒有觸控） */
 export function isMobileDevice(ua: string, maxTouchPoints: number): boolean {
   return /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1);
@@ -23,7 +32,7 @@ export function isMobileDevice(ua: string, maxTouchPoints: number): boolean {
 /** 這台裝置用哪一種方式存（畫面上的說明文字跟著變）；電腦就算支援分享檔案也直接下載 */
 export function saveMode(): SaveMode {
   if (typeof window === "undefined") return "download";
-  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") return "native";
+  if (hasNativeGallerySaver()) return "native";
   if (!isMobileDevice(navigator.userAgent, navigator.maxTouchPoints ?? 0)) return "download";
   try {
     const probe = new File([new Blob(["x"], { type: "image/jpeg" })], "x.jpg", { type: "image/jpeg" });

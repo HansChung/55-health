@@ -437,8 +437,27 @@ stack works well for auth + meal/diary CRUD:
   review on PR 118): a wrong email returns 404 without counting; with the right email every attempt counts against one **global**
   `review` rate-limit bucket (10/hour, not per IP); and it only signs in to a user it created itself
   (`app_metadata.app_review = true`, `isReviewAccount`) — pointing `APP_REVIEW_EMAIL` at a real member/admin can't take it over.
-- Web Push does not exist in WKWebView (`isWebPushSupported()` is false, so the push offers just stay hidden) — native APNs push
-  is not built yet.
+- **Apple 推播（APNs）** (needs `supabase/add-native-push-tokens.sql` — applied to production 2026-12-14 — and `APNS_KEY_ID`,
+  `APNS_TEAM_ID`, `APNS_PRIVATE_KEY` (.p8 contents; `\n` escapes are fine), optional `APNS_BUNDLE_ID`): WKWebView has no Web Push,
+  so the app uses `@capacitor/push-notifications`. **Screens must use the generic functions in `src/lib/push/client.ts`**
+  (`isPushSupported`, `pushUnavailable`, `canOfferPush`, `pushServerReady`, `enablePush`, `hasPushSubscription`, `disablePush`,
+  `syncPushSubscription`, `releasePushSubscription`) — never `Notification.permission` (undefined in the app) or the `*WebPush`
+  ones; they pick `native.ts` when `isNativePushAvailable()` (iOS + plugin present; older app builds without it stay web-only).
+  The token goes to `POST /api/push/native` (service role upsert by token, like web push on a shared phone; `DELETE` on sign-out /
+  turning off), table `native_push_tokens` (server-only RLS). `sendPushToUser` sends to both channels; crons check
+  `isPushConfigured()` and `usersWithPush()` (both tables) instead of `push_subscriptions` alone. `src/lib/push/apns.ts` talks
+  HTTP/2 to Apple with an ES256 JWT (node `http2` + `crypto`, cached 40 min): a token without a known environment is tried on
+  production first, `BadDeviceToken` → sandbox (Xcode-installed builds), the one that works is stored; 410 / unknown on both →
+  row deleted. Payload `{aps:{alert}, url}`; tapping calls `listenForNotificationTaps` (page.tsx) → `location.assign(url)` for
+  same-site paths only. `AppDelegate.swift` forwards the device token to Capacitor; `App.entitlements` has `aps-environment`.
+  Simulator test: `xcrun simctl push <udid> com.nuannuan.app file.apns` (tested 2026-12-14: permission prompt, 160-hex simulator
+  token, banner, tap → `data.url`). Real delivery through Apple is not tested yet (needs the developer account's key).
+  `capacitor.config.ts` has `android.includePlugins: []` so this plugin (needs Firebase on Android) never lands in the Android
+  project — add names there if Android ever gets an npm plugin.
+- **iPhone 存到「照片」**: `ios/App/App/GallerySaverPlugin.swift` (same JS name/API as the Android plugin; add-only photo permission,
+  downloads the URL, `PHAssetCreationRequest`; no 「暖暖」 album — that would need full library access) registered in
+  `MainViewController.capacitorDidLoad` (Main.storyboard's class). `saveMode()` returns `native` on iOS only when
+  `Capacitor.isPluginAvailable("GallerySaver")`, so older app builds keep the share-sheet path. Tested in the simulator.
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via

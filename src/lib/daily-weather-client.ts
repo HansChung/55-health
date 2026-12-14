@@ -1,10 +1,10 @@
 import { api, type NotificationSettings, type ProfileData } from "@/lib/api-client";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported } from "@/lib/push/client";
+import { enablePush, hasPushSubscription, pushUnavailable } from "@/lib/push/client";
 import type { DailyWeatherSetting } from "@/lib/daily-weather";
 
 /** 這台裝置收得到、伺服器也設好了，才問縣市／顯示開關 */
 export async function dailyWeatherAvailable(): Promise<boolean> {
-  if (!isWebPushSupported() || Notification.permission === "denied") return false;
+  if (await pushUnavailable()) return false;
   const { available } = await api.dailyWeatherStatus();
   return available;
 }
@@ -14,7 +14,7 @@ export async function dailyWeatherAvailable(): Promise<boolean> {
  * notification_settings 是整包覆蓋 → 先讀再合併
  */
 export async function saveDailyWeather(value: DailyWeatherSetting): Promise<ProfileData> {
-  if (value.on && !(await hasWebPushSubscription())) await enableWebPush();
+  if (value.on && !(await hasPushSubscription())) await enablePush();
   const { profile } = await api.getProfile();
   const ns: NotificationSettings = { ...(profile.notification_settings ?? {}), daily_weather: value };
   if (value.on) ns.web_push = { on: true };

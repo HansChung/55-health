@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
+import { isIosApp } from "@/lib/native-app";
 import {
   downloadFile,
   fetchMediaFile,
@@ -78,7 +79,12 @@ export function SaveToPhoneButton({
       if (mode === "native") {
         await saveNative(url, mime, filename);
         trackEvent("save_to_phone", { where, mode, video });
-        toast.success(video ? "存好了！到相簿的「暖暖」資料夾就看得到" : "照片存好了！到相簿的「暖暖」資料夾就看得到");
+        // iPhone 存進「照片」的最近項目（沒有「暖暖」資料夾）；Android 存在相簿的「暖暖」資料夾
+        toast.success(
+          isIosApp()
+            ? video ? "存好了！打開「照片」就看得到" : "照片存好了！打開「照片」就看得到"
+            : video ? "存好了！到相簿的「暖暖」資料夾就看得到" : "照片存好了！到相簿的「暖暖」資料夾就看得到"
+        );
         return;
       }
       const file = await fetchMediaFile(url, mime, filename);
@@ -93,7 +99,13 @@ export function SaveToPhoneButton({
       }
     } catch (e) {
       const denied = (e as { code?: string; message?: string })?.code === "PERMISSION_DENIED";
-      toast.error(denied ? "要先允許暖暖使用儲存空間，才能存到相簿" : "沒存成功，請檢查網路再試一次");
+      toast.error(
+        denied
+          ? isIosApp()
+            ? "要先允許暖暖加入照片：到 iPhone 的「設定 → 暖暖 → 照片」打開"
+            : "要先允許暖暖使用儲存空間，才能存到相簿"
+          : "沒存成功，請檢查網路再試一次"
+      );
     } finally {
       if (alive.current) setBusy(false);
     }
