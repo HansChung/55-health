@@ -47,6 +47,9 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
   const [meds, setMeds] = useState<ProfileMedication[]>([]);
   const [thresholds, setThresholds] = useState<AlertThresholdSettings>({});
   const [loading, setLoading] = useState(true);
+  /** 讀不到資料時不給存：空白的表單一按儲存，會把原本的慢性病和藥全部清掉 */
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadKey, setLoadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [newMedName, setNewMedName] = useState("");
   const [newMedDose, setNewMedDose] = useState("");
@@ -58,15 +61,20 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
   });
 
   useEffect(() => {
+    setLoading(true);
+    setLoadFailed(false);
     backend.getProfile()
       .then(({ profile }) => {
         setSelected(profile.chronic_conditions ?? []);
         setMeds((profile.medications ?? []).map(normalizeMedication));
         setThresholds(profile.alert_thresholds ?? {});
       })
-      .catch(console.error)
+      .catch((e) => {
+        console.error(e);
+        setLoadFailed(true);
+      })
       .finally(() => setLoading(false));
-  }, [backend]);
+  }, [backend, loadKey]);
 
   const toggle = (id: string) => {
     if (id === "none") {
@@ -132,6 +140,7 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
   };
 
   const save = async () => {
+    if (loading || loadFailed) return;
     setSaving(true);
     try {
       const { profile } = await backend.updateProfile({
@@ -157,8 +166,8 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
       footer={
         <button
           className="btn-primary"
-          style={{ width: "100%", opacity: saving ? 0.6 : 1 }}
-          disabled={saving}
+          style={{ width: "100%", opacity: saving || loading || loadFailed ? 0.6 : 1 }}
+          disabled={saving || loading || loadFailed}
           onClick={save}
         >
           <Icon name="check" size={26} color="#fff" stroke={3} />
@@ -168,6 +177,13 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
     >
       {loading ? (
         <div style={{ textAlign: "center", padding: 40, color: "var(--ink-2)" }}>載入中…</div>
+      ) : loadFailed ? (
+        <div style={{ textAlign: "center", padding: "40px 8px", color: "var(--ink-2)", fontSize: "var(--fs-base)" }}>
+          <div style={{ marginBottom: 16 }}>資料沒讀到，先不要改，免得把原本的資料蓋掉。</div>
+          <button className="btn-ghost" style={{ width: "100%" }} onClick={() => setLoadKey((k) => k + 1)}>
+            再讀一次
+          </button>
+        </div>
       ) : (
         <>
           <div style={{
