@@ -1220,7 +1220,8 @@ export default function Page() {
       )}
 
       {modal === "login" && <LoginScreen onDone={() => setModal(null)} />}
-      {tour && tab === "home" && !category && !modal && !subpage && (
+      {/* 其他視窗（兌換、集章、成就…）跳出來時先收起來，關掉後從頭再帶 */}
+      {tour && homeIdle && (
         <FirstTour hide={hasFeature(gateTier, "ai_photo") ? [] : ["camera"]} onClose={closeTour} />
       )}
       {modal === "camera" && (

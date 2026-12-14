@@ -85,11 +85,14 @@ export function FirstTour({
       setSpot(null);
       return;
     }
-    const el = targetEl(step.target);
+    const target = step.target;
+    const el = targetEl(target);
     if (!el) {
       setSpot(null);
       return;
     }
+    // 每次都重新找：卡片讀到資料後可能整個換掉（例如報平安變成矮版），舊的元素就量不到了
+    const current = () => targetEl(target) ?? el;
     // 直接捲到畫面上面（不用 smooth，畫面少晃；globals.css 給 [data-tour] 留了 scroll-margin），對話框放它下面；
     // 拍餐點在固定的底部選單，捲不動，對話框放它上面
     el.scrollIntoView({ block: "start" });
@@ -97,12 +100,12 @@ export function FirstTour({
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        setSpot(measure(el));
+        setSpot(measure(current()));
       });
     };
     update();
     // 版面可能還在動（卡片剛讀到資料），等一下再直接量一次（不靠 requestAnimationFrame：畫面在背景時它不跑）
-    const settle = window.setTimeout(() => setSpot(measure(el)), 300);
+    const settle = window.setTimeout(() => setSpot(measure(current())), 300);
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
     return () => {
@@ -129,6 +132,17 @@ export function FirstTour({
   }, [step]);
 
   useEffect(() => () => stopGuideSpeech(), []);
+
+  // 帶路開著時，後面的畫面按不到、Tab 也跑不過去；關掉後焦點回到原本的地方
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>(".app-root");
+    const before = document.activeElement as HTMLElement | null;
+    root?.setAttribute("inert", "");
+    return () => {
+      root?.removeAttribute("inert");
+      before?.focus?.({ preventScroll: true });
+    };
+  }, []);
 
   const say = useCallback((s: TourStep | undefined, on = speak) => {
     if (!s || !on) return;
