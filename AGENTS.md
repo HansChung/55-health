@@ -526,6 +526,24 @@ stack works well for auth + meal/diary CRUD:
 - Numbers (quotas, prices) are copied from the `plan-settings.ts` defaults and `subscription_plans`; change both when
   they change. 「找我們」 uses `SUPPORT_EMAIL` (same address as /privacy and /terms). The source document is 「暖暖 55+ 常見問題」 (2026-12-08).
 
+### 第一次打開的帶路（`FirstTour`, no SQL, no AI）
+- Replaces the old diet-focused slide show (`onboarding-screen.tsx`, removed — it also mentioned 專業版, not allowed in the iOS
+  app). On the home screen a spotlight walks through the **real** buttons: 歡迎 → 報平安 → 羅盤 → 中間的問暖暖 → 📷 拍餐點 →
+  🔎 找不到 → 結束. Targets are `data-tour="checkin|compass|ask|camera|search"`; a target that isn't on screen (no check-in
+  card, `ask` switched off) is skipped, and 拍餐點 is skipped when the user's tier can't use `ai_photo` (never point an elder
+  at an upgrade prompt). Steps, texts and placement are in `src/lib/first-tour.ts` (pure, tested).
+- Shows **once per account per device** (`localStorage nuannuan_tour_done_<uid>`, written when it closes) ~0.9 s after the
+  home screen is idle (no category/subpage/modal/sheet/toast open). 「我的 → 重新看教學」 replays it on the home tab.
+  Closing it scrolls the compass into view (the last line says 「現在按一個大按鈕試試看」).
+- **Must fit 320×640 with large font**: the compass is ~240 px tall there, so targets are scrolled to the top
+  (`[data-tour] { scroll-margin-top }`, instant scroll — no smooth scroll or CSS transition, they freeze in background
+  tabs) and the card goes below (`placeCard`; the bottom-nav camera gets it above). That is why targeted steps keep the
+  title ≤ 8 and the body ≤ 12 characters (a test checks) and only the first/last card has the mascot. Measured there:
+  no step's card overlaps its spotlight.
+- 念給我聽 = speechSynthesis, spoken from the button click (browsers need a gesture); 🔇 is remembered in
+  `nuannuan_tour_voice`. Esc or 「跳過」 closes it. Events: `tour_start {from: auto|profile}`, `tour_step {step}`,
+  `tour_skip {step}`, `tour_done`.
+
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥

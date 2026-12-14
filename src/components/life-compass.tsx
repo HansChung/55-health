@@ -64,6 +64,7 @@ export function LifeCompass({
           onClick={() => centerEnabled && onPick("center")}
           disabled={!centerEnabled}
           aria-label={centerEnabled ? "問暖暖" : "暖暖"}
+          data-tour={centerEnabled ? "ask" : undefined}
           className={centerEnabled ? "compass-btn" : undefined}
           style={{
             position: "absolute", left: `${layout.cx}%`, top: top(layout.cy),
