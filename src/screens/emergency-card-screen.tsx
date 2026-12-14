@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SubPage } from "@/components/sub-page";
 import { DictationButton } from "@/components/dictation-button";
-import { api, type ProfileData } from "@/lib/api-client";
+import { selfBackend, type ProfileBackend, type ProfileData } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { conditionLabels } from "@/lib/ask";
 import { appendDictation } from "@/lib/dictation";
@@ -61,13 +61,17 @@ interface Props {
   onProfileUpdated: (profile: ProfileData) => void;
   /** 去「慢性病用藥」改病史和藥 */
   onEditHealth: () => void;
+  /** 家人幫忙設定：讀寫長輩的資料（familySetupBackend） */
+  backend?: ProfileBackend;
+  /** 家人幫忙設定時長輩的名字 */
+  elderName?: string;
 }
 
 /** 個人資料還沒讀到就先等：不然會以為什麼都沒填，直接打開空白表單（存了會蓋掉原本的） */
 export function EmergencyCardScreen(props: Props) {
   if (!props.profile) {
     return (
-      <SubPage title="緊急聯絡卡" onBack={props.onBack}>
+      <SubPage title={props.elderName ? `${props.elderName}的緊急聯絡卡` : "緊急聯絡卡"} onBack={props.onBack}>
         <div style={{ padding: "48px 0", textAlign: "center", fontSize: "var(--fs-base)", color: "var(--ink-2)" }}>讀取中…</div>
       </SubPage>
     );
@@ -75,7 +79,8 @@ export function EmergencyCardScreen(props: Props) {
   return <EmergencyCard {...props} profile={props.profile} />;
 }
 
-function EmergencyCard({ onBack, profile, onProfileUpdated, onEditHealth }: Props & { profile: CardProfile }) {
+function EmergencyCard({ onBack, profile, onProfileUpdated, onEditHealth, backend = selfBackend, elderName }: Props & { profile: CardProfile }) {
+  const title = elderName ? `${elderName}的緊急聯絡卡` : "緊急聯絡卡";
   const toast = useToast();
   const info = normalizeEmergencyInfo(profile.emergency_contact);
   const [editing, setEditing] = useState(() => isEmergencyEmpty(info));
@@ -113,9 +118,9 @@ function EmergencyCard({ onBack, profile, onProfileUpdated, onEditHealth }: Prop
     setError(null);
     try {
       // 全部清空就存 null（卡片變回「還沒填」）
-      const { profile: updated } = await api.updateProfile({ emergency_contact: stored });
+      const { profile: updated } = await backend.updateProfile({ emergency_contact: stored });
       onProfileUpdated(updated);
-      toast.success("緊急聯絡卡存好了");
+      toast.success(elderName ? `存好了，也通知${elderName}了` : "緊急聯絡卡存好了");
       setEditing(false);
     } catch (e) {
       console.warn("[emergency-card] save failed:", e);
@@ -139,7 +144,7 @@ function EmergencyCard({ onBack, profile, onProfileUpdated, onEditHealth }: Prop
 
   if (editing) {
     return (
-      <SubPage title="緊急聯絡卡" onBack={isEmergencyEmpty(info) ? onBack : () => setEditing(false)}>
+      <SubPage title={title} onBack={isEmergencyEmpty(info) ? onBack : () => setEditing(false)}>
         <div ref={topRef} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5 }}>
             萬一在外面不舒服，救護人員看這張卡就知道要注意什麼、要打給誰。知道多少填多少，不知道的可以空著。
@@ -272,7 +277,7 @@ function EmergencyCard({ onBack, profile, onProfileUpdated, onEditHealth }: Prop
   }
 
   return (
-    <SubPage title="緊急聯絡卡" onBack={onBack}>
+    <SubPage title={title} onBack={onBack}>
       <style>{`
         @media print {
           body.printing-emergency * { visibility: hidden !important; }
@@ -338,12 +343,16 @@ function EmergencyCard({ onBack, profile, onProfileUpdated, onEditHealth }: Prop
           <button type="button" className="btn-ghost" onClick={print} style={{ padding: "12px 8px" }}>🖨️ 印成小卡</button>
         </div>
         <button type="button" className="btn-ghost" onClick={onEditHealth} style={{ width: "100%", fontSize: "var(--fs-sm)" }}>
-          💊 慢性病、用藥在「慢性病用藥」改
+          💊 慢性病、用藥在「{elderName ? "健康狀況和用藥" : "慢性病用藥"}」改
         </button>
 
         <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.6, background: "var(--surface-warm)", border: "1px solid var(--gold-soft)", borderRadius: "var(--r-md)", padding: 14 }}>
-          💡 手機鎖住時別人看不到這一頁。建議印成小卡放皮夾、健保卡旁邊；或把這一頁截圖，設成手機的鎖定畫面。
-          <br />這張卡只有你自己看得到，不會給家人或其他人。
+          {elderName ? (
+            <>💡 可以在這裡印成小卡，拿給{elderName}放皮夾、健保卡旁邊。<br />改好了會推播告訴{elderName}。</>
+          ) : (
+            <>💡 手機鎖住時別人看不到這一頁。建議印成小卡放皮夾、健保卡旁邊；或把這一頁截圖，設成手機的鎖定畫面。
+            <br />這張卡只有你和你讓他「幫我設定」的家人看得到，不會給其他人。</>
+          )}
         </div>
       </div>
     </SubPage>

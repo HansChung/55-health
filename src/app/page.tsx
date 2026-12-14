@@ -180,7 +180,7 @@ export default function Page() {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
-    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card"].includes(open)) {
+    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card", "family-share"].includes(open)) {
       pendingOpenRef.current = open;
     }
     // 研學團站點 QR：/?stamp=代碼 → 先記下來（還沒登入的話登入後再蓋），網址上的代碼馬上拿掉
@@ -253,6 +253,11 @@ export default function Page() {
     }
     // 家人收到「長輩已抵達」通知點進來 → 家人狀況
     else if (open === "caregiver") setSubpage("caregiver");
+    // 家人請長輩讓他幫忙設定（推播帶 &setup=家人的 id）→ 家人共享，直接問要不要同意
+    else if (open === "family-share") {
+      setFamilySetupRequest(url.searchParams.get("setup"));
+      setSubpage("family");
+    }
     // 健康紀錄（血壓、血糖趨勢）
     else if (open === "health-metrics") setSubpage("health-metrics");
     // 動動腦（每日一題）：後台關掉就不開，方案不夠就說要升級
@@ -313,6 +318,7 @@ export default function Page() {
     url.searchParams.delete("from");
     url.searchParams.delete("tour");
     url.searchParams.delete("audio");
+    url.searchParams.delete("setup");
     const qs = url.searchParams.toString();
     window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
   }, [loading, user]);
@@ -365,6 +371,8 @@ export default function Page() {
   // 今天天氣要氣象署金鑰：伺服器說有設才顯示入口
   const [weatherReady, setWeatherReady] = useState(false);
   const [travelVideoMode, setTravelVideoMode] = useState<"montage" | "mv" | "yearly" | "greeting" | null>(null);
+  // 家人共享：哪位家人（family_user_id）剛剛請你讓他幫忙設定
+  const [familySetupRequest, setFamilySetupRequest] = useState<string | null>(null);
   useEffect(() => {
     if (!user) return;
     let alive = true;
@@ -1184,7 +1192,12 @@ export default function Page() {
           tier={tier}
         />
       )}
-      {subpage === "family" && <FamilyShareScreen onBack={() => setSubpage(null)} />}
+      {subpage === "family" && (
+        <FamilyShareScreen
+          setupRequestFrom={familySetupRequest}
+          onBack={() => { setFamilySetupRequest(null); setSubpage(null); }}
+        />
+      )}
       {/* 這裡會改報平安、天氣的設定：回首頁時重讀個人資料，首頁的卡片才會跟著變 */}
       {subpage === "notif" && <NotificationScreen onBack={() => { setSubpage(null); void refreshProfile(); }} />}
       {subpage === "exercise" && <ExerciseScreen onBack={() => setSubpage(null)} />}
