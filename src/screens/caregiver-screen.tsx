@@ -8,6 +8,7 @@ import { api, type ElderOverview } from "@/lib/api-client";
 import { FamilyVideos } from "@/components/family-videos";
 import { FamilyStories } from "@/components/family-stories";
 import { FamilyScamChecks } from "@/components/family-scam-checks";
+import { FamilyWatchEvents } from "@/components/family-watch-events";
 import { FamilyHealthTrends } from "@/components/family-health-trends";
 import { useToast } from "@/hooks/use-toast";
 
@@ -73,6 +74,8 @@ export function CaregiverScreen({ onBack, onOpenAlerts }: CaregiverScreenProps) 
         </div>
       )}
       <InviteCodeCard first={!loading && elders.length === 0} onAccepted={load} />
+      {/* 長輩手錶最近的跌倒、心跳紀錄（長輩同意才有；沒有就不顯示） */}
+      <FamilyWatchEvents />
       {/* 長輩按「通知家人幫我看」的可疑訊息（沒有就不顯示） */}
       <FamilyScamChecks />
       {/* 長輩做的出遊影片：按讚、留言（沒有影片就不顯示） */}

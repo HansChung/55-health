@@ -584,8 +584,11 @@ stack works well for auth + meal/diary CRUD:
   to another user sends nothing. The server (`watch-health-events.ts` pure + tested, `…-server.ts`) normalises (4 kinds, UUID,
   ≤30 days old, ≤50 per call), stores `watch_health_events` (unique `user_id, source_uuid`, server-only RLS, deleted after 90 days
   by `cleanup-uploads`) and, for new rows **≤24 h old**, claims `notified_at` then pushes one neutral message
-  (`watchEventPush`: 「⚠️ 王美玉的手錶記錄到跌倒」, times in Taipei, no diagnosis, falls say 「這不是緊急求救；真的緊急請打 119」) to
-  family with `permissions.watch === true` **and** `permissions.alerts !== false` (`watchEventTargets`). Opt-in per family member,
+  (`watchEventPush`: 「王美玉的手錶記錄到心跳比較快」／「…今天下午 2:05，沒在活動時心跳超過每分鐘 120 下，可以打個電話關心一下。」,
+  times in Taipei, no diagnosis, falls add 「這不是緊急求救；真的緊急請打 119」, deep link `/?open=caregiver`) to family with
+  `permissions.watch === true` **and** `permissions.alerts !== false` (`familySeesWatchEvents` / `watchEventTargets`; missing `watch` =
+  off). 家人狀況 shows 「⌚ 手錶最近的紀錄」 (`FamilyWatchEvents`, `GET /api/family/watch-events`, last 14 days incl. old ones that
+  were only recorded; same permission rule; missing table → empty). Opt-in per family member,
   default off: the 家人共享 card has 「手錶記到跌倒、心跳異常時通知」, and `WatchEventsConsent` (inside the Apple Health card) asks once
   after connecting Apple Health. The web side only tells the phone to start/stop (`watch-events-client.ts`: `alignWatchEvents` on
   login/foreground/permission change; the HealthKit sheet for the 4 types appears only when the elder turns it on in the app — automatic

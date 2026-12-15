@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   WATCH_EVENTS_MAX_PER_REQUEST,
+  familySeesWatchEvents,
+  watchEventDescription,
   isFreshWatchEvent,
   normalizeWatchEvents,
   taipeiWhen,
@@ -106,19 +108,33 @@ describe("watchEventPush", () => {
       NOW
     );
     expect(p).toEqual({
-      title: "⚠️ 王美玉的手錶記錄到跌倒",
-      body: "今天下午 2:05，手錶偵測到一次跌倒。打個電話問問看吧。（這不是緊急求救；真的緊急請打 119）（另外還有 1 筆手錶紀錄）",
+      title: "王美玉的手錶記錄到一次跌倒",
+      body: "今天下午 2:05，手錶偵測到跌倒，可以打個電話關心一下。（這不是緊急求救；真的緊急請打 119）（另外還有 1 筆手錶紀錄，在「家人狀況」看得到）",
       tag: "watch-health-fall",
     });
   });
 
   it("心跳有門檻就寫出來；沒有名字用「家人」；沒有事件不推", () => {
     expect(watchEventPush("", [{ uuid: U(1), kind: "high_heart_rate", occurredAt: "2026-12-15T06:00:00.000Z", thresholdBpm: 120 }], NOW)?.body).toBe(
-      "今天下午 2:00，沒在活動時心跳超過每分鐘 120 下。可以問問看身體有沒有不舒服。"
+      "今天下午 2:00，沒在活動時心跳超過每分鐘 120 下，可以打個電話關心一下。"
     );
-    expect(watchEventPush("", [{ uuid: U(1), kind: "low_heart_rate", occurredAt: "2026-12-15T06:00:00.000Z" }], NOW)?.title).toBe("家人的手錶記錄到心跳偏慢");
+    expect(watchEventPush("", [{ uuid: U(1), kind: "low_heart_rate", occurredAt: "2026-12-15T06:00:00.000Z" }], NOW)?.title).toBe("家人的手錶記錄到心跳比較慢");
     const irregular = watchEventPush("阿嬤", [{ uuid: U(1), kind: "irregular_rhythm", occurredAt: "2026-12-15T06:00:00.000Z" }], NOW);
-    expect(irregular?.body).toContain("這不是診斷");
+    expect(irregular?.body).toContain("不是診斷");
     expect(watchEventPush("阿嬤", [], NOW)).toBeNull();
+  });
+});
+
+describe("家人狀況的說明", () => {
+  it("白話、帶門檻", () => {
+    expect(watchEventDescription({ kind: "high_heart_rate", thresholdBpm: 120 })).toBe("沒在活動時心跳比較快（超過每分鐘 120 下）");
+    expect(watchEventDescription({ kind: "low_heart_rate" })).toBe("心跳比較慢");
+    expect(watchEventDescription({ kind: "fall" })).toBe("手錶偵測到一次跌倒");
+  });
+  it("看得到＝watch 打開、健康警示沒關", () => {
+    expect(familySeesWatchEvents({ watch: true })).toBe(true);
+    expect(familySeesWatchEvents({ watch: true, alerts: false })).toBe(false);
+    expect(familySeesWatchEvents({ alerts: true })).toBe(false);
+    expect(familySeesWatchEvents(null)).toBe(false);
   });
 });

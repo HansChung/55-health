@@ -87,7 +87,7 @@ export function watchEventTargets(links: LinkLike[]): string[] {
   const out = new Set<string>();
   for (const l of links) {
     if (!l.family_user_id || (l.status && l.status !== "accepted")) continue;
-    if (l.permissions?.watch !== true || l.permissions?.alerts === false) continue;
+    if (!familySeesWatchEvents(l.permissions)) continue;
     out.add(l.family_user_id);
   }
   return [...out];
@@ -112,11 +112,37 @@ export function taipeiWhen(iso: string, now = new Date()): string {
   return `${Number(mm)}/${Number(dd)} ${clock}`;
 }
 
+/** 家人狀況顯示最近幾天的手錶紀錄 */
+export const WATCH_EVENT_SHOW_DAYS = 14;
+
+/** 家人狀況、通知用的白話名稱（不嚇人、不診斷） */
+export const WATCH_EVENT_LABEL: Record<WatchEventKind, { emoji: string; label: string }> = {
+  fall: { emoji: "🧍", label: "手錶偵測到一次跌倒" },
+  high_heart_rate: { emoji: "💓", label: "沒在活動時心跳比較快" },
+  low_heart_rate: { emoji: "💗", label: "心跳比較慢" },
+  irregular_rhythm: { emoji: "❤️", label: "手錶發出心律不規則的通知" },
+};
+
+/** 一筆紀錄的白話說明（家人狀況用）：「沒在活動時心跳比較快（超過每分鐘 120 下）」 */
+export function watchEventDescription(e: Pick<WatchEvent, "kind" | "thresholdBpm">): string {
+  const base = WATCH_EVENT_LABEL[e.kind].label;
+  if (e.kind === "high_heart_rate" && e.thresholdBpm) return `${base}（超過每分鐘 ${e.thresholdBpm} 下）`;
+  if (e.kind === "low_heart_rate" && e.thresholdBpm) return `${base}（低於每分鐘 ${e.thresholdBpm} 下）`;
+  return base;
+}
+
+/** 家人看得到、收得到：watch 打開、健康警示沒關 */
+export function familySeesWatchEvents(permissions: Record<string, boolean | undefined> | null | undefined): boolean {
+  return permissions?.watch === true && permissions?.alerts !== false;
+}
+
 const KIND_ORDER: Record<WatchEventKind, number> = { fall: 0, irregular_rhythm: 1, high_heart_rate: 2, low_heart_rate: 3 };
 
+const CALL = "可以打個電話關心一下。";
+
 /**
- * 給家人的通知（一次上傳的新事件合成一則）：最嚴重的那種放標題，其他的放一句。
- * tag 用種類，同一種的新通知會蓋掉舊的。
+ * 給家人的通知（一次上傳的新事件合成一則）：最需要注意的那種放標題，其他的算筆數。
+ * 白話、不嚇人、不診斷；跌倒的註明不是緊急求救。tag 用種類，同一種的新通知會蓋掉舊的。
  */
 export function watchEventPush(elderName: string, events: WatchEvent[], now = new Date()): { title: string; body: string; tag: string } | null {
   if (events.length === 0) return null;
@@ -128,23 +154,23 @@ export function watchEventPush(elderName: string, events: WatchEvent[], now = ne
   let body: string;
   switch (main.kind) {
     case "fall":
-      title = `⚠️ ${name}的手錶記錄到跌倒`;
-      body = `${when}，手錶偵測到一次跌倒。打個電話問問看吧。（這不是緊急求救；真的緊急請打 119）`;
+      title = `${name}的手錶記錄到一次跌倒`;
+      body = `${when}，手錶偵測到跌倒，${CALL}（這不是緊急求救；真的緊急請打 119）`;
       break;
     case "irregular_rhythm":
       title = `${name}的手錶記錄到心律不規則`;
-      body = `${when}，手錶發出「心律不規則」的通知。這不是診斷，可以提醒他找醫生聊聊。`;
+      body = `${when}，手錶發出心律不規則的通知，${CALL}手錶的通知不是診斷，有需要可以陪他找醫生聊聊。`;
       break;
     case "high_heart_rate":
-      title = `${name}的手錶記錄到心跳偏快`;
-      body = `${when}，沒在活動時心跳${main.thresholdBpm ? `超過每分鐘 ${main.thresholdBpm} 下` : "偏快"}。可以問問看身體有沒有不舒服。`;
+      title = `${name}的手錶記錄到心跳比較快`;
+      body = `${when}，沒在活動時心跳${main.thresholdBpm ? `超過每分鐘 ${main.thresholdBpm} 下` : "比較快"}，${CALL}`;
       break;
     case "low_heart_rate":
-      title = `${name}的手錶記錄到心跳偏慢`;
-      body = `${when}，心跳${main.thresholdBpm ? `低於每分鐘 ${main.thresholdBpm} 下` : "偏慢"}。可以問問看身體有沒有不舒服。`;
+      title = `${name}的手錶記錄到心跳比較慢`;
+      body = `${when}，心跳${main.thresholdBpm ? `低於每分鐘 ${main.thresholdBpm} 下` : "比較慢"}，${CALL}`;
       break;
   }
   const others = sorted.length - 1;
-  if (others > 0) body += `（另外還有 ${others} 筆手錶紀錄）`;
+  if (others > 0) body += `（另外還有 ${others} 筆手錶紀錄，在「家人狀況」看得到）`;
   return { title, body, tag: `watch-health-${main.kind}` };
 }

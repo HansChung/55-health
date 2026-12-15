@@ -341,6 +341,9 @@ export const api = {
   shareScamCheck: (id: string) =>
     apiFetch<{ family: number; pushed: number; already?: boolean }>(`/api/scam-check/${id}/share`, { method: "POST" }),
   deleteScamCheck: (id: string) => apiFetch<{ ok: true }>(`/api/scam-check/${id}`, { method: "DELETE" }),
+  // 長輩手錶最近記到的跌倒、心跳比較快／慢、心律不規則（長輩同意通知的家人才有）
+  familyWatchEvents: () =>
+    apiFetch<{ elders: { elder_id: string; name: string; events: import("@/app/api/family/watch-events/route").FamilyWatchEvent[] }[] }>("/api/family/watch-events"),
   familyScamChecks: () =>
     apiFetch<{ elders: { elder_id: string; name: string; checks: import("./scam-check").ScamCheck[] }[] }>("/api/family/scam-checks"),
 

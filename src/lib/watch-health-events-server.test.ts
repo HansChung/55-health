@@ -59,7 +59,7 @@ describe("notifyFamilyWatchEvents", () => {
     const rows = tables.watch_health_events.map((r) => ({ ...r })) as never[];
     const n = await notifyFamilyWatchEvents(fakeAdmin(), "elder", rows, NOW);
     expect(n).toBe(1);
-    expect(pushes).toEqual([{ uid: "daughter", title: "⚠️ 王美玉的手錶記錄到跌倒", tag: "watch-health-fall-elder" }]);
+    expect(pushes).toEqual([{ uid: "daughter", title: "王美玉的手錶記錄到一次跌倒", tag: "watch-health-fall-elder" }]);
     expect(tables.watch_health_events[0].notified_at).toBe(NOW.toISOString());
     expect(tables.watch_health_events[1].notified_at).toBeNull();
   });
