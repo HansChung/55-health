@@ -209,8 +209,12 @@ export function pricingFeatures(settings: PlanSettings, tier: SubscriptionTier):
   if (can("voice_clone")) out.push("影片口白、故事用自己的聲音念");
   if (can("travel_mv") && n("mv_monthly") > 0) out.push(`每月 ${count(n("mv_monthly"), "首")}遊記 MV（寫成一首歌）`);
   if (can("travel_yearly") && n("yearly_per_year") > 0) out.push(`每年 ${count(n("yearly_per_year"), "支")}年度回憶影片`);
-  if (can("medication_reminders")) out.push("用藥提醒、健康提醒");
-  if (can("weekly_report")) out.push("每週報告、家人摘要");
+  // 每一項照它自己的開關和方案（後台可以分開關）
+  const joined = (parts: [FeatureKey, string][]) => parts.filter(([f]) => can(f)).map(([, label]) => label).join("、");
+  const reminders = joined([["medication_reminders", "用藥提醒"], ["health_alerts", "健康提醒"]]);
+  if (reminders) out.push(reminders);
+  const reports = joined([["weekly_report", "每週報告"], ["family_summary", "家人摘要"]]);
+  if (reports) out.push(reports);
   if (tier === "pro") out.push("次數最多", "優先支援");
   return out;
 }

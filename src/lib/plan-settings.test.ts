@@ -78,6 +78,11 @@ describe("pricingFeatures", () => {
   it("後台關掉或改數字就跟著變", () => {
     const s = normalizePlanSettings({ features: { travel_mv: { enabled: false } }, limits: { ask_daily: { pro: 99999 } } });
     expect(pricingFeatures(s, "pro").some((x) => x.includes("MV"))).toBe(false);
+    const split = normalizePlanSettings({ features: { health_alerts: { min_tier: "pro" }, family_summary: { enabled: false } } });
+    expect(pricingFeatures(split, "free")).toContain("用藥提醒");
+    expect(pricingFeatures(split, "free")).toContain("每週報告");
+    expect(pricingFeatures(split, "pro")).toContain("用藥提醒、健康提醒");
+    expect(pricingFeatures(split, "pro").some((x) => x.includes("家人摘要"))).toBe(false);
     expect(pricingFeatures(s, "pro")).toContain("每天問暖暖 不限（打字或用說的）");
   });
 });
