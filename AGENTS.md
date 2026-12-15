@@ -513,6 +513,20 @@ stack works well for auth + meal/diary CRUD:
   `?from=chapterXXXX` links (types are fine). Check with `npm run build` (the `/` row) after touching home imports.
   Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
 
+### 在地好康（`subpage "deals"`, `supabase/add-partner-campaigns.sql`; no AI）
+- Partner campaigns are managed at `/admin/partner-campaigns`. Feature `partner_offers` (default 專業版). Since 2026-12-15
+  they have their own page (`DealsScreen`): 首頁 → 出門運動 → 在地好康 (menu id `deals`; 研學護照 moved to that category's
+  `less` to keep `items` ≤ 5), search keywords 好康／優惠／折扣…, deep link `/?open=deals`.
+- The home screen only shows **one entry card** (「在地好康・今天推薦：○○・看全部 N 則」 → opens the page, `menu_open
+  {id: deals, from: home}`); it never lists deals itself, so more deals don't push anything down. The highlight rotates
+  daily among the first `HOME_HIGHLIGHT_POOL` (3) deals (`dailyHighlight`, Taipei day) — `src/lib/partner-deals.ts`, tested.
+- `GET /api/partner-campaigns` returns up to `PARTNER_DEALS_MAX` (100) live campaigns, those whose `tags` match the user's
+  `chronic_conditions` first (`sortDeals`), otherwise admin priority then newest. Impressions: the home card records one
+  for the highlighted deal; the page records each card once per visit when it scrolls into view (`PartnerCampaignCard
+  onSeen`, IntersectionObserver). Clicks are recorded on the page and open `cta_url` in a new tab.
+- Market-research ideas not built yet: county filter (deals have no county column yet), categories, a detail page before
+  the external link, saving/sharing a deal, a weekly digest push.
+
 ### 常見問題（`/faq`, no SQL, no AI）
 - Public page (no login — people stuck at login can read it; family can pass the link around), written for elders and
   family. Content lives in `src/lib/faq.ts` (`FAQ_SECTIONS`; blocks `p` / `steps` / `table`); tables with more than two
