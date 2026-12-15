@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SubPage } from "@/components/sub-page";
 import { PartnerCampaignCard } from "@/components/partner-campaign-card";
+import { LineOfficialCard } from "@/components/line-official-card";
 import { api, type PartnerCampaign } from "@/lib/api-client";
 
 interface DealsScreenProps {
@@ -80,6 +81,11 @@ export function DealsScreen({ onBack, onOpenDeal }: DealsScreenProps) {
             ))}
           </>
         )}
+
+        {/* 有新好康時在 LINE 上說（好康多了以後，不用每天打開來看） */}
+        <div style={{ marginTop: 8 }}>
+          <LineOfficialCard from="deals" text="有新的好康，暖暖會在 LINE 上告訴你。" />
+        </div>
       </div>
     </SubPage>
   );

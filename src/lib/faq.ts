@@ -9,6 +9,8 @@
  * faq.test.ts 會檢查 App 版沒有出現這些字。
  */
 
+import { LINE_OFFICIAL_URL } from "@/lib/line-official";
+
 export type FaqBlock =
   | { kind: "p"; text: string }
   | { kind: "steps"; items: string[] }
@@ -391,7 +393,10 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         id: "contact",
         q: "找我們。",
-        a: [{ kind: "link", text: "上面都試過還是不行，或想給我們建議，請寄信到：", label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` }],
+        a: [
+          { kind: "link", text: "上面都試過還是不行，或想給我們建議，請寄信到：", label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
+          { kind: "link", text: "也可以加入暖暖的 LINE 官方帳號，新功能和活動會在那裡告訴你：", label: "加 LINE 好友", href: LINE_OFFICIAL_URL },
+        ],
       },
     ],
   },
