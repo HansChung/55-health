@@ -549,7 +549,7 @@ stack works well for auth + meal/diary CRUD:
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
   (read from `chronic_conditions` / `medications` — edited in 慢性病用藥, not here), 注意 (free text), up to 3 聯絡人, each with
   a `tel:` button, plus 119. 「🖨️ 印成小卡」 prints only `.emergency-print` at 9 cm wide with a dashed cut line
-  (`body.printing-emergency`). The card is private: no share link, family can't see it.
+  (`body.printing-emergency`). The card is private: no share link; only family the elder allowed to 「幫我設定」 can see/edit it (家人幫忙設定).
 - **Stored in the existing `profiles.emergency_contact` jsonb** (the column the SOS button already used):
   `{ name, phone, contacts: [{name, phone}], blood_type, rh_negative, allergies, note }`. `name`／`phone` always mirror the
   first contact (may be `""` when only medical info is filled). All rules are in `src/lib/emergency-card.ts`
@@ -561,6 +561,30 @@ stack works well for auth + meal/diary CRUD:
   a bare `{ name, phone }` from new code.
 - The screen waits for `profile` before mounting the form (an empty form saved over real data otherwise). Rows wrap
   under their label when the value column is < 150 px (320 px + large font), phone numbers never break mid-number.
+
+### 家人幫忙設定（family setup, no SQL, no AI）
+- Why: most elders open the app and do nothing (see 首頁 notes); setting up 用藥／回診／緊急聯絡卡／報平安 was the elder's job.
+  Now an accepted family member can do it from 家人狀況 → 「🛠️ 幫○○設定…」 (`FamilySetupScreen`).
+- **Consent** = `family_links.permissions.setup === true` (`canFamilySetup`; a missing key = off, so existing links stay
+  off until the elder agrees). The invite form ticks 「幫我設定」 by default (inviting is the consent moment); 家人共享 has
+  a per-family toggle. A family member without it sees 「傳通知請○○同意」 → `POST /api/family/setup/[elderId]/request`
+  pushes the elder `/?open=family-share&setup=<family user id>`, which opens 家人共享 with a 「讓○○幫我設定」 card on top
+  (throttled 6 h per pair per instance — only to avoid nagging).
+- Server: every `/api/family/setup/[elderId]/…` route goes through `loadSetupAccess` (`family-setup-server.ts`: logged
+  in → accepted link `owner_id = elder, family_user_id = me` → `setup`; not family → 404, no consent → 403
+  `needPermission`), then writes with the service role. `GET/PATCH /api/family/setup/[elderId]` reads/writes only
+  `chronic_conditions`, `medications`, `alert_thresholds`, `emergency_contact` (`mergeEmergencyPatch`) and
+  `notification_settings.daily_checkin` (`nextCheckinSetting`, keeps a pause) — never the whole profile. PATCH is an
+  optimistic loop on `profiles.updated_at` like `/api/profile/medications`, and `mergeFamilyMedications` keeps the
+  server's dose tracking (`taken_times`…; the elder presses 已吃, family can't) and only existing `photo_url`s.
+  Appointments: `/api/family/setup/[elderId]/appointments[/id]` use the same `createAppointment` / `updateAppointment`
+  / `deleteAppointment` as the elder's own routes (`clinic-appointments-server.ts`). Every change pushes the elder
+  (`familySetupPush`, tag `family-setup-<elder>`; who = the name the elder gave that family member).
+- Client: the elder's own screens are reused with a `ProfileBackend` (`selfBackend` / `familySetupBackend(elderId)` in
+  `api-client.ts`): `ChronicDiseaseScreen` (`backend` + `elder`: the elder's plan decides medication reminders, no
+  upgrade text, 已吃 is read-only, never `setProfileDirectly`), `EmergencyCardScreen` and `ClinicAppointments`
+  (`backend` + `elderName`; no push subscription on the family's device). Clicks: `family_setup_open {part}`,
+  `family_setup_checkin`, `family_setup_request {sent}`.
 
 ### 家人生日提醒（`subpage "birthdays"`, needs `supabase/add-family-birthdays.sql` + VAPID + `CRON_SECRET`; no AI）
 - 首頁 → 家人朋友 → 家人生日 (deep link `/?open=birthdays`, feature `birthday_reminder`, free). The elder records name, 是你的誰
