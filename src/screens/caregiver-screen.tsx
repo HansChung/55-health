@@ -11,6 +11,8 @@ import { FamilyScamChecks } from "@/components/family-scam-checks";
 import { FamilyHealthTrends } from "@/components/family-health-trends";
 import { useToast } from "@/hooks/use-toast";
 import { FamilySetupScreen } from "@/screens/family-setup-screen";
+import { FamilyVoiceRecorder } from "@/components/family-voice";
+import { featureEnabled } from "@/lib/feature-gates";
 
 interface CaregiverScreenProps {
   onBack: () => void;
@@ -339,6 +341,7 @@ function ElderCard({
         >
           🛠️ 幫{elder.name}設定用藥、回診、緊急聯絡卡
         </button>
+        {featureEnabled("family_voice") && <FamilyVoiceRecorder elderId={elder.elder_id} elderName={elder.name} />}
       </div>
     </div>
   );

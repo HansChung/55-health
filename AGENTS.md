@@ -544,6 +544,31 @@ stack works well for auth + meal/diary CRUD:
   `nuannuan_tour_voice`. Esc or 「跳過」 closes it. Events: `tour_start {from: auto|profile}`, `tour_step {step}`,
   `tour_skip {step}`, `tour_done`.
 
+### 家人每日語音留言（`subpage "voice-notes"`, needs `supabase/add-family-voice-notes.sql` + VAPID; no AI）
+- Why: production showed most elders open the app and do nothing; a short voice from a daughter/son is a reason to
+  open it every day. Feature `family_voice` (free), limit `family_voice_daily` (3 per family member **per elder** per
+  Taipei day, the **recording family member's** tier) in 方案與次數.
+- **Family** (家人狀況 → each elder card → 「💌 每天錄一句話給○○」, `FamilyVoiceRecorder`): record ≤60 s
+  (`useVoiceRecorder`), listen once, 送出 → `audioPayload` → `POST /api/family/voice-notes/[elderId]` (accepted
+  `family_links` only, any permissions — it's a message, not the elder's data; not a family member → 404). The server
+  converts to m4a (`prepareClip`: ≥1 s, RMS silence check, like voice comments), stores it in the **private** bucket
+  `family-voice` at `{elder}/{id}.m4a` and pushes the elder 「💌 小美錄了一句話給你」 (`/?open=voice-notes`; the name is
+  the elder's own `family_name` for that person). The daily limit is checked before converting and enforced again
+  after insert (`addVoiceNote`: insert, list today's rows oldest first, keep only the first N — concurrent sends can't
+  exceed it). The card lists the last 3 notes of the last 7 days: 「還沒聽」／「媽媽今天 9:30 聽過了」, the elder's ❤️ and
+  their recorded reply.
+- **Elder**: home `FamilyVoiceHomeCard` sits **first under the compass** (never above it) and only appears when a note
+  from the last 3 days is unheard (`homeVoiceNotes`). One big ▶️ (`VoicePlayButton`); the first play posts
+  `{action:"heard"}` (claims `heard_at` with a conditional update → one 「👂 媽媽聽了你的語音留言」 push to the author).
+  After listening the card stays and offers 「❤️ 回○○一個愛心」 and 「🎙️ 錄一句話回○○」 (one each per note, both
+  conditional updates; the reply goes to `{elder}/{id}-reply.m4a`). Replies push the author with the same tag as the
+  heard push, so the phone shows one notification per note. Pushes to the author are only sent while the link is still
+  accepted. 「家人的話」 (`VoiceNotesScreen`, menu 家人朋友 → 家人的話, deep link `/?open=voice-notes`) lists 30 days,
+  with delete.
+- Audio URLs are 1-hour signed URLs; notes and files older than 30 days are deleted by the daily `cleanup-uploads`
+  cron (`cleanupOldVoiceNotes`, 5 s budget). Both routes trace ffmpeg in `next.config.ts`. Without the SQL the GETs
+  answer 503 and both cards stay hidden.
+
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
