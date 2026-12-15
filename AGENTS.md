@@ -430,7 +430,8 @@ stack works well for auth + meal/diary CRUD:
   found by email; failure → 502, nothing deleted) ② remove the user's files (`USER_PREFIX_BUCKETS` listed recursively under
   `{uid}/`, plus `study_tour_photos` paths and the user's voice comments on **other people's** videos, which live under the
   video owner's prefix — `travel_video_comments.audio_path` by `author_id`; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
-  `on delete cascade`／`set null`. Not run end to end yet (only against a dev server; no throwaway production account was deleted).
+  `on delete cascade`／`set null`. Run end to end on production 2026-12-15 with a throwaway free account (after a meal photo
+  was analysed and saved): the auth user, profile, meals, storage files and `ai_usage` rows were all gone afterwards.
 - **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
   fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
   signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404. Brute-force guard (security
