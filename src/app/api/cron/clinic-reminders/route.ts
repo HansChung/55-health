@@ -6,7 +6,7 @@
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
-import { isWebPushConfigured, sendPushToUser } from "@/lib/push/send";
+import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
 import { appointmentFamilyPush, appointmentPush, parseReminderKind, taipeiDate, type ClinicAppointment } from "@/lib/clinic-appointments";
 import { APPOINTMENT_COLUMNS, toClientAppointment } from "@/lib/clinic-appointments-server";
 import { acceptedFamilyIds, elderName } from "@/lib/daily-checkin-server";
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   }
   const kind = parseReminderKind(req.nextUrl.searchParams.get("kind"));
   if (!kind) return NextResponse.json({ error: "kind 不對" }, { status: 400 });
-  if (!isWebPushConfigured()) return NextResponse.json({ ok: true, skipped: "VAPID 金鑰沒設定" });
+  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰沒設定" });
 
   const admin = createSupabaseAdmin();
   const now = new Date();

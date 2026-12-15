@@ -7,7 +7,7 @@
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
-import { isWebPushConfigured, sendPushToUser } from "@/lib/push/send";
+import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
 import { checkinFamilyAlertPush, checkinReminderPush, parseCheckinCronParams, splitCheckinSlot, taipeiDay } from "@/lib/daily-checkin";
 import { acceptedFamilyIds, todayCheckin, todayCheckins } from "@/lib/daily-checkin-server";
 import { createDeadline, mapWithConcurrency } from "@/lib/concurrency";
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   }
   const params = parseCheckinCronParams(req.nextUrl.searchParams.get("step"), req.nextUrl.searchParams.get("slot"));
   if (!params) return NextResponse.json({ error: "step／slot 不對" }, { status: 400 });
-  if (!isWebPushConfigured()) return NextResponse.json({ ok: true, skipped: "VAPID 金鑰沒設定" });
+  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰沒設定" });
 
   const admin = createSupabaseAdmin();
   const now = new Date();

@@ -734,6 +734,16 @@ export default function Page() {
     loadSuggestion();
   }, [user]);
 
+  // iPhone App：點了通知 → 打開通知裡的頁面（App 一打開就掛上，冷啟動點的那則也接得到）
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let alive = true;
+    import("@/lib/push/client")
+      .then((m) => { if (alive) stop = m.initNativePushTaps(); })
+      .catch(() => undefined);
+    return () => { alive = false; stop?.(); };
+  }, []);
+
   // 這台裝置的推播訂閱綁到現在登入的人（同一支手機換人登入時，通知跟著人走）
   const userId = user?.id;
   useEffect(() => {

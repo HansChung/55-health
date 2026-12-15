@@ -3,9 +3,9 @@
 // GET → { available }
 // ────────────────────────────────────────────────
 import { NextResponse } from "next/server";
-import { isWebPushConfigured } from "@/lib/push/send";
+import { isPushConfigured } from "@/lib/push/send";
 import { isWeatherConfigured } from "@/lib/weather-server";
 
 export async function GET() {
-  return NextResponse.json({ available: isWeatherConfigured() && isWebPushConfigured() });
+  return NextResponse.json({ available: isWeatherConfigured() && isPushConfigured() });
 }

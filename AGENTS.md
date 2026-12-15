@@ -430,15 +430,31 @@ stack works well for auth + meal/diary CRUD:
   found by email; failure → 502, nothing deleted) ② remove the user's files (`USER_PREFIX_BUCKETS` listed recursively under
   `{uid}/`, plus `study_tour_photos` paths and the user's voice comments on **other people's** videos, which live under the
   video owner's prefix — `travel_video_comments.audio_path` by `author_id`; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
-  `on delete cascade`／`set null`. Not run end to end yet (only against a dev server; no throwaway production account was deleted).
+  `on delete cascade`／`set null`. Run end to end on production 2026-12-15 with a throwaway free account (after a meal photo
+  was analysed and saved): the auth user, profile, meals, storage files and `ai_usage` rows were all gone afterwards.
 - **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
   fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
   signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404. Brute-force guard (security
   review on PR 118): a wrong email returns 404 without counting; with the right email every attempt counts against one **global**
   `review` rate-limit bucket (10/hour, not per IP); and it only signs in to a user it created itself
   (`app_metadata.app_review = true`, `isReviewAccount`) — pointing `APP_REVIEW_EMAIL` at a real member/admin can't take it over.
-- Web Push does not exist in WKWebView (`isWebPushSupported()` is false, so the push offers just stay hidden) — native APNs push
-  is not built yet.
+- **Native push (APNs, 2026-12-15; no SQL)**: WKWebView has no Web Push, so the app uses `@capacitor/push-notifications`
+  (iOS only — Android would need Firebase). `src/lib/push/client.ts` keeps one API for every screen: `isNativePush()` (iOS app
+  **with the plugin** — older app builds still hide the offers), and `isWebPushSupported` / `enableWebPush` / `hasWebPushSubscription` /
+  `syncWebPushSubscription` / `releaseWebPushSubscription` / `disablePush` branch to the native flow (permission → `register()` → wait
+  for the `registration` token → `POST /api/push/subscribe { apnsToken }`; token kept in `localStorage nuannuan_apns_token` for
+  logout). Turning it off in 提醒通知 sets `nuannuan_apns_off` — iOS permission stays granted, so without that flag the login
+  sync would quietly register again (Codex review on PR 136); enabling it again clears the flag. **Never read `Notification.permission` directly** — it doesn't exist in the app; use `pushPermissionDenied()`, and
+  `pushServerReady(vapidInfo)` instead of checking VAPID (`/api/push/vapid-public-key` also returns `apns`). Tokens live in the same
+  `push_subscriptions` table as `endpoint = "apns:<hex token>"` with empty `p256dh`/`auth`, so every "has a push subscription" query
+  and `sendPushToUser` callers work unchanged. `src/lib/push/apns.ts` sends over HTTP/2 with an ES256 JWT (`APNS_KEY_ID`,
+  `APNS_TEAM_ID`, `APNS_KEY_P8` = the .p8 text, optional `APNS_BUNDLE_ID`; `APNS_BASE` for a fake server): production first, on
+  `BadDeviceToken` the sandbox (Xcode-installed builds); `Unregistered`/410 or bad on both → row deleted. `tag` → `apns-collapse-id`,
+  `url` → payload `url`, opened by `initNativePushTaps()` (mounted in `page.tsx`). Crons gate on `isPushConfigured()` (VAPID **or**
+  APNs). Turning push on in 提醒通知 sends a test notification (`POST /api/push/test`, 1/min). iOS side: `App.entitlements`
+  (`aps-environment`), the two `didRegister…` methods in `AppDelegate.swift`, `presentationOptions` in `capacitor.config.ts`.
+  Apple Watch shows these automatically when the phone is locked. **Not yet tested on a real iPhone** (needs the Mac + APNs key —
+  steps in `docs/iPhone-App上架步驟.md`).
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via
