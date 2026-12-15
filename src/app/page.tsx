@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { markTourSeen, tourSeen } from "@/lib/first-tour";
 import { trackEvent } from "@/lib/telemetry";
 import { Tab, Modal, Subpage, Meal, FoodResult, MealType } from "@/lib/types";
 import { MOCK_RESULT } from "@/lib/mock-data";
@@ -77,12 +78,12 @@ const PrescriptionScanScreen = lazyScreen(() => import("@/screens/prescription-s
 const SmartScreen = lazyScreen(() => import("@/screens/smart-screen").then((m) => m.SmartScreen));
 const BlueprintScreen = lazyScreen(() => import("@/screens/blueprint-screen").then((m) => m.BlueprintScreen));
 const IotScreen = lazyScreen(() => import("@/screens/iot-screen").then((m) => m.IotScreen));
-const OnboardingScreen = lazyScreen(() => import("@/screens/onboarding-screen").then((m) => m.OnboardingScreen));
+const FirstTour = lazyScreen(() => import("@/components/first-tour").then((m) => m.FirstTour));
 const LAZY_SCREENS = [
   CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
   CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
   BrainGameScreen, BirthdaysScreen, TravelMapScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
-  EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen, OnboardingScreen,
+  EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen,
 ];
 
 const PENDING_STAMP_KEY = "nuannuan_pending_stamp";
@@ -731,6 +732,20 @@ export default function Page() {
       .catch((e) => console.warn("[push] sync:", e));
   }, [userId]);
 
+  // 第一次打開的帶路：每個帳號在這台裝置自動出現一次（在首頁、沒開別的畫面時才出來）
+  const [tour, setTour] = useState(false);
+  const homeIdle = tab === "home" && !category && !modal && !subpage && !showPhotoSource && !analyzing
+    && !stampSheet && redeemCode === null && celebration.length === 0;
+  useEffect(() => {
+    // 方案讀不到也照樣帶（拍餐點那一步照個人資料上的方案判斷）
+    if (!userId || loading || !profile || tour || !homeIdle || tourSeen(userId)) return;
+    const t = window.setTimeout(() => {
+      trackEvent("tour_start", { from: "auto" });
+      setTour(true);
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [userId, loading, profile, tour, homeIdle]);
+
   // 「我的」按連結 LINE 回來：成功或失敗都提示，切到「我的」（沒登入時由登入畫面顯示原因）
   useEffect(() => {
     if (loading || !user) return;
@@ -958,6 +973,18 @@ export default function Page() {
     setCategory(null);
     setTab(next);
   };
+  /** 「我的 → 重新看教學」：回首頁再帶一次 */
+  const replayTour = () => {
+    changeTab("home");
+    trackEvent("tour_start", { from: "profile" });
+    setTour(true);
+  };
+  const closeTour = () => {
+    setTour(false);
+    if (userId) markTourSeen(userId);
+    // 帶完停在羅盤：「現在按一個大按鈕試試看」
+    document.querySelector('[data-tour="compass"]')?.scrollIntoView({ block: "center" });
+  };
 
   return (
     <div className="app-root">
@@ -1028,7 +1055,7 @@ export default function Page() {
               if (page === "weekly-report") return requireFeature("weekly_report", () => setSubpage(page));
               setSubpage(page);
             }}
-            onOnboarding={() => setModal("onboarding")}
+            onOnboarding={replayTour}
           />
         )}
       </div>
@@ -1206,10 +1233,9 @@ export default function Page() {
       )}
 
       {modal === "login" && <LoginScreen onDone={() => setModal(null)} />}
-      {modal === "onboarding" && (
-        <div style={{ position: "absolute", inset: 0, zIndex: 60, background: "var(--bg)", display: "flex", flexDirection: "column" }}>
-          <OnboardingScreen onDone={() => setModal(null)} />
-        </div>
+      {/* 其他視窗（兌換、集章、成就…）跳出來時先收起來，關掉後從頭再帶 */}
+      {tour && homeIdle && (
+        <FirstTour hide={hasFeature(gateTier, "ai_photo") ? [] : ["camera"]} onClose={closeTour} />
       )}
       {modal === "camera" && (
         <CameraScreen

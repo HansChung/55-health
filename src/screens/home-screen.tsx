@@ -119,12 +119,18 @@ export function HomeScreen({
       </div>
 
       {/* 報平安（矮版）：每天要按的，唯一放在羅盤上面的東西 */}
-      {onProfileUpdated && <DailyCheckinCard only="active" compact settings={notificationSettings} onSaved={onProfileUpdated} />}
+      {onProfileUpdated && (
+        <div data-tour="checkin">
+          <DailyCheckinCard only="active" compact settings={notificationSettings} onSaved={onProfileUpdated} />
+        </div>
+      )}
 
       {/* 生活羅盤：選一類 */}
       <section aria-label="生活羅盤" style={{ paddingTop: 18 }}>
         <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0, padding: "0 24px 8px" }}>今天想做什麼？</h2>
-        <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
+        <div data-tour="compass">
+          <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
+        </div>
         {/* 說明放羅盤下面：放上面會多佔一行，小螢幕就看不到整個羅盤。字要短：320 px 開大字時一行放不下九個字 */}
         <div style={{ padding: "14px 24px 0", textAlign: "center", fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)" }}>👆 按一個看看</div>
       </section>
@@ -201,30 +207,33 @@ export function HomeScreen({
 
       {/* 找不到：打字或用說的 */}
       <section aria-label="找功能" style={{ padding: "24px 24px 0" }}>
-        <label htmlFor="feature-search" style={{ display: "block", fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 }}>
-          🔎 找不到？打字或用說的
-        </label>
-        <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-          <input
-            id="feature-search"
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value.slice(0, 40))}
-            placeholder="例如：我想量血壓"
-            enterKeyHint="search"
-            style={{
-              flex: 1, minWidth: 0, minHeight: 60, padding: "0 16px", fontSize: "var(--fs-base)", fontFamily: "inherit",
-              color: "var(--ink-1)", background: "var(--surface)", border: "2px solid var(--line-strong)", borderRadius: "var(--r-md)",
-            }}
-          />
-          {searching && (
-            <button type="button" onClick={() => setQuery("")} className="btn-ghost" style={{ minHeight: 60, minWidth: 72, padding: "0 12px" }}>
-              清除
-            </button>
-          )}
-        </div>
-        <div style={{ marginTop: 8 }}>
-          <DictationButton where="features_search" onText={(t) => setQuery(t.slice(0, 40))} />
+        {/* 帶路圈這一塊：標題、輸入框、用說的（不含下面的結果和全部功能） */}
+        <div data-tour="search">
+          <label htmlFor="feature-search" style={{ display: "block", fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 }}>
+            🔎 找不到？打字或用說的
+          </label>
+          <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <input
+              id="feature-search"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value.slice(0, 40))}
+              placeholder="例如：我想量血壓"
+              enterKeyHint="search"
+              style={{
+                flex: 1, minWidth: 0, minHeight: 60, padding: "0 16px", fontSize: "var(--fs-base)", fontFamily: "inherit",
+                color: "var(--ink-1)", background: "var(--surface)", border: "2px solid var(--line-strong)", borderRadius: "var(--r-md)",
+              }}
+            />
+            {searching && (
+              <button type="button" onClick={() => setQuery("")} className="btn-ghost" style={{ minHeight: 60, minWidth: 72, padding: "0 12px" }}>
+                清除
+              </button>
+            )}
+          </div>
+          <div style={{ marginTop: 8 }}>
+            <DictationButton where="features_search" onText={(t) => setQuery(t.slice(0, 40))} />
+          </div>
         </div>
         {searching && (
           <div aria-live="polite" style={{ marginTop: 14 }}>
