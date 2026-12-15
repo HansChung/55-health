@@ -10,6 +10,8 @@ import { lineAutoLoginLeavesThisBrowser, lineStartPath, placeholderLoginLabel } 
 import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginResult } from "@/lib/native-auth";
 import { useIsIosApp } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
+import { api, type LinkedDevice } from "@/lib/api-client";
+import { deviceLinkTurnedOff, forgetThisDevice, isDeviceLinkAvailable, syncDeviceLink, thisDeviceTokenId } from "@/lib/device-link";
 
 interface ProfileScreenProps {
   onSubpage: (page: Subpage) => void;
@@ -139,6 +141,8 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
       </Section>
 
       <LoginMethodsSection iosApp={iosApp} />
+
+      <LinkedDevicesSection />
 
       <Section title="訂閱方案">
         <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!iosApp} onClick={iosApp ? undefined : () => window.location.href = "/pricing"} />
@@ -310,6 +314,85 @@ function LoginMethodsSection({ iosApp }: { iosApp: boolean }) {
           }
           arrow
           onClick={onApple}
+        />
+      )}
+    </Section>
+  );
+}
+
+/**
+ * 已連結的裝置：iPhone 主畫面小工具、Siri（之後還有手錶）用的裝置權杖，一個一個取消。
+ * 只放資料和設定，不放功能入口。沒有任何裝置、也不在 iPhone App 裡就整段不顯示。
+ */
+function LinkedDevicesSection() {
+  const { user } = useAuth();
+  const [devices, setDevices] = useState<LinkedDevice[] | null>(null);
+  const [thisId, setThisId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const canLink = isDeviceLinkAvailable();
+
+  const load = async () => {
+    const [list, mine] = await Promise.all([
+      api.linkedDevices().then((r) => r.devices).catch(() => null),
+      thisDeviceTokenId(),
+    ]);
+    setDevices(list);
+    setThisId(mine);
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  if (!user || devices === null) return null; // 還沒跑 SQL、讀不到：不顯示
+  const offHere = canLink && !thisId && deviceLinkTurnedOff(user.id);
+  if (devices.length === 0 && !offHere) return null;
+
+  const onCancel = async (d: LinkedDevice) => {
+    if (busy) return;
+    const here = d.id === thisId;
+    const what = d.kind === "watch" ? "這支手錶" : here ? "這支 iPhone 的小工具和 Siri" : `「${d.label}」`;
+    if (!confirm(`要取消${what}的連結嗎？取消之後它就看不到你的資料，也不能幫你報平安、記吃藥。`)) return;
+    setBusy(true);
+    try {
+      await api.unlinkDevice(d.id);
+      if (here) await forgetThisDevice(user.id);
+    } catch {
+      alert("沒有取消成功，請再試一次。");
+    }
+    await load();
+    setBusy(false);
+  };
+
+  const onRelink = async () => {
+    if (busy) return;
+    setBusy(true);
+    await syncDeviceLink(user.id, true);
+    await load();
+    setBusy(false);
+  };
+
+  return (
+    <Section title="已連結的裝置">
+      {devices.map((d) => (
+        <Row
+          key={d.id}
+          icon={d.kind === "watch" ? "bell" : "phone"}
+          iconColor="var(--ink-2)"
+          label={d.id === thisId ? `${d.label}（這支手機）` : d.label}
+          value={`上次用：${new Date(d.lastUsedAt).toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric" })}　按這裡可以取消`}
+          arrow
+          onClick={() => onCancel(d)}
+        />
+      ))}
+      {offHere && (
+        <Row
+          icon="phone"
+          iconColor="var(--primary)"
+          label="這支 iPhone 的小工具和 Siri"
+          value="目前沒有連結，按這裡讓它們能用"
+          arrow
+          onClick={onRelink}
         />
       )}
     </Section>

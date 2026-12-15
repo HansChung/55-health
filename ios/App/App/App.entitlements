@@ -15,5 +15,14 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- 主畫面小工具、Siri：跟小工具共用快取的摘要（App Group）和裝置權杖（Keychain 共用群組） -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.nuannuan.app</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.nuannuan.app.shared</string>
+	</array>
 </dict>
 </plist>

@@ -40,6 +40,24 @@ interface FetchOptions extends RequestInit {
   retries?: number;
 }
 
+
+/** iPhone App 裡報平安、按「已吃」之後叫主畫面小工具重讀（網頁版什麼都不做） */
+function refreshWidgets<T>(result: T): T {
+  if (typeof window !== "undefined") {
+    import("./device-link").then((m) => m.reloadWidgets()).catch(() => undefined);
+  }
+  return result;
+}
+
+/** 「我的 → 已連結的裝置」的一列 */
+export interface LinkedDevice {
+  id: string;
+  kind: "iphone" | "watch";
+  label: string;
+  createdAt: string;
+  lastUsedAt: string;
+}
+
 export class ApiError extends Error {
   status: number;
   data: unknown;
@@ -576,7 +594,7 @@ export const api = {
   takeMedication: (med: { name: string; added_at?: string }, time?: string) =>
     apiFetch<{ profile: ProfileData }>("/api/profile/medications", {
       method: "POST", json: { action: "take", name: med.name, added_at: med.added_at, time },
-    }),
+    }).then(refreshWidgets),
 
   /** 把新的藥接在清單後面（拍藥袋） */
   addMedications: (medications: ProfileMedication[]) =>
@@ -591,9 +609,15 @@ export const api = {
       { retries: 0 }
     ),
 
+  // iPhone 主畫面小工具、Siri 的裝置權杖（「我的 → 已連結的裝置」）
+  linkedDevices: () =>
+    apiFetch<{ devices: LinkedDevice[] }>("/api/device-tokens", { retries: 0 }),
+  unlinkDevice: (id: string) =>
+    apiFetch<{ ok: true }>(`/api/device-tokens/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
   // 每日平安打卡
   checkinToday: () => apiFetch<{ checkedAt: string | null }>("/api/checkin"),
-  checkin: () => apiFetch<{ checkedAt: string; first: boolean }>("/api/checkin", { method: "POST" }),
+  checkin: () => apiFetch<{ checkedAt: string; first: boolean }>("/api/checkin", { method: "POST" }).then(refreshWidgets),
   /** 暫停報平安到 until（最後一天，YYYY-MM-DD）；null＝恢復 */
   checkinPause: (until: string | null) =>
     apiFetch<{ daily_checkin: { on: boolean; deadline: number; pause_until?: string } }>("/api/checkin/pause", { method: "POST", json: { until } }),
