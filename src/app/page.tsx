@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { SosButton } from "@/components/sos-button";
 import { AchievementToast } from "@/components/achievement-toast";
 import { HomeScreen, type MenuSource } from "@/screens/home-screen";
+import { dailyHighlight } from "@/lib/partner-deals";
 import { DietScreen } from "@/screens/diet-screen";
 import { CategoryScreen, type CategoryView } from "@/screens/category-screen";
 import { ProfileScreen } from "@/screens/profile-screen";
@@ -64,6 +65,7 @@ const VoiceNotesScreen = lazyScreen(() => import("@/screens/voice-notes-screen")
 const BirthdaysScreen = lazyScreen(() => import("@/screens/birthdays-screen").then((m) => m.BirthdaysScreen));
 const GreetingCardScreen = lazyScreen(() => import("@/screens/greeting-card-screen").then((m) => m.GreetingCardScreen));
 const TravelMapScreen = lazyScreen(() => import("@/screens/travel-map-screen").then((m) => m.TravelMapScreen));
+const DealsScreen = lazyScreen(() => import("@/screens/deals-screen").then((m) => m.DealsScreen));
 const RedeemSheet = lazyScreen(() => import("@/components/redeem-sheet").then((m) => m.RedeemSheet));
 const EmergencyCardScreen = lazyScreen(() => import("@/screens/emergency-card-screen").then((m) => m.EmergencyCardScreen));
 const BusinessCardScreen = lazyScreen(() => import("@/screens/business-card-screen").then((m) => m.BusinessCardScreen));
@@ -83,7 +85,7 @@ const FirstTour = lazyScreen(() => import("@/components/first-tour").then((m) =>
 const LAZY_SCREENS = [
   CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
   CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
-  BrainGameScreen, VoiceNotesScreen, BirthdaysScreen, TravelMapScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
+  BrainGameScreen, VoiceNotesScreen, BirthdaysScreen, TravelMapScreen, DealsScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
   EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen,
 ];
 
@@ -182,7 +184,7 @@ export default function Page() {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
-    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card", "family-share", "voice-notes"].includes(open)) {
+    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card", "family-share", "voice-notes", "deals"].includes(open)) {
       pendingOpenRef.current = open;
     }
     // 研學團站點 QR：/?stamp=代碼 → 先記下來（還沒登入的話登入後再蓋），網址上的代碼馬上拿掉
@@ -269,6 +271,10 @@ export default function Page() {
     // 家人生日（生日提醒的推播點進來）
     else if (open === "travel-map") {
       if (featureEnabled("travel_map")) requireFeature("travel_map", () => setSubpage("travel-map"));
+    }
+    // 在地好康（新好康的分享連結、推播）
+    else if (open === "deals") {
+      if (featureEnabled("partner_offers")) requireFeature("partner_offers", () => setSubpage("deals"));
     }
     // 祝福卡片
     else if (open === "greeting-card") {
@@ -485,9 +491,9 @@ export default function Page() {
     try {
       const { campaigns } = await api.listPartnerCampaigns();
       setPartnerCampaigns(campaigns);
-      campaigns.forEach((campaign) => {
-        api.trackPartnerCampaign(campaign.id, "impression").catch(console.error);
-      });
+      // 首頁只看得到今天推薦的那一則（標題）；其他的在好康頁捲到才記
+      const highlight = dailyHighlight(campaigns);
+      if (highlight) api.trackPartnerCampaign(highlight.id, "impression").catch(console.error);
     } catch (e) {
       console.error("載入合作活動失敗:", e);
     }
@@ -957,6 +963,7 @@ export default function Page() {
     birthdays: featureEnabled("birthday_reminder") ? () => requireFeature("birthday_reminder", () => setSubpage("birthdays")) : undefined,
     greeting_card: featureEnabled("greeting_card") ? () => requireFeature("greeting_card", () => setSubpage("greeting-card")) : undefined,
     travel_map: featureEnabled("travel_map") ? () => requireFeature("travel_map", () => setSubpage("travel-map")) : undefined,
+    deals: featureEnabled("partner_offers") ? () => requireFeature("partner_offers", () => setSubpage("deals")) : undefined,
     iot: () => setSubpage("iot"),
     family: () => setSubpage("family"),
     business_card: featureEnabled("business_card") ? () => requireFeature("business_card", () => setSubpage("business-card")) : undefined,
@@ -966,7 +973,7 @@ export default function Page() {
   };
 
   // 打開功能、選類別、換分頁都記一筆（只記點了哪一個，看大家找不找得到）
-  const openMenu = (id: MenuId, from: MenuSource | "nav") => {
+  const openMenu = (id: MenuId, from: MenuSource | "nav" | "home") => {
     trackEvent("menu_open", { id, from, ...(from === "category" || from === "all" ? { category } : {}) });
     menuActions[id]?.();
   };
@@ -1022,10 +1029,7 @@ export default function Page() {
               setSubpage("alerts-center");
             }}
             partnerCampaigns={partnerCampaigns}
-            onPartnerClick={(campaign) => {
-              api.trackPartnerCampaign(campaign.id, "click").catch(console.error);
-              if (campaign.cta_url) window.open(campaign.cta_url, "_blank", "noopener,noreferrer");
-            }}
+            onDeals={menuActions.deals ? () => openMenu("deals", "home") : undefined}
             onClinic={openClinic}
             onBirthdays={menuActions.birthdays}
             onVoiceNotes={menuActions.voice_notes}
@@ -1125,6 +1129,15 @@ export default function Page() {
         <TravelMapScreen onBack={() => setSubpage(null)} onMakeVideo={menuActions.travel_video} name={profile?.display_name} />
       )}
       {subpage === "greeting-card" && <GreetingCardScreen onBack={() => setSubpage(null)} />}
+      {subpage === "deals" && (
+        <DealsScreen
+          onBack={() => setSubpage(null)}
+          onOpenDeal={(campaign) => {
+            api.trackPartnerCampaign(campaign.id, "click").catch(console.error);
+            if (campaign.cta_url) window.open(campaign.cta_url, "_blank", "noopener,noreferrer");
+          }}
+        />
+      )}
       {subpage === "voice-notes" && (
         <VoiceNotesScreen onBack={() => setSubpage(null)} onFamilyShare={() => setSubpage("family")} />
       )}

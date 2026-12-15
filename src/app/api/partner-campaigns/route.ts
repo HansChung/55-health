@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import { PARTNER_DEALS_MAX, sortDeals } from "@/lib/partner-deals";
+
+// 在地好康：好康頁列全部（最多 PARTNER_DEALS_MAX 則），首頁從裡面挑一則推薦（dailyHighlight）
 
 export async function GET() {
   const supabase = await createSupabaseServer();
@@ -21,17 +24,9 @@ export async function GET() {
     .or(`ends_at.is.null,ends_at.gte.${new Date().toISOString()}`)
     .order("priority", { ascending: false })
     .order("created_at", { ascending: false })
-    .limit(10);
+    .limit(PARTNER_DEALS_MAX);
 
   if (error) { console.error("[api] DB error:", error); return NextResponse.json({ error: "伺服器忙線中，請稍後再試" }, { status: 500 }); }
 
-  const scored = (data ?? [])
-    .map((campaign) => ({
-      ...campaign,
-      score: campaign.tags?.some((tag: string) => tags.includes(tag)) ? 2 : 1,
-    }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 2);
-
-  return NextResponse.json({ campaigns: scored });
+  return NextResponse.json({ campaigns: sortDeals(data ?? [], tags) });
 }

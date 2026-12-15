@@ -12,7 +12,7 @@ export type MenuId =
   | "clinic" | "health_metrics" | "chronic" | "exercise" | "weekly_report"
   | "ask" | "voice" | "photo_ask"
   | "travel_video" | "greeting_video" | "greeting_card" | "stories" | "travel_map"
-  | "weather" | "study_tours" | "study_passport" | "blueprint" | "book"
+  | "weather" | "deals" | "study_tours" | "study_passport" | "blueprint" | "book"
   | "caregiver" | "scam_check" | "emergency_card" | "iot" | "family" | "business_card" | "birthdays" | "voice_notes"
   | "brain_game" | "achievements" | "smart";
 
@@ -40,6 +40,7 @@ export const MENU_ITEMS: Record<MenuId, MenuItem> = {
   stories: { label: "我的故事集", emoji: "📖", desc: "回憶錄、有聲書", keywords: ["回憶", "回憶錄", "故事", "錄音", "有聲書"] },
   travel_map: { label: "旅遊地圖", emoji: "🗺️", desc: "去過台灣哪些縣市", keywords: ["地圖", "去過", "縣市", "足跡", "環島", "玩過", "走過", "旅行", "旅遊"] },
   weather: { label: "今天天氣", emoji: "🌤️", desc: "幾度、下雨、穿什麼", keywords: ["天氣", "下雨", "氣溫", "溫度", "帶傘", "空氣", "穿什麼", "冷不冷", "熱不熱"] },
+  deals: { label: "在地好康", emoji: "🛍️", desc: "合作店家的優惠、活動", keywords: ["好康", "優惠", "折扣", "特價", "便宜", "店家", "合作", "團購"] },
   study_tours: { label: "研學團", emoji: "🧭", desc: "報名、集章", keywords: ["旅遊", "報名", "出遊", "參加活動"] },
   study_passport: { label: "研學護照", emoji: "🏮", desc: "章和結業證書", keywords: ["集章", "證書", "護照"] },
   blueprint: { label: "圓夢藍圖", emoji: "✨", desc: "點亮 SMART 光點", keywords: ["光點", "SMART", "目標"] },
@@ -92,7 +93,7 @@ const direction = (key: SmartDimension, emoji: string, label: string, desc: stri
 export const COMPASS_DIRECTIONS: MenuCategory[] = [
   direction("S", "💞", "家人朋友", "跟家人朋友聯絡、分享", ["caregiver", "voice_notes", "birthdays", "family", "greeting_video"], ["business_card", "greeting_card"]),
   direction("M", "🎞️", "回憶故事", "留下故事、照片和影片", ["stories", "travel_video", "travel_map", "blueprint", "smart"]),
-  direction("A", "👟", "出門運動", "看天氣、走出門、動一動", ["weather", "exercise", "study_tours", "study_passport", "achievements"]),
+  direction("A", "👟", "出門運動", "看天氣、走出門、動一動", ["weather", "exercise", "study_tours", "deals", "achievements"], ["study_passport"]),
   direction("R", "❤️", "健康平安", "顧身體、防詐騙", ["health_metrics", "chronic", "clinic", "scam_check", "emergency_card"], ["weekly_report", "iot"]),
   direction("T", "💡", "學新東西", "練習用手機、動動腦", ["book", "brain_game"]),
 ];

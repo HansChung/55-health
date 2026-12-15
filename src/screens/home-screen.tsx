@@ -25,6 +25,8 @@ import { hasFeature, type SubscriptionTier } from "@/lib/feature-gates";
 import { COMPASS_CENTER, COMPASS_DIRECTIONS, categoryItems, searchMenu, type MenuActions, type MenuId } from "@/lib/feature-menu";
 import type { CategoryView } from "@/screens/category-screen";
 import { useIsIosApp } from "@/lib/native-app";
+import { dailyHighlight } from "@/lib/partner-deals";
+import { LineOfficialCard } from "@/components/line-official-card";
 
 /** 從哪裡打開功能的（記錄用） */
 export type MenuSource = "search" | "category" | "all" | "ask";
@@ -41,8 +43,10 @@ interface HomeScreenProps {
   onTakeMedication?: (medication: ProfileMedication, time: string) => void;
   healthAlerts?: HealthAlert[];
   onAlertsCenter?: () => void;
+  /** 在地好康（全部）：首頁只拿來挑今天推薦的一則、算有幾則 */
   partnerCampaigns?: PartnerCampaign[];
-  onPartnerClick?: (campaign: PartnerCampaign) => void;
+  /** 打開好康頁 */
+  onDeals?: () => void;
   /** 今天、明天有回診時的卡片點下去 */
   onClinic?: () => void;
   /** 3 天內有家人生日時的卡片點下去 */
@@ -77,10 +81,11 @@ function getDateLabel(): string {
 export function HomeScreen({
   hidden = false, displayName, subscriptionTier, menuActions, onOpen, onCategory,
   medicationReminders = [], onTakeMedication, healthAlerts = [], onAlertsCenter,
-  partnerCampaigns = [], onPartnerClick, onClinic, onBirthdays, onVoiceNotes, voiceRefreshKey = "", caregiver = null, onCaregiver,
+  partnerCampaigns = [], onDeals, onClinic, onBirthdays, onVoiceNotes, voiceRefreshKey = "", caregiver = null, onCaregiver,
   notificationSettings, onProfileUpdated,
 }: HomeScreenProps) {
   const iosApp = useIsIosApp();
+  const dealHighlight = dailyHighlight(partnerCampaigns);
   const [query, setQuery] = useState("");
   const [allMeds, setAllMeds] = useState(false);
 
@@ -327,70 +332,49 @@ export function HomeScreen({
         </div>
       )}
 
-      {partnerCampaigns.length > 0 && (
+      {/* 在地好康：首頁只放一張入口卡（今天推薦一則＋看全部），全部的在好康頁 */}
+      {dealHighlight && onDeals && (
         <div style={{ padding: "18px 24px 0" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-            <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0 }}>在地好康</h2>
-            <span style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)" }}>合作推薦</span>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {partnerCampaigns.map((campaign) => (
-              <button
-                key={campaign.id}
-                onClick={() => onPartnerClick?.(campaign)}
-                style={{
-                  width: "100%", textAlign: "left",
-                  background: "linear-gradient(135deg, #F7E6BD 0%, #FFFFFF 100%)",
-                  borderRadius: "var(--r-lg)", padding: 0,
-                  border: "1px solid var(--gold-soft)",
-                  boxShadow: "var(--shadow-sm)",
-                  overflow: "hidden", display: "block",
-                }}
-              >
-                {campaign.image_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={campaign.image_url}
-                    alt={campaign.title}
-                    loading="lazy"
-                    style={{
-                      display: "block", width: "100%",
-                      aspectRatio: "16 / 9", objectFit: "cover", background: "var(--surface)",
-                    }}
-                  />
-                )}
-                <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: 18 }}>
-                  {!campaign.image_url && (
-                    <div style={{
-                      width: 48, height: 48, borderRadius: 14,
-                      background: "var(--surface)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 24, flexShrink: 0,
-                    }}>
-                      🤝
-                    </div>
-                  )}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: "var(--fs-xs)", color: "var(--primary-deep)", fontWeight: 800, marginBottom: 4 }}>
-                      合作推薦 · {campaign.partner_name}
-                    </div>
-                    <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)", marginBottom: 4 }}>
-                      {campaign.title}
-                    </div>
-                    <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5 }}>
-                      {campaign.description}
-                    </div>
-                    <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", marginTop: 8 }}>
-                      {campaign.disclaimer ?? "合作活動資訊，非醫療建議，請自行評估。"}
-                    </div>
-                  </div>
-                  <Icon name="chevronR" size={22} color="var(--ink-3)" />
-                </div>
-              </button>
-            ))}
-          </div>
+          <button
+            onClick={onDeals}
+            style={{
+              width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer",
+              background: "linear-gradient(135deg, #F7E6BD 0%, #FFFFFF 100%)",
+              borderRadius: "var(--r-lg)", padding: 16,
+              border: "1px solid var(--gold-soft)", boxShadow: "var(--shadow-sm)",
+              display: "flex", alignItems: "center", gap: 12,
+            }}
+          >
+            <div style={{
+              width: 48, height: 48, borderRadius: 14, background: "var(--surface)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 26, flexShrink: 0,
+            }}>
+              🛍️
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)" }}>
+                在地好康
+              </div>
+              <div style={{
+                fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.4, marginTop: 2,
+                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+              }}>
+                今天推薦：{dealHighlight.title}
+              </div>
+              <div style={{ fontSize: "var(--fs-sm)", color: "var(--primary-deep)", fontWeight: 800, marginTop: 4 }}>
+                看全部 {partnerCampaigns.length} 則
+              </div>
+            </div>
+            <Icon name="chevronR" size={22} color="var(--ink-3)" />
+          </button>
         </div>
       )}
+
+      {/* 55+ 的 LINE 官方帳號：加過或按「不用了」就不再出現 */}
+      <div style={{ padding: "18px 24px 0" }}>
+        <LineOfficialCard from="home" dismissible />
+      </div>
 
       {!iosApp && !hasFeature(subscriptionTier, "partner_offers") && (
         <div style={{ padding: "18px 24px 0" }}>
