@@ -1,6 +1,262 @@
 import type { ChapterOpening } from "./chapter-opening";
+import type { Part3Task } from "./chapter-part3";
 const CH8_DISCLAIMER =
   "本章提供一般性資訊整理與決策學習，不構成投資、法律、稅務或其他專業建議；不推薦商品、不預測報酬。";
+
+// ── 書本第三部 V1.1（2026-12-08）：每頁的主任務卡（chapter-part3.ts；首屏按鈕捲到這張卡） ──
+const CH8_RULE = "用模擬的選擇練習就好。這張卡只在這台手機：不推薦商品、不預測報酬，也不會替您署名或做決定。";
+
+const TASK_0800: Part3Task = {
+  cardTitle: "私人決策起點卡",
+  lead: "四站選一站當起點（單選，可以改選；卡片只留現在選的），再說一句為什麼從這一站開始。具體在想的選擇可以之後再填。",
+  rule: CH8_RULE,
+  showGuide: true,
+  fields: [
+    {
+      id: "station", kind: "choice", label: "我的決策起點（四選一）",
+      options: [
+        { id: "seat", label: "坐回主位", hint: "先說清楚這個選擇要守住什麼", href: "/smart/chapter/0801" },
+        { id: "material", label: "看清材料", hint: "查來源、讀懂條款", href: "/smart/chapter/0802" },
+        { id: "options", label: "打開選擇", hint: "底線、比較、第三條路", href: "/smart/chapter/0804" },
+        { id: "decide", label: "留下決定", hint: "專業確認、私人備忘錄", href: "/smart/chapter/0810" },
+      ],
+    },
+    { id: "why", kind: "text", label: "我從這一站開始，因為", placeholder: "例如：資料看了很多，現在最需要的是把決定和理由留下來" },
+    { id: "choice", kind: "text", optional: true, label: "我最近在想的選擇（可以之後再填）", placeholder: "例如：要不要接受一項期限很緊的安排（不用寫金額、帳號）" },
+  ],
+  demo: { label: "從「留下決定」開始", values: { station: "decide", why: "資料已經看了不少，我最怕過一陣子忘了當時為什麼這樣決定。" } },
+};
+
+const TASK_0801: Part3Task = {
+  cardTitle: "我的問題改寫卡",
+  lead: "把外界問您的那一句照抄，再改寫成您自己的生活問題，寫下想守住的事。原句會一直留在改寫旁邊對照。",
+  rule: CH8_RULE,
+  fields: [
+    { id: "outside", kind: "text", label: "外界的問法（照原句抄）", placeholder: "例如：這個方案好不好？現在不做就來不及了！" },
+    { id: "keep", kind: "text", label: "我想守住的事", placeholder: "例如：每週陪家人的時間" },
+    {
+      id: "mine", kind: "text", label: "我的生活問題（改寫）", besideOf: "outside",
+      starter: "這個選擇能否幫我守住{keep}？",
+      placeholder: "按「用句架起個頭」，再改成您的話",
+    },
+  ],
+  demo: { label: "「這個方案好不好」", values: { outside: "這個方案好不好？", keep: "每週陪家人的時間", mine: "這個選擇能否幫我守住每週陪家人的時間？" } },
+};
+
+const TASK_0802: Part3Task = {
+  cardTitle: "我的來源階梯卡",
+  lead: "先查一份資料就好：誰發布的、什麼時候更新、原始出處在哪裡。查不到的格子直接標「待補查」，暖暖不會替您補上日期。",
+  rule: CH8_RULE,
+  fields: [
+    { id: "name", kind: "text", label: "這份資料是什麼、在哪裡看到", placeholder: "例如：群組轉傳的一張說明截圖" },
+    { id: "publisher", kind: "pending", label: "發布者（誰寫的）", placeholder: "例如：截圖上寫「○○說明會」", help: "看不出是誰寫的，就標「待補查」。" },
+    { id: "date", kind: "pending", label: "更新日期", placeholder: "例如：2026-03（看不到就標待補查）" },
+    { id: "origin", kind: "pending", label: "原始來源位置", placeholder: "例如：官網哪一頁、文件第幾頁、哪一則貼文" },
+    {
+      id: "layer", kind: "choice", label: "它在第幾層", optional: true,
+      options: [
+        { id: "1", label: "第 1 層", hint: "官方或原始文件" },
+        { id: "2", label: "第 2 層", hint: "提供者的說明" },
+        { id: "3", label: "第 3 層", hint: "有作者、有依據的解讀" },
+        { id: "4", label: "第 4 層", hint: "找不到完整出處的轉述" },
+      ],
+    },
+  ],
+  demo: {
+    label: "一張沒有日期的模擬截圖",
+    values: {
+      name: "群組轉傳的理財說明截圖（模擬，看不到日期）",
+      publisher: "截圖上寫「○○說明會」",
+      date__pending: "1",
+      origin: "LINE 群組轉傳，原始網址找不到",
+      origin__pending: "1",
+      layer: "4",
+    },
+  },
+};
+
+const TASK_0803: Part3Task = {
+  cardTitle: "我的條款白話摘要卡",
+  lead: "只挑一小段條款（先用模擬的也可以）。原文和生活話並排，寫清楚在第幾條；不確定的地方標「待確認」。",
+  rule: CH8_RULE + "請不要貼上姓名、帳號或證件號碼。",
+  fields: [
+    { id: "where", kind: "text", label: "在第幾頁、第幾條", placeholder: "例如：第 3 條" },
+    { id: "original", kind: "text", label: "原文（一小段）", placeholder: "例如：契約成立後 30 日內得申請取消…" },
+    { id: "plain", kind: "pending", label: "我的生活話（一句）", besideOf: "original", pendingLabel: "可能是這個意思，待確認", placeholder: "例如：要取消得在 30 天內說…" },
+    { id: "unknown", kind: "text", optional: true, label: "還不知道的", placeholder: "例如：「已發生的費用」包含哪些" },
+  ],
+  demo: {
+    label: "虛構的取消條款第 3 條",
+    values: {
+      where: "第 3 條（虛構條款）",
+      original: "第 3 條：契約成立後 30 日內得申請取消；逾期取消者，應負擔已發生之費用。",
+      plain: "要取消得在 30 天內說；超過 30 天才取消，可能要付已經花掉的錢。",
+      plain__pending: "1",
+      unknown: "「已發生之費用」包含哪些，待確認",
+    },
+  },
+};
+
+const TASK_0804: Part3Task = {
+  cardTitle: "我的生活底線卡",
+  lead: "安全、生活、關係三類只是分類，不用三項都填。先選一類，寫一項不能犧牲的底線和理由，就留下生活羅盤上的一個核心標記。",
+  rule: CH8_RULE,
+  fields: [
+    {
+      id: "type", kind: "choice", label: "這是哪一類底線",
+      options: [
+        { id: "safety", label: "安全底線", hint: "出了什麼事就要停" },
+        { id: "life", label: "生活底線", hint: "不能失去的日常" },
+        { id: "relation", label: "關係底線", hint: "不能犧牲的人和約定" },
+      ],
+    },
+    { id: "line", kind: "text", label: "我的一項底線", placeholder: "例如：每週留一晚陪家人" },
+    { id: "because", kind: "text", label: "因為", placeholder: "例如：孫子長得很快，錯過就回不來" },
+  ],
+  demo: { label: "關係底線：每週留一晚陪家人", values: { type: "relation", line: "每週留一晚陪家人", because: "孫子長得很快，這段時間錯過就回不來。" } },
+};
+
+const TASK_0805: Part3Task = {
+  cardTitle: "我的一人董事會摘要卡",
+  lead: "一次只想一頂帽子，可以隨時暫停，下次打開會停在同一頂。六頂走完，再用自己的話寫一句最想提醒自己的話。",
+  rule: CH8_RULE + "暖暖不投票、不打分。",
+  fields: [
+    { id: "topic", kind: "text", label: "今天開會的選擇（用虛構的也可以）", placeholder: "例如：要不要報名一個三個月的課程" },
+    { id: "hats", kind: "hats", label: "六頂帽子，一次一頂" },
+    { id: "reminder", kind: "signoff", label: "最後一句：我想提醒自己", placeholder: "例如：先把退費規定問清楚，再決定" },
+    {
+      id: "helpful", kind: "choice", label: "哪一頂最有幫助", optional: true,
+      options: [
+        { id: "white", label: "白帽" }, { id: "red", label: "紅帽" }, { id: "yellow", label: "黃帽" },
+        { id: "black", label: "黑帽" }, { id: "green", label: "綠帽" }, { id: "blue", label: "藍帽" },
+      ],
+    },
+  ],
+  demo: {
+    label: "虛構選擇：要不要報名三個月的課程",
+    values: {
+      topic: "要不要報名一個三個月、要先付全額的課程（虛構）",
+      hats_white: "知道上課時間和地點；不知道中途能不能退費",
+      hats_red: "很期待學新東西，也怕上到一半跟不上",
+      hats_yellow: "每週有固定出門、交朋友的理由",
+      hats_black: "如果不能退費，等於把錢綁住三個月",
+      hats_green: "先上一堂體驗課再決定",
+      hats_blue: "這週打電話問退費規定，下週一重看",
+    },
+  },
+};
+
+const TASK_0806: Part3Task = {
+  cardTitle: "我的同尺比較卡",
+  lead: "只用一把您在乎的生活尺度，甲、乙各寫一句；不知道的就標「還不知道」。這張卡不排名、不推薦哪一個。",
+  rule: CH8_RULE,
+  fields: [
+    { id: "scale", kind: "text", label: "我的生活尺度（一項，甲乙共用）", placeholder: "例如：能不能改時間" },
+    { id: "a", kind: "pending", label: "甲在這把尺上", pendingLabel: "還不知道", placeholder: "例如：出發前 7 天可以免費改一次" },
+    { id: "b", kind: "pending", label: "乙在這把尺上", pendingLabel: "還不知道", besideOf: "a", placeholder: "例如：規定沒寫" },
+    { id: "now", kind: "pending", optional: true, label: "維持現況在這把尺上", pendingLabel: "還不知道", placeholder: "例如：本來就可以隨時改" },
+    { id: "gap", kind: "text", label: "差異和缺口", placeholder: "例如：甲可以改；乙還不知道，要先問清楚" },
+  ],
+  demo: {
+    label: "用「能不能改時間」比兩案",
+    values: { scale: "能不能改時間", a: "出發前 7 天可以免費改一次", b: "規定上沒寫", b__pending: "1", gap: "甲可以改；乙還不知道，要先問清楚才比得下去。" },
+  },
+};
+
+const TASK_0807: Part3Task = {
+  cardTitle: "我的壓力測試卡",
+  lead: "最重要的一格是「停止訊號」：出現什麼，您就先停下來重看。退路和求助寫在後面，可以略過。",
+  rule: CH8_RULE + "不用寫帳號、證件或完整資產。",
+  fields: [
+    { id: "stop", kind: "text", label: "停止／重看訊號：出現這個，我就先暫停", placeholder: "例如：取消條件仍無法查證，就先暫停" },
+    { id: "worst", kind: "text", label: "最不利的情況", placeholder: "例如：簽了才發現不能取消" },
+    { id: "exit", kind: "text", optional: true, label: "我的退路", placeholder: "例如：先不付款，兩週後再看" },
+    { id: "help", kind: "text", optional: true, label: "可以找誰求助", placeholder: "例如：請孩子陪我去問承辦人員" },
+  ],
+  demo: { label: "取消條件查不到就先停", values: { stop: "取消條件仍無法查證，就先暫停。", worst: "付了錢才發現不能取消，臨時要用錢時拿不回來。" } },
+};
+
+const TASK_0808: Part3Task = {
+  cardTitle: "我的第三條路卡",
+  lead: "五個旋鈕只轉一個（單選）。寫下轉動後的第三條路和一個小嘗試；其他條件照原樣寫在最後一格，提醒自己沒有被改掉。",
+  rule: CH8_RULE,
+  fields: [
+    { id: "stuck", kind: "text", label: "原本的兩難", placeholder: "例如：一次報完整套課程，或完全不報" },
+    {
+      id: "knob", kind: "choice", label: "只轉一個旋鈕",
+      options: [
+        { id: "時間", label: "時間", hint: "延後、分段" },
+        { id: "範圍", label: "範圍", hint: "先做一小部分" },
+        { id: "條件", label: "條件", hint: "加上前提" },
+        { id: "資料", label: "資料", hint: "先補查" },
+        { id: "目標", label: "目標", hint: "重新說目標" },
+      ],
+    },
+    { id: "path", kind: "text", label: "第三條路（一句草稿，可以改）", starter: "只調整{knob}：", placeholder: "例如：先試其中一小部分" },
+    { id: "small", kind: "text", label: "一個小嘗試", placeholder: "例如：先上第一堂體驗課" },
+    { id: "same", kind: "text", label: "其他照原樣的條件", placeholder: "例如：開始日期 3/1、預算不變" },
+  ],
+  demo: {
+    label: "只轉「範圍」",
+    values: {
+      stuck: "一次報完整套課程，或完全不報（虛構，3/1 開課）",
+      knob: "範圍",
+      path: "只調整範圍：先試其中一小部分，不一次做完。",
+      small: "先上第一堂體驗課",
+      same: "開始日期 3/1、每週一次，都不變",
+    },
+  },
+};
+
+const TASK_0809: Part3Task = {
+  cardTitle: "我的專業確認提問卡",
+  lead: "寫一題就算完成：一個可以查回原文的事實問題，帶去請教合格的專業人士。暖暖不代答，也不推薦商品。",
+  rule: CH8_RULE,
+  fields: [
+    {
+      id: "q", kind: "text", label: "我要問的事實問題（一題）", placeholder: "例如：取消限制寫在哪一條？",
+      help: "可以想想：依據寫在哪裡？有沒有例外？",
+    },
+    { id: "loc", kind: "pending", label: "原文定位（第幾頁、第幾條）", pendingLabel: "待查", placeholder: "例如：第 3 條" },
+    { id: "who", kind: "text", optional: true, label: "要問哪一類專業人士", placeholder: "例如：承辦單位、代書、會計師" },
+  ],
+  demo: { label: "虛構條款：取消限制在哪一條", values: { q: "取消限制載在哪一條？有沒有例外？", loc: "第 3 條（虛構條款）" } },
+};
+
+const TASK_0810: Part3Task = {
+  cardTitle: "我的私人決策備忘錄",
+  lead: "可以帶入前面幾節寫的，逐項確認、修改或撤掉；不知道的保留。最後一句和署名一定由您自己寫，確認後才私人保存在這台手機。",
+  rule: CH8_RULE,
+  confirmSave: true,
+  fields: [
+    { id: "question", kind: "text", removable: true, label: "我真正的問題", importFrom: [{ chapterId: "0801", keys: ["mine"] }] },
+    { id: "baseline", kind: "text", removable: true, label: "守住的底線", importFrom: [{ chapterId: "0804", keys: ["line"] }] },
+    { id: "known", kind: "text", removable: true, label: "已經確認的", importFrom: [{ chapterId: "0803", keys: ["plain"] }, { chapterId: "0806", keys: ["gap"] }] },
+    { id: "unknown", kind: "text", removable: true, label: "還不知道的（保留）", importFrom: [{ chapterId: "0802", keys: ["date", "origin"] }, { chapterId: "0809", keys: ["q"] }] },
+    { id: "stop", kind: "text", removable: true, label: "停止／重看訊號", importFrom: [{ chapterId: "0807", keys: ["stop"] }] },
+    {
+      id: "status", kind: "choice", label: "現在的狀態（單選）",
+      options: [
+        { id: "繼續查證", label: "繼續查證" }, { id: "暫停", label: "暫停" }, { id: "停止", label: "停止" },
+        { id: "設定重看日", label: "設定重看日" }, { id: "條件清楚後執行", label: "條件清楚後執行" },
+      ],
+    },
+    { id: "reason", kind: "text", label: "我的理由", placeholder: "例如：取消規定還查不到，我不想在不清楚時決定" },
+    { id: "review", kind: "text", label: "重看安排", placeholder: "例如：12/23，或拿到正式文件時重看" },
+    { id: "last", kind: "signoff", label: "最後一句（我的決定）", placeholder: "例如：我決定先暫停，等條款問清楚再說。" },
+    { id: "sign", kind: "signoff", label: "署名", placeholder: "寫您的名字或稱呼" },
+  ],
+  demo: {
+    label: "模擬一個要「暫停」的選擇",
+    values: {
+      question: "這個選擇能否幫我守住每週陪家人的時間？",
+      baseline: "每週留一晚陪家人",
+      known: "要取消得在 30 天內說",
+      unknown: "更新日期（待補查）；取消限制載在哪一條",
+      stop: "取消條件仍無法查證，就先暫停",
+    },
+  },
+};
 
 export const CHAPTER_0800: ChapterOpening = {
   id: "0800",
@@ -8,13 +264,13 @@ export const CHAPTER_0800: ChapterOpening = {
   title: "財富智囊｜把複雜選擇放上自己的決策桌",
   subtitle: "第八章｜章節開篇",
   layout: "decision-start",
+  mainTask: TASK_0800,
   headerEmoji: "🧭",
   quote: "資訊可以由人工智慧整理；生活的答案，不能外包。",
   atAGlance:
     "本章路線：從真正問題、可信來源與生活底線出發，經過比較、壓力測試與專業確認，最後留下一頁可以重看的決策備忘錄。" +
     CH8_DISCLAIMER,
-  tryPrompt:
-    "先留下一個真實問題：我最近反覆思考的重要選擇、它真正影響的生活，以及今天最想先看清楚的事。",
+  tryPrompt: "直接選一個決策起點：坐回主位、看清材料、打開選擇、留下決定，四站單選、可以改選；再說一句為什麼從這一站開始。",
   reflectPrompt: "資料變多時，我是更踏實，還是更容易被催促？",
   reflectPlaceholder: "例如：資料愈多，我愈容易被「現在不做就來不及」推動…",
   continueTitle: "暖暖陪您繼續",
@@ -24,7 +280,7 @@ export const CHAPTER_0800: ChapterOpening = {
   practiceWhere: "mixed",
   capabilityNote:
     "問題卡與路線可在本頁完成；提問可進暖暖。暖暖不推薦商品、不預測報酬，也不替您做財務決定。",
-  printCardTitle: "我的真實問題卡",
+  printCardTitle: "我的私人決策起點卡",
   printCardDescription: "可列印：重要選擇、真正影響的生活，以及今天最想先看清楚的事。",
   printButtonLabel: "列印問題卡",
   guideTitle: "章首導讀｜財富智囊",
@@ -37,34 +293,10 @@ export const CHAPTER_0800: ChapterOpening = {
   guideFooterNote: "章首導讀請先閱讀以上文字；留下一個真實問題後，再選路線。",
   footerGuideLabel: "閱讀 2 分鐘章首導讀",
   entries: [
-    {
-      id: "seat",
-      label: "問題主位",
-      hint: "先說清楚要守住什麼",
-      emoji: "🪑",
-      href: "/smart/chapter/0801",
-    },
-    {
-      id: "source",
-      label: "來源條款",
-      hint: "誰寫、為何寫、何時更新",
-      emoji: "📚",
-      href: "/smart/chapter/0802",
-    },
-    {
-      id: "board",
-      label: "底線比較",
-      hint: "羅盤、六帽與同尺",
-      emoji: "⚖",
-      href: "/smart/chapter/0804",
-    },
-    {
-      id: "memo",
-      label: "決策備忘錄",
-      hint: "留下可重看的一頁",
-      emoji: "📝",
-      href: "/smart/chapter/0810",
-    },
+    { id: "seat", label: "坐回主位", hint: "先說清楚要守住什麼", emoji: "🪑", href: "/smart/chapter/0801" },
+    { id: "material", label: "看清材料", hint: "誰寫、何時更新、條款", emoji: "📚", href: "/smart/chapter/0802" },
+    { id: "options", label: "打開選擇", hint: "底線、比較、第三條路", emoji: "⚖", href: "/smart/chapter/0804" },
+    { id: "decide", label: "留下決定", hint: "專業確認、私人備忘錄", emoji: "📝", href: "/smart/chapter/0810" },
   ],
   decisionStartDemos: [
     {
@@ -84,12 +316,13 @@ export const CHAPTER_0801: ChapterOpening = {
   title: "坐回決策主位",
   subtitle: "第八章",
   layout: "decision-seat",
+  mainTask: TASK_0801,
   headerEmoji: "🪑",
   quote: "真正的主導權，從重新說出自己的問題開始。",
   atAGlance:
     "先別急著問哪個最好；先說清楚，這個決定要替生活守住什麼。先分開已知／未知與期待／擔心，再用自己的語言改寫問題。" +
     CH8_DISCLAIMER,
-  tryPrompt: "五分鐘問題改寫：表面上在問什麼、已知／未知、期待／擔心、真正想解決的，以及最不能犧牲的。",
+  tryPrompt: "把外界的問法照抄下來，改寫成自己的生活問題：「這個選擇能否幫我守住＿＿」，再寫下想守住的事。",
   reflectPrompt: "改寫後，這個問題是否更像「我的問題」？",
   reflectPlaceholder: "例如：改寫後，我發現真正想守住的是調整生活的自由…",
   continueTitle: "暖暖陪您繼續",
@@ -133,12 +366,13 @@ export const CHAPTER_0802: ChapterOpening = {
   title: "建立可信來源階梯",
   subtitle: "第八章",
   layout: "source-ladder",
+  mainTask: TASK_0802,
   headerEmoji: "🪜",
   quote: "先看誰寫、為何寫、何時更新，再看它說了什麼。",
   atAGlance:
     "四層來源：官方／原始文件 → 提供者說明 → 有作者依據的解讀 → 找不到完整出處的轉述。找不到時標示「待補查」。" +
     CH8_DISCLAIMER,
-  tryPrompt: "先查一份最重要的資料：名稱／發布者／日期、層級、可確認事項、不能單獨證明的事、還要補查什麼。",
+  tryPrompt: "查清一份資料的發布者與更新日期，寫下原始來源位置；查不到就標「待補查」，不要猜日期。",
   reflectPrompt: "我是否曾因一句話說得肯定，就忘了追問來源？",
   reflectPlaceholder: "例如：群組截圖說「可以隨時處理」，我就忘了追問出處…",
   continueTitle: "暖暖陪您繼續",
@@ -180,12 +414,13 @@ export const CHAPTER_0803: ChapterOpening = {
   title: "把條款翻成生活語言",
   subtitle: "第八章",
   layout: "clause-translate",
+  mainTask: TASK_0803,
   headerEmoji: "🔎",
   quote: "好的白話摘要，不只容易懂，也知道每一句從哪裡來。",
   atAGlance:
     "只選一小段條款，翻成四個生活問題：要付什麼、何時受限制、生活可能受到什麼影響、還有哪些未知。每一句都要能回到原文。" +
     CH8_DISCLAIMER,
-  tryPrompt: "只選一小段條款：它在說什麼（含頁碼）、要付什麼／何時受限制、生活後果與仍待確認。",
+  tryPrompt: "把一小段條款翻成一句生活話：原文、第幾條、生活話並排；不確定就標「待確認」。",
   reflectPrompt: "哪個原本簡單的名詞，翻成生活後才發現需要追問？",
   reflectPlaceholder: "例如：「可以提前終止」其實還要問何時、費用與例外…",
   continueTitle: "暖暖陪您繼續",
@@ -225,12 +460,13 @@ export const CHAPTER_0804: ChapterOpening = {
   title: "守住三項生活底線",
   subtitle: "第八章",
   layout: "life-baselines",
+  mainTask: TASK_0804,
   headerEmoji: "🧭",
   quote: "看懂方案不等於適合生活；底線要在比較與推薦之前先被看見。",
   atAGlance:
     "安全底線、生活底線、關係底線——表格告訴您有哪些路；三項生活底線，提醒哪些方向不能偏離。" +
     CH8_DISCLAIMER,
-  tryPrompt: "寫下三項不能偏離的條件：安全、生活、關係底線。",
+  tryPrompt: "選一項不能犧牲的底線（安全、生活或關係），寫一項就好，再寫「因為」。",
   reflectPrompt: "哪項底線最容易在漂亮數字或限時壓力下被放到後面？",
   reflectPlaceholder: "例如：關係底線最容易被「現在不做就錯過」放到後面…",
   continueTitle: "暖暖陪您繼續",
@@ -239,7 +475,7 @@ export const CHAPTER_0804: ChapterOpening = {
     CH8_DISCLAIMER,
   practiceWhere: "paper",
   capabilityNote: "底線卡在本頁／紙本完成。底線由您定義，暖暖不評分、不排序方案。",
-  printCardTitle: "我的三項生活底線卡",
+  printCardTitle: "我的生活底線卡",
   printCardDescription: "可列印：安全、生活、關係三項底線。",
   printButtonLabel: "列印底線卡",
   guideTitle: "生活羅盤",
@@ -269,12 +505,13 @@ export const CHAPTER_0805: ChapterOpening = {
   title: "召開一人董事會",
   subtitle: "第八章",
   layout: "six-hats",
+  mainTask: TASK_0805,
   headerEmoji: "🎩",
   quote: "成熟的決定，不讓最大聲的意見勝出，而讓重要角度各自說完。",
   atAGlance:
     "白帽事實、紅帽感受、黃帽價值、黑帽風險、綠帽替代、藍帽下一步。您是主持人；AI 只是會議整理者，不投票、不打分。" +
     CH8_DISCLAIMER,
-  tryPrompt: "完成一次十二分鐘會議：先說問題與三項底線，再依序過六個角度；最後留下待查事項、下一小步與重看日。",
+  tryPrompt: "走完一場可暫停的一人董事會：一次只想一頂帽子，中途可以暫停、下次接著；最後寫一句提醒自己的話。",
   reflectPrompt: "哪個角度帶來了原本沒有看見的內容？",
   reflectPlaceholder: "例如：黑帽讓我看見退出時間比想像久…",
   continueTitle: "暖暖陪您繼續",
@@ -316,12 +553,13 @@ export const CHAPTER_0806: ChapterOpening = {
   title: "用同一把生活尺度比較",
   subtitle: "第八章",
   layout: "same-scale",
+  mainTask: TASK_0806,
   headerEmoji: "📏",
   quote: "不打分、不加總、不推薦；先讓每條路的代價與未知清楚出現。",
   atAGlance:
     "把方案 A、方案 B 與維持現況放在一起。共同尺度：費用、彈性、最不利生活影響、目前未知。不足處標示待補查，不排名。" +
     CH8_DISCLAIMER,
-  tryPrompt: "先比較四項核心尺度，並寫下原先忽略的代價或未知。",
+  tryPrompt: "用同一項生活尺度比較甲乙：一把尺、甲乙各一句、寫下差異和還不知道的。不排名、不推薦。",
   reflectPrompt: "同尺比較後，我看見了哪項原先忽略的代價？",
   reflectPlaceholder: "例如：維持現況也有代價——猶豫本身消耗心力…",
   continueTitle: "暖暖陪您繼續",
@@ -361,12 +599,13 @@ export const CHAPTER_0807: ChapterOpening = {
   title: "進行最壞情境壓力測試",
   subtitle: "第八章",
   layout: "stress-test",
+  mainTask: TASK_0807,
   headerEmoji: "🌉",
   quote: "韌性不是相信不會出事，而是在決定前看見承重、出口與求助。",
   atAGlance:
     "承重：最不利時生活能承受到什麼程度？出口：出現哪些訊號就暫停？求助：哪些未知必須交給合格專業人士確認？" +
     CH8_DISCLAIMER,
-  tryPrompt: "寫下一個停止條件：最不利情況、出現什麼就暫停／退出、仍需向專業確認什麼。",
+  tryPrompt: "寫下一個看得出來的停止訊號：出現什麼就先暫停重看；退路和求助可以之後再補。",
   reflectPrompt: "知道出口後，我的擔心是否變得更清楚、也更可承擔？",
   reflectPlaceholder: "例如：知道出口後，擔心變得更具體，也比較可討論…",
   continueTitle: "暖暖陪您繼續",
@@ -406,12 +645,13 @@ export const CHAPTER_0808: ChapterOpening = {
   title: "打開第三條路",
   subtitle: "第八章",
   layout: "third-path",
+  mainTask: TASK_0808,
   headerEmoji: "🚪",
   quote: "成熟的選擇，不只接受現成答案；也可以重新設計下一步。",
   atAGlance:
     "做與不做之間，往往還有一條可以重新設計的路。五個旋鈕：時間、範圍、條件、資料、目標。" +
     CH8_DISCLAIMER,
-  tryPrompt: "只轉動一個旋鈕：寫下目前僵局、先調整哪一項，以及新的小方案／重看條件。",
+  tryPrompt: "只轉動一個旋鈕（時間、範圍、條件、資料、目標選一個），寫一句第三條路和一個小嘗試；其他條件照原樣。",
   reflectPrompt: "哪個旋鈕一轉動，我就不再覺得只能被迫選邊？",
   reflectPlaceholder: "例如：先把時間延後並設定重看日，就不再覺得只能二選一…",
   continueTitle: "暖暖陪您繼續",
@@ -451,12 +691,13 @@ export const CHAPTER_0809: ChapterOpening = {
   title: "決定前完成專業確認",
   subtitle: "第八章",
   layout: "pro-confirm",
+  mainTask: TASK_0809,
   headerEmoji: "🖊",
   quote: "專業確認要把事實問清楚，而不是把決定交出去。",
   atAGlance:
-    "帶三個問題去確認：依據在哪、限制與例外、屬於事實／判斷／假設以及是否有利益關係。會後分成：已確認、待確認、不同觀點、利益揭露。" +
+    "先寫一個可以查回原文的事實問題就好；想多問，再補上依據、限制與例外、是否有利益關係。會後分成：已確認、待確認、不同觀點、利益揭露。" +
     CH8_DISCLAIMER,
-  tryPrompt: "寫下要帶去確認的三個問題，以及會後想記錄的重點欄位。",
+  tryPrompt: "寫一個帶去請教合格專業人士的事實問題，附上原文定位或標「待查」。一題就算完成。",
   reflectPrompt: "我是在確認事實，還是不知不覺請對方替我做生活決定？",
   reflectPlaceholder: "例如：我要確認文件依據，而不是問「您覺得我該怎麼做」…",
   continueTitle: "暖暖陪您繼續",
@@ -496,12 +737,13 @@ export const CHAPTER_0810: ChapterOpening = {
   title: "完成私人決策備忘錄",
   subtitle: "第八章",
   layout: "decision-memo",
+  mainTask: TASK_0810,
   headerEmoji: "📝",
   quote: "決定可以改變；清楚留下理由，讓未來的自己有路可回。",
   atAGlance:
     "目前狀態可以是：繼續查證、暫停、停止、設定重看日，或條件清楚後執行。真正值得簽下的，是理由、底線、未知與重新選擇的權利。" +
     CH8_DISCLAIMER,
-  tryPrompt: "整理草案：目前狀態、理由與不能犧牲的底線、仍待確認與重看條件；再由自己完成最後一筆。",
+  tryPrompt: "整理私人決策備忘錄：帶入已確認的、保留不知道的；最後一句和署名由您親自寫，確認後私人保存。",
   reflectPrompt: "哪一句必須由我親自修改，才真正代表我的生活？",
   reflectPlaceholder: "例如：最後狀態必須由我改成「設定重看日」，才代表我的節奏…",
   continueTitle: "暖暖陪您繼續",

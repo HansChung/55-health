@@ -84,6 +84,34 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   (`LINE_ERRORS`, shown by the login screen or as a toast); success of linking as `?line=linked`. LINE-only accounts
   can't unlink and `sendEmail` skips their placeholder address. `LINE_LOGIN_REQUEST_EMAIL=1` only after LINE approves
   the email permission. Local test: `LINE_ACCESS_BASE` / `LINE_API_BASE` point at a fake LINE server.
+  **Diagnosis (2026-12-09: 「有人用 LINE 登不進來」)**: production `line_accounts` had only the admin's link — no account
+  had ever been created through LINE login. Vercel Hobby keeps logs 1 h, so every step now writes `app_events`
+  (`recordLineEvent`): `line_login_start` {mode, browser, auto_login}, `line_login_ok` {mode, browser, new_account},
+  `line_login_failed` {code, reason, mode, browser} (`browserKind` = os:app, e.g. `ios:line_inapp`, `android:webview`;
+  no LINE id or email). `other_browser` + `no_cookie` = LINE returned to a different browser than the one that started
+  (LINE's auto login hands the callback to the default browser; an iPhone home-screen app has its own cookies). So
+  `lineAutoLoginLeavesBrowser` (home-screen app, iPhone Chrome／FB／IG, Android WebView, the Android app) makes the
+  button call `start?auto=0` → `disable_auto_login=true`: LINE asks for the LINE email + password in the same browser.
+  iPhone Safari and LINE's own browser keep auto login. `expired` + `state_mismatch` = same browser, pressed twice.
+  Many starts with no ok/failed afterwards = people stuck on LINE's side — check the channel is **Published** in the LINE
+  Developers console (a channel in Developing only lets its admins/testers log in).
+- **Google 登入 in in-app browsers** (`src/lib/in-app-browser.ts`): Google refuses OAuth inside LINE／Facebook／Instagram
+  browsers and the Android app's WebView (`403 disallowed_useragent`), and elders mostly open links from LINE. The login
+  screen: in LINE the Google button reloads the page with LINE's official `?openExternalBrowser=1` (opens Safari／Chrome)
+  plus a hint to press Google again there; in FB／IG／WebView the button is hidden with a note to use Safari／Chrome.
+  Telemetry: `google_login_start`, `google_login_external`, `google_login_failed` {reason, browser}. Production had 37
+  Google identities on 2026-12-09, so the provider itself works.
+- **Google 登入走 nuan55.com** (2026-12-09; elders asked why Google's consent screen said 「登入「ydnv…supabase.co」」): with
+  `GOOGLE_LOGIN_CLIENT_ID` / `GOOGLE_LOGIN_CLIENT_SECRET` set (the **same** OAuth client as Supabase's Google provider, so
+  the `aud` is accepted), `GET /api/auth/google` says `direct: true` and the button goes to `/api/auth/google/start`
+  (state + raw nonce in an httpOnly cookie, path `/api/auth/google`, 10 min; Google gets the **SHA-256 hex** of the nonce)
+  → Google → `/api/auth/google/callback` (must be listed in the client's 已授權的重新導向 URI) exchanges the code and calls
+  `signInWithIdToken({ provider: "google", token, access_token, nonce })` on the server client (Supabase checks the
+  signature, aud, nonce and at_hash; same Google `sub` = same account, session cookies written). Errors →
+  `?auth_error=google_cancelled|expired|failed` (`GOOGLE_ERRORS`). Without the env vars the old client-side
+  `signInWithOAuth` + `/auth/callback` is used. `app_events`: `google_direct_start|ok|failed` (`recordLoginEvent`,
+  shared with LINE). Local test: `GOOGLE_TOKEN_URL` / `GOOGLE_AUTH_URL` at a fake server (only up to the token exchange —
+  `signInWithIdToken` needs a real Google token).
 
 - **每日平安打卡** (needs `supabase/add-daily-checkin.sql` + VAPID + `CRON_SECRET`): the elder presses 「👋 我今天很好」 on
   the home card (`DailyCheckinCard`, asked once like the weather card; 「不用了」 stores `on:false`, 提醒通知 → 每日平安打卡
@@ -166,7 +194,7 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
 - **Stripe** (needs `supabase/add-stripe-subscription.sql`): `profiles.stripe_subscription_id` is the one
   subscription a member is on. The webhook handles `checkout.session.completed` and
   `customer.subscription.created|updated|deleted`, always re-reads the subscription from Stripe
-  (`syncSubscription`, so event order doesn't matter) and maps price → plan (`STRIPE_PRICE_BASIC/PRO`). Live =
+  (`syncSubscription`, so event order doesn't matter) and maps price → plan (`STRIPE_PRICE_BASIC/PRO`; only pro is sold since the two-tier change, basic stays for old subscriptions). Live =
   active/trialing/past_due; it only downgrades when the **current** subscription ends, so switching plans or
   admin-granted tiers are never knocked to free. DB errors return 500 so Stripe retries. Checkout reuses the
   Stripe customer and, for members with a live subscription, returns the Billing Portal URL instead of a second
@@ -501,12 +529,99 @@ stack works well for auth + meal/diary CRUD:
   `?from=chapterXXXX` links (types are fine). Check with `npm run build` (the `/` row) after touching home imports.
   Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
 
+### 在地好康（`subpage "deals"`, `supabase/add-partner-campaigns.sql`; no AI）
+- Partner campaigns are managed at `/admin/partner-campaigns`. Feature `partner_offers` (default 免費版 since 2026-12-15; production `app_settings` already had it at free from 2026-12-11). Since 2026-12-15
+  they have their own page (`DealsScreen`): 首頁 → 出門運動 → 在地好康 (menu id `deals`; 研學護照 moved to that category's
+  `less` to keep `items` ≤ 5), search keywords 好康／優惠／折扣…, deep link `/?open=deals`.
+- The home screen only shows **one entry card** (「在地好康・今天推薦：○○・看全部 N 則」 → opens the page, `menu_open
+  {id: deals, from: home}`); it never lists deals itself, so more deals don't push anything down. The highlight rotates
+  daily among the first `HOME_HIGHLIGHT_POOL` (3) deals (`dailyHighlight`, Taipei day) — `src/lib/partner-deals.ts`, tested.
+- `GET /api/partner-campaigns` returns up to `PARTNER_DEALS_MAX` (100) live campaigns, those whose `tags` match the user's
+  `chronic_conditions` first (`sortDeals`), otherwise admin priority then newest. Impressions: the home card records one
+  for the highlighted deal; the page records each card once per visit when it scrolls into view (`PartnerCampaignCard
+  onSeen`, IntersectionObserver). Clicks are recorded on the page and open `cta_url` in a new tab.
+- Market-research ideas not built yet: county filter (deals have no county column yet), categories, a detail page before
+  the external link, saving/sharing a deal, a weekly digest push.
+
+### 55+ LINE 官方帳號（加好友連結, no SQL）
+- The account is called 「55+」 (owner, 2026-12-15) — UI text says 「加入 55+ 的 LINE 好友」, never 「暖暖好友」. `LINE_OFFICIAL_URL` (`src/lib/line-official.ts`, https://lin.ee/NLWQ4lNn) — unrelated to LINE 登入. `LineOfficialCard`
+  (green 「＋ 加好友」 `<a target=_blank>`, `trackEvent("line_official_click", {from})`) sits at the bottom of 我的 (above 登出)
+  and at the bottom of 在地好康; /faq 「找我們」 has a text link. Shown in the iPhone App too (it is not a login or payment).
+  Home also has one, `dismissible`, near the bottom (after the 在地好康 entry card, never above the compass): it hides for
+  good on that device after 「＋ 加好友」 or 「不用了」 (`localStorage nuannuan_line_official_done`; it renders nothing until
+  that is read, so no flash); events `line_official_click {from: home}` / `line_official_dismiss`.
+
+### 常見問題（`/faq`, no SQL, no AI）
+- Public page (no login — people stuck at login can read it; family can pass the link around), written for elders and
+  family. Content lives in `src/lib/faq.ts` (`FAQ_SECTIONS`; blocks `p` / `steps` / `table`); tables with more than two
+  columns render as one small card per row (a 5-column table needs sideways scrolling at 320 px). Entry points: 我的 →
+  使用設定 → 常見問題 (help, next to 重新看教學 — not a feature row) and 「一直收不到？看常見問題」 under the OTP box
+  (`/faq#otp`). Item ids are URL anchors — don't rename them.
+- **iPhone App version**: the page reads the User-Agent (`isIosAppUserAgent`) and shows `faqFor(true)`: the 方案與付款
+  section is dropped and items with an `ios` variant use it (`ios: null` hides an item), so the App never mentions
+  prices, tiers, payment, 兌換碼 or LINE／Google login. `faq.test.ts` fails if any of those words appear in the App
+  version — keep it passing when editing answers.
+- Numbers (quotas, prices) are copied from the `plan-settings.ts` defaults and `subscription_plans`; change both when
+  they change. 「找我們」 uses `SUPPORT_EMAIL` (same address as /privacy and /terms). The source document is 「暖暖 55+ 常見問題」 (2026-12-08).
+
+### 第一次打開的帶路（`FirstTour`, no SQL, no AI）
+- Replaces the old diet-focused slide show (`onboarding-screen.tsx`, removed — it also mentioned 專業版, not allowed in the iOS
+  app). On the home screen a spotlight walks through the **real** buttons: 歡迎 → 報平安 → 羅盤 → 中間的問暖暖 → 📷 拍餐點 →
+  🔎 找不到 → 結束. Targets are `data-tour="checkin|compass|ask|camera|search"`; a target that isn't on screen (no check-in
+  card, `ask` switched off) is skipped, and 拍餐點 is skipped when the user's tier can't use `ai_photo` (never point an elder
+  at an upgrade prompt). Steps, texts and placement are in `src/lib/first-tour.ts` (pure, tested).
+- Shows **once per account per device** (`localStorage nuannuan_tour_done_<uid>`, written when it closes) ~0.9 s after the
+  home screen is idle (no category/subpage/modal/sheet/toast open). 「我的 → 重新看教學」 replays it on the home tab.
+  Closing it scrolls the compass into view (the last line says 「現在按一個大按鈕試試看」).
+- **Must fit 320×640 with large font**: the compass is ~240 px tall there, so targets are scrolled to the top
+  (`[data-tour] { scroll-margin-top }`, instant scroll — no smooth scroll or CSS transition, they freeze in background
+  tabs) and the card goes below (`placeCard`; the bottom-nav camera gets it above). That is why targeted steps keep the
+  title ≤ 8 and the body ≤ 12 characters (a test checks) and only the first/last card has the mascot. Measured there:
+  no step's card overlaps its spotlight.
+- 念給我聽 = speechSynthesis, spoken from the button click (browsers need a gesture); 🔇 is remembered in
+  `nuannuan_tour_voice`. Esc or 「跳過」 closes it. Events: `tour_start {from: auto|profile}`, `tour_step {step}`,
+  `tour_skip {step}`, `tour_done`.
+
+### 家人每日語音留言（`subpage "voice-notes"`, needs `supabase/add-family-voice-notes.sql` + VAPID; no AI）
+- Why: production showed most elders open the app and do nothing; a short voice from a daughter/son is a reason to
+  open it every day. Feature `family_voice` (free), limit `family_voice_daily` (3 per family member **per elder** per
+  Taipei day, the **recording family member's** tier) in 方案與次數.
+- **Family** (家人狀況 → each elder card → 「💌 每天錄一句話給○○」, `FamilyVoiceRecorder`): record ≤60 s
+  (`useVoiceRecorder`), listen once, 送出 → `audioPayload` → `POST /api/family/voice-notes/[elderId]` (accepted
+  `family_links` only, any permissions — it's a message, not the elder's data; not a family member → 404). The server
+  converts to m4a (`prepareClip`: ≥1 s, RMS silence check, like voice comments), stores it in the **private** bucket
+  `family-voice` at `{elder}/{id}.m4a` and pushes the elder 「💌 小美錄了一句話給你」 (`/?open=voice-notes`; the name is
+  the elder's own `family_name` for that person). The daily limit is checked before converting and enforced again
+  after insert (`addVoiceNote`: insert, list today's rows oldest first, keep only the first N — concurrent sends can't
+  exceed it). The card lists the last 3 notes of the last 7 days: 「還沒聽」／「媽媽今天 9:30 聽過了」, the elder's ❤️ and
+  their recorded reply.
+- **Elder**: home `FamilyVoiceHomeCard` sits **first under the compass** (never above it) and only appears when a note
+  from the last 3 days is unheard (`homeVoiceNotes`). One big ▶️ (`VoicePlayButton`); the first play posts
+  `{action:"heard"}` (claims `heard_at` with a conditional update → one 「👂 媽媽聽了你的語音留言」 push to the author).
+  After listening the card stays and offers 「❤️ 回一個愛心」 and 「🎙️ 錄一句話回去」 (no name in the button: 「小美（女兒）」 wrapped them to 3 lines at 320 px + large font) (one each per note, both
+  conditional updates). A voice reply uploads first to a fresh `{elder}/{id}-reply-<rand>.m4a`, then claims
+  `reply_audio_path is null`; the loser deletes its own file (a crash in between leaves at most an unused file, never a
+  note that can't be answered). Replies push the author with the same tag as the heard push, so the phone shows one
+  notification per note; new-note pushes are tagged per note. Pushes to the author are only sent while the link is still
+  accepted. 「家人的話」 (`VoiceNotesScreen`, menu 家人朋友 → 家人的話, deep link `/?open=voice-notes`) lists 30 days,
+  with delete.
+- Audio URLs are 1-hour signed URLs; notes and files older than 30 days are deleted by the daily `cleanup-uploads`
+  cron (`cleanupOldVoiceNotes`, 5 s budget). Both routes trace ffmpeg in `next.config.ts`. Without the SQL the GETs
+  answer 503 and both cards stay hidden.
+- A note counts as heard on the audio element's `playing` event (sound actually started), not `play` — `play` fires
+  before loading, so an expired URL would send a false 「聽了」.
+- The home card refetches whenever `voiceRefreshKey` changes (login finished, back from a subpage/category/tab — the
+  home stays mounted), when the app becomes visible again, and once when its signed URL fails to load (expired after
+  an hour). Its first fetch can run before the session cookie exists (401) — without the key it would never show.
+- Account deletion: `family-voice` is a `USER_PREFIX_BUCKETS` bucket (the elder's folder); a deleted family member's
+  notes are removed file by file from `family_voice_notes.author_id` before the cascade drops the rows.
+
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
   (read from `chronic_conditions` / `medications` — edited in 慢性病用藥, not here), 注意 (free text), up to 3 聯絡人, each with
   a `tel:` button, plus 119. 「🖨️ 印成小卡」 prints only `.emergency-print` at 9 cm wide with a dashed cut line
-  (`body.printing-emergency`). The card is private: no share link, family can't see it.
+  (`body.printing-emergency`). The card is private: no share link; only family the elder allowed to 「幫我設定」 can see/edit it (家人幫忙設定).
 - **Stored in the existing `profiles.emergency_contact` jsonb** (the column the SOS button already used):
   `{ name, phone, contacts: [{name, phone}], blood_type, rh_negative, allergies, note }`. `name`／`phone` always mirror the
   first contact (may be `""` when only medical info is filled). All rules are in `src/lib/emergency-card.ts`
@@ -518,6 +633,30 @@ stack works well for auth + meal/diary CRUD:
   a bare `{ name, phone }` from new code.
 - The screen waits for `profile` before mounting the form (an empty form saved over real data otherwise). Rows wrap
   under their label when the value column is < 150 px (320 px + large font), phone numbers never break mid-number.
+
+### 家人幫忙設定（family setup, no SQL, no AI）
+- Why: most elders open the app and do nothing (see 首頁 notes); setting up 用藥／回診／緊急聯絡卡／報平安 was the elder's job.
+  Now an accepted family member can do it from 家人狀況 → 「🛠️ 幫○○設定…」 (`FamilySetupScreen`).
+- **Consent** = `family_links.permissions.setup === true` (`canFamilySetup`; a missing key = off, so existing links stay
+  off until the elder agrees). The invite form ticks 「幫我設定」 by default (inviting is the consent moment); 家人共享 has
+  a per-family toggle. A family member without it sees 「傳通知請○○同意」 → `POST /api/family/setup/[elderId]/request`
+  pushes the elder `/?open=family-share&setup=<family user id>`, which opens 家人共享 with a 「讓○○幫我設定」 card on top
+  (throttled 6 h per pair per instance — only to avoid nagging).
+- Server: every `/api/family/setup/[elderId]/…` route goes through `loadSetupAccess` (`family-setup-server.ts`: logged
+  in → accepted link `owner_id = elder, family_user_id = me` → `setup`; not family → 404, no consent → 403
+  `needPermission`), then writes with the service role. `GET/PATCH /api/family/setup/[elderId]` reads/writes only
+  `chronic_conditions`, `medications`, `alert_thresholds`, `emergency_contact` (`mergeEmergencyPatch`) and
+  `notification_settings.daily_checkin` (`nextCheckinSetting`, keeps a pause) — never the whole profile. PATCH is an
+  optimistic loop on `profiles.updated_at` like `/api/profile/medications`, and `mergeFamilyMedications` keeps the
+  server's dose tracking (`taken_times`…; the elder presses 已吃, family can't) and only existing `photo_url`s.
+  Appointments: `/api/family/setup/[elderId]/appointments[/id]` use the same `createAppointment` / `updateAppointment`
+  / `deleteAppointment` as the elder's own routes (`clinic-appointments-server.ts`). Every change pushes the elder
+  (`familySetupPush`, tag `family-setup-<elder>`; who = the name the elder gave that family member).
+- Client: the elder's own screens are reused with a `ProfileBackend` (`selfBackend` / `familySetupBackend(elderId)` in
+  `api-client.ts`): `ChronicDiseaseScreen` (`backend` + `elder`: the elder's plan decides medication reminders, no
+  upgrade text, 已吃 is read-only, never `setProfileDirectly`), `EmergencyCardScreen` and `ClinicAppointments`
+  (`backend` + `elderName`; no push subscription on the family's device). Clicks: `family_setup_open {part}`,
+  `family_setup_checkin`, `family_setup_request {sent}`.
 
 ### 家人生日提醒（`subpage "birthdays"`, needs `supabase/add-family-birthdays.sql` + VAPID + `CRON_SECRET`; no AI）
 - 首頁 → 家人朋友 → 家人生日 (deep link `/?open=birthdays`, feature `birthday_reminder`, free). The elder records name, 是你的誰
@@ -885,6 +1024,14 @@ stack works well for auth + meal/diary CRUD:
   guide button (the guide lives inside the section) — only the quick card is left. `videoDisplay: always` pulls the
   影片示範 + YouTube blocks out of the section and shows them under the quick card (`ChapterQuickCard` children), so
   they appear once whatever the mode. No setting / no `app_settings` table → collapsed + inside (the old behaviour).
+- **第三部主任務卡** (KU0800–1010, spec V1.1 2026-12-08; no SQL): every ch8–10 chapter has `mainTask` (`Part3Task`, data
+  in `chapter-opening-ch8/9/10.ts`, pure helpers in `src/lib/chapter-part3.ts`, UI `src/components/chapter-part3-task.tsx`).
+  The quick card is `here` → opens 「想多了解這一節」 and the task card sits at the top of the practice area; the old
+  layout fields stay below it, the old quick tool (metrics／clinic／tours／photo／video／guided ask) is the `fallback` and
+  shows as 「延伸（可略過）」 after the card. Values live in the chapter's extras (`t_<field>…`, localStorage only).
+  0810／0910／1010 (`confirmSave`): fields can be imported from earlier chapters (only empty ones) and removed one by one;
+  `signoff` fields (最後一句、署名) are never filled by demo or import, saving needs both, and the confirmed snapshot can be
+  restored. Tests: `src/lib/chapter-part3.test.ts`.
 - Optional save: 「把這句話點成光點」→ `/smart/spark?source=chapterXXXX` (sessionStorage seed).
 - Home 「書本練習」→ `/smart/guide`. Deep links `/?open=voice|camera&from=chapterXXXX` show intent tips.
 - Production DB may need `supabase/add-chapter-opening-sources.sql` if the old source check is still in place.
@@ -986,6 +1133,12 @@ stack works well for auth + meal/diary CRUD:
   falls through to the next source (recording → voice reading → phone speech), skipped only when none is left. Every async step re-checks the play token so a pause/skip meanwhile wins. Auto-advances, prev/next, 0.8／1／1.2 speed, Media Session metadata for the lock screen.
 
 ### 方案與次數（後台 `/admin/plans`, needs `supabase/add-plan-settings.sql`）
+- **Two tiers for members since 2026-12-15 (owner: 「會員分成兩階、盡量廣收會員、測試期間盡量給會員用」)**: 免費版 and
+  專業版 NT$399. `/pricing` shows only those two plus a 「🧪 目前是測試版」 box, `/api/stripe/checkout` only sells `pro`,
+  /faq and /terms list two plans. Defaults: everything is `free` except the costly ones — `travel_video` (~1 算力 each),
+  `travel_mv` (Suno) and `voice_clone` (18.8 算力 activation) are `pro`; free gets `montage_monthly` 5. The `basic`
+  tier code stays only for old data (type, admin selects, promo campaigns); no default feature needs it (a test checks).
+  Production `app_settings.plan` overrides these defaults, so the live switch is that row, not this code.
 - **Every feature switch, minimum tier and quota lives in one place**: `src/lib/plan-settings.ts` (`FEATURE_DEFS`,
   `LIMIT_DEFS` with defaults = the old hard-coded numbers). Admins edit them at `/admin/plans`; they're stored in
   `app_settings` (`key='plan'`, normalised by `normalizePlanSettings`, so partial/old JSON is fine). Photo / video

@@ -7,7 +7,7 @@
 // ────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
-import { api, ApiError } from "@/lib/api-client";
+import { ApiError, selfBackend, type ProfileBackend } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
 import { enableWebPush, isWebPushSupported } from "@/lib/push/client";
@@ -80,11 +80,20 @@ async function tryEnablePush(): Promise<boolean> {
 export function ClinicAppointments({
   prefill,
   onPrefillUsed,
+  backend = selfBackend,
+  elderName,
 }: {
   /** 從看診紀錄按「設定下次回診」帶過來的科別 */
   prefill?: { department?: string | null } | null;
   onPrefillUsed?: () => void;
+  /** 家人幫忙設定：讀寫長輩的回診（familySetupBackend） */
+  backend?: ProfileBackend;
+  /** 家人幫忙設定時長輩的名字（文字從「你」改成這個名字） */
+  elderName?: string;
 }) {
+  // 家人幫忙設定：不開這台裝置的推播（提醒是給長輩的），文字裡的「你」換成長輩
+  const forElder = Boolean(elderName);
+  const you = elderName ?? "你";
   const toast = useToast();
   const [list, setList] = useState<ClinicAppointment[] | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -96,7 +105,7 @@ export function ClinicAppointments({
   useEffect(() => {
     let alive = true;
     setLoadFailed(false);
-    api.listAppointments()
+    backend.listAppointments()
       .then((r) => { if (alive) setList(r.appointments); })
       .catch((e) => {
         if (!alive) return;
@@ -105,7 +114,7 @@ export function ClinicAppointments({
         else setLoadFailed(true);
       });
     return () => { alive = false; };
-  }, [reload]);
+  }, [reload, backend]);
 
   useEffect(() => {
     if (!prefill) return;
@@ -135,13 +144,15 @@ export function ClinicAppointments({
       department: draft.department, note: draft.note, notifyFamily: draft.notifyFamily,
     };
     try {
-      const pushOk = await tryEnablePush();
-      const res = draft.id ? await api.updateAppointment(draft.id, input) : await api.createAppointment(input);
+      const pushOk = forElder ? true : await tryEnablePush();
+      const res = draft.id ? await backend.updateAppointment(draft.id, input) : await backend.createAppointment(input);
       setList((l) => sortAppointments([res.appointment, ...(l ?? []).filter((a) => a.id !== res.appointment.id)]));
-      if (!draft.id) trackEvent("clinic_appointment", { kind: draft.kind, family: draft.notifyFamily, time: Boolean(draft.time) });
+      if (!draft.id) trackEvent("clinic_appointment", { kind: draft.kind, family: draft.notifyFamily, time: Boolean(draft.time), ...(forElder ? { by: "family" } : {}) });
       setDraft(null);
       toast.success(
-        pushOk
+        forElder
+          ? `記好了！前一天晚上 ${REMIND_DAY_BEFORE_HOUR - 12} 點、當天早上 ${REMIND_SAME_DAY_HOUR} 點提醒${you}（${you}的手機要開通知）`
+          : pushOk
           ? `記好了！前一天晚上 ${REMIND_DAY_BEFORE_HOUR - 12} 點、當天早上 ${REMIND_SAME_DAY_HOUR} 點提醒你`
           : `記好了！這支手機沒開通知，收不到提醒${draft.notifyFamily ? "（家人還是會收到）" : ""}`
       );
@@ -155,7 +166,7 @@ export function ClinicAppointments({
     if (busy || !confirm(`刪掉 ${relativeDayLabel(a.appt_date)} 的${a.kind === "refill" ? "領藥" : "回診"}提醒？`)) return;
     setBusy(true);
     try {
-      await api.deleteAppointment(a.id);
+      await backend.deleteAppointment(a.id);
       setList((l) => (l ?? []).filter((x) => x.id !== a.id));
       if (draft?.id === a.id) setDraft(null);
     } catch (e) {
@@ -168,7 +179,7 @@ export function ClinicAppointments({
     <section id="clinic-appointments" aria-label="回診提醒" style={{ marginTop: 20, scrollMarginTop: 80 }}>
       <div style={{ fontWeight: 800, fontSize: "var(--fs-lg)" }}>📅 回診提醒</div>
       <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", margin: "4px 0 12px", lineHeight: 1.5 }}>
-        記下回診、領慢箋藥的日子，前一天晚上 {REMIND_DAY_BEFORE_HOUR - 12} 點和當天早上 {REMIND_SAME_DAY_HOUR} 點提醒你
+        記下回診、領慢箋藥的日子，前一天晚上 {REMIND_DAY_BEFORE_HOUR - 12} 點和當天早上 {REMIND_SAME_DAY_HOUR} 點提醒{you}
       </div>
 
       {list === null && loadFailed ? (
@@ -267,7 +278,7 @@ export function ClinicAppointments({
           </label>
           <label style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 14, fontWeight: 700, minHeight: 44, cursor: "pointer" }}>
             <input type="checkbox" checked={draft.notifyFamily} onChange={(e) => setDraft({ ...draft, notifyFamily: e.target.checked })} style={{ width: 26, height: 26 }} />
-            也提醒家人（家人可以陪你去）
+            {forElder ? "也提醒家人（你也會收到）" : "也提醒家人（家人可以陪你去）"}
           </label>
           <button type="button" className="btn-primary" style={{ width: "100%", marginTop: 14 }} onClick={save} disabled={busy || !draft.date}>
             {busy ? "存檔中…" : "💾 記下來"}

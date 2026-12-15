@@ -13,8 +13,7 @@ export const CHAPTER_1200: ChapterOpening = {
   atAGlance:
     "本章路線：找回散落的生命資產、點亮數位故事館、回望 SMART 成長、選擇分享距離，完成一次線上與現場的相遇，並留下九十日續航的小步。" +
     CH12_DISCLAIMER,
-  tryPrompt:
-    "點亮一件想留下的作品：它值得留下的理由，以及目前希望保持的距離（只給自己／家人／同行者／社區／公共）。",
+  tryPrompt: "選一件現在最想留下的作品，寫下自己看見的意義；不用上傳、不用公開，就完成世界舞台起點卡。",
   reflectPrompt: "即使沒有人按讚或評論，這件作品仍為生命留下了什麼？",
   reflectPlaceholder: "例如：即使沒有掌聲，這件作品仍讓我看見自己完成過的選擇…",
   continueTitle: "暖暖陪您繼續",
@@ -23,10 +22,10 @@ export const CHAPTER_1200: ChapterOpening = {
     CH12_DISCLAIMER,
   practiceWhere: "mixed",
   capabilityNote:
-    "意向卡與路線可在本頁完成；提問可進暖暖。掃碼進入本頁即可練習；需要提問時可進暖暖語音一次一題。",
-  printCardTitle: "世界舞台意向卡",
-  printCardDescription: "可列印：想點亮的作品、值得留下的理由，以及目前分享距離。",
-  printButtonLabel: "列印世界舞台意向卡",
+    "起點卡與路線可在本頁完成；提問可進暖暖。掃碼進入本頁即可練習；需要提問時可進暖暖語音一次一題。",
+  printCardTitle: "世界舞台起點卡",
+  printCardDescription: "可列印：一件作品與自己看見的意義。",
+  printButtonLabel: "列印世界舞台起點卡",
   guideTitle: "章首導讀｜世界舞台",
   guideDuration: "約 2 分鐘",
   guideParagraphs: [
@@ -66,16 +65,6 @@ export const CHAPTER_1200: ChapterOpening = {
       href: "/smart/chapter/1210",
     },
   ],
-  stageStartDemos: [
-    {
-      id: "story-card",
-      label: "案例｜故事卡",
-      lightWork: "母親的三張照片故事卡",
-      whyKeep: "把她常說的那句話留下來，給手足看見",
-      distance: "家人",
-      reflectNote: "即使沒有人按讚，這件作品仍讓我更踏實。",
-    },
-  ],
 };
 
 export const CHAPTER_1201: ChapterOpening = {
@@ -89,20 +78,19 @@ export const CHAPTER_1201: ChapterOpening = {
   atAGlance:
     "一次只找三至五件，分進「好好生活」「走向更大的世界」「留下生命的光」三區，再圈出最想先進館的一至三件。" +
     CH12_DISCLAIMER,
-  tryPrompt:
-    "完成第一張生命資產清單：找出三至五件候選與位置，補上為何重要／目前只給誰看，並圈出先進館的一至三件。",
+  tryPrompt: "圈一件最有生命重量的資產：類型、位置簡稱、生活脈絡與選它的理由；不搬檔，原處留著就好。",
   reflectPrompt: "哪一件不是最精美，卻最有生命重量？",
   reflectPlaceholder: "例如：那張模糊合照不是最精美，卻最有重量…",
   continueTitle: "暖暖陪您繼續",
   continueBody:
-    "掃碼進入暖暖。可在本頁完成《生命資產清單》；登入後可「私人保存這張卡」（只存您填的文字，不讀取雲端、不搬檔、不替您排序）。" +
+    "掃碼進入暖暖。可在本頁完成《生命資產卡》；登入後可「私人保存這張卡」（只存您填的文字，不讀取雲端、不搬檔、不替您排序）。" +
     CH12_DISCLAIMER,
   practiceWhere: "mixed",
   capabilityNote:
-    "清單可在本頁完成並私人保存；共同照片與聲音先標記待確認，健康／金融／身分資料保留私人原件。",
-  printCardTitle: "生命資產清單",
-  printCardDescription: "可列印：候選作品、位置、為何重要，以及先進館圈選。",
-  printButtonLabel: "列印生命資產清單",
+    "資產卡可在本頁完成並私人保存；共同照片與聲音先標記待確認，健康／金融／身分資料保留私人原件。",
+  printCardTitle: "生命資產卡",
+  printCardDescription: "可列印：一件資產的類型、位置、生活脈絡與理由。",
+  printButtonLabel: "列印生命資產卡",
   guideTitle: "資產地圖三步",
   guideDuration: "練習",
   guideParagraphs: [
@@ -112,16 +100,6 @@ export const CHAPTER_1201: ChapterOpening = {
   ],
   guideFooterNote: "請先完成三區盤點，再圈選先進館作品。",
   footerGuideLabel: "閱讀資產地圖說明",
-  lifeAssetsDemos: [
-    {
-      id: "assets",
-      label: "案例｜三件資產",
-      candidates: "故事卡｜手機相簿；旅遊研學短記｜Drive；拿手菜食譜｜備忘錄",
-      whyWho: "故事卡先給手足；短記只給自己；食譜可給家人",
-      enterPick: "故事卡、拿手菜食譜；合照標記待確認",
-      reflectNote: "故事卡不是最精美，卻最有生命重量。",
-    },
-  ],
 };
 
 export const CHAPTER_1202: ChapterOpening = {
@@ -135,7 +113,7 @@ export const CHAPTER_1202: ChapterOpening = {
   atAGlance:
     "第一座數位故事館只需要一頁首頁：館名、一句導覽、三個展區，以及能安全回來修改的私人入口。新展館先維持私人或未發布。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成私人首頁草稿：館名與本人導覽、三個展區（可先空白），並用外部視角確認只有自己能看見。",
+  tryPrompt: "完成一頁可以回來修改的私人故事館首頁：館名、本人一句導覽、三個可以先空著的展區；確認後保存。",
   reflectPrompt: "館名像自己的聲音，還是像平台範本？",
   reflectPlaceholder: "例如：館名讀起來像我會說的話，不像範本…",
   continueTitle: "暖暖陪您繼續",
@@ -143,10 +121,11 @@ export const CHAPTER_1202: ChapterOpening = {
     "掃碼進入暖暖。暖暖會先用「已知／未知＋期待／擔心」依序提問，只整理成《展館首頁草稿》，不登入網站、不代做，也不發布。" +
     CH12_DISCLAIMER,
   practiceWhere: "mixed",
-  capabilityNote: "首頁草稿可在本頁完成；紙本展板、簡報或相簿也同樣完整。",
-  printCardTitle: "展館首頁草稿",
-  printCardDescription: "可列印：館名、導覽句與三個展區。",
-  printButtonLabel: "列印展館首頁草稿",
+  capabilityNote:
+    "首頁可在本頁完成；只填館名和導覽就能保存，登入後可私人保存到自己的暖暖帳戶。紙本展板、簡報或相簿也同樣完整。",
+  printCardTitle: "私人故事館首頁卡",
+  printCardDescription: "可列印：館名、一句導覽與三個展區。",
+  printButtonLabel: "列印私人故事館首頁卡",
   guideTitle: "私人入口",
   guideDuration: "練習",
   guideParagraphs: [
@@ -156,16 +135,6 @@ export const CHAPTER_1202: ChapterOpening = {
   ],
   guideFooterNote: "完成後確認能打開、能回到編輯、能找到權限設定。",
   footerGuideLabel: "閱讀展館說明",
-  storyGalleryDemos: [
-    {
-      id: "gallery",
-      label: "案例｜私人館",
-      galleryName: "慢慢來的故事館",
-      guideLine: "這裡放我願意留下、也願意慢慢看的作品",
-      zones: "好好生活｜走向更大的世界｜留下生命的光（今日先空白）",
-      reflectNote: "館名像自己的聲音，不是平台範本。",
-    },
-  ],
 };
 
 export const CHAPTER_1203: ChapterOpening = {
@@ -179,7 +148,7 @@ export const CHAPTER_1203: ChapterOpening = {
   atAGlance:
     "挑一至三件代表作安排展區與導覽；原始檔另建展示副本，從受邀者角度實測權限。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成一至三件作品進館：安排展區與名稱、補上本人導覽、建立必要展示副本並測試權限。",
+  tryPrompt: "先選一件作品，完成進館四項檢查：放進哪個展區、一句導覽、另存展示副本、觀看權限；主檔一直是私人的。",
   reflectPrompt: "少了哪一件，展館反而更清楚？",
   reflectPlaceholder: "例如：少了第三件，展館反而更清楚…",
   continueTitle: "暖暖陪您繼續",
@@ -189,7 +158,7 @@ export const CHAPTER_1203: ChapterOpening = {
   practiceWhere: "mixed",
   capabilityNote: "進館卡可在本頁完成；健康、金融、住址與即時定位不直接放進展館。",
   printCardTitle: "作品進館卡",
-  printCardDescription: "可列印：作品、展區、導覽與展示副本／權限實測。",
+  printCardDescription: "可列印：作品、展區、導覽、展示副本與觀看權限。",
   printButtonLabel: "列印作品進館卡",
   guideTitle: "少量策展",
   guideDuration: "練習",
@@ -200,16 +169,6 @@ export const CHAPTER_1203: ChapterOpening = {
   ],
   guideFooterNote: "請完成進館安排後，再實測一次權限。",
   footerGuideLabel: "閱讀進館說明",
-  workEnterDemos: [
-    {
-      id: "enter",
-      label: "案例｜進館",
-      worksZones: "故事卡→留下生命的光；食譜卡→好好生活",
-      guideLines: "故事卡：那句「慢慢來」仍陪著我；食譜：家的味道可以傳下去",
-      copyTest: "已建展示副本（去個資）；另一帳號可開、外人看不見",
-      reflectNote: "少了第三件，展館反而更清楚。",
-    },
-  ],
 };
 
 export const CHAPTER_1204: ChapterOpening = {
@@ -223,7 +182,7 @@ export const CHAPTER_1204: ChapterOpening = {
   atAGlance:
     "SMART 成長回望不從分數開始，而從作品與生活證據開始。每一維只回答：以前常怎麼做、現在多了什麼選擇、哪件作品能證明。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成一項前後證據：選一個 SMART 面向，寫下以前、現在與一項作品或生活證據。",
+  tryPrompt: "選一個 SMART 方向，做一筆前後比較：以前、具體生活證據、現在多了什麼選擇。",
   reflectPrompt: "哪一項變化最出乎意料？哪一維不是更高，而是走得更穩？",
   reflectPlaceholder: "例如：最出乎意料的是我更敢暫停；R 不是更高，而是更穩…",
   continueTitle: "暖暖陪您繼續",
@@ -232,9 +191,9 @@ export const CHAPTER_1204: ChapterOpening = {
     CH12_DISCLAIMER,
   practiceWhere: "mixed",
   capabilityNote: "證據表可在本頁完成；某一維保持不變、暫時退回或想跳過，都可以如實留下。",
-  printCardTitle: "SMART 前後證據表",
-  printCardDescription: "可列印：面向、以前、現在與作品證據。",
-  printButtonLabel: "列印前後證據表",
+  printCardTitle: "前後證據卡",
+  printCardDescription: "可列印：方向、以前、證據與現在。",
+  printButtonLabel: "列印前後證據卡",
   guideTitle: "以前・證據・現在",
   guideDuration: "回望",
   guideParagraphs: [
@@ -246,16 +205,6 @@ export const CHAPTER_1204: ChapterOpening = {
   footerGuideLabel: "閱讀成長回望說明",
   samplePrompt:
     "請一次只問一題，幫我整理 SMART 前後證據。請依序問：我想先看哪個面向（S／M／A／R／T）？以前常怎麼做？現在多了什麼選擇？哪件作品或經驗能證明？請不要評分、排名或替我判定成長。",
-  smartBeforeAfterDemos: [
-    {
-      id: "evidence",
-      label: "案例｜A 自主",
-      smartFace: "A 自主",
-      beforeNow: "以前等別人安排；現在會先寫自己的問題與底線",
-      evidence: "決策備忘錄與故事核心句",
-      reflectNote: "最出乎意料的是我更敢自己開始；不是更高，而是更穩。",
-    },
-  ],
 };
 
 export const CHAPTER_1205: ChapterOpening = {
@@ -269,7 +218,7 @@ export const CHAPTER_1205: ChapterOpening = {
   atAGlance:
     "把前後證據畫成 SMART RADAR 或五張成長卡。每一維可自選：起步、正在形成、已能運用、願意帶人。數字只是位置，真正支撐的是生活證據。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成自己的 SMART 成長卡：依作品證據選出起點與現在，完成五維輪廓或五張卡，並寫下「我看見自己＿＿＿＿。」",
+  tryPrompt: "把同一份證據放到一個 SMART 方向和一個位置（起步／正在形成／已能運用／願意帶人），寫下理由；沒有總分，也不排名。",
   reflectPrompt: "哪一維最想感謝自己？哪一維不需要更高，只需要更穩？",
   reflectPlaceholder: "例如：最想感謝 A；T 不需要更高，只需要更穩…",
   continueTitle: "暖暖陪您繼續",
@@ -278,9 +227,9 @@ export const CHAPTER_1205: ChapterOpening = {
     CH12_DISCLAIMER,
   practiceWhere: "mixed",
   capabilityNote: "成長卡可在本頁完成；不必為了圖形漂亮而填得更高。",
-  printCardTitle: "SMART 成長卡",
-  printCardDescription: "可列印：五維起點／現在與「我看見自己＿＿＿＿」。",
-  printButtonLabel: "列印 SMART 成長卡",
+  printCardTitle: "SMART 成長點",
+  printCardDescription: "可列印：一個方向、一份證據、一個位置與理由。",
+  printButtonLabel: "列印SMART 成長點",
   guideTitle: "成長輪廓",
   guideDuration: "回望",
   guideParagraphs: [
@@ -290,16 +239,6 @@ export const CHAPTER_1205: ChapterOpening = {
   ],
   guideFooterNote: "完成後確認每個位置是否找得到證據。",
   footerGuideLabel: "閱讀成長曲線說明",
-  smartCurveDemos: [
-    {
-      id: "curve",
-      label: "案例｜輪廓",
-      oneDim: "A：起步→已能運用（有決策備忘錄為證）",
-      fiveOutline: "S 正在形成｜M 已能運用｜A 已能運用｜R 正在形成｜T 起步",
-      seeMyself: "我看見自己更能自己開始，也更願意慢慢來",
-      reflectNote: "最想感謝 A；T 不需要更高，只需要更穩。",
-    },
-  ],
 };
 
 export const CHAPTER_1206: ChapterOpening = {
@@ -313,7 +252,7 @@ export const CHAPTER_1206: ChapterOpening = {
   atAGlance:
     "選一件代表作，依「從哪裡開始／途中學會／現在更能／接下來想」口述六十至九十秒，整理成仍像自己的導覽詞。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成六十至九十秒成長故事：依四個節點口述，整理成九十至一百五十字導覽詞，並朗讀刪修。",
+  tryPrompt: "錄下約六十秒的成長故事並聽回：代表作、開始、轉折、現在、下一步；可以重錄，文字稿不會蓋掉原聲。",
   reflectPrompt: "哪一句最像自己？刪去哪一句，故事反而更真？",
   reflectPlaceholder: "例如：「慢慢來」最像自己；刪去像宣傳的那句反而更真…",
   continueTitle: "暖暖陪您繼續",
@@ -321,10 +260,11 @@ export const CHAPTER_1206: ChapterOpening = {
     "掃碼進入暖暖。暖暖會先用「已知／未知＋期待／擔心」依序提問，只整理成《展館導覽詞》草稿，保留原聲、不代寫，也不發布。" +
     CH12_DISCLAIMER,
   practiceWhere: "mixed",
-  capabilityNote: "導覽詞可在本頁完成；AI 補入的細節必須逐句確認，共同記憶沿用三色核可。",
-  printCardTitle: "展館導覽詞",
-  printCardDescription: "可列印：四段式成長導覽詞。",
-  printButtonLabel: "列印展館導覽詞",
+  capabilityNote:
+    "錄音與回聽可在本頁完成，只存在這台手機；AI 補入的細節必須逐句確認，共同記憶沿用三色核可。",
+  printCardTitle: "成長故事原聲卡",
+  printCardDescription: "可列印：代表作、已留下的原聲長度與可選文字稿。",
+  printButtonLabel: "列印成長故事原聲卡",
   guideTitle: "四段式導覽",
   guideDuration: "練習",
   guideParagraphs: [
@@ -336,16 +276,6 @@ export const CHAPTER_1206: ChapterOpening = {
   footerGuideLabel: "閱讀導覽詞說明",
   samplePrompt:
     "請一次只問一題，幫我整理展館導覽詞。請依序問：代表作是什麼？我從哪裡開始？途中學會什麼？現在更能什麼？接下來想什麼？請用我的語言整理成九十至一百五十字，保留原聲用語，不要寫成宣傳文案，也不要發布。",
-  growthStoryDemos: [
-    {
-      id: "story",
-      label: "案例｜導覽詞",
-      fourNodes: "從故事卡開始｜途中學會界線｜現在更能自己決定距離｜接下來想邀請手足一起看",
-      guideDraft: "我從母親的故事卡開始。途中學會：私人也是完整。現在更能自己決定距離。接下來想先邀請手足一起看。",
-      trimNote: "已刪去「完美人生」那句；保留「慢慢來」",
-      reflectNote: "「慢慢來」最像自己；刪去宣傳句後更真。",
-    },
-  ],
 };
 
 export const CHAPTER_1207: ChapterOpening = {
@@ -359,7 +289,7 @@ export const CHAPTER_1207: ChapterOpening = {
   atAGlance:
     "分享有五種可切換距離：D1 只給自己、D2 親近家人、D3 同行夥伴、D4 社區舞台、D5 公共世界。先問願意給誰看，再處理權限，並準備返回的路。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成五距離分享卡：選出目前距離，寫下給誰看、如何開啟、何時停止與如何撤回，並用外部視角測試權限。",
+  tryPrompt: "只為一件作品選一個分享距離（D1 只給自己到 D5 公共世界）；距離是草案，不是實際授權，可以改回、也可以撤回。",
   reflectPrompt: "這個距離讓自己安心嗎？若明天改變心意，是否真的能退回？",
   reflectPlaceholder: "例如：D2 讓我安心；連結可關閉，真的能退回…",
   continueTitle: "暖暖陪您繼續",
@@ -369,7 +299,7 @@ export const CHAPTER_1207: ChapterOpening = {
   practiceWhere: "mixed",
   capabilityNote: "分享卡可在本頁完成；住址、即時定位、證件、金融與不必要健康細節先從展示版移除。",
   printCardTitle: "五距離分享卡",
-  printCardDescription: "可列印：距離、對象、開啟／停止與撤回方式。",
+  printCardDescription: "可列印：作品、目前距離（草案）與撤回方式。",
   printButtonLabel: "列印五距離分享卡",
   guideTitle: "五種距離",
   guideDuration: "心法",
@@ -380,16 +310,6 @@ export const CHAPTER_1207: ChapterOpening = {
   ],
   guideFooterNote: "請用另一個帳號或外部視角測試實際權限。",
   footerGuideLabel: "閱讀五距離說明",
-  fiveDistanceDemos: [
-    {
-      id: "distance",
-      label: "案例｜D2",
-      distance: "D2 親近家人",
-      whoOpenStop: "給手足看｜指定連結｜一季後關閉",
-      withdraw: "關閉連結；必要時改回只給自己",
-      reflectNote: "這個距離讓我安心，也真的能退回。",
-    },
-  ],
 };
 
 export const CHAPTER_1208: ChapterOpening = {
@@ -403,7 +323,7 @@ export const CHAPTER_1208: ChapterOpening = {
   atAGlance:
     "選一至五位合適對象，寫清楚為何想到他、希望一起看什麼、分享距離與不轉傳提醒；最後由本人決定是否發送。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成一張同行邀請單：對象與理由、距離／回覆方式／期限／不轉傳提醒，再決定是否由本人發送。",
+  tryPrompt: "寫給一位同行者一句邀請：說清楚可以婉拒、請不要轉傳，選一個合適距離；完成只存草稿，不會傳送。",
   reflectPrompt: "這次邀請是為了連結，還是為了證明？對方是否能輕鬆說不？",
   reflectPlaceholder: "例如：是為了連結；對方可以輕鬆說不方便…",
   continueTitle: "暖暖陪您繼續",
@@ -413,7 +333,7 @@ export const CHAPTER_1208: ChapterOpening = {
   practiceWhere: "mixed",
   capabilityNote: "邀請單可在本頁完成；人工智慧不讀取通訊錄、不替您選人，更不能代按發送。",
   printCardTitle: "同行邀請單",
-  printCardDescription: "可列印：對象、心意、距離與自由回應空間。",
+  printCardDescription: "可列印：對象、邀請草稿與合適距離。",
   printButtonLabel: "列印同行邀請單",
   guideTitle: "合適同行",
   guideDuration: "練習",
@@ -424,16 +344,6 @@ export const CHAPTER_1208: ChapterOpening = {
   ],
   guideFooterNote: "共同記憶當事人若尚未確認，就先不放進邀請版。",
   footerGuideLabel: "閱讀邀請說明",
-  invitePeerDemos: [
-    {
-      id: "invite",
-      label: "案例｜手足",
-      whoWhy: "妹妹｜想起我們一起聽母親說「慢慢來」",
-      inviteNote: "D2｜可回一句話或不回都好｜連結兩週後關閉｜請先不要轉傳",
-      sendChoice: "今天先存草稿，週末再親自傳送",
-      reflectNote: "這次是為了連結；她可以輕鬆說不。",
-    },
-  ],
 };
 
 export const CHAPTER_1209: ChapterOpening = {
@@ -447,7 +357,7 @@ export const CHAPTER_1209: ChapterOpening = {
   atAGlance:
     "線上入口與現場相遇彼此補充。準備三至五分鐘導覽：一件作品、一項成長、一個希望，並備好 Plan B；結束後只邀請一項簡單回應。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成一次小而真實的分享：選形式，準備一件作品／一項成長／一個希望與備案，並記下被理解處與下一版修正。",
+  tryPrompt: "完成一次三到五分鐘的微型首演：一件作品、一位觀眾、線上或現場；對方的回應可以不寫，也能記完。",
   reflectPrompt: "哪一刻最有「作品真的抵達了」的感覺？",
   reflectPlaceholder: "例如：妹妹說出那句「慢慢來」時，作品真的抵達了…",
   continueTitle: "暖暖陪您繼續",
@@ -456,9 +366,9 @@ export const CHAPTER_1209: ChapterOpening = {
     CH12_DISCLAIMER,
   practiceWhere: "mixed",
   capabilityNote: "發表紀錄可在本頁完成；若需要錄音錄影，必須先取得在場者同意。",
-  printCardTitle: "OMO 發表紀錄",
-  printCardDescription: "可列印：形式、導覽重點、備案與回應筆記。",
-  printButtonLabel: "列印 OMO 發表紀錄",
+  printCardTitle: "微型首演紀錄",
+  printCardDescription: "可列印：作品、觀眾、形式、替代方式與自願回應。",
+  printButtonLabel: "列印微型首演紀錄",
   guideTitle: "OMO 相遇",
   guideDuration: "練習",
   guideParagraphs: [
@@ -468,16 +378,6 @@ export const CHAPTER_1209: ChapterOpening = {
   ],
   guideFooterNote: "作品、本人的聲音與合適的人真正相遇，就是圓夢最真實的掌聲。",
   footerGuideLabel: "閱讀 OMO 說明",
-  omoWaltzDemos: [
-    {
-      id: "omo",
-      label: "案例｜一對一",
-      formPrep: "一對一｜故事卡＋三分鐘導覽＋紙本備案",
-      arrivedNote: "她記得「慢慢來」，也說想再看食譜卡",
-      nextFix: "下一版只加一句圖說，讓照片更清楚",
-      reflectNote: "她說出那句話時，作品真的抵達了。",
-    },
-  ],
 };
 
 export const CHAPTER_1210: ChapterOpening = {
@@ -491,7 +391,7 @@ export const CHAPTER_1210: ChapterOpening = {
   atAGlance:
     "寫下燈塔宣言與九十天內能完成的一件小事，並準備備案。下一個黃金十年，已從一件真實作品、一段溫暖連結與一個穩穩的小步開始。" +
     CH12_DISCLAIMER,
-  tryPrompt: "完成燈塔宣言與九十日小步：願意留下什麼、照亮誰、九十天小事，以及開始日／回看日／備案。",
+  tryPrompt: "寫下一個九十天內可以開始的燈塔行動：為誰、九十天成果、現在就能開始的第一步，合成一句本人承諾。",
   reflectPrompt: "如果只照亮一小段路，最希望是哪一段？什麼節奏能讓自己走得更穩？",
   reflectPlaceholder: "例如：最希望照亮家人重新說故事的那段；每週一小步的節奏更穩…",
   continueTitle: "暖暖陪您繼續",
@@ -501,7 +401,7 @@ export const CHAPTER_1210: ChapterOpening = {
   practiceWhere: "mixed",
   capabilityNote: "續航卡可在本頁完成並點成光點。提醒只服務自己，不形成打卡壓力。",
   printCardTitle: "九十日續航卡",
-  printCardDescription: "可列印：燈塔宣言、九十日小事與備案。",
+  printCardDescription: "可列印：本人承諾、回看日期。",
   printButtonLabel: "列印九十日續航卡",
   guideTitle: "數位燈塔",
   guideDuration: "章末",
@@ -512,16 +412,6 @@ export const CHAPTER_1210: ChapterOpening = {
   ],
   guideFooterNote: "下一個黃金十年，已從一個穩穩的小步開始。",
   footerGuideLabel: "閱讀燈塔說明",
-  lighthouseDemos: [
-    {
-      id: "light",
-      label: "案例｜九十日",
-      manifesto: "我願意留下家族故事卡；在合適時候照亮手足與未來的自己",
-      ninetyStep: "九十天內帶妹妹完成一張故事卡",
-      datesPlanB: "開始：下週日｜回看：九十天後｜備案：改為線上口述三十分鐘",
-      reflectNote: "最希望照亮重新說故事的那段；每週一小步更穩。",
-    },
-  ],
   appDeepLink: {
     href: "/smart/radar",
     label: "打開圓夢藍圖，留下世界舞台光點 →",

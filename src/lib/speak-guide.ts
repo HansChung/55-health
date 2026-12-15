@@ -15,7 +15,12 @@ export function speakGuideParagraphs(
   options?: { lang?: string; rate?: number; onEnd?: () => void; onError?: () => void }
 ): boolean {
   if (!canSpeakGuide()) return false;
-  const text = paragraphs.map((p) => p.trim()).filter(Boolean).join("。");
+  // 段落本來就以句號、問號結尾的不要再補一個（0300 導讀原本會念出「。。」）
+  const text = paragraphs
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => (/[。！？!?…」』）)]$/.test(p) ? p : `${p}。`))
+    .join("");
   if (!text) return false;
 
   stopGuideSpeech();

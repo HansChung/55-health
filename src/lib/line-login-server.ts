@@ -6,6 +6,7 @@
 
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { placeholderEmail, type LineConfig, type LineErrorCode } from "@/lib/line-login";
+import { recordLoginEvent } from "@/lib/login-events-server";
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 type ServerClient = Awaited<ReturnType<typeof createSupabaseServer>>;
@@ -198,4 +199,13 @@ export async function signInAsUser(admin: Admin, server: ServerClient, userId: s
     await new Promise((r) => setTimeout(r, 150 + Math.random() * 450));
   }
   await touchLineAccount(admin, profile);
+}
+
+/** LINE 登入的紀錄（共用 recordLoginEvent） */
+export function recordLineEvent(
+  name: "line_login_start" | "line_login_ok" | "line_login_failed",
+  detail: Record<string, string | boolean | null>,
+  userId: string | null = null
+): Promise<void> {
+  return recordLoginEvent(name, detail, userId);
 }

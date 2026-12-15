@@ -6,9 +6,10 @@ import { Subpage } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
 import { tierLabel } from "@/lib/feature-gates";
 import { promoUntilLabel } from "@/lib/promo-codes";
-import { isPlaceholderEmail } from "@/lib/line-login";
+import { isPlaceholderEmail, lineAutoLoginLeavesThisBrowser, lineStartPath } from "@/lib/line-login";
 import { useIsIosApp } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
+import { LineOfficialCard } from "@/components/line-official-card";
 
 interface ProfileScreenProps {
   onSubpage: (page: Subpage) => void;
@@ -149,10 +150,16 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
         <Row icon="bell" iconColor="var(--primary)" label="提醒通知" value="設定提醒" arrow onClick={() => onSubpage("notif")} />
         <Row icon="user" iconColor="var(--sage)" label="家人共享" value="邀請家人" arrow onClick={() => onSubpage("family")} />
         <Row icon="book" iconColor="var(--gold)" label="重新看教學" value="熟悉新功能" arrow onClick={onOnboarding} />
+        <Row icon="chat" iconColor="var(--sage)" label="常見問題" value="怎麼用、找不到的時候" arrow onClick={() => window.location.href = "/faq"} />
         {profile?.is_admin && (
           <Row icon="settings" iconColor="var(--ink-2)" label="管理後台" value="Admin Dashboard" arrow onClick={() => window.location.href = "/admin"} />
         )}
       </Section>
+
+      {/* 暖暖的 LINE 官方帳號（加好友；跟上面的 LINE 登入無關） */}
+      <div style={{ padding: "20px 24px 0" }}>
+        <LineOfficialCard from="profile" />
+      </div>
 
       <div style={{ padding: "24px 24px 0" }}>
         <button
@@ -217,7 +224,7 @@ function LineLinkSection() {
   const onClick = async () => {
     if (busy) return;
     if (!status.linked) {
-      window.location.href = "/api/auth/line/start?mode=link&next=/";
+      window.location.href = lineStartPath("link", "/", lineAutoLoginLeavesThisBrowser());
       return;
     }
     if (!status.canUnlink) {

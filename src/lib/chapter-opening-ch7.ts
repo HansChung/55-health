@@ -228,6 +228,15 @@ export const CHAPTER_0704: ChapterOpening = {
   practiceWhere: "phone",
   capabilityNote:
     "票券整理請在手機 Wallet／主辦 App／截圖完成。暖暖不存放票券，也不處理付款資訊。",
+  simulatedSample: {
+    label: "模擬票券（練習用）",
+    lines: [
+      "○○美術館｜一般票 1 張｜週六 10:00 入場",
+      "打開方式：官方 App →「我的票券」",
+      "條碼：（練習用，不顯示）",
+    ],
+    note: "照這張模擬票寫下面幾格就好。真正的條碼和付款資料不要拍給別人，也不要寫在卡上。",
+  },
   printCardTitle: "我的通行準備卡",
   printCardDescription: "可列印：票券位置、開啟方式、官方來源與備案（勿寫入完整 QR）。",
   printButtonLabel: "列印通行卡",
@@ -364,6 +373,10 @@ export const CHAPTER_0707: ChapterOpening = {
   capabilityNote:
     "啟動句可在暖暖語音試用。暖暖產出的是草案，不是即時行程訂票或導航。",
   printCardTitle: "我的一日生活圈生成卡",
+  builderAnswer: {
+    label: "暖暖排的一日生活圈草稿（重點，可以改）",
+    placeholder: "例如：10 點出門 → 11 點到美術館 → 12 點館內坐下吃飯休息 → 下午看一個展廳 → 4 點前往回走；待確認：開館時間",
+  },
   promptBuilder: {
     title: "組一句我的一日生活圈提問",
     fields: [

@@ -319,6 +319,8 @@ export interface ChapterExtraField {
   defaultValue?: "thisWeek";
   /** 標成選填 */
   optional?: boolean;
+  /** 「帶入我在某頁寫的」：把那一頁草稿的幾個欄位接成一句帶進來（0608 帶入 0603） */
+  importFrom?: { chapterId: string; label: string; keys: string[] };
 }
 
 /** 用幾格自己的話組成一句可以重複用的提問句（0407 雙軌、0604 數據解讀、0607 AI Coach、0707 一日生活圈） */
@@ -1324,6 +1326,8 @@ export interface ChapterOpening {
   moreContent?: import("./chapter-content").MoreContentMode;
   /** 後台可設定：影片跟著進階內容，或一直顯示（沒設＝跟著全部章節的設定） */
   videoDisplay?: import("./chapter-content").VideoDisplayMode;
+  /** 書本第三部 V1.1（2026-12）：這一頁的主任務卡（練習區最上面；原本的欄位變成「想多寫再寫」） */
+  mainTask?: import("./chapter-part3").Part3Task;
   title: string;
   subtitle: string;
   layout?: ChapterLayout;
@@ -1394,6 +1398,12 @@ export interface ChapterOpening {
   familyWeeklyLabels?: [string, string, string];
   /** 寫進電話、網址、帳號、金額時提醒（0507、0509） */
   sensitiveCheck?: boolean;
+  /** 敏感字提醒的後半句（沒寫就用 0509 的「給家人看的提醒…」） */
+  sensitiveMessage?: string;
+  /** 第二部 V1.1：練習區直接放一則模擬例（0502 模擬簡訊、0603 遮好個資的活動畫面、0704 模擬票券） */
+  simulatedSample?: { label: string; lines: string[]; note?: string };
+  /** curiosity-ask＋promptBuilder：不顯示通用「今天想問的問題」，改成貼回暖暖回答的一格（0407、0604、0607、0707） */
+  builderAnswer?: { label: string; placeholder: string };
   /** plan-b-debug（0408） */
   planBDebugSteps?: PlanBDebugStep[];
   planBDebugDemos?: PlanBDebugDemo[];

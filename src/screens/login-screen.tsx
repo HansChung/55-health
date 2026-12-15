@@ -5,7 +5,10 @@ import { Mascot } from "@/components/mascot";
 import { Icon } from "@/components/icons";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { useBrand } from "@/hooks/use-brand";
-import { lineErrorMessage } from "@/lib/line-login";
+import { browserKind, lineAutoLoginLeavesThisBrowser, lineErrorMessage, lineStartPath } from "@/lib/line-login";
+import { inAppBrowser, lineExternalUrl, type InAppBrowser } from "@/lib/in-app-browser";
+import { authErrorMessage } from "@/lib/google-login";
+import { trackError, trackEvent } from "@/lib/telemetry";
 import { useIsIosApp } from "@/lib/native-app";
 
 interface LoginScreenProps {
@@ -26,18 +29,38 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
   // Google 也不准在 App 內嵌的瀏覽器登入
   const iosApp = useIsIosApp();
   const showLine = lineEnabled && !iosApp;
+  // Google 不准在 App 內建瀏覽器登入（LINE／Facebook／Android App）：LINE 裡改用手機瀏覽器打開，其他的不顯示 Google
+  const [inApp, setInApp] = useState<InAppBrowser | null>(null);
+  const showGoogle = !iosApp && inApp !== "facebook" && inApp !== "instagram" && inApp !== "webview";
+  // 伺服器設好 Google 用戶端：走 nuan55.com 自己的登入流程（Google 同意畫面不再出現 supabase.co 網址）
+  const [googleDirect, setGoogleDirect] = useState(false);
+
+  // iPhone 主畫面的暖暖等：LINE 自動登入會跳到別的瀏覽器、接不回來 → 關掉自動登入，先告訴他要輸入 LINE 帳密
+  const [lineNoAuto, setLineNoAuto] = useState(false);
 
   useEffect(() => {
+    setInApp(inAppBrowser(navigator.userAgent));
+    setLineNoAuto(lineAutoLoginLeavesThisBrowser());
     fetch("/api/auth/line", { credentials: "same-origin" })
       .then((r) => r.json())
       .then((d: { configured?: boolean }) => setLineEnabled(Boolean(d.configured)))
       .catch(() => setLineEnabled(false));
+    fetch("/api/auth/google", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((d: { direct?: boolean }) => setGoogleDirect(Boolean(d.direct)))
+      .catch(() => setGoogleDirect(false));
     // LINE／Google 登入沒成功轉回來：顯示原因，網址上的代碼拿掉
     const url = new URL(window.location.href);
     const lineErr = lineErrorMessage(url.searchParams.get("line_error"));
     const authErr = url.searchParams.get("auth_error");
     if (lineErr) setError(lineErr);
-    else if (authErr) setError("登入沒有成功，請再試一次，或改用 Email 登入。");
+    else if (authErr) {
+      setError(authErrorMessage(authErr) ?? "");
+      // 舊的 Supabase 流程失敗：伺服器沒記，這裡記（google_ 開頭的是新流程，伺服器已經記了）
+      if (!authErr.startsWith("google_")) {
+        trackError("google_login_failed", { reason: authErr.slice(0, 200), browser: browserKind(navigator.userAgent) });
+      }
+    }
     if (lineErr || authErr) {
       url.searchParams.delete("line_error");
       url.searchParams.delete("auth_error");
@@ -49,7 +72,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
   const signInWithLine = () => {
     setError("");
     setLoading(true);
-    window.location.href = "/api/auth/line/start?mode=login&next=/";
+    window.location.href = lineStartPath("login", "/", lineAutoLoginLeavesThisBrowser());
   };
 
   const sendOtp = async () => {
@@ -66,7 +89,19 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
 
   const signInWithGoogle = async () => {
     setError("");
+    const browser = browserKind(navigator.userAgent);
+    if (inApp === "line") {
+      // LINE 內建瀏覽器：Google 會擋（disallowed_useragent），先換到手機的瀏覽器打開暖暖，再按一次 Google
+      trackEvent("google_login_external", { browser });
+      window.location.href = lineExternalUrl(window.location.href);
+      return;
+    }
+    trackEvent("google_login_start", { browser, direct: googleDirect });
     setLoading(true);
+    if (googleDirect) {
+      window.location.href = "/api/auth/google/start?next=/";
+      return;
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -168,6 +203,11 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
                 {loading ? "登入中…" : "用 LINE 登入"}
               </button>
             )}
+            {showLine && lineNoAuto && (
+              <p style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
+                在這裡用 LINE 登入，LINE 會請你輸入 LINE 的 Email 和密碼。記不得的話，請改用下面的 Email 登入。
+              </p>
+            )}
             {showLine && (
               <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
                 用 LINE 登入時，經你同意後會取得 LINE 名稱和大頭貼（有提供 Email 的話也會取得），只用來建立帳號、寄健康報告與安全通知，不會寄廣告。
@@ -176,7 +216,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
             )}
 
             {/* Google 登入 */}
-            {!iosApp && <button
+            {showGoogle && <button
               onClick={signInWithGoogle}
               disabled={loading}
               style={{
@@ -199,9 +239,19 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
               </svg>
               {loading ? "登入中…" : "用 Google 帳號登入"}
             </button>}
+            {showGoogle && inApp === "line" && (
+              <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
+                在 LINE 裡面不能用 Google 登入：按上面的按鈕，會換到手機的瀏覽器打開暖暖，再按一次「用 Google 帳號登入」就可以。
+              </p>
+            )}
+            {!iosApp && !showGoogle && (
+              <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: 0, lineHeight: 1.5 }}>
+                想用 Google 帳號登入？請用手機的瀏覽器（Safari 或 Chrome）打開 nuan55.com。
+              </p>
+            )}
 
             {/* 分隔線 */}
-            {!iosApp && <div style={{
+            {(showGoogle || showLine) && <div style={{
               display: "flex", alignItems: "center", gap: 12,
               margin: "4px 0", color: "var(--ink-3)", fontSize: "var(--fs-sm)",
             }}>
@@ -323,6 +373,9 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
               fontSize: "var(--fs-sm)", color: "var(--ink-2)",
             }}>
               沒收到？<button onClick={sendOtp} style={{ color: "var(--primary-deep)", fontWeight: 700 }}>重新傳送</button>
+            </div>
+            <div style={{ marginTop: 12, textAlign: "center", fontSize: "var(--fs-sm)" }}>
+              <a href="/faq#otp" style={{ color: "var(--ink-2)", textDecoration: "underline", display: "inline-block", padding: "10px 12px" }}>一直收不到？看常見問題</a>
             </div>
           </div>
         </>

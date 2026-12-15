@@ -140,6 +140,9 @@ button {
   box-shadow: 0 2px 0 var(--primary-deep), 0 4px 10px rgba(201, 94, 54, 0.2);
 }
 
+/* 第一次打開的帶路：圈起來的東西捲到畫面上面時留一點空 */
+[data-tour] { scroll-margin-top: 20px; }
+
 /* 首頁羅盤的按鈕：凸起來（下面一道深色的邊），按下去往下沉。位置的 translate 也在這裡，:active 才改得到 */
 .compass-btn {
   transform: translate(-50%, -50%);
@@ -238,4 +241,12 @@ button {
   }
   body.printing-certificate .certificate-paper { box-shadow: none !important; max-width: 560px !important; margin: 40px auto 0; }
   body.printing-certificate .certificate-no-print { display: none !important; }
+}
+
+/* 體重／血壓／血糖的大數字欄：提示字要看得出是「例子」，不能像已經填好的數字（2026-12 回報：長輩以為灰色 80 已經填了） */
+.metric-big-input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.6;
+  font-weight: 500;
+  font-size: var(--fs-lg);
 }

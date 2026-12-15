@@ -351,6 +351,10 @@ export const CHAPTER_0407: ChapterOpening = {
   capabilityNote:
     "開場句可在暖暖語音試用；雙軌示範目前為文字版。AI 不是醫師或營養裁判。",
   printCardTitle: "雙軌提問句卡",
+  builderAnswer: {
+    label: "暖暖給的兩軌建議（重點）",
+    placeholder: "例如：身體軌：湯喝半碗、多加青菜；靈魂軌：保留最愛的那口麵…",
+  },
   promptBuilder: {
     title: "組一句「55+ 日常」雙軌提問句",
     fields: [

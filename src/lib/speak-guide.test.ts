@@ -31,4 +31,14 @@ describe("speak-guide", () => {
     stopGuideSpeech();
     expect(cancel).toHaveBeenCalledTimes(2);
   });
+
+  it("段落已有句號就不再補一個（不會念出「。。」）", () => {
+    const speak = vi.fn();
+    vi.stubGlobal("window", { speechSynthesis: { speak, cancel: vi.fn() } });
+    vi.stubGlobal("SpeechSynthesisUtterance", function (this: { text: string }, text: string) {
+      this.text = text;
+    });
+    speakGuideParagraphs(["找到方向。", "先停一下", "真的嗎？"]);
+    expect(speak.mock.calls[0][0].text).toBe("找到方向。先停一下。真的嗎？");
+  });
 });

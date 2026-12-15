@@ -39,7 +39,7 @@ export function BottomNav({ tab, setTab, onCamera, onAsk, onAllFeatures }: Botto
         const press = () => (t.tab ? setTab(t.tab) : t.onClick?.());
         if (t.fab) {
           return (
-            <button key={t.id} onClick={press} aria-label="拍照記錄餐點" style={{
+            <button key={t.id} onClick={press} aria-label="拍照記錄餐點" data-tour="camera" style={{
               display: "flex", flexDirection: "column", alignItems: "center", gap: 4, minWidth: 68, color: "var(--ink-2)",
             }}>
               <span style={{

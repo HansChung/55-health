@@ -7,10 +7,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useIsIosApp } from "@/lib/native-app";
 
 // 每個方案列的項目照後台「方案與次數」（載入前先用預設值）
+// 2026-12-15 起只有兩階：免費版、專業版（標準版不再販售）
 const PLANS: { id: SubscriptionTier; name: string; price: number; color: string; popular?: boolean }[] = [
   { id: "free", name: "免費版", price: 0, color: "#94a3b8" },
-  { id: "basic", name: "標準版", price: 199, color: "#3b82f6", popular: true },
-  { id: "pro", name: "專業版", price: 399, color: "#f59e0b" },
+  { id: "pro", name: "專業版", price: 399, color: "#f59e0b", popular: true },
 ];
 
 export default function PricingPage() {
@@ -110,9 +110,21 @@ export default function PricingPage() {
           </button>
         )}
 
+        {/* 測試版說明：測試期間大部分功能開放給免費會員 */}
+        <div role="note" style={{
+          margin: "28px auto 0", maxWidth: 640, textAlign: "left",
+          background: "#fff", border: "2px solid #f59e0b", borderRadius: 20,
+          padding: "18px 22px", boxShadow: "0 4px 16px rgba(75, 50, 30, 0.06)",
+        }}>
+          <div style={{ fontSize: 20, fontWeight: 800, color: "#3D2E20" }}>🧪 目前是測試版</div>
+          <p style={{ fontSize: 17, color: "#3D2E20", lineHeight: 1.7, margin: "8px 0 0" }}>
+            測試期間，大部分功能都免費開放給所有會員，歡迎多用、多告訴我們哪裡不好用。方案內容和價格之後可能會調整，調整前會先通知大家。
+          </p>
+        </div>
+
         <div style={{
           display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: 24, marginTop: 48,
+          gap: 24, marginTop: 40, maxWidth: 720, marginLeft: "auto", marginRight: "auto",
         }}>
           {PLANS.map((p) => (
             <div key={p.id} style={{

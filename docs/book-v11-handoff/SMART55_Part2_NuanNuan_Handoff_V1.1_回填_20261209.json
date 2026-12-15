@@ -1,0 +1,3856 @@
+{
+  "schema_version": "1.1",
+  "project": "SMART 55+｜暖暖優化工程",
+  "scope": "第二部〈賦能〉 KU0300–KU0710",
+  "review_date": "2026-12-08",
+  "handoff_recipient": "鍾志鴻主任與工程協作者",
+  "book_reference": {
+    "meeting_baseline_url": "https://drive.google.com/file/d/10KEJKJaBZ9kWTCm51nyXqi17D5xuMaFP/view",
+    "publisher_revision": "1204",
+    "publisher_revision_url": "https://drive.google.com/file/d/11N6CMzXwlWOEx6sr-OVWmmJj6O0rVHmZ/view",
+    "keep_printed_qr_and_existing_public_urls": true,
+    "edit_surface": "暖暖"
+  },
+  "sources": {
+    "previous_engineering": "https://drive.google.com/file/d/1m3tfmSrJp3cnH1Thp5iptjXkU4TG-HQg/view"
+  },
+  "evidence_boundary": {
+    "public_site": "55 個入口 HTTP 200；逐頁確認公開首屏、按鈕與卡片文字。登入後與互動待驗。",
+    "qr_verification": "已逐枚解碼出版社 1204 PDF 的 55／55 個 QR，逐一核對暖暖公開網址；印刷樣張的手機實掃仍待驗。"
+  },
+  "score_rubric": {
+    "A": 15,
+    "B": 25,
+    "C": 25,
+    "D": 25,
+    "E": 10,
+    "target": 85,
+    "minimum_on_mobile_when_primary_task_is_completed": 80
+  },
+  "chapter_walkthroughs": [
+    "KU0302 → KU0305｜改選 SMART 方向，再從生活羅盤帶走可編修的一小步。",
+    "KU0408｜由原回答辨認不合用之處，選擇停、補、查或換並看見下一步。",
+    "KU0502 → KU0504 → KU0508｜以模擬案例練習先停、用原可信管道核對，再保存低敏感白名單。",
+    "KU0603 → KU0608｜用低敏感活動素材建立一則線索，再完成一份可回看的週報。",
+    "KU0704 → KU0707 → KU0710｜準備通行備案，完成可調整的一日生活圈與四個點燈成果。"
+  ],
+  "verification_order": [
+    "KU0300",
+    "KU0302",
+    "KU0305",
+    "KU0408",
+    "KU0502",
+    "KU0504",
+    "KU0508",
+    "KU0603",
+    "KU0608",
+    "KU0704",
+    "KU0707"
+  ],
+  "tickets": [
+    {
+      "ku_id": "KU0300",
+      "title": "優雅導航",
+      "chapter": 3,
+      "book_pages": [
+        78,
+        79
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0300",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "選一個最想得到支持的方向",
+        "🧭 選一個方向",
+        "想多了解這一節 ▼",
+        "聽或讀 2 分鐘章首導讀",
+        "優雅導航路線卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "優雅導航不是做更多， 而是知道自己要往哪裡走。 把第二部的方向先收進一張路線卡。掃描二維碼， 跟著暖暖聽章首導讀，選出目前最想支持的一個 SMART 方向。",
+        "right_page_printed_task_and_reflection": "先圈出現在最想改善的方向： 社交與分享、意義、自主、韌性或信任與科技。 哪一個方向，最值得我先得到一點支持？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「選一個最想得到支持的方向」，同頁可見「優雅導航路線卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我想支持這個方向，因為"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0300",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "選出現在最想得到支持的一個 SMART 方向",
+      "proposed_copy": "選出現在最想得到支持的一個 SMART 方向",
+      "target_reader_artifact": "所選 SMART 方向與想支持它的理由",
+      "changes": "以紙本用語校正五方向；將既有路線卡前移。章首選擇結果可直接回望，保留紙本承諾的暖暖語音，並提供等義文字。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "匿名掃原 QR，驗五項名稱及語音實際出聲。先選 R 再改選 T，確認顯示的是「信任與科技」，並能說出理由。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "既有流程通過，沿用",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0300",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機 375×812（Claude 內建瀏覽器），未登入；正式站 nuan55.com",
+        "media_version_or_timecode": "導讀為手機內建朗讀，沒有另外的音檔",
+        "actual_result": "選 R 再改選 T：卡片只勾「T｜信任與科技」，五方向名稱正確；理由保留。「聽導讀」會呼叫手機朗讀（已確認送出 zh-TW 全文，原本會念出「。。」已修）；同頁有等義文字。真手機實際出聲待驗。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0301",
+      "title": "AI 電梯：不再辛苦爬樓梯",
+      "chapter": 3,
+      "book_pages": [
+        80,
+        81
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0301",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫三句，做一張 AI 電梯願望卡",
+        "🛗 寫我的願望卡",
+        "想多了解這一節 ▼",
+        "閱讀 AI 電梯引導",
+        "AI 電梯願望卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "AI 降低門檻；您決定方向。 AI 降低門檻，方向仍在您手上。掃描二維碼，聽一 段 AI 電梯導讀，完成「我想要／我卡在／希望先幫 我」私人願望卡。",
+        "right_page_printed_task_and_reflection": "完成三句： 我想要＿＿；我卡在＿＿；希望 AI 先幫我＿＿。 如果門檻降低，我最想先前往哪一個生活方向？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫三句，做一張 AI 電梯願望卡」，同頁可見「AI 電梯願望卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我想要",
+          "我卡在",
+          "希望 AI 先幫我",
+          "我想前往的方向"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0301",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "寫三句，做一張給自己的 AI 電梯願望卡",
+      "proposed_copy": "寫三句，做一張給自己的 AI 電梯願望卡",
+      "target_reader_artifact": "私人願望卡的三句原話與想前往的方向",
+      "changes": "把願望卡接到首屏，沿用原三句欄位。將語音與文字導讀對準「AI 先幫一步」；預覽保留讀者原話，若提供儲存，驗證私人可見。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "輸入三句，將請 AI 幫的一步改成「先想兩個分類」。預覽應顯示編修後的原話，實聽導讀，確認本人能說出自己決定的方向。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0301",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0302",
+      "title": "S.M.A.R.T. 核心定義",
+      "chapter": 3,
+      "book_pages": [
+        82,
+        83
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0302",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "讀懂五個方向，選一個給現在的自己",
+        "🔤 選一個方向",
+        "想多了解這一節 ▼",
+        "閱讀五方向導覽",
+        "SMART 方向卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "SMART 是五個人生方向， 不是五項必須滿分的考試。 五個方向不用同時完美。掃描二維碼，跟著暖暖看 五方向導覽，選出現在最值得先支持的一個方向， 帶走 SMART 方向卡。",
+        "right_page_printed_task_and_reflection": "從五個方向中，選一個最接近現在生活需要的字母。 這個方向若得到一點支持，生活會有什麼不同？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「讀懂五個方向，選一個給現在的自己」，同頁可見「SMART 方向卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我現在選的方向",
+          "得到一點支持，生活會有什麼不同"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0302",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "讀懂 SMART 五個方向，選一個適合現在的自己",
+      "proposed_copy": "讀懂 SMART 五個方向，選一個適合現在的自己",
+      "target_reader_artifact": "單一 SMART 方向與生活上可能的不同",
+      "changes": "重用五方向卡；首屏直達圖文與單選。用紙本正式名稱，回望接「生活會有什麼不同」，五方向現況留給 KU0305。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "手機讀圖文、選 A、改選 M，確認卡片只保留當前所選。讀者能說出該字母代表什麼及生活可能有何不同。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "既有流程通過，沿用",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0302",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機 375×812（Claude 內建瀏覽器），未登入；正式站 nuan55.com",
+        "media_version_or_timecode": null,
+        "actual_result": "選 A 再改選 M：卡片只留 M。回望重新整理後仍在。小問題：畫面底部固定的導讀按鈕會蓋住卡片最後幾行，需往上捲。",
+        "evidence_urls": [
+          "evidence/KU0302-card.jpg"
+        ],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0303",
+      "title": "生活安頓隊伍",
+      "chapter": 3,
+      "book_pages": [
+        84,
+        85
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0303",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "說一件卡住的事，選一位數位夥伴",
+        "🧰 配一位夥伴",
+        "想多了解這一節 ▼",
+        "閱讀生活安頓說明",
+        "生活安頓配對卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "不要先背 App；先說生活卡點， 再找一位能幫忙的夥伴。 從一個生活卡點開始就夠了。掃描二維碼，跟著暖 暖把找路、整理、提醒、保存或查證，配對一位數 位夥伴。",
+        "right_page_printed_task_and_reflection": "選一個生活卡點，寫下它需要的是找路、 整理、提醒、保存或查證。 我最希望先被安頓的是哪一件事？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「說一件卡住的事，選一位數位夥伴」，同頁可見「生活安頓配對卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "生活卡點",
+          "需要的角色",
+          "希望先安頓的事",
+          "我想先試的數位夥伴（可以換別的）"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0303",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "說一件卡住的小事，選一位能幫忙的數位夥伴",
+      "proposed_copy": "說一件卡住的小事，選一位能幫忙的數位夥伴",
+      "target_reader_artifact": "生活卡點、所需角色及可選數位夥伴",
+      "changes": "頁名採紙本「生活安頓隊伍」，在現有配對卡補五種角色選項及可替換的工具例，讓首屏直達配對。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用繳費日期例完成卡片。讀者能分辨需要的角色是提醒，而行事曆是可以換用的工具。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0303",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0304",
+      "title": "智慧創作隊伍",
+      "chapter": 3,
+      "book_pages": [
+        86,
+        87
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0304",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "選一份人生素材，想想能做成什麼",
+        "✨ 寫素材與作品",
+        "想多了解這一節 ▼",
+        "閱讀微型作品說明",
+        "生命素材轉化卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "AI 可以協助形式； 真正值得留下的內容，來自您的人生。 您的人生，本來就是創作素材。掃描二維碼，看三 種微型作品案例，選一段經驗或一張照片，完成創 作意向卡。",
+        "right_page_printed_task_and_reflection": "選一段經驗或一張照片，寫下它可能成為哪一種作品。 哪一段人生最值得我慢慢留下？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「選一份人生素材，想想能做成什麼」，同頁可見「生命素材轉化卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "生命素材",
+          "作品形式",
+          "我想留下它，因為",
+          "想留給誰／回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0304",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "選一份人生素材，想一想可以做成什麼作品",
+      "proposed_copy": "選一份人生素材，想一想可以做成什麼作品",
+      "target_reader_artifact": "素材、作品形式與想留下的理由",
+      "changes": "頁名採紙本「智慧創作隊伍」，首屏直達意向卡。用口述整理成文字、照片編成小冊、回憶做成簡報或短片三例。只寫素材可完成，家人素材的上傳與分享由本人決定。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "不用上傳照片或生成成品，完成「素材＋形式＋理由」。讀者能指出選了什麼形式及原因，並能決定是否分享。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0304",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0305",
+      "title": "SMART RADAR 圓夢藍圖",
+      "chapter": 3,
+      "book_pages": [
+        88,
+        89
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0305",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "看五個方向，選一個先走的小步",
+        "🧭 畫我的羅盤",
+        "想多了解這一節 ▼",
+        "閱讀羅盤說明",
+        "SMART RADAR 生活羅盤"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "SMART RADAR 是生活羅盤， 不是分數表；只需看見一個下一步。 羅盤只為自己提供方向。掃描二維碼，跟著暖暖為 五個方向各留一句現況，最後圈出一個最想先支持 的方向。",
+        "right_page_printed_task_and_reflection": "為五個方向各寫一句現況， 再圈出最想先支持的一個方向。 我願意為這個方向做哪一個最小步驟？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「看五個方向，選一個先走的小步」，同頁可見「SMART RADAR 生活羅盤」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "最想先支持",
+          "最小步驟／溫柔下一步"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0305",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "看看五個方向，選出一個願意先走的小步",
+      "proposed_copy": "看看五個方向，選出一個願意先走的小步",
+      "target_reader_artifact": "本人填寫的方向現況、所選方向與一小步",
+      "changes": "保留現有羅盤卡並移到主流程。統一五方向名稱，補可略過提示及回看；沿用紙本的私人自我觀察，避免畫面出現公開分數或比較。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "略過一項後仍能完成羅盤與一小步，再返回編修。若啟用私人保存，實測重開取回及帳戶可見範圍。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "既有流程通過，沿用",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0305",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機 375×812（Claude 內建瀏覽器），未登入；正式站 nuan55.com",
+        "media_version_or_timecode": null,
+        "actual_result": "S 寫一句、R 選中、其餘方向顯示（略過）、選 T、寫小步；重新整理後全部還在。",
+        "evidence_urls": [
+          "evidence/KU0305-card.jpg"
+        ],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0306",
+      "title": "SHI 每週 SMART 回顧",
+      "chapter": 3,
+      "book_pages": [
+        90,
+        91
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0306",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "回看這一週，選一件下週想支持的事",
+        "🗓 開始本週回顧",
+        "想多了解這一節 ▼",
+        "閱讀每週回顧說明",
+        "SHI 每週回顧卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "SHI 是每週溫柔回顧， 不排名、不公開，也不追求滿分。 給自己幾分鐘溫柔回看。掃描二維碼，跟著暖暖以 低、中、高或一句話完成私人 SHI 回顧，選出下週 想支持的一件事。",
+        "right_page_printed_task_and_reflection": "用低、中、高或一句話回看五方向， 只選一項下週想支持的事。 下週，我最想溫柔支持自己的哪一處？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「回看這一週，選一件下週想支持的事」，同頁可見「SHI 每週回顧卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "最想先支持",
+          "最小步驟／溫柔下一步",
+          "這是哪一週（可以改）"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0306",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "回看這一週，選一件下週想支持的事",
+      "proposed_copy": "回看這一週，選一件下週想支持的事",
+      "target_reader_artifact": "回顧週、五方向各可用低／中／高或一句話、下週支持一件事",
+      "changes": "沿用 SHI 卡，補兩種填法、可略過與週別；名稱對齊紙本，結果為私人回顧，不顯示排名。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填 R「這週休息不夠」，略過一項，選下週先留一晚休息。完成卡顯示週別與這一件事；若提供保存，重開後仍可回看自己的卡。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0306",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0307",
+      "title": "先把日子過順",
+      "chapter": 3,
+      "book_pages": [
+        92,
+        93
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0307",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "把一件本週小事拆成三步",
+        "🪜 拆成三步",
+        "想多了解這一節 ▼",
+        "閱讀生活賦能說明",
+        "日子過順三步卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "讓日常步調流暢一些， 夢想才有地方安穩落腳。 日常步調流暢一些，夢想就有安穩落腳處。掃描二 維碼，跟著暖暖選一件本週小事，拆成三個不費力 的步驟。",
+        "right_page_printed_task_and_reflection": "選一件本週想讓它流暢起來的小事， 請 AI 拆成三個不費力步驟。 完成哪一步，會讓我最有餘裕？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「把一件本週小事拆成三步」，同頁可見「日子過順三步卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "想過順的小事",
+          "三個步驟",
+          "＿＿＿",
+          "＿＿＿",
+          "最有餘裕的一步",
+          "我先做哪一步"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0307",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "把一件本週小事拆成三步",
+      "proposed_copy": "把一件本週小事拆成三步",
+      "target_reader_artifact": "想過順的小事、三個可改步驟、先完成的一步",
+      "changes": "首屏接三步卡，輸入一件事後才帶入三個具體步驟，讓讀者選最有餘裕的一步。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "以「整理玄關」試走：選出「先清空一個小籃」後，編修順序並確認完成卡採用修改內容。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0307",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0308",
+      "title": "再把靈魂點亮",
+      "chapter": 3,
+      "book_pages": [
+        94,
+        95
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0308",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "選一份素材，寫一句想留下的理由",
+        "🌱 寫我的種子卡",
+        "想多了解這一節 ▼",
+        "閱讀 Meaning 說明",
+        "Meaning 種子卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "圓夢可以從一份小素材開始， 不必等到準備完全。 一份小素材，也能點亮意義。掃描二維碼，聽一段 暖暖語音，完成「我想留下它，因為＿＿＿」的意義 種子卡。",
+        "right_page_printed_task_and_reflection": "選一份生命素材，完成一句「我想留下它，因為＿＿」。 這份素材想替未來的誰留下一點什麼？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「選一份素材，寫一句想留下的理由」，同頁可見「Meaning 種子卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "生命素材",
+          "作品形式",
+          "我想留下它，因為",
+          "想留給誰／回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0308",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "選一份素材，留下一句想保存的理由",
+      "proposed_copy": "選一份素材，留下一句想保存的理由",
+      "target_reader_artifact": "生命素材、我想留下它，因為、想留給誰／回望",
+      "changes": "前移意義種子卡；作品形式移為選填。接原書承諾的暖暖語音與同義文字。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "聽或讀導讀後，用「外婆的一張手寫食譜」完成理由與想留給的人，略過作品形式也可完成。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0308",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0309",
+      "title": "從個人羅盤到共好羅盤",
+      "chapter": 3,
+      "book_pages": [
+        96,
+        97
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0309",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "選一個願意分享的小方法",
+        "🤝 寫分享意向",
+        "想多了解這一節 ▼",
+        "閱讀共好說明",
+        "共好分享意向卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "共好從自願分享開始； 私人羅盤不公開、不排名。 共好從自願分享開始。掃描二維碼，看一個不涉及 隱私的共好案例，選出願意分享的一個方法與想幫 助的人。",
+        "right_page_printed_task_and_reflection": "想一件願意分享、又不涉及隱私的小經驗或方法。 我希望這份分享為誰帶來什麼幫助？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「選一個願意分享的小方法」，同頁可見「共好分享意向卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "願意分享",
+          "希望幫助誰",
+          "仍想保留的隱私",
+          "希望帶來的幫助"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0309",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "選一個願意分享的小方法",
+      "proposed_copy": "選一個願意分享的小方法",
+      "target_reader_artifact": "願意分享的方法、想幫助的人、不公開的內容",
+      "changes": "沿用共好分享卡，加一個低敏感示例；預設只預覽。分享動作由讀者另行選擇，私人羅盤內容不帶入分享稿。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用「出門前把票券放在固定資料夾」完成卡，畫面只預覽低敏感方法，未觸發傳送。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0309",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0310",
+      "title": "羅盤已定標，從容出發",
+      "chapter": 3,
+      "book_pages": [
+        98,
+        99
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0310",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "定一個方向，帶走我的啟程卡",
+        "⛵ 寫啟程卡",
+        "想多了解這一節 ▼",
+        "閱讀從容出發說明",
+        "Part 2 優雅啟程卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "羅盤在手，不必一次走完全程； 選一個方向，從一小步出發。 把本章方向收束成一次從容啟程。掃描二維碼，跟 著暖暖完成 「方向／第一小步／ AI 陪伴」 自己的優 雅啟程卡。",
+        "right_page_printed_task_and_reflection": "完成啟程卡： 我的方向、第一小步、希望 AI 協助的方式。 我準備從哪一件可完成的小事出發？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「定一個方向，帶走我的啟程卡」，同頁可見「Part 2 優雅啟程卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我的方向",
+          "第一小步",
+          "希望 AI 協助的方式",
+          "出發的小事"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0310",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "定一個方向，帶走自己的優雅啟程卡",
+      "proposed_copy": "定一個方向，帶走自己的優雅啟程卡",
+      "target_reader_artifact": "我的方向、第一小步、希望 AI 協助的方式",
+      "changes": "把現有三欄啟程卡放到首屏；首屏文案補 AI 陪伴，預覽並可回去改第一小步。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "選 M、寫「挑一張老照片」、輸入「幫我整理一句說明」。完成卡逐項保留原輸入並可修訂。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0310",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0400",
+      "title": "飲食文化：日常的自主與韌性",
+      "chapter": 4,
+      "book_pages": [
+        102,
+        103
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0400",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "從四個餐桌場景選一個",
+        "🍽 選一個餐桌場景",
+        "想多了解這一節 ▼",
+        "閱讀 2 分鐘章首導讀",
+        "餐桌導航卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "吃得更自主， 也知道偏離後如何回到平衡。 把餐桌重新放回自己手上。掃描二維碼，聽暖暖章 首導讀，選出日常、外食、聚餐或市場中最想先調 整的一個場景，帶走餐桌導航卡。",
+        "right_page_printed_task_and_reflection": "圈出一個最想改善的餐桌場景： 日常、外食、聚餐或市場採買。 我最想拿回哪一種飲食選擇權？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「從四個餐桌場景選一個」，同頁可見「餐桌導航卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我的一句心願：我想拿回的選擇"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0400",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "從四個餐桌場景選一個",
+      "proposed_copy": "從四個餐桌場景選一個",
+      "target_reader_artifact": "日常／外食／聚餐／市場採買、我想拿回的選擇",
+      "changes": "把餐桌導航卡提到首屏，接章首聽讀導讀與四選一；拍餐照留作適用場景的延伸。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "任選聚餐後改選市場，驗卡片改為市場及本人一句心願；播放章首語音並確認有文字。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0400",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0401",
+      "title": "做自己餐桌的主人",
+      "chapter": 4,
+      "book_pages": [
+        104,
+        105
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0401",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "把「不能吃」寫成有底線的選擇",
+        "✍️ 改寫一句",
+        "想多了解這一節 ▼",
+        "閱讀餐桌自主說明",
+        "餐桌自主句卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "真正的養生不是苦行， 而是有底線的自由。 健康提醒可以是參考，選擇仍在您手上。掃描二維 碼，聽一段暖暖語音，完成一句「我可以有底線地 選擇＿＿ 」，帶走私人餐桌自主句。",
+        "right_page_printed_task_and_reflection": "把一句「不能吃」改寫成「我可以有底線地選擇＿＿＿。」 我的一項重要底線是什麼？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「把「不能吃」寫成有底線的選擇」，同頁可見「餐桌自主句卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "原本的「不能吃」",
+          "我可以有底線地選擇",
+          "我的重要底線"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0401",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "把「不能吃」寫成一個有底線的選擇",
+      "proposed_copy": "把「不能吃」寫成一個有底線的選擇",
+      "target_reader_artifact": "原來的說法、自己選擇、重要底線",
+      "changes": "直接進自主句卡，語音後可改寫並預覽。將需遵守的既有飲食限制保留在底線欄。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填「想吃喜歡的菜」的模擬例，改寫後仍顯示自己設定的底線；語音可播放，句子採用讀者編修。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0401",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0402",
+      "title": "日常才是飲食修煉場",
+      "chapter": 4,
+      "book_pages": [
+        106,
+        107
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0402",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "替熟悉的一杯問一個風土問題",
+        "🍵 問一個問題",
+        "想多了解這一節 ▼",
+        "閱讀日常修煉說明",
+        "日常風味卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "真正陪伴人生的飲食文化， 藏在每天的一杯與一餐。 日常的一杯一餐，也值得重新看見。掃描二維碼， 聽暖暖分享一個風土小故事，選一樣熟悉飲食留下 一句新發現，帶走今日風味卡。",
+        "right_page_printed_task_and_reflection": "選一樣每天常吃或常喝的東西， 問一個與風土或做法有關的問題。 哪一個日常細節讓我重新感到有趣？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「替熟悉的一杯問一個風土問題」，同頁可見「日常風味卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "今天的問題",
+          "新理解",
+          "想繼續探索的一點"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0402",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "替熟悉的一杯或一餐問一個風土問題",
+      "proposed_copy": "替熟悉的一杯或一餐問一個風土問題",
+      "target_reader_artifact": "熟悉飲食、風土或做法問題、一句新發現",
+      "changes": "重用風味卡，先提供聽讀小故事，再帶入「產地／做法」示例及一句新發現。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "選家裡常喝的茶，問一個做法問題；播放語音，最後新發現可指回所問問題。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0402",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0403",
+      "title": "一杯茶裡的數位風土",
+      "chapter": 4,
+      "book_pages": [
+        108,
+        109
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0403",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "讀飲品標示，再記自己的感受",
+        "🫖 讀一份標示",
+        "想多了解這一節 ▼",
+        "閱讀數位風土說明",
+        "數位風土品味卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "AI 說明風味； 真正的味道，仍由自己的感官確認。 讓資訊與真實品嚐彼此對照。掃描二維碼，看暖暖 示範如何讀標示、問風味，再記下自己的感受，完 成一張茶或咖啡風味卡。",
+        "right_page_printed_task_and_reflection": "拍一份飲品標示，請 AI 簡單解釋， 再寫下自己的真實感受。 AI 的描述與我的感受哪裡相同、哪裡不同？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「讀飲品標示，再記自己的感受」，同頁可見「數位風土品味卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "① 一拍",
+          "AI 回答摘要",
+          "③ 三記下",
+          "這一次我帶走了什麼",
+          "我自己喝起來的感受",
+          "和 AI 說的：一個一樣、一個不一樣"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0403",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "讀飲品標示，再記自己的感受",
+      "proposed_copy": "讀飲品標示，再記自己的感受",
+      "target_reader_artifact": "標示觀察、AI 說明、品嚐感受、一同一異",
+      "changes": "沿用三拍卡，把通用問句換成詢問標示和風味，分清標示／AI 說明／本人感受。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用示例茶包標示走一次。AI 說明與實際品嚐分欄，讀者可寫「比預想更淡」。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0403",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0404",
+      "title": "菜市場的 Ground Truth",
+      "chapter": 4,
+      "book_pages": [
+        110,
+        111
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0404",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "問一樣食材，再用現場資訊核對",
+        "🥬 開始核對",
+        "想多了解這一節 ▼",
+        "閱讀市場查證說明",
+        "市場查證卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "AI 提出可能答案； 現場標示、攤商與實物完成確認。 AI 先打開問題，現場經驗完成確認。掃描二維碼， 看一段市場示範，跟著暖暖對照標示、攤商與實物， 帶走市場查證卡。",
+        "right_page_printed_task_and_reflection": "選一樣市場食材，先問 AI，再向現場資訊確認一點。 哪一項現場資訊修正或補充了 AI ？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「問一樣食材，再用現場資訊核對」，同頁可見「市場查證卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我拍的物品",
+          "AI 回答摘要",
+          "可直接欣賞／需要查證",
+          "值得再查證的一點",
+          "我用哪一種現場資訊核對",
+          "核對結果",
+          "現場資訊修正或補充了什麼"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0404",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "問一樣食材，再用現場資訊核對",
+      "proposed_copy": "問一樣食材，再用現場資訊核對",
+      "target_reader_artifact": "食材、AI 初步說明、核對來源、修正或補充",
+      "changes": "保留市場卡，把通用分類欄改為標示、攤商、實物的確認入口與核對結果。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用無個資的示例產地牌核對一項說法，卡片明示哪欄仍待查、哪欄已確認。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0404",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0405",
+      "title": "放縱的韌性管理",
+      "chapter": 4,
+      "book_pages": [
+        112,
+        113
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0405",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "替聚餐留一條底線和回歸動作",
+        "🎉 寫享受卡",
+        "想多了解這一節 ▼",
+        "閱讀韌性管理說明",
+        "有底線享受卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "韌性不是永不偏離， 而是偏離後知道如何回來。 享受與底線可以同桌。掃描二維碼，跟著暖暖為下 一次聚餐選一樣想享受的事、守住一條底線，並留 下回到日常的小動作。",
+        "right_page_printed_task_and_reflection": "為下一次聚餐寫下一條底線與一個回歸小動作。 什麼做法能讓我享受後仍感到自在？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「替聚餐留一條底線和回歸動作」，同頁可見「有底線享受卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "場景",
+          "底線",
+          "回歸小動作",
+          "享受後仍自在的做法",
+          "這次我想好好享受的"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0405",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "替下一次聚餐留一條底線和一個回歸動作",
+      "proposed_copy": "替下一次聚餐留一條底線和一個回歸動作",
+      "target_reader_artifact": "場景、想享受的事、一條底線、一個回歸動作",
+      "changes": "既有「有底線享受卡」就地補想享受一項，讓三項結果一次預覽。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "輸入「家庭聚餐」，填本人選擇、底線與回到日常的做法，預覽全數可見。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0405",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0406",
+      "title": "建立 55+ 日常飲食指南",
+      "chapter": 4,
+      "book_pages": [
+        114,
+        115
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0406",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫下身體底線，也留住喜歡的滋味",
+        "📒 寫我的指南",
+        "想多了解這一節 ▼",
+        "閱讀雙軌指南說明",
+        "55+ 日常飲食指南"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "身體有底線，靈魂有故事； 指南讓兩條路一起被看見。 讓身體底線與生活滋味一起被看見。掃描二維碼， 跟著暖暖各寫一項身體軌與靈魂軌重點，完成可再 更新的 55+ 日常飲食指南。",
+        "right_page_printed_task_and_reflection": "各寫一項身體底線與靈魂偏好，形成指南第一版。 哪一項資訊最能幫助 AI 不越界？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫下身體底線，也留住喜歡的滋味」，同頁可見「55+ 日常飲食指南」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "身體軌",
+          "靈魂軌",
+          "最能幫助 AI 不越界的資訊"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0406",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫下身體底線，也保留自己喜歡的滋味",
+      "proposed_copy": "寫下身體底線，也保留自己喜歡的滋味",
+      "target_reader_artifact": "身體軌、靈魂軌、可回看的指南",
+      "changes": "首屏雙軌欄位保留，以兩個標籤區分自填底線和偏好，預覽可編修。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "兩欄各填一句再改偏好，確認身體底線仍在；若有保存，同帳戶重開可見修改版。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0406",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0407",
+      "title": "一句「55+ 日常」喚醒雙軌輸出",
+      "chapter": 4,
+      "book_pages": [
+        116,
+        117
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0407",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "用一句話讓同一道菜有兩種看法",
+        "🍜 組我的提問句",
+        "想多了解這一節 ▼",
+        "閱讀雙軌輸出說明",
+        "雙軌提問句卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "一句自然開場， 讓身體底線與生活滋味同時被看見。 複雜原則放在內部，開口只要一句自然的話。掃描 二維碼，看暖暖示範雙軌建議，再用自己的餐點試 一次，帶走雙軌提問句。",
+        "right_page_printed_task_and_reflection": "用一句話請 AI 針對同一道餐點提供身體軌與靈魂軌。 兩軌並列後，我的選擇是否更完整？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「用一句話讓同一道菜有兩種看法」，同頁可見「雙軌提問句卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "今天的問題",
+          "新理解",
+          "想繼續探索的一點",
+          "我的提問句"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0407",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "用一句話，讓同一道餐點有兩種看法",
+      "proposed_copy": "用一句話，讓同一道餐點有兩種看法",
+      "target_reader_artifact": "餐點、身體底線、靈魂偏好、可複用提問句",
+      "changes": "首屏透過「55+ 日常」示例提示雙軌；把一般問題卡改為同一餐點的兩軌並列。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用模擬家常麵輸入一個自行設定的底線及口味，兩軌均以同一餐點回覆，能取回提問句。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0407",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "自動測試（未開頁）",
+        "media_version_or_timecode": null,
+        "actual_result": "與 0604、0707 同一套修正：拿掉通用提問區，卡片改成提問句各欄＋暖暖的兩軌建議＋回望。本輪只跑自動測試，未在瀏覽器重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0408",
+      "title": "韌性除錯：Plan B",
+      "chapter": 4,
+      "book_pages": [
+        118,
+        119
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0408",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "回答不適合時，選停、補、查或換",
+        "🛠 開始除錯",
+        "想多了解這一節 ▼",
+        "閱讀 Plan B 說明",
+        "Plan B 四步卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "工具失準不等於我失敗； 停、補、查、換，就是 Plan B。 工具失準時，停下來就是掌控的開始。掃描二維碼， 看一段暖暖情境示範，再從停、補、查、換中選出 最穩妥的下一步，完成韌性除錯卡。",
+        "right_page_printed_task_and_reflection": "把一個不滿意的 AI 回答， 用停、補、查、換重新處理一次。 哪一步最能幫我重新拿回掌控感？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「回答不適合時，選停、補、查或換」，同頁可見「Plan B 四步卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "原問題",
+          "原回答（重點）",
+          "不合用、還不確定的地方",
+          "這次選的一步",
+          "新一輪做法",
+          "哪一步最能幫我重新拿回掌控感？"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0408",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "回答不適合時，選停、補、查或換",
+      "proposed_copy": "回答不適合時，選停、補、查或換",
+      "target_reader_artifact": "原回答、不合用的地方、所選步驟、新一輪做法",
+      "changes": "用現有 Plan B 卡取代通用三點卡欄位；加四選項，先示範一個原回答如何被修正。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用假設的錯誤食材回答練「查」，卡片留下原問題、待核對資訊及採取的步驟。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "既有流程通過，沿用",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0408",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機 375×812（Claude 內建瀏覽器），未登入；正式站 nuan55.com",
+        "media_version_or_timecode": null,
+        "actual_result": "原問題、原回答、不合用處、選「查」與新一輪做法都上卡。",
+        "evidence_urls": [
+          "evidence/KU0408-card.jpg"
+        ],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0409",
+      "title": "55+ 品味週記",
+      "chapter": 4,
+      "book_pages": [
+        120,
+        121
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0409",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫本週四句，選一個想保留的做法",
+        "📔 寫品味週記",
+        "想多了解這一節 ▼",
+        "閱讀品味週記說明",
+        "55+ 品味週記"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "品味週記不評分； 只看見一週的滋味、底線與回歸。 不用打分，也能看見一週的滋味與回歸。掃描二維 碼，跟著暖暖以四句話完成私人品味週記，再選一 項下週想保留的小做法。",
+        "right_page_printed_task_and_reflection": "用四句話完成本週回顧，再選一項下週想保留的做法。 這週哪一刻最能代表我的自主或韌性？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫本週四句，選一個想保留的做法」，同頁可見「55+ 品味週記」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "四句回顧",
+          "＿＿＿",
+          "＿＿＿",
+          "＿＿＿",
+          "下週想保留",
+          "最能代表自主或韌性的一刻"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0409",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫下本週四句，再選一個想保留的做法",
+      "proposed_copy": "寫下本週四句，再選一個想保留的做法",
+      "target_reader_artifact": "四句私人回顧、下週保留一項",
+      "changes": "首屏接週記卡，依紙本以看懂、享受、守住底線、偏離後回歸四個回顧提示帶出四句，讓本人挑一項下週保留。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用一週模擬紀錄填四句，改選保留項，驗卡片不產生分數；若保存，確認私人取回。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0409",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0410",
+      "title": "點亮自主與韌性",
+      "chapter": 4,
+      "book_pages": [
+        122,
+        123
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0410",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "各寫一個自主與韌性的小動作",
+        "💡 點兩盞燈",
+        "想多了解這一節 ▼",
+        "閱讀點燈說明",
+        "自主與韌性點燈卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "自主讓我知道怎麼選； 韌性讓我知道如何回來。 把本章累積的自主與韌性收成一張啟程卡。掃描二 維碼，跟著暖暖各留下一個可重複的小動作，完成 A ／ R 私人點燈卡。",
+        "right_page_printed_task_and_reflection": "各寫下一個代表自主與韌性的生活小動作。 哪一盞燈已經亮起？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「各寫一個自主與韌性的小動作」，同頁可見「自主與韌性點燈卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "A｜自主小動作",
+          "R｜韌性小動作",
+          "哪一盞已亮／下一步",
+          "下一步想支持的一盞"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0410",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "各寫一個自主與韌性的小動作",
+      "proposed_copy": "各寫一個自主與韌性的小動作",
+      "target_reader_artifact": "A 自主、R 韌性、下一步要支持的方向",
+      "changes": "首屏直達已有雙欄點燈卡；各給一個可重複小動作的提示，完成後再選想支持的一盞。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "輸入兩個不同的小動作，調整下一步後，A/R 的原內容仍各自保留。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0410",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0500",
+      "title": "理財防詐：數位叢林的安心保鑣",
+      "chapter": 5,
+      "book_pages": [
+        126,
+        127
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0500",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "選一種想先練習的防詐情境",
+        "🛡 選一種情境",
+        "想多了解這一節 ▼",
+        "閱讀 2 分鐘章首導讀",
+        "安心保鑣路線卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "防詐不是把世界關起來， 而是讓信任有根據。 把信任變成可以練習的日常。掃描二維碼，聽暖暖 章首導讀，選出最想先練習的一種情境，帶走私人 防詐路線卡。",
+        "right_page_printed_task_and_reflection": "圈出一個最容易讓自己緊張的數位情境： 電話、簡訊、親友求助或投資邀約。 我最需要在哪一種情境先慢一秒？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「選一種想先練習的防詐情境」，同頁可見「安心保鑣路線卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我想先慢一秒的情境"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0500",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "選一種想先練習的防詐情境",
+      "proposed_copy": "選一種想先練習的防詐情境",
+      "target_reader_artifact": "電話／簡訊／親友求助／投資邀約、我想先慢一秒的情境",
+      "changes": "將現有四選一路線卡移到首屏，接章首聽讀。用模擬情境開始，截圖可略過。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "匿名選親友求助再改選簡訊，驗正確分支，聽到導讀或讀相同內容。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0500",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0501",
+      "title": "從恐懼躲避到優雅過濾",
+      "chapter": 5,
+      "book_pages": [
+        128,
+        129
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0501",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫一句「我願意先＿＿，再＿＿」",
+        "✍️ 寫我的心法",
+        "想多了解這一節 ▼",
+        "閱讀優雅過濾說明",
+        "我的防詐心法卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "防詐不是不信任世界， 而是先驗證，再信任。 信任不必全開或全關。掃描二維碼，聽一段暖暖語 音，完成一句「我願意先＿＿，再＿＿ 」，帶走自己 的防詐心法卡。",
+        "right_page_printed_task_and_reflection": "完成一句：我願意先＿＿＿＿，再＿＿＿＿。 哪一種情境最容易讓我忘記先查證？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫一句「我願意先＿＿，再＿＿」」，同頁可見「我的防詐心法卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我願意先",
+          "再",
+          "容易忘記查證的情境"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0501",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "寫一句「我願意先＿＿，再＿＿」",
+      "proposed_copy": "寫一句「我願意先＿＿，再＿＿」",
+      "target_reader_artifact": "先做、再做、容易忘記查證的情境",
+      "changes": "把心法卡取代首屏截圖入口。加聽讀導讀，允許編修兩段後預覽完整句。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用模擬簡訊完成「先停一下，再從自己查到的官方管道確認」，不需上傳資料。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0501",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0502",
+      "title": "先暫停，後查證",
+      "chapter": 5,
+      "book_pages": [
+        130,
+        131
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0502",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "先停一下，再練不點不回不輸入",
+        "✋ 先停一下",
+        "想多了解這一節 ▼",
+        "閱讀先暫停說明",
+        "防詐第一反射卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "防詐第一步不是判斷真假， 而是先暫停。 先把手指停住，節奏就回到自己手上。掃描二維碼， 看一段《手指停住的一秒》微短劇，再跟著暖暖完成 安全檢核，留下此刻最穩妥的下一步。",
+        "right_page_printed_task_and_reflection": "記住：先暫停；截圖遮蔽個資後再提問，確認前不點擊。 我最需要練習的是不點、不回，還是不輸入？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「先停一下，再練不點不回不輸入」，同頁可見「防詐第一反射卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我最需要練習",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0502",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "驗《手指停住的一秒》可播放，情境能接回安全檢核與本人下一步；另驗文字等效入口。"
+      },
+      "primary_task": "先停一下，再練不點、不回、不輸入",
+      "proposed_copy": "先停一下，再練不點、不回、不輸入",
+      "target_reader_artifact": "暫停、遮蔽、查證前不點、本人要練的一步",
+      "changes": "將「先暫停」放在截圖前，提供模擬例及遮蔽提示，接書頁原定《手指停住的一秒》微短劇或已核對素材。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "使用模擬畫面確認先看停手選項；走完遮蔽與反射卡，能選出自己需練的一步。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 2,
+        "total": 82,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "主任務可完成；仍缺件（見結果）",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0502",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": "《手指停住的一秒》：缺素材",
+        "actual_result": "首屏「先停一下」→ 練習區先看到一則模擬簡訊（本輪新增），再走先停／遮蔽／不點不回不輸入三步，圈出要練的一項並寫回望，卡片完整。缺：書頁承諾的《手指停住的一秒》微短劇，暖暖目前沒有這支影片，需要作者提供素材或確認改用文字版。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0503",
+      "title": "當貪婪來敲門",
+      "chapter": 5,
+      "book_pages": [
+        132,
+        133
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0503",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "用一則模擬邀約找三個疑點",
+        "🔍 找三個疑點",
+        "想多了解這一節 ▼",
+        "閱讀貪婪話術說明",
+        "投資邀約三不卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "當貪婪來敲門， 先讓理性替您踩煞車。 越動聽的投資承諾，越值得多問一步。掃描二維碼， 跟著暖暖辨認三個高風險字眼，完成一張投資邀約 查證卡。",
+        "right_page_printed_task_and_reflection": "用模擬邀約請 AI 只列三個詐騙疑點，不提供投資建議。 哪一個字眼最容易讓人失去查證耐心？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「用一則模擬邀約找三個疑點」，同頁可見「投資邀約三不卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "模擬訊息",
+          "三個疑點",
+          "＿＿＿",
+          "＿＿＿",
+          "我最容易被哪個字眼吸引"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0503",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "用一則模擬邀約找三個疑點",
+      "proposed_copy": "用一則模擬邀約找三個疑點",
+      "target_reader_artifact": "模擬邀約、三個疑點、本人最易被哪個字眼吸引",
+      "changes": "首屏帶入無識別資料的模擬例，輸出只列邀約疑點並附回望。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "驗三個疑點均指回同一模擬文字，完成後不輸出投資操作建議。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0503",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0504",
+      "title": "當恐懼來襲擊",
+      "chapter": 5,
+      "book_pages": [
+        134,
+        135
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0504",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "練習從原本可信的管道確認",
+        "📞 練一次確認",
+        "想多了解這一節 ▼",
+        "閱讀恐懼劇本說明",
+        "掛斷、查單、回撥卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "恐懼會催促立刻行動； 韌性，是先停下來。 越急，越要回到原本可信的路。掃描二維碼，看暖 暖示範掛斷、查單與主動回撥，完成一張恐懼訊息 查證卡。",
+        "right_page_printed_task_and_reflection": "用模擬假親友訊息，練習找疑點並說出安全確認方式。 哪一條原本可信任的路，值得先保存？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「練習從原本可信的管道確認」，同頁可見「掛斷、查單、回撥卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "模擬訊息",
+          "三個疑點",
+          "＿＿＿",
+          "＿＿＿",
+          "我會用哪個原本就有的管道確認（掛斷／查單／主動回撥）"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0504",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "練習從原本可信的管道確認",
+      "proposed_copy": "練習從原本可信的管道確認",
+      "target_reader_artifact": "模擬訊息、疑點、掛斷／查單／主動回撥、可信管道",
+      "changes": "沿用查證卡與模擬例，增加「我會用哪個原有管道確認」；示範先停再回原本可信路。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "以模擬親友求助練一次，結果填「我自己原先保存的聯絡方式」，不用訊息附的管道。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0504",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "練習區新增模擬假親友訊息與「🧪 帶入模擬訊息」；找三個疑點，確認管道填「打我自己原先存的女兒電話」；卡片新增「回望」一格（原本沒上卡）。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0505",
+      "title": "練出防詐肌肉",
+      "chapter": 5,
+      "book_pages": [
+        136,
+        137
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0505",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "看一則模擬訊息，記下一個警訊",
+        "💪 記一個警訊",
+        "想多了解這一節 ▼",
+        "閱讀防詐肌肉說明",
+        "防詐肌肉紀錄卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "AI 是陪練教練； 真正要長出的是自己的判斷力。 判斷力會在一次次停下與辨識中長出來。掃描二維 碼，聽暖暖陪您回看一則模擬訊息，留下已經能一 眼認出的警訊。",
+        "right_page_printed_task_and_reflection": "寫下一種已經能辨識的詐騙話術與自己的安全動作。 哪一個警訊，我現在已經能一眼認出？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「看一則模擬訊息，記下一個警訊」，同頁可見「防詐肌肉紀錄卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "已能辨識的話術",
+          "安全動作",
+          "一眼認出的警訊"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0505",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "回看一則模擬訊息，記下一個警訊",
+      "proposed_copy": "回看一則模擬訊息，記下一個警訊",
+      "target_reader_artifact": "已能辨識的話術、安全動作",
+      "changes": "保留紀錄卡，首屏改從看或聽一則模擬案例開始，末端接本人能認出的警訊及動作。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "讀者先辨識一個模擬警訊，再以自己的話寫一項安全動作；確認陪練段落可聽。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0505",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0506",
+      "title": "建立信任資料庫",
+      "chapter": 5,
+      "book_pages": [
+        138,
+        139
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0506",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "先建立一筆黑名單和一筆白名單",
+        "🗂 寫兩筆清單",
+        "想多了解這一節 ▼",
+        "閱讀信任資料庫說明",
+        "黑白名單雙卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "防詐靠清單；信任靠驗證。 把查證經驗留下來，下次就不必從頭開始。掃描二 維碼，跟著暖暖建立一筆黑名單與一筆白名單，帶 走低敏感雙清單範本。",
+        "right_page_printed_task_and_reflection": "建立兩則私密筆記：防詐黑名單與信任白名單。 哪一項資料適合保存，哪一項絕不能寫進去？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「先建立一筆黑名單和一筆白名單」，同頁可見「黑白名單雙卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "黑名單摘要",
+          "白名單摘要",
+          "可記／絕不可記",
+          "我要怎麼留存"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0506",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "先建立一筆黑名單和一筆白名單",
+      "proposed_copy": "先建立一筆黑名單和一筆白名單",
+      "target_reader_artifact": "警訊模式、可信管道摘要、選擇留存方式",
+      "changes": "改首屏單問聯絡人為雙清單；先給低敏感例。需保留時採已驗證的本人可控制方式，不收帳密、完整連結或識別資訊。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "只用測試資料完成兩筆；驗摘要含模式及查證方式，私人留存依所承諾功能驗。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0506",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0507",
+      "title": "防詐黑名單：看過一次，就增加免疫力",
+      "chapter": 5,
+      "book_pages": [
+        140,
+        141
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0507",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "記下騙術模式和一個安全動作",
+        "📝 記一筆黑名單",
+        "想多了解這一節 ▼",
+        "閱讀黑名單說明",
+        "低敏感黑名單卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "記下騙術模式， 讓一次查證變成下一次的免疫力。 記住騙術模式，比收藏危險內容更安全。掃描二維 碼，跟著暖暖整理類型、特徵與安全行動，完成一 筆低敏感黑名單。",
+        "right_page_printed_task_and_reflection": "新增一筆低敏感黑名單：類型、特徵、安全行動。 如何提醒家人，又不把危險內容傳出去？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「記下騙術模式和一個安全動作」，同頁可見「低敏感黑名單卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "類型／對象",
+          "特徵／確認方式",
+          "安全動作",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0507",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "記下騙術模式和一個安全動作",
+      "proposed_copy": "記下騙術模式和一個安全動作",
+      "target_reader_artifact": "類型、特徵、安全行動",
+      "changes": "用文字摘要為主入口，沿用低敏感卡；提示分享方法與警訊，不轉傳原訊息或有效連結。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用無連結模擬例完成三欄，預覽只含類型、特徵及安全動作。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0507",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0508",
+      "title": "信任白名單：只走確認過的安全路",
+      "chapter": 5,
+      "book_pages": [
+        142,
+        143
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0508",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "記一條自己確認過的可信管道",
+        "✅ 記一筆白名單",
+        "想多了解這一節 ▼",
+        "閱讀白名單說明",
+        "白名單安全路卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "對方自稱不算；您驗證過，才算。 真正可信的路，要由自己親自確認。掃描二維碼， 跟著暖暖整理親友原號、官方客服與正式網站，完 成私人信任白名單。",
+        "right_page_printed_task_and_reflection": "新增一筆可信對象、確認方式與聯絡摘要。 我有哪些重要管道還沒有親自確認？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「記一條自己確認過的可信管道」，同頁可見「白名單安全路卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "類型／對象",
+          "特徵／確認方式",
+          "安全動作",
+          "回望",
+          "這一條我"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0508",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "記一條自己確認過的可信管道",
+      "proposed_copy": "記一條自己確認過的可信管道",
+      "target_reader_artifact": "可信對象、確認方式、聯絡摘要",
+      "changes": "把泛用欄名改為白名單三欄；標示「已親自確認／待確認」，待確認項保持清楚標記。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填模擬官方來源及確認方式，改選待確認，預覽顯示待確認且無敏感聯絡資料。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0508",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "卡片欄名改為可信對象／確認方式／聯絡摘要（原本是通用的「類型／對象」等）。由已親自確認改成待確認，卡片顯示待確認，且排在掃碼網址之前（原本排在後面）。寫入電話號碼時跳出白名單專用的紅色提醒（原本借用 0509 的家人週報文字）。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0509",
+      "title": "家族資安週報",
+      "chapter": 5,
+      "book_pages": [
+        144,
+        145
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0509",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫三句家人看得懂的提醒",
+        "☂️ 寫三句週報",
+        "想多了解這一節 ▼",
+        "閱讀家族週報說明",
+        "家族安全傘週報"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "防詐可以成為家族之間的互信與照顧。 一週的小查證，也能成為家人的安全感。掃描二維 碼，跟著暖暖完成三句低風險週報，帶走一則溫暖 而不洩漏個資的提醒。",
+        "right_page_printed_task_and_reflection": "完成三句低風險週報， 不放電話、帳號、網址、金額或個資。 怎樣的提醒能保護家人，而不增加恐懼？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫三句家人看得懂的提醒」，同頁可見「家族安全傘週報」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "三句低風險週報",
+          "＿＿＿",
+          "＿＿＿",
+          "溫和提醒方式"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0509",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫三句家人看得懂的低風險提醒",
+      "proposed_copy": "寫三句家人看得懂的低風險提醒",
+      "target_reader_artifact": "看見的模式、做過的查證、給家人的提醒",
+      "changes": "首屏接週報三句與預覽，放入避免寫電話、帳號、網址、金額或個資的自查提示；分享由本人選擇。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用模擬案例填三句，核對預覽未帶入敏感資料，也未自動送出。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0509",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0510",
+      "title": "點亮信任與韌性",
+      "chapter": 5,
+      "book_pages": [
+        146,
+        147
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0510",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫下信任、韌性與下一步",
+        "💡 點亮三格",
+        "想多了解這一節 ▼",
+        "閱讀點燈說明",
+        "信任與韌性點燈卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "守住信任，不是把世界關起來， 而是安全地走出去。 把本章累積的停、查、記與分享收成一張啟程卡。 掃描二維碼，跟著暖暖寫下信任與韌性光點，完成 第五章私人點燈卡。",
+        "right_page_printed_task_and_reflection": "完成點燈卡：我的信任光點、韌性光點與下一步。 哪一句防詐心法，我最想帶進日常？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫下信任、韌性與下一步」，同頁可見「信任與韌性點燈卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "T｜信任與科技光點",
+          "R｜韌性光點",
+          "想帶進日常的心法",
+          "③ 下一個動作"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0510",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫下信任、韌性與下一步",
+      "proposed_copy": "寫下信任、韌性與下一步",
+      "target_reader_artifact": "T 信任與科技光點、R 韌性光點、下一個動作",
+      "changes": "重用點燈卡，校正 T/R 名稱並確認第三欄可完成；用停、查、記或分享回望本章。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填兩個不同光點與一個可做步驟，預覽三欄俱全並可改最後一步。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0510",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0600",
+      "title": "運動健身｜動能維修的數據真相",
+      "chapter": 6,
+      "book_pages": [
+        150,
+        151
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0600",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "選一種想先理解的身體訊號",
+        "🧭 選一種訊號",
+        "想多了解這一節 ▼",
+        "閱讀 2 分鐘章首導讀",
+        "動能導航路線卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "身體穩了，生活半徑也會慢慢打開。 先看懂本章的動能路線。掃描二維碼，聽暖暖章首 導讀，選出最想先理解的一種身體訊號，帶走私人 動能導航卡。",
+        "right_page_printed_task_and_reflection": "章節開篇 走過 Chapter 5，學會：面對陌生訊息，不急著相信；面對風險， 先停一下，先驗證，再行動。現在，這份能力要回到更靠近自 己的地方：身體。 55+ 之後，運動常常變得有點矛盾。一方面知道身體需要活動， 另一方面又擔心膝蓋、心臟、血壓、疲勞，或不知道什麼強度 才剛剛好。有些人因此不敢動。也有些人相反，總覺得運動一 定要流很多汗、很喘、很痠，才算有效。 但人生下半場的身體，不需要用硬撐證明自己。它需要的是更 成熟的理解。運動不是懲罰身體，也不是拿來和別人比較的成 績單。運動，是精準保養。身體其實一直在說話。它透過步數、 心率、睡眠、疲勞感與活動時間，提醒：今天可以多走一點， 今天需要放慢一點，今天也許該好好休息。 AI 在這一章，不是醫師，不是監工，也不是替您打分數的人。 它只是一位冷靜的數據翻譯者"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「選一種想先理解的身體訊號」，同頁可見「動能導航路線卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我選的一小步（可以略過）"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0600",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "選出自己想先理解的一種身體訊號",
+      "proposed_copy": "選出自己想先理解的一種身體訊號",
+      "target_reader_artifact": "本章路線、我想先理解的訊號、可選的一小步",
+      "changes": "將動能導航放到首屏，改用低敏感活動示例；提供章首聽讀，先選訊號再自主選本章下一項任務。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用「健走時間」完成導航並改選其他訊號，不需輸入血壓或血糖，導讀可播放。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0600",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0601",
+      "title": "運動不是拚命，是精準保養",
+      "chapter": 6,
+      "book_pages": [
+        152,
+        153
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0601",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "把運動壓力換成保養提醒",
+        "🔄 改寫一句",
+        "想多了解這一節 ▼",
+        "閱讀精準保養說明",
+        "我的運動轉念卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "回望一下 身體記錄 真正的運動不是硬撐，而是用 更聰明的方式，讓身體穩定續航。 不必再用硬撐證明自己。掃描二維碼，聽一段暖暖 語音，把一句運動壓力改寫成身體保養提醒，帶走 自己的動能心法卡。",
+        "right_page_printed_task_and_reflection": "寫下我的運動轉念： 我不想再只用「＿＿＿＿ 」判斷運動有沒有效。 我想改成「＿＿＿＿ 」。 範例：我想改成「身體是否更穩、更舒服、更能持續」。 我知道運動不是一定要很累才有效。 我知道數據是提醒，不是人生分數。 運動不是拚命，是精準保養 年輕時，常以為運動就是要流很多汗、很喘、很痠，才算有效。 但到了人生下半場，身體需要的不是硬撐，而是更成熟的理解。 運動不是懲罰身體，也不是拿來和別人比較的成績單。它更像 一種長期保養：聽懂身體的訊號，知道什麼時候可以多走一點， 什麼時候該放慢一點，什麼時候應該好好休息。 步數、心率、睡眠、疲勞感，這些不是壓力分數。它們只是身 體留下的小提醒，幫助看見自己的節奏。AI 在這裡，不是醫師， 也不是監工。它只是協助把零散的身體訊號整理得更清楚。真 正做決定的人，仍然是您。 這一站"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「把運動壓力換成保養提醒」，同頁可見「我的運動轉念卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我不想再只用這句判斷",
+          "我想改成",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0601",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "把一句運動壓力換成保養提醒",
+      "proposed_copy": "把一句運動壓力換成保養提醒",
+      "target_reader_artifact": "我不想再只用、我想改成、心法預覽",
+      "changes": "沿用轉念卡，首屏進兩句改寫並補可聽可讀的引導，不以數字判定個人狀態。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "把模擬句「一定要累」改為「身體舒服且能持續」，驗可試聽及預覽。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0601",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0602",
+      "title": "感覺會騙人，數據會提醒",
+      "chapter": 6,
+      "book_pages": [
+        154,
+        155
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0602",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "把感受和活動訊號並排看",
+        "⚖️ 並排看看",
+        "想多了解這一節 ▼",
+        "閱讀雙軌對照說明",
+        "我的雙軌判斷卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "回望一下 身體記錄 感覺很重要，但數據能提醒我們， 看見感覺沒說完的地方。 感覺與數據可以彼此補充。掃描二維碼，跟著暖暖 對照一組身體感受與活動數據，完成自己的雙軌判 斷卡。",
+        "right_page_printed_task_and_reflection": "寫下我的雙軌判斷： 我平常最常用「＿＿＿＿」判斷運動有沒有效。 從今天開始，我願意多看一個訊號：「＿＿＿＿」。 範例：多看睡眠與運動後的疲勞感。 我知道感覺很重要，但不一定完整。 我願意多看一個身體訊號。 感覺會騙人，數據會提醒 上一站，完成了一個重要轉念：運動不是拚命，是精準保養。 接下來，要再往前一步。 很多時候，習慣用感覺判斷運動有沒有效。流了很多汗，就覺 得今天做得不錯；腿很痠，就覺得有練到；走完不太喘，又懷 疑是不是白做了。 這些感覺都真實，但真實不一定完整。 有時候，流汗只是天氣熱。有時候，痠痛只是身體還不熟悉。 不太喘，不代表運動沒有效；是否適合自己，仍要結合活動內 容、強度與身體感受判斷。所以，到了 55+，可以開始練習： 不要只靠一種感覺下判斷，而是把感覺和數據放在一起看。 今天走了多久？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「把感受和活動訊號並排看」，同頁可見「我的雙軌判斷卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "最常用的感覺判斷",
+          "願意多看的訊號",
+          "回望",
+          "我給自己的提醒"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0602",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "把感受與一個活動訊號並排看",
+      "proposed_copy": "把感受與一個活動訊號並排看",
+      "target_reader_artifact": "常用感受、想多看的訊號、自己的提醒",
+      "changes": "把血壓血糖快捷入口換成雙軌判斷卡，提供感受與低敏感活動紀錄一組對照例。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用「散步感受＋步行時間」完成自然語句，結果分欄並保留讀者自填提醒。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0602",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0603",
+      "title": "一拍：捕捉 Ground Truth",
+      "chapter": 6,
+      "book_pages": [
+        156,
+        157
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0603",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "拍下一個低敏感的活動訊號",
+        "📸 記今天的訊號",
+        "想多了解這一節 ▼",
+        "閱讀一拍說明",
+        "我的第一筆 Ground Truth"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "不用先懂所有數據， 先把身體留下的訊號保存下來。 先留下訊號，再慢慢看懂。掃描二維碼，看暖暖示 範如何拍下手錶或活動畫面，完成一張低敏感的身 體訊號卡。",
+        "right_page_printed_task_and_reflection": "完成我的第一拍： 今天我拍下的是＿＿＿＿。 我想提醒自己，這只是提醒，不是分數。 範例：今天我拍下的是健走後的步數與時間。 我知道「拍下來」只是為了保留身體訊號。 一拍：捕捉 Ground Truth 前面兩站，完成了兩個轉念。運動不是拚命，是精準保養。感 覺很重要，但數據能提醒我們看得更完整。 現在，輪到第一個小小行動：拍下來。 走完跑步機，螢幕上可能有時間、距離、心率。量完血壓，畫 面上可能有收縮壓、舒張壓與脈搏。打開健康 App，可能看到 今日步數、活動時間或睡眠摘要。 過去，常常看一眼就讓它過去。走下機器，數字消失；關掉畫面， 提醒也消失。但身體的改變，不是一天決定的。如果能先把訊 號留下來，日後才有機會慢慢看懂。 這一站，不需要您先懂所有數據，也不需要設定複雜裝置。只 要用手機拍照、截圖，或用相機功"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「拍下一個低敏感的活動訊號」，同頁可見「我的第一筆 Ground Truth」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "今天拍下的是",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0603",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "拍下一個低敏感的活動訊號",
+      "proposed_copy": "拍下一個低敏感的活動訊號",
+      "target_reader_artifact": "示例畫面、今天拍下的是、這只是提醒",
+      "changes": "首屏優先示範活動畫面如何裁掉個資，再填目前保留的訊號，拍照與文字都可完成。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用無個資的走路步數與時間樣本驗，預覽只保留讀者選的訊號。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0603",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": "示範是文字版，沒有圖片",
+        "actual_result": "練習區新增「裁切前／裁切後」文字示範，只留下步數與時間；只用寫的也能完成。另有「拍畫面問暖暖」可拍照。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0604",
+      "title": "二問：聽懂身體的語言",
+      "chapter": 6,
+      "book_pages": [
+        158,
+        159
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0604",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "整理數字與限制，留一個問題",
+        "🔎 組一句提問",
+        "想多了解這一節 ▼",
+        "閱讀二問說明",
+        "我的第一個數據解讀卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "回望一下 身體記錄 數字本身不是答案； 被理解之後，才會成為方向。 數字出現時，先不急著下結論。掃描二維碼，跟著 暖暖完成安全解讀檢核，留下不診斷、不評分的溫 和下一步。",
+        "right_page_printed_task_and_reflection": "請用簡單語言整理這些數字、已知限制與一般提醒，列出 需要專業確認的問題；不要替我診斷、評分或判定運動強 度是否安全。 完成後寫下：AI 給我的一個提醒是＿＿＿＿。 我知道數字需要被理解，才會變成方向。 我知道 AI 可以協助解讀，但不是醫師。 二問：聽懂身體的語言 上一站，完成了第一拍，把身體留下的數據畫面保存下來。可 是，很多人會停在這裡。 數字看見了，卻不一定看懂。走了 30 分鐘，代表什麼？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「整理數字與限制，留一個問題」，同頁可見「我的第一個數據解讀卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "今天的問題",
+          "新理解",
+          "想繼續探索的一點",
+          "要問醫師或專業人員的問題",
+          "我的提問句"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0604",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "整理數字與限制，留下一個想再問的問題",
+      "proposed_copy": "整理數字與限制，留下一個想再問的問題",
+      "target_reader_artifact": "可見數字、已知限制、一般提醒、待專業確認的問題",
+      "changes": "保留解讀卡，將通用問句換成紙本安全解讀指引，並把可見紀錄與仍待確認問題分開。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用合成活動紀錄測試，卡片呈現限制與待確認問題，未產生診斷、分數或強度安全判定。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0604",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "拿掉通用提問區；卡片＝看得到的數字、已知限制、提問句、「AI 給我的一個提醒是」、要問醫師的問題、回望。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0605",
+      "title": "從單點解讀到長期追蹤",
+      "chapter": 6,
+      "book_pages": [
+        160,
+        161
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0605",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "用一週紀錄寫下身體提醒",
+        "🗓 寫一週提醒",
+        "想多了解這一節 ▼",
+        "閱讀長期追蹤說明",
+        "我的一週身體提醒卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "回望一下 身體記錄 一次數據是提醒， 一段趨勢才會慢慢形成方向。 一天不代表全部，一週紀錄有助回看節奏。掃描二 維碼，跟著暖暖對照單日與一週訊號，帶走一張身 體節奏回顧卡。",
+        "right_page_printed_task_and_reflection": "寫下我的一週身體提醒： 這週，身體提醒我：＿＿＿＿。 我覺得比較穩的時候是：＿＿＿＿。 下週，我只想微調一件小事：＿＿＿＿。 我知道一天的數字，不代表全部身體狀態。 我願意用一句話記錄身體提醒。 從單點解讀到長期追蹤 前兩站，完成了兩個動作。一拍，把身體留下的數據保存下來。 二問，請 AI 把數字翻譯成看得懂的提醒。 這已經很有幫助。 但如果只看一次，很容易誤會身體。今天走得比較少，不一定 代表退步；今天心率比較高，不一定代表不好；今天覺得比較累， 也不一定代表您不夠努力。也許只是天氣熱。也許只是昨晚睡 得不好。也許只是身體提醒您：今天需要放慢一點。 所以，這一站要練習的是：不急著評價一天，先看見一段時間 的節奏。一張照片，是一個瞬間。 一句 AI 提醒，是一次對話。 一週的紀錄，有助看見身體的節奏。 不需要每天填表，也不需要做複雜追蹤。只要在週末留下幾句 話：這週身體提醒我什麼？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「用一週紀錄寫下身體提醒」，同頁可見「我的一週身體提醒卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "這週，身體提醒我",
+          "我覺得比較穩的時候是",
+          "下週，我只想微調一件小事",
+          "回望",
+          "這週的紀錄"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0605",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "用一週紀錄寫下自己的身體提醒",
+      "proposed_copy": "用一週紀錄寫下自己的身體提醒",
+      "target_reader_artifact": "一週訊號、比較穩的時候、下週一項微調",
+      "changes": "沿用三欄回顧卡，在首屏提供單日與一週對照示例，資料不足標為不足。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "只填兩天也能留下可見訊號與下週微調，畫面不把兩筆推成整週趨勢。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0605",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0606",
+      "title": "建立我的動能指南",
+      "chapter": 6,
+      "book_pages": [
+        162,
+        163
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0606",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫下希望 AI 怎麼陪我運動",
+        "📒 寫動能指南",
+        "想多了解這一節 ▼",
+        "閱讀動能指南說明",
+        "我的 55+ 動能指南"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "回望一下 身體記錄 真正的智慧陪伴，不是每次重新解釋自己， 而是先把自己的節奏寫進指南裡。 先說清楚自己的節奏，工具才會成為陪伴。掃描二 維碼，跟著暖暖整理目標、語氣與邊界，完成自己 的 55+ 動能指南。",
+        "right_page_printed_task_and_reflection": "寫下我的動能默契書： 我的運動目標是＿＿＿＿，我希望 AI 提醒我＿＿＿＿。 我希望 AI 避免＿＿＿＿，我的安全邊界是＿＿＿＿。 我知道動能指南不是病歷。 我寫下自己的運動目標與提醒重點。 建立我的動能指南 前面幾站，已經完成三件事：先拍下身體留下的數據、再請 AI 把數字翻譯成提醒、接著把單次提醒放進一週節奏裡看。這樣， 身體的聲音開始變得清楚。 但如果每一次都要重新告訴 AI：「我不是要練比賽」、「我只想穩 定活動」、「請不要用分數評價我」，久了也會累。所以，這一站 要建立一份簡單的：我的 55+ 動能指南。 它不是病歷，不是訓練菜單，也不是健康分數表。它只是一份 給 AI 的溫柔默契書，讓 AI 知道：我的目標是穩定續航，我希 望建議簡單、低壓力、可執行；我不想被命令，也不想被比較。 這份指南可保存在"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫下希望 AI 怎麼陪我運動」，同頁可見「我的 55+ 動能指南」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "運動目標",
+          "希望 AI 提醒",
+          "希望 AI 避免",
+          "安全邊界",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0606",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫下自己希望 AI 怎麼陪伴運動",
+      "proposed_copy": "寫下自己希望 AI 怎麼陪伴運動",
+      "target_reader_artifact": "運動目標、希望提醒、希望避免、安全邊界",
+      "changes": "將指南四欄接首屏與預覽，使用本人節奏與提醒語氣；私人保存依證實可用功能安排。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填四欄並改一項邊界，預覽可逐欄看見最新內容，未將內容當病歷。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0606",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0607",
+      "title": "一句話，喚醒 AI Coach",
+      "chapter": 6,
+      "book_pages": [
+        164,
+        165
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0607",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫一句 AI Coach 啟動句",
+        "🗣 組我的啟動句",
+        "想多了解這一節 ▼",
+        "閱讀啟動句說明",
+        "我的 AI Coach 啟動句"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "回望一下 身體記錄 好的 AI 陪伴，不是工具替您決定， 而是它開始懂得配合您的節奏。 一句清楚的話，就能讓工具回到您的節奏。掃描二 維碼，跟著暖暖完成一則可重複使用的 AI Coach 啟動句。",
+        "right_page_printed_task_and_reflection": "寫下我的 AI Coach 啟動句：請依照我的 55+ 動能指南， 幫我整理＿＿＿＿，並給我一個安全、低壓力、可持續的 下週微調建議。若尚未取得指南或資料，請先提醒我補上 指南，以及照片、截圖或一週身體提醒。 我知道啟動句不需要很複雜。 我知道 AI Coach 要依照我的動能指南回應。 一句話，喚醒 AI Coach 上一站，完成了「我的 55+ 動能指南」。 那份指南，是您和 AI 之間的默契。它告訴 AI：我想穩定活動， 不想硬撐；我希望提醒簡單、溫和、可執行；請不要替我診斷， 也不要用分數評價我。現在，這份指南要派上用場了。 過去，每次請 AI 幫忙，都像重新自我介紹一次。現在您可以用 一句話，喚醒適合自己的 AI Coach。這句話不需要很專業，也 不是考試。它只需要清楚說明：請依照我的 55+ 動"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫一句 AI Coach 啟動句」，同頁可見「我的 AI Coach 啟動句」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "今天的問題",
+          "新理解",
+          "想繼續探索的一點",
+          "我的提問句"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0607",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫一則可重複使用的 AI Coach 啟動句",
+      "proposed_copy": "寫一則可重複使用的 AI Coach 啟動句",
+      "target_reader_artifact": "動能指南、整理任務、資料狀態、可編修啟動句",
+      "changes": "把問題卡改為啟動句模板。沒有指南或紀錄時先提示補資料，保留已輸入的文字，不先生成個人運動處方。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "以空白指南走一次缺件提示，再補模擬指南與週記，驗可預覽及複製啟動句。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0607",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "自動測試（未開頁）",
+        "media_version_or_timecode": null,
+        "actual_result": "與 0604、0707 同一套修正：卡片改成啟動句各欄＋暖暖回的下週微調＋回望；缺 0606 指南時畫面會說明。本輪只跑自動測試，未在瀏覽器重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0608",
+      "title": "產生我的動能週報",
+      "chapter": 6,
+      "book_pages": [
+        166,
+        167
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0608",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "整理一週亮點、提醒和一個微調",
+        "🗒 寫我的週報",
+        "想多了解這一節 ▼",
+        "閱讀動能週報說明",
+        "我的一週動能週報"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "回望一下 身體記錄 動能週報不是成績單，而是幫助看見： 身體這週如何陪我們走過來。 把一週零散訊號收束成溫柔回顧。掃描二維碼，跟 著暖暖整理亮點、提醒與一個微調，完成動能週報 草稿。",
+        "right_page_printed_task_and_reflection": "產生我的動能週報： 這週我的身體亮點是＿＿＿＿。 這週需要留意的提醒是＿＿＿＿。 下週我只想微調一件小事：＿＿＿＿。 我知道動能週報不是成績單。 我願意看見這週的身體亮點。 產生我的動能週報 上一站，用一句話，喚醒了適合自己的 AI Coach。現在，可以 請它做一件很有用的事：把一週的身體提醒，整理成一份動能 週報。 這份週報不是成績單。不是看這週走了多少步、心率漂不漂亮、 運動有沒有達標。它只是幫您回頭看一看：哪一天身體比較穩？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「整理一週亮點、提醒和一個微調」，同頁可見「我的一週動能週報」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "這週我的身體亮點是",
+          "這週需要留意的提醒是",
+          "下週我只想微調一件小事",
+          "回望",
+          "週別",
+          "資料來源（哪幾筆紀錄）"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0608",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "整理一週亮點、提醒和一個微調",
+      "proposed_copy": "整理一週亮點、提醒和一個微調",
+      "target_reader_artifact": "週別、資料來源、身體亮點、留意提醒、下週微調",
+      "changes": "保留週報三欄，首屏提供貼上低敏感週記或手填，讓輸出能指回哪一筆材料。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "輸入三筆模擬紀錄，驗週報三欄及資料缺漏標示；可改一個下週微調。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0608",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "週別自動帶入本週；資料來源可按「帶入我在 0603 拍下的那一筆」（按兩次不會重複）；三欄週報與回望上卡，週別、資料來源改排在掃碼網址之前。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0609",
+      "title": "週日早晨的身體會議",
+      "chapter": 6,
+      "book_pages": [
+        168,
+        169
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0609",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "聽身體說說話，留一個小調整",
+        "🍵 開身體會議",
+        "想多了解這一節 ▼",
+        "閱讀身體會議說明",
+        "我的週日身體會議卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "身體會議不是檢討自己，而是聽見身體後， 做出下一週更溫和的決定。 給身體一個安靜被聽見的時刻。掃描二維碼，聽暖 暖陪您開一場小會，帶走提醒、感謝與下週微調卡。",
+        "right_page_printed_task_and_reflection": "開一場我的身體會議： 這週，身體提醒我：＿＿＿。我想感謝身體的是：＿＿＿。 下週，我只想微調一件小事：＿＿＿＿。 我知道身體會議不是檢討會。 我願意聽見身體的疲累，而不是責備自己。 週日早晨的身體會議 上一站，完成了一份動能週報。它不是成績單，而是一面溫柔 的鏡子，幫助看見這一週身體怎麼陪自己走過來。 接下來，不急著立刻改變，先開一場小小的身體會議。 時間可以是週日早晨，泡一杯茶，坐下來，看一看這週的動能 週報，問自己幾個簡單問題：這週哪一天身體比較穩？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「聽身體說說話，留一個小調整」，同頁可見「我的週日身體會議卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "這週，身體提醒我",
+          "我想感謝身體的是",
+          "下週，我只想微調一件小事",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0609",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "聽身體說說話，留一個下週小調整",
+      "proposed_copy": "聽身體說說話，留一個下週小調整",
+      "target_reader_artifact": "身體提醒、想感謝的事、下週微調",
+      "changes": "沿用會議卡，接原書承諾的聽讀帶領，三欄依提醒、感謝、微調順序。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "試聽暖暖陪做，用模擬感受完成三句，不要求上傳健康資料。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0609",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0610",
+      "title": "點亮動能黃金三角",
+      "chapter": 6,
+      "book_pages": [
+        170,
+        171
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0610",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "各寫一個自主、信任、韌性光點",
+        "💡 點亮三角",
+        "想多了解這一節 ▼",
+        "閱讀點燈說明",
+        "動能黃金三角點燈卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "真正的動能，不是一天拚到極限， 而是能長久照顧自己、信任身體、穩定回來。 把本章累積的理解與行動收成三個光點。掃描二維 碼，跟著暖暖整理自主、信任與科技、韌性，完成 第六章私人點燈卡。",
+        "right_page_printed_task_and_reflection": "我的動能黃金三角：我的 A ｜自主光點是＿＿＿＿。 我的 T ｜信任與科技光點是＿＿＿＿。 我的 R ｜韌性光點是＿＿＿＿。 範例：我願意看數據，但不把數字當成分數。 我知道運動不是拚命，而是精準保養。 我知道感覺與數據可以一起看。 點亮動能黃金三角 走到這一站，Chapter 6 的身體旅程，已經悄悄完成一個重要轉 變。一開始，以為運動要靠意志力。後來才發現，55+ 更需要 的是理解、節奏與保養。 學會了不再用硬撐證明自己，而是用保養的心情照顧身體。 學會了把感覺和數據放在一起看，不再只靠流汗、痠痛或疲累 下判斷。也學會了先拍下身體訊號，再請 AI 協助翻譯，最後把 一週節奏整理成自己的動能週報。 這一路，點亮了本章動能黃金三角的三個重要光點： A ｜自主：我知道身體節奏要由自己決定。 T ｜信任與科技：我"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「各寫一個自主、信任、韌性光點」，同頁可見「動能黃金三角點燈卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "A｜自主光點",
+          "T｜信任與科技光點",
+          "R｜韌性光點",
+          "想帶進日常",
+          "我最想帶走的光點"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0610",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "各寫一個自主、信任與科技、韌性光點",
+      "proposed_copy": "各寫一個自主、信任與科技、韌性光點",
+      "target_reader_artifact": "A 自主、T 信任與科技、R 韌性",
+      "changes": "首屏直達既有三欄點燈卡，校正 T 名稱並各加一個低敏感例，讓讀者自主選想帶走的光點。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "分別填三欄並改寫 T；預覽呈現三個不同成果與正確標籤。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0610",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0700",
+      "title": "城市漫遊｜一日生活圈的數位優雅",
+      "chapter": 7,
+      "book_pages": [
+        174,
+        175
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0700",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "從一個想重新走近的角落開始",
+        "🏙 寫一個城市角落",
+        "想多了解這一節 ▼",
+        "閱讀 2 分鐘章首導讀",
+        "城市漫遊路線卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "安心，比效率更重要； 餘裕，比塞滿更珍貴。 先看懂本章如何把出門阻力整理成可行的一日生活 圈。掃描二維碼，聽暖暖章首導讀，選出最想重新 走近的城市角落，帶走生活半徑起點卡。",
+        "right_page_printed_task_and_reflection": "本章路線：彩排一天 → 安放時間與票券 → 找到安心路線 → 優雅重排 → 留下見聞。 我想先重新走近哪一個城市角落？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「從一個想重新走近的角落開始」，同頁可見「城市漫遊路線卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我想重新走近的城市角落"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0700",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "從一個想重新走近的城市角落開始",
+      "proposed_copy": "從一個想重新走近的城市角落開始",
+      "target_reader_artifact": "城市角落、想先練的一站、章首導讀",
+      "changes": "用路線卡取代研學團首屏，提供行前彩排、時間票券、一日生活圈及見聞錄入口，章首導讀可聽讀。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "輸入「附近公園」，選彩排後改選一站。全程可走完起點卡再自主選延伸。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0700",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0701",
+      "title": "城市不是遠方，是重新打開的生活圈",
+      "chapter": 7,
+      "book_pages": [
+        176,
+        177
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0701",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫下自己想再去走走的地方",
+        "📍 寫起點卡",
+        "想多了解這一節 ▼",
+        "閱讀生活半徑說明",
+        "我的生活半徑起點卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "城市不是遠方， 而是生活向外延伸的地方。 城市不必一下子變得很大。掃描二維碼，聽一段暖 暖語音，重新感受一個熟悉或想念的地方，完成自 己的生活半徑起點卡。",
+        "right_page_printed_task_and_reflection": "寫下我的生活半徑起點： 我想重新打開的城市角落是＿＿＿＿。 我知道城市漫遊不是旅行比賽。 城市不是遠方，是重新打開的生活圈 有時候，不是不想出門，而是出門變得比以前多了幾層阻力。 路線要查，時間要算，票券要找，天氣要看；還要想著會不會 走太多、找不到休息的地方、臨時改變時該怎麼辦。 於是，原本熟悉的城市，慢慢變得像遠方。但城市真的變遠了 嗎？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫下自己想再去走走的地方」，同頁可見「我的生活半徑起點卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我想重新打開的城市角落",
+          "它對我的生活意義",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0701",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "從現有導讀按鈕驗實際出聲、內容與紙本主任務一致，並可用等義文字完成。"
+      },
+      "primary_task": "寫下自己想再去走走的地方",
+      "proposed_copy": "寫下自己想再去走走的地方",
+      "target_reader_artifact": "城市角落、對本人的意義、起點卡",
+      "changes": "沿用起點卡，首屏由聽讀引導進兩欄，保留不輸入定位的完成方式。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "以「區圖書館」完成起點卡，保有本人的理由，語音導讀可聽。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0701",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0702",
+      "title": "出發前，先讓 AI 幫您彩排一天",
+      "chapter": 7,
+      "book_pages": [
+        178,
+        179
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0702",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "先彩排一天，留好休息和備案",
+        "🗺 彩排一天",
+        "想多了解這一節 ▼",
+        "閱讀一日彩排說明",
+        "我的一日彩排卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "出門前先彩排一天，不是為了控制行程， 而是讓自己多一份安心與餘裕。 先把一天看清楚，再從容出發。掃描二維碼，跟著 暖暖整理目的地、時間、休息點、備案與官方確認， 完成一日彩排卡。",
+        "right_page_printed_task_and_reflection": "寫下我的一日彩排句： 請 AI 幫我彩排「從＿＿＿＿到＿＿＿＿ 」的一日生活圈。 我知道彩排不是把行程塞滿。 出發前，先讓 AI 幫您彩排一天 想出門，最累的常常不是走路，而是出門前腦中那一串問題： 幾點出門比較剛好？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「先彩排一天，留好休息和備案」，同頁可見「我的一日彩排卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "從哪裡出發",
+          "想到哪裡",
+          "休息點",
+          "備案",
+          "需向官方確認",
+          "回望",
+          "時間（大概就好，可以改）"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0702",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "先彩排一天，替休息和備案留空間",
+      "proposed_copy": "先彩排一天，替休息和備案留空間",
+      "target_reader_artifact": "起點、目的地、時間、休息點、備案、官方待確認",
+      "changes": "保留一日彩排卡，補可改的時間欄；官方待確認獨立標示，未知時不自動填實際班次。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用兩個泛用地點做測試，卡片有休息與備案；未知的時間保留待確認。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0702",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0703",
+      "title": "Calendar：把重要時刻安放好",
+      "chapter": 7,
+      "book_pages": [
+        180,
+        181
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0703",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "把出門到回程的時間排出來",
+        "🕰 排出時間",
+        "想多了解這一節 ▼",
+        "閱讀 Calendar 說明",
+        "我的重要時刻安放卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "數位日曆不是把一天塞滿， 而是讓重要時刻有地方安放。 讓重要時刻有地方安放。掃描二維碼，跟著暖暖整 理出發、抵達、活動、休息與回程，完成一張有餘 裕的時間卡。",
+        "right_page_printed_task_and_reflection": "安放我的重要時刻： 我想安放的活動是＿＿＿＿。 我知道數位日曆不是用來把一天塞滿。 數位日曆：把重要時刻安放好 很多出門的不安，並不是來自目的地，而是來自「時間沒有被安 放好」。幾點出門？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「把出門到回程的時間排出來」，同頁可見「我的重要時刻安放卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我想安放的活動",
+          "出門時間",
+          "抵達時間（含緩衝）",
+          "休息時刻",
+          "回程時間",
+          "回望",
+          "活動時刻",
+          "抵達前留多少緩衝"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0703",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "把出門、抵達、活動、休息和回程排出來",
+      "proposed_copy": "把出門、抵達、活動、休息和回程排出來",
+      "target_reader_artifact": "活動、出門時間、抵達含緩衝、活動時刻、休息、回程",
+      "changes": "將回診提醒換成時間卡，保留通用活動，補活動時間與可調整的緩衝；是否加入日曆由讀者選擇。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用模擬展覽排出五個時刻；將抵達提前，確認預覽改變且未自動新增日曆事件。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0703",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0704",
+      "title": "Wallet：讓票券與通行更從容",
+      "chapter": 7,
+      "book_pages": [
+        182,
+        183
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0704",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "先找出票券位置和開啟方式",
+        "🎫 準備通行",
+        "想多了解這一節 ▼",
+        "閱讀 Wallet 說明",
+        "我的通行準備卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "票券先安放好，入口那一刻， 就少一點慌張，多一點從容。 入口前先冷靜確認。掃描二維碼，跟著暖暖檢查票 券位置、開啟方式與離線備案，留下不交出條碼或 付款資訊的安全通行卡。",
+        "right_page_printed_task_and_reflection": "整理我的通行準備： 我的票券或通行資訊在＿＿＿＿。 我知道不是所有票券都能放進數位皮夾（錢包）。 數位皮夾（錢包）：讓票券與通行更從容 票券在哪裡？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「先找出票券位置和開啟方式」，同頁可見「我的通行準備卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "票券或通行資訊在",
+          "開啟方式",
+          "官方來源",
+          "備案",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0704",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "先找出票券的位置和開啟方式",
+      "proposed_copy": "先找出票券的位置和開啟方式",
+      "target_reader_artifact": "票券位置、開啟方式、官方來源、離線備案",
+      "changes": "首屏直接到通行準備，不要求上傳真實條碼或付款資訊。用模擬票券確認開啟及離線備案。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填「官方 App／出門前先確認可用方式」，預覽仍無條碼及付款資料。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0704",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "練習區新增模擬票券（條碼不顯示）；填「官方 App／出門前先確認可用方式」，卡片沒有條碼或付款資料。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0705",
+      "title": "Maps：在陌生城市找到安心角落",
+      "chapter": 7,
+      "book_pages": [
+        184,
+        185
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0705",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "替路線找一個能安心停下的地方",
+        "🪑 找安心角落",
+        "想多了解這一節 ▼",
+        "閱讀 Maps 說明",
+        "我的安心角落地圖卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "好的路線不只是最快到達， 而是途中知道哪裡可以安心停下來。 不必只追求最快路線。掃描二維碼，跟著暖暖找出 明亮出口、可坐下的地方與就近備案，完成自己的 安心角落地圖卡。",
+        "right_page_printed_task_and_reflection": "找到我的安心角落： 我想去的地方是＿＿＿＿。 我知道最快路線不一定最適合我。 電子地圖：在陌生城市找到安心角落 城市讓人卻步的原因，有時不是距離，而是不知道到了那裡之 後，能不能安心停下來。路線怎麼走？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「替路線找一個能安心停下的地方」，同頁可見「我的安心角落地圖卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我想去的地方",
+          "路線／出口提醒",
+          "安心休息點",
+          "備案",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0705",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "替路線找一個能安心停下的地方",
+      "proposed_copy": "替路線找一個能安心停下的地方",
+      "target_reader_artifact": "目的地、合適出口、安心休息點、就近備案",
+      "changes": "沿用地圖卡並以出口、可坐下處與備案當具體引導，實際開放或動線以現場或官方資訊為準。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "以合成路線完成三項準備，未知出口顯示待確認，仍可先填備案。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0705",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0706",
+      "title": "建立我的 55+ 活動參與指南",
+      "chapter": 7,
+      "book_pages": [
+        186,
+        187
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0706",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫下適合自己步調的五個偏好",
+        "📒 寫參與指南",
+        "想多了解這一節 ▼",
+        "閱讀活動指南說明",
+        "我的 55+ 活動參與指南"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "好的活動參與，不是勉強自己跟上， 而是先知道什麼節奏適合自己。 把喜歡與節奏整理成自己的選擇依據。掃描二維 碼，跟著暖暖收束活動類型、時間、休息、交通與 同行偏好，完成 55+ 活動參與指南。",
+        "right_page_printed_task_and_reflection": "寫下我的活動參與指南： 我喜歡的活動類型是＿＿＿＿。 我知道活動參與不是越多越好。 建立我的 55+ 活動參與指南 當城市重新變得可親近，下一個問題不是「我要去多少地方」， 而是：什麼樣的活動，真正適合現在的我？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫下適合自己步調的五個偏好」，同頁可見「我的 55+ 活動參與指南」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "我喜歡的活動類型",
+          "可接受的時間長度",
+          "休息方式",
+          "交通偏好",
+          "同行偏好",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0706",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫下適合自己步調的五個偏好",
+      "proposed_copy": "寫下適合自己步調的五個偏好",
+      "target_reader_artifact": "活動類型、時間、休息、交通、同行",
+      "changes": "將既有五欄放到首屏，讓讀者自行寫或選，預覽保持原來的偏好且可改。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填五欄後只改同行偏好，確認其他四欄保留；若保存，驗同帳戶可重開。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0706",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0707",
+      "title": "一句話，生成我的一日生活圈",
+      "chapter": 7,
+      "book_pages": [
+        188,
+        189
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0707",
+      "priority": "優先複驗",
+      "ui_anchors": [
+        "用參與指南排出有餘裕的一天",
+        "🗓 組我的一日提問",
+        "想多了解這一節 ▼",
+        "閱讀一日生活圈說明",
+        "我的一日生活圈生成卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "一日生活圈不是把行程塞滿，而是安排一個 走得出去、也能從容回來的生活節奏。 一句清楚的話，就能形成有呼吸的草案。掃描二維 碼，跟著暖暖整理出發範圍、目的地、休息與回程， 完成一日生活圈卡。",
+        "right_page_printed_task_and_reflection": "生成我的一日生活圈：請依照我的 55+ 活動參與指南， 幫我安排一個從＿＿＿＿到＿＿＿＿的一日生活圈。 我知道一日生活圈不是行程挑戰。 一句話，生成我的一日生活圈 前面幾站，已經慢慢把出門的阻力拆開了。 時間可以先安放好。票券可以先整理好。路線和休息點可以先 看一遍。活動節奏，也可以依照自己的喜好與體力來選擇。現 在，可以把這些準備，收成一句話：請幫我安排一個有餘裕的 一日生活圈。 這一句話，不是要 AI 替您決定人生，也不是要它把行程排得滿 滿的。它只是請 AI 依照您的活動參與指南，協助整理一個比較 從容的草案。例如：上午不要太早出門，中午附近找個能坐下 來的地方，下午安排一個展覽或書店，回程不要太晚，途中保 留休息與備案。 一日生活圈最重要的，不是去了幾個地方，而是整天走下來， 心裡還有餘裕，身體也覺得"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「用參與指南排出有餘裕的一天」，同頁可見「我的一日生活圈生成卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "今天的問題",
+          "新理解",
+          "想繼續探索的一點",
+          "我的提問句"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0707",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "用自己的參與指南，排出有餘裕的一天",
+      "proposed_copy": "用自己的參與指南，排出有餘裕的一天",
+      "target_reader_artifact": "指南、起點、目的地、休息、回程、一日生活圈草稿",
+      "changes": "將通用問題卡改成可帶入 KU0706 指南或手填的提示，草稿明列出發範圍與回程、標示待確認資訊。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "先走缺指南提示，再用合成指南完成草稿；休息與回程皆可改，未填項不自動虛構。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "已依 V1.1 補齊並驗過",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0707",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機（375 寬 iframe／內建瀏覽器），未登入；本機開發版（與上線版同一份程式）",
+        "media_version_or_timecode": null,
+        "actual_result": "拿掉頁面上和本頁無關的通用提問區（傳晚的雲範例）。0706 沒寫過時按「帶入」會在畫面上說明（原本沒有任何提示）。手填指南、起點、目的地、回程，休息留空 → 提問句留「＿＿」並請暖暖標待確認。卡片改成一日生活圈草稿：指南、起點、目的地、休息、回程、提問句、暖暖排的草稿、回望，網址在最後。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0708",
+      "title": "變數來了，也能優雅重排",
+      "chapter": 7,
+      "book_pages": [
+        190,
+        191
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0708",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "計畫有變，選一個舒服的備案",
+        "🔁 選一個備案",
+        "想多了解這一節 ▼",
+        "閱讀優雅重排說明",
+        "我的優雅重排卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "優雅重排不是放棄， 而是在變數出現時，為自己保留更好的選擇。 變數來時，先不硬撐也不急著自責。掃描二維碼， 跟著暖暖完成縮短、改道或改天的安全檢核，留下 自己的優雅重排卡。",
+        "right_page_printed_task_and_reflection": "寫下我的優雅重排句： 如果＿＿＿＿發生，我還可以＿＿＿＿＿＿＿＿。 我知道行程改變不代表失敗。 變數來了，也能優雅重排 再好的行前彩排，也不可能把所有變數都先排除。天氣忽然變 了、交通比預期慢、展覽人太多、朋友臨時改時間；走到一半， 身體提醒您：今天不適合再硬撐。這些都不是失敗。 55+ 的城市漫遊，最成熟的能力，不是把行程照表操課到底， 而是知道什麼時候可以調整、縮短、改道，甚至優雅地改天再 來。過去，可能會覺得「都出門了，就不要浪費」，但現在，可 以換一種想法：不是取消生活，而是重新安排生活。 AI 可以協助您把原本的一日生活圈，改成比較輕鬆的版本。例 如：縮短停留時間、改去附近咖啡館、調整回程時間，或把活 動移到下一週。但實際交通、天氣、票券、活動規定與現場狀 況，仍要以官方資訊和自己的判斷為準。 這一"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「計畫有變，選一個舒服的備案」，同頁可見「我的優雅重排卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "如果這個變數發生",
+          "備案 A",
+          "備案 B",
+          "一句不硬撐提醒",
+          "回望",
+          "這次我採用"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0708",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "計畫有變，選一個舒服的備案",
+      "proposed_copy": "計畫有變，選一個舒服的備案",
+      "target_reader_artifact": "如果發生、縮短／改道／改天、所選做法",
+      "changes": "保留重排卡兩欄作備案，補三種選項與最後自己採用哪一項。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "用「突然下雨」選改天，回頭改為縮短，預覽更新且可看出這次的選擇。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0708",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0709",
+      "title": "把一日經歷變成數位見聞錄",
+      "chapter": 7,
+      "book_pages": [
+        192,
+        193
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0709",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "用三格留下今天的見聞",
+        "🖼 寫三格見聞",
+        "想多了解這一節 ▼",
+        "閱讀數位見聞說明",
+        "我的一日三格見聞卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "數位見聞錄不是社群打卡， 而是把一次走出去的生活感，溫柔保存下來。 把一日經歷溫柔收束成自己的作品。掃描二維碼， 跟著暖暖整理今天看見、今天感受與想帶回生活的 一件小事，完成三格數位見聞卡。",
+        "right_page_printed_task_and_reflection": "完成我的一日三格見聞： 今天我看見＿＿＿＿。今天我感受＿＿＿＿。 我想帶回生活的是＿＿＿＿。 我知道數位見聞錄不是社群打卡任務。 把一日經歷變成數位見聞錄 一日生活圈走完之後，對城市的感知並不會立刻結束。有時候， 一張照片、一張票根、一句路上的感受，會在回家後慢慢發亮。 過去常把出門看成「去過了」就好。但到了 55+，每一次願意走 出去，其實都值得被溫柔保存。 數位見聞錄，不是炫耀，也不是社群打卡。它不是要告訴別人 自己去了哪裡、吃了什麼、完成了多少行程。它只是幫自己留 下：今天看見了什麼？"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「用三格留下今天的見聞」，同頁可見「我的一日三格見聞卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "今天我看見的是",
+          "今天的感受",
+          "想帶回生活裡的一件小事"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0709",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "用三格留下今天的見聞",
+      "proposed_copy": "用三格留下今天的見聞",
+      "target_reader_artifact": "看見、感受、想帶回生活的一件事",
+      "changes": "以三格見聞卡取代影片首屏，三格可純文字完成；影片或分享留作本人自選。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "不用上傳照片，輸入看見、感受和要帶回的生活小事，完成預覽。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "total": null,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "沿用 12/4 已上線的第二部優化（V1.0）；本輪未逐頁重測",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0709",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "—",
+        "media_version_or_timecode": null,
+        "actual_result": "本輪回歸檢查：375 寬開頁、按首屏按鈕、打開「看看我的卡片」都正常，沒有錯誤或橫向捲動；額外欄位排在掃碼網址之前。紙本任務未逐頁重走。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    },
+    {
+      "ku_id": "KU0710",
+      "title": "點亮城市通行光點，完成 Part 2 賦能",
+      "chapter": 7,
+      "book_pages": [
+        194,
+        195
+      ],
+      "public_url": "https://nuan55.com/smart/chapter/0710",
+      "priority": "逐頁複驗",
+      "ui_anchors": [
+        "寫下四個自己的城市通行光點",
+        "💡 點亮四格",
+        "想多了解這一節 ▼",
+        "閱讀城市通行說明",
+        "城市通行光點點燈卡"
+      ],
+      "book_alignment": {
+        "right_page_key_message_and_qr_promise": "城市通行感，不是走得多遠， 而是能安心安排、從容移動、溫柔回來。 把本章累積的能力收成四個城市通行光點。掃描二 維碼，跟著暖暖整理安排、查證、重排與留下，完 成第七章暨第二部點燈卡。",
+        "right_page_printed_task_and_reflection": "完成我的城市通行光點： 我現在比較能安排的是＿＿＿＿。 我知道城市漫遊不是行程挑戰。 點亮城市通行光點，完成 Part 2 賦能 走到這一站，Chapter 7 的城市漫遊，也來到一個溫柔的收束。 一開始，說：城市不是遠方，是重新打開的生活圈。現在回頭看， 這一路並不是要您變成旅遊達人，也不是要把行程排得滿滿的。 只是一步一步，把出門的阻力變小。 先讓 AI 幫忙彩排一天。用數位日曆安放重要時刻。用數位皮夾 （錢包）或其他方式，讓票券與通行更從容。用電子地圖找到 路線與安心角落。再依照自己的興趣、體力與餘裕，建立活動 參與指南。變數來了，可以優雅重排。城市走過，也可以整理 成自己的數位見聞錄。 這些能力合在一起，不是炫技，而是一種新的城市通行感：我 可以安排、我可以查證、我可以選擇、我可以放慢、我也可以 把經"
+      },
+      "source_evidence": {
+        "public_http_status": 200,
+        "public_observation": "公開頁顯示「寫下四個自己的城市通行光點」，同頁可見「城市通行光點點燈卡」。按下後的完成流程、保存及回望以手機另驗。",
+        "card_labels": [
+          "安排光點",
+          "查證光點",
+          "重排光點",
+          "留下光點",
+          "回望"
+        ],
+        "printed_qr_payload": "https://nuan55.com/smart/chapter/0710",
+        "printed_qr_status": "圖碼解碼與公開網址相符",
+        "media_urls_in_public_html": [],
+        "media_acceptance": "以手機驗證紙本承諾的示範與文字是否可達。"
+      },
+      "primary_task": "寫下四個屬於自己的城市通行光點",
+      "proposed_copy": "寫下四個屬於自己的城市通行光點",
+      "target_reader_artifact": "安排、查證、重排、留下",
+      "changes": "把四格點燈卡提到首屏，為四欄各給一個能回想的短問題，完成第二部收束。",
+      "application_rule": "從目前首屏走到完成與回望。若既有流程通過下列案例，沿用。實測缺欄位、銜接或成品時，按本案原規格補齊。",
+      "acceptance": {
+        "mobile": "填四個簡短且不同的實例，改一格後預覽仍顯示完整四格。",
+        "public_entry_check": "從原印刷 QR 啟動；驗證頁名、按鈕、完成、編修、回望與依任務取回。遇登入或跨工具，記錄原任務續接。",
+        "hi_observation": "請讀者指出形成的成果，並用自己的話說明做了什麼選擇。"
+      },
+      "scores": {
+        "A": 15,
+        "B": 25,
+        "C": 20,
+        "D": 20,
+        "E": 5,
+        "total": 85,
+        "target": 85,
+        "mobile_minimum": 80
+      },
+      "verification": {
+        "implementation_status": "既有流程通過，沿用",
+        "mobile_status": "待實機（本輪為電腦模擬手機）",
+        "project_component": "src/screens/chapter-opening-screen.tsx、src/lib/chapter-opening-ch*.ts、src/lib/chapter-quick.ts、src/components/chapter-part3-task.tsx、src/components/chapter-part4-practice.tsx",
+        "test_url": "https://nuan55.com/smart/chapter/0710",
+        "build_version": "257c087（feat/book-v11，本機）",
+        "tested_at": "2026-12-09",
+        "device_and_login_state": "電腦瀏覽器模擬手機 375×812（Claude 內建瀏覽器），未登入；正式站 nuan55.com",
+        "media_version_or_timecode": null,
+        "actual_result": "四格各填一例，改掉重排那一格 → 卡片四格完整，改過的那格是新版本。",
+        "evidence_urls": [],
+        "reviewer": "Claude（代志鴻主任測試）"
+      }
+    }
+  ]
+}

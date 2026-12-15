@@ -2,7 +2,7 @@
 // 看診小幫手：看懂檢驗報告
 // POST /api/clinic/<id>/report { photoPath | imageBase64+mimeType } → { visit }（id 用 "new" 就新增一次看診）
 // 照片直傳 Supabase 暫存區，看完不保存；只存暖暖抄下來的項目與白話說明
-// 免費會員每天幾張（後台「方案與次數」）；標準版以上和拍照記餐共用每月拍照次數
+// 免費會員每天幾張（後台「方案與次數」）；專業版和拍照記餐共用每月拍照次數
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
