@@ -570,6 +570,8 @@ stack works well for auth + meal/diary CRUD:
 - Audio URLs are 1-hour signed URLs; notes and files older than 30 days are deleted by the daily `cleanup-uploads`
   cron (`cleanupOldVoiceNotes`, 5 s budget). Both routes trace ffmpeg in `next.config.ts`. Without the SQL the GETs
   answer 503 and both cards stay hidden.
+- A note counts as heard on the audio element's `playing` event (sound actually started), not `play` — `play` fires
+  before loading, so an expired URL would send a false 「聽了」.
 - The home card refetches whenever `voiceRefreshKey` changes (login finished, back from a subpage/category/tab — the
   home stays mounted), when the app becomes visible again, and once when its signed URL fails to load (expired after
   an hour). Its first fetch can run before the session cookie exists (401) — without the key it would never show.

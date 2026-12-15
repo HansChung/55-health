@@ -74,8 +74,9 @@ export function VoicePlayButton({
         ref={audioRef}
         src={url}
         preload="none"
-        onPlay={() => {
-          setPlaying(true);
+        onPlay={() => setPlaying(true)}
+        // 真的開始出聲音才算聽過（play 在還沒載到聲音時就會發；網址過期、沒網路會誤記成聽過）
+        onPlaying={() => {
           if (!firstRef.current) {
             firstRef.current = true;
             onFirstPlay?.();
@@ -264,8 +265,14 @@ export function FamilyVoiceHomeCard({ onOpenAll, refreshKey }: { onOpenAll: () =
   /** 換過網址的那一則：再讀不到就真的顯示錯誤，不會一直重讀 */
   const renewedRef = useRef<string | null>(null);
 
+  // 回到首頁、App 回前景：剛聽過的那則不要一直卡在卡片上，換成最新還沒聽的
+  useEffect(() => { setShownId(null); }, [refreshKey]);
   useEffect(() => {
-    const onVisible = () => { if (document.visibilityState === "visible") setTick((t) => t + 1); };
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      setShownId(null);
+      setTick((t) => t + 1);
+    };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
