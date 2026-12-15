@@ -13,7 +13,8 @@ describe("常見問題", () => {
 
   it("網頁版就是完整內容", () => {
     expect(faqFor(false)).toBe(FAQ_SECTIONS);
-    expect(all(false)).toMatch(/NT\$199/);
+    expect(all(false)).toMatch(/NT\$399/);
+    expect(all(false)).not.toMatch(/標準版|NT\$199/);
   });
 
   it("iPhone App 版不提價格、方案、付款、兌換碼和 LINE／Google 登入（App Store 3.1.1／4.8）", () => {

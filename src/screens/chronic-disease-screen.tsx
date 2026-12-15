@@ -6,7 +6,7 @@ import { Mascot } from "@/components/mascot";
 import { SubPage } from "@/components/sub-page";
 import { Toggle } from "@/components/toggle";
 import { LockedFeatureCard } from "@/components/locked-feature-card";
-import { api, type AlertThresholdSettings, type ProfileMedication } from "@/lib/api-client";
+import { selfBackend, type AlertThresholdSettings, type ProfileBackend, type ProfileMedication } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { hasFeature, type SubscriptionTier } from "@/lib/feature-gates";
 import { inferMedicationReminderTimes, isTakenToday, markDoseTaken } from "@/lib/medication-utils";
@@ -20,6 +20,10 @@ interface ChronicDiseaseScreenProps {
   onBack: () => void;
   onScanPrescription?: () => void;
   tier: SubscriptionTier;
+  /** 家人幫忙設定：讀寫長輩的資料（familySetupBackend） */
+  backend?: ProfileBackend;
+  /** 家人幫忙設定：長輩是誰、長輩的方案能不能設用藥提醒 */
+  elder?: { name: string; canMedicationReminders: boolean };
 }
 
 const CONDITIONS = [
@@ -33,34 +37,44 @@ const CONDITIONS = [
   { id: "none", label: "都沒有", icon: "🙂", tip: "保持健康習慣" },
 ];
 
-export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: ChronicDiseaseScreenProps) {
+export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend = selfBackend, elder }: ChronicDiseaseScreenProps) {
   const toast = useToast();
   // 存好後把最新的資料交給首頁（不然首頁的用藥提醒、拍藥袋還拿著舊清單，按「已吃」會把舊的蓋回去）
   const { setProfileDirectly } = useAuth();
+  // 家人幫忙設定時改的是長輩的資料，不能放進自己的個人資料
+  const keepProfile = (p: unknown) => { if (!elder) setProfileDirectly(p as AppProfile); };
   const [selected, setSelected] = useState<string[]>([]);
   const [meds, setMeds] = useState<ProfileMedication[]>([]);
   const [thresholds, setThresholds] = useState<AlertThresholdSettings>({});
   const [loading, setLoading] = useState(true);
+  /** 讀不到資料時不給存：空白的表單一按儲存，會把原本的慢性病和藥全部清掉 */
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadKey, setLoadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [newMedName, setNewMedName] = useState("");
   const [newMedDose, setNewMedDose] = useState("");
   const [showAddMed, setShowAddMed] = useState(false);
-  const canUseMedicationReminders = hasFeature(tier, "medication_reminders");
+  const canUseMedicationReminders = elder ? elder.canMedicationReminders : hasFeature(tier, "medication_reminders");
   const resolvedPreview = resolveAlertThresholds({
     chronic_conditions: selected,
     alert_thresholds: thresholds,
   });
 
   useEffect(() => {
-    api.getProfile()
+    setLoading(true);
+    setLoadFailed(false);
+    backend.getProfile()
       .then(({ profile }) => {
         setSelected(profile.chronic_conditions ?? []);
         setMeds((profile.medications ?? []).map(normalizeMedication));
         setThresholds(profile.alert_thresholds ?? {});
       })
-      .catch(console.error)
+      .catch((e) => {
+        console.error(e);
+        setLoadFailed(true);
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [backend, loadKey]);
 
   const toggle = (id: string) => {
     if (id === "none") {
@@ -98,8 +112,8 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
     const next = meds.map((m, i) => i === idx ? { ...m, ...patch } : m);
     setMeds(next);
     try {
-      const { profile } = await api.updateProfile({ medications: next });
-      setProfileDirectly(profile as AppProfile);
+      const { profile } = await backend.updateProfile({ medications: next });
+      keepProfile(profile);
     } catch (e) {
       console.error("儲存用藥提醒失敗:", e);
       toast.error("用藥提醒沒存成功，請再試一次。");
@@ -126,14 +140,16 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
   };
 
   const save = async () => {
+    if (loading || loadFailed) return;
     setSaving(true);
     try {
-      const { profile } = await api.updateProfile({
+      const { profile } = await backend.updateProfile({
         chronic_conditions: selected,
         medications: meds,
         alert_thresholds: thresholds,
       });
-      setProfileDirectly(profile as AppProfile);
+      keepProfile(profile);
+      if (elder) toast.success(`存好了，也通知${elder.name}了`);
       onBack();
     } catch (e) {
       console.error("儲存慢性病設定失敗:", e);
@@ -144,14 +160,14 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
 
   return (
     <SubPage
-      title="健康狀況"
+      title={elder ? `${elder.name}的健康狀況` : "健康狀況"}
       onBack={onBack}
       accent="linear-gradient(180deg, #FBE6D4 0%, transparent 100%)"
       footer={
         <button
           className="btn-primary"
-          style={{ width: "100%", opacity: saving ? 0.6 : 1 }}
-          disabled={saving}
+          style={{ width: "100%", opacity: saving || loading || loadFailed ? 0.6 : 1 }}
+          disabled={saving || loading || loadFailed}
           onClick={save}
         >
           <Icon name="check" size={26} color="#fff" stroke={3} />
@@ -161,6 +177,13 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
     >
       {loading ? (
         <div style={{ textAlign: "center", padding: 40, color: "var(--ink-2)" }}>載入中…</div>
+      ) : loadFailed ? (
+        <div style={{ textAlign: "center", padding: "40px 8px", color: "var(--ink-2)", fontSize: "var(--fs-base)" }}>
+          <div style={{ marginBottom: 16 }}>資料沒讀到，先不要改，免得把原本的資料蓋掉。</div>
+          <button className="btn-ghost" style={{ width: "100%" }} onClick={() => setLoadKey((k) => k + 1)}>
+            再讀一次
+          </button>
+        </div>
       ) : (
         <>
           <div style={{
@@ -171,12 +194,12 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
           }}>
             <Mascot size={50} mood="happy" />
             <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5, flex: 1 }}>
-              告訴我您的狀況，我會幫您留意每餐的<strong style={{ color: "var(--primary-deep)" }}>鹽、糖、油</strong>，給更貼心的建議
+              {elder ? `幫${elder.name}勾好慢性病，暖暖會幫${elder.name}留意每餐的` : "告訴我您的狀況，我會幫您留意每餐的"}<strong style={{ color: "var(--primary-deep)" }}>鹽、糖、油</strong>，給更貼心的建議
             </div>
           </div>
 
           <div style={{ fontSize: "var(--fs-sm)", fontWeight: 700, color: "var(--ink-2)", marginBottom: 12 }}>
-            您有哪些狀況？（可複選）
+            {elder ? `${elder.name}有哪些狀況？（可複選）` : "您有哪些狀況？（可複選）"}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 28 }}>
             {CONDITIONS.map((c) => {
@@ -225,12 +248,17 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
             </button>
           </div>
 
-          {!canUseMedicationReminders && (
+          {!canUseMedicationReminders && elder && (
+            <div style={{ marginBottom: 12, fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5 }}>
+              {elder.name}的方案還沒有用藥提醒，可以先幫忙記下藥名和吃法。
+            </div>
+          )}
+          {!canUseMedicationReminders && !elder && (
             <div style={{ marginBottom: 12 }}>
               <LockedFeatureCard
                 feature="medication_reminders"
                 title="用藥提醒"
-                description="可先記錄慢性病與藥物名稱；升級標準版後，才能設定提醒時間與標記今天已吃。"
+                description="可先記錄慢性病與藥物名稱；升級專業版後，才能設定提醒時間與標記今天已吃。"
                 compact
               />
             </div>
@@ -325,7 +353,8 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
                 <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--line)" }}>
                   {!canUseMedicationReminders ? (
                     <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
-                      用藥提醒需升級標準版後使用。
+                      {/* 家人模式（含 iPhone App）不出現升級字樣 */}
+                      {elder ? "這個方案還沒有用藥提醒。" : "用藥提醒需升級專業版後使用。"}
                     </div>
                   ) : (
                     <>
@@ -348,7 +377,13 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier }: Chron
                       onChange={(times) => updateMed(i, { reminder_times: times })}
                     />
                   )}
-                  {m.reminder_enabled !== false && (
+                  {/* 家人幫忙設定：吃藥是長輩自己按的，這裡只看 */}
+                  {m.reminder_enabled !== false && elder && (
+                    <div style={{ marginTop: 10, fontSize: "var(--fs-sm)", fontWeight: 700, color: isTakenToday(m) ? "#4F7A4E" : "var(--ink-2)" }}>
+                      {isTakenToday(m) ? `✅ ${elder.name}今天吃過了` : `${elder.name}今天還沒吃完`}
+                    </div>
+                  )}
+                  {m.reminder_enabled !== false && !elder && (
                     <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10 }}>
                       <button
                         onClick={() => updateMed(i, markDoseTaken(m, null))}

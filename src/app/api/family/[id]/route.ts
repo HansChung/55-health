@@ -10,6 +10,8 @@ const PatchSchema = z.object({
     voice: z.boolean().optional(),
     trips: z.boolean().optional(),
     videos: z.boolean().optional(),
+    /** 讓這位家人幫忙設定用藥、回診、緊急聯絡卡、報平安（family-setup.ts） */
+    setup: z.boolean().optional(),
   }).optional(),
   status: z.enum(["pending", "accepted", "revoked"]).optional(),
 });

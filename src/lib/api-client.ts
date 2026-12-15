@@ -734,6 +734,18 @@ export const api = {
     apiFetch<{ results: import("./travel-pins").PlaceResult[] }>(`/api/travel-map/search?${new URLSearchParams({ q })}`, { retries: 0, timeoutMs: 25000 }),
   // 家人生日提醒
   /** 首頁卡片用 retries: 0（沒跑 SQL 時是 503，不要每次開首頁都重試兩次） */
+  // 家人每日語音留言
+  listVoiceNotes: (opts: { retries?: number } = {}) =>
+    apiFetch<{ notes: import("./family-voice").VoiceNote[] }>("/api/voice-notes", opts),
+  voiceNoteAction: (id: string, action: "heard" | "heart") =>
+    apiFetch<{ note: import("./family-voice").VoiceNote | null }>(`/api/voice-notes/${id}`, { method: "POST", json: { action } }),
+  replyVoiceNote: (id: string, audio: { audioPath: string } | { audio: string }) =>
+    apiFetch<{ note: import("./family-voice").VoiceNote | null }>(`/api/voice-notes/${id}`, { method: "POST", json: audio, timeoutMs: 65000 }),
+  deleteVoiceNote: (id: string) => apiFetch<{ ok: true }>(`/api/voice-notes/${id}`, { method: "DELETE" }),
+  familyVoiceNotes: (elderId: string) =>
+    apiFetch<{ voice: import("./family-voice").FamilyVoiceView }>(`/api/family/voice-notes/${elderId}`, { retries: 0 }),
+  sendFamilyVoiceNote: (elderId: string, audio: { audioPath: string } | { audio: string }) =>
+    apiFetch<{ voice: import("./family-voice").FamilyVoiceView }>(`/api/family/voice-notes/${elderId}`, { method: "POST", json: audio, timeoutMs: 65000 }),
   listBirthdays: (opts: { retries?: number } = {}) => apiFetch<{ birthdays: import("./birthdays").Birthday[] }>("/api/birthdays", opts),
   createBirthday: (input: import("./birthdays").BirthdayInput) =>
     apiFetch<{ birthday: import("./birthdays").Birthday }>("/api/birthdays", { method: "POST", json: input }),
@@ -747,6 +759,14 @@ export const api = {
   updateAppointment: (id: string, input: import("./clinic-appointments").AppointmentInput) =>
     apiFetch<{ appointment: import("./clinic-appointments").ClinicAppointment }>(`/api/clinic/appointments/${id}`, { method: "PUT", json: input }),
   deleteAppointment: (id: string) => apiFetch<{ ok: true }>(`/api/clinic/appointments/${id}`, { method: "DELETE" }),
+
+  // 家人幫忙設定（長輩要對這位家人打開「幫我設定」）
+  familySetup: (elderId: string) =>
+    apiFetch<{ elder: FamilySetupElder; profile: ProfileData }>(`/api/family/setup/${elderId}`),
+  updateFamilySetup: (elderId: string, patch: FamilySetupPatch) =>
+    apiFetch<{ profile: ProfileData }>(`/api/family/setup/${elderId}`, { method: "PATCH", json: patch }),
+  requestFamilySetup: (elderId: string) =>
+    apiFetch<{ ok: true; sent: number; already?: boolean; recent?: boolean }>(`/api/family/setup/${elderId}/request`, { method: "POST" }),
 
   // 書本章節的 Podcast：拿簽名上傳網址，瀏覽器直接傳到 Supabase
   adminChapterAudioUpload: (input: { chapterId: string; fileName: string; size: number; type: string }) =>
@@ -984,6 +1004,8 @@ export interface FamilyPermissions {
   trips?: boolean;
   /** 出遊影片：家人看得到、可以按讚留言（沒設定＝看得到） */
   videos?: boolean;
+  /** 讓這位家人幫忙設定用藥、回診、緊急聯絡卡、報平安（沒設定＝不行，見 family-setup.ts） */
+  setup?: boolean;
 }
 
 /** 後台每月成本（/api/admin/costs） */
@@ -1191,6 +1213,65 @@ export interface WeeklyReport {
   };
   tips: string[];
   family_summary?: string[];
+}
+
+export interface FamilySetupElder {
+  id: string;
+  name: string;
+  /** 長輩的方案能不能用用藥提醒（不是家人的方案） */
+  canMedicationReminders: boolean;
+}
+
+/** 家人幫忙設定能改的欄位 */
+export interface FamilySetupPatch {
+  chronic_conditions?: string[];
+  medications?: ProfileMedication[];
+  alert_thresholds?: AlertThresholdSettings;
+  emergency_contact?: EmergencyContact | null;
+  daily_checkin?: { on: boolean; deadline: number };
+  /** familySetupBackend 自己帶：上次讀到的藥，伺服器拿來和長輩這段時間的改動合併 */
+  medications_base?: { name: string; added_at?: string | null }[];
+}
+
+/**
+ * 回診提醒、健康狀況、緊急聯絡卡這幾個畫面要讀寫的東西；
+ * 長輩自己用 selfBackend，家人幫忙設定用 familySetupBackend(elderId)（畫面不用知道是誰在改）
+ */
+export interface ProfileBackend {
+  getProfile(): Promise<{ profile: ProfileData }>;
+  updateProfile(patch: FamilySetupPatch): Promise<{ profile: ProfileData }>;
+  listAppointments(): Promise<{ appointments: import("./clinic-appointments").ClinicAppointment[] }>;
+  createAppointment(input: import("./clinic-appointments").AppointmentInput): Promise<{ appointment: import("./clinic-appointments").ClinicAppointment }>;
+  updateAppointment(id: string, input: import("./clinic-appointments").AppointmentInput): Promise<{ appointment: import("./clinic-appointments").ClinicAppointment }>;
+  deleteAppointment(id: string): Promise<{ ok: true }>;
+}
+
+export const selfBackend: ProfileBackend = {
+  getProfile: () => api.getProfile(),
+  updateProfile: (patch) => api.updateProfile(patch as Partial<ProfileData>),
+  listAppointments: () => api.listAppointments(),
+  createAppointment: (input) => api.createAppointment(input),
+  updateAppointment: (id, input) => api.updateAppointment(id, input),
+  deleteAppointment: (id) => api.deleteAppointment(id),
+};
+
+export function familySetupBackend(elderId: string): ProfileBackend {
+  const base = `/api/family/setup/${elderId}`;
+  // 上次讀到的藥：存的時候一起送，長輩在這段時間自己加的藥才不會被家人的舊清單刪掉
+  let loadedMeds: { name: string; added_at?: string | null }[] | null = null;
+  const remember = <T extends { profile: ProfileData }>(r: T): T => {
+    loadedMeds = (r.profile.medications ?? []).map((m) => ({ name: m.name, added_at: m.added_at ?? null }));
+    return r;
+  };
+  return {
+    getProfile: () => api.familySetup(elderId).then(remember),
+    updateProfile: (patch) =>
+      api.updateFamilySetup(elderId, patch.medications && loadedMeds ? { ...patch, medications_base: loadedMeds } : patch).then(remember),
+    listAppointments: () => apiFetch(`${base}/appointments`),
+    createAppointment: (input) => apiFetch(`${base}/appointments`, { method: "POST", json: input }),
+    updateAppointment: (id, input) => apiFetch(`${base}/appointments/${id}`, { method: "PUT", json: input }),
+    deleteAppointment: (id) => apiFetch(`${base}/appointments/${id}`, { method: "DELETE" }),
+  };
 }
 
 export interface FamilyLink {

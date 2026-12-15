@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { markTourSeen, tourSeen } from "@/lib/first-tour";
 import { trackEvent } from "@/lib/telemetry";
 import { Tab, Modal, Subpage, Meal, FoodResult, MealType } from "@/lib/types";
 import { MOCK_RESULT } from "@/lib/mock-data";
@@ -8,6 +9,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { SosButton } from "@/components/sos-button";
 import { AchievementToast } from "@/components/achievement-toast";
 import { HomeScreen, type MenuSource } from "@/screens/home-screen";
+import { dailyHighlight } from "@/lib/partner-deals";
 import { DietScreen } from "@/screens/diet-screen";
 import { CategoryScreen, type CategoryView } from "@/screens/category-screen";
 import { ProfileScreen } from "@/screens/profile-screen";
@@ -59,9 +61,11 @@ const StoriesScreen = lazyScreen(() => import("@/screens/stories-screen").then((
 const TravelVideoScreen = lazyScreen(() => import("@/screens/travel-video-screen").then((m) => m.TravelVideoScreen));
 const WeatherScreen = lazyScreen(() => import("@/screens/weather-screen").then((m) => m.WeatherScreen));
 const BrainGameScreen = lazyScreen(() => import("@/screens/brain-game-screen").then((m) => m.BrainGameScreen));
+const VoiceNotesScreen = lazyScreen(() => import("@/screens/voice-notes-screen").then((m) => m.VoiceNotesScreen));
 const BirthdaysScreen = lazyScreen(() => import("@/screens/birthdays-screen").then((m) => m.BirthdaysScreen));
 const GreetingCardScreen = lazyScreen(() => import("@/screens/greeting-card-screen").then((m) => m.GreetingCardScreen));
 const TravelMapScreen = lazyScreen(() => import("@/screens/travel-map-screen").then((m) => m.TravelMapScreen));
+const DealsScreen = lazyScreen(() => import("@/screens/deals-screen").then((m) => m.DealsScreen));
 const RedeemSheet = lazyScreen(() => import("@/components/redeem-sheet").then((m) => m.RedeemSheet));
 const EmergencyCardScreen = lazyScreen(() => import("@/screens/emergency-card-screen").then((m) => m.EmergencyCardScreen));
 const BusinessCardScreen = lazyScreen(() => import("@/screens/business-card-screen").then((m) => m.BusinessCardScreen));
@@ -77,12 +81,12 @@ const PrescriptionScanScreen = lazyScreen(() => import("@/screens/prescription-s
 const SmartScreen = lazyScreen(() => import("@/screens/smart-screen").then((m) => m.SmartScreen));
 const BlueprintScreen = lazyScreen(() => import("@/screens/blueprint-screen").then((m) => m.BlueprintScreen));
 const IotScreen = lazyScreen(() => import("@/screens/iot-screen").then((m) => m.IotScreen));
-const OnboardingScreen = lazyScreen(() => import("@/screens/onboarding-screen").then((m) => m.OnboardingScreen));
+const FirstTour = lazyScreen(() => import("@/components/first-tour").then((m) => m.FirstTour));
 const LAZY_SCREENS = [
   CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
   CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
-  BrainGameScreen, BirthdaysScreen, TravelMapScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
-  EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen, OnboardingScreen,
+  BrainGameScreen, VoiceNotesScreen, BirthdaysScreen, TravelMapScreen, DealsScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
+  EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen,
 ];
 
 const PENDING_STAMP_KEY = "nuannuan_pending_stamp";
@@ -180,7 +184,7 @@ export default function Page() {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
-    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card"].includes(open)) {
+    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card", "family-share", "voice-notes", "deals"].includes(open)) {
       pendingOpenRef.current = open;
     }
     // 研學團站點 QR：/?stamp=代碼 → 先記下來（還沒登入的話登入後再蓋），網址上的代碼馬上拿掉
@@ -253,6 +257,11 @@ export default function Page() {
     }
     // 家人收到「長輩已抵達」通知點進來 → 家人狀況
     else if (open === "caregiver") setSubpage("caregiver");
+    // 家人請長輩讓他幫忙設定（推播帶 &setup=家人的 id）→ 家人共享，直接問要不要同意
+    else if (open === "family-share") {
+      setFamilySetupRequest(url.searchParams.get("setup"));
+      setSubpage("family");
+    }
     // 健康紀錄（血壓、血糖趨勢）
     else if (open === "health-metrics") setSubpage("health-metrics");
     // 動動腦（每日一題）：後台關掉就不開，方案不夠就說要升級
@@ -263,9 +272,17 @@ export default function Page() {
     else if (open === "travel-map") {
       if (featureEnabled("travel_map")) requireFeature("travel_map", () => setSubpage("travel-map"));
     }
+    // 在地好康（新好康的分享連結、推播）
+    else if (open === "deals") {
+      if (featureEnabled("partner_offers")) requireFeature("partner_offers", () => setSubpage("deals"));
+    }
     // 祝福卡片
     else if (open === "greeting-card") {
       if (featureEnabled("greeting_card")) requireFeature("greeting_card", () => setSubpage("greeting-card"));
+    }
+    // 家人每日語音留言（推播點進來）
+    else if (open === "voice-notes") {
+      if (featureEnabled("family_voice")) setSubpage("voice-notes");
     }
     else if (open === "birthdays") {
       if (featureEnabled("birthday_reminder")) requireFeature("birthday_reminder", () => setSubpage("birthdays"));
@@ -313,6 +330,7 @@ export default function Page() {
     url.searchParams.delete("from");
     url.searchParams.delete("tour");
     url.searchParams.delete("audio");
+    url.searchParams.delete("setup");
     const qs = url.searchParams.toString();
     window.history.replaceState({}, "", url.pathname + (qs ? `?${qs}` : ""));
   }, [loading, user]);
@@ -365,6 +383,8 @@ export default function Page() {
   // 今天天氣要氣象署金鑰：伺服器說有設才顯示入口
   const [weatherReady, setWeatherReady] = useState(false);
   const [travelVideoMode, setTravelVideoMode] = useState<"montage" | "mv" | "yearly" | "greeting" | null>(null);
+  // 家人共享：哪位家人（family_user_id）剛剛請你讓他幫忙設定
+  const [familySetupRequest, setFamilySetupRequest] = useState<string | null>(null);
   useEffect(() => {
     if (!user) return;
     let alive = true;
@@ -471,9 +491,9 @@ export default function Page() {
     try {
       const { campaigns } = await api.listPartnerCampaigns();
       setPartnerCampaigns(campaigns);
-      campaigns.forEach((campaign) => {
-        api.trackPartnerCampaign(campaign.id, "impression").catch(console.error);
-      });
+      // 首頁只看得到今天推薦的那一則（標題）；其他的在好康頁捲到才記
+      const highlight = dailyHighlight(campaigns);
+      if (highlight) api.trackPartnerCampaign(highlight.id, "impression").catch(console.error);
     } catch (e) {
       console.error("載入合作活動失敗:", e);
     }
@@ -730,6 +750,20 @@ export default function Page() {
       .catch((e) => console.warn("[push] sync:", e));
   }, [userId]);
 
+  // 第一次打開的帶路：每個帳號在這台裝置自動出現一次（在首頁、沒開別的畫面時才出來）
+  const [tour, setTour] = useState(false);
+  const homeIdle = tab === "home" && !category && !modal && !subpage && !showPhotoSource && !analyzing
+    && !stampSheet && redeemCode === null && celebration.length === 0;
+  useEffect(() => {
+    // 方案讀不到也照樣帶（拍餐點那一步照個人資料上的方案判斷）
+    if (!userId || loading || !profile || tour || !homeIdle || tourSeen(userId)) return;
+    const t = window.setTimeout(() => {
+      trackEvent("tour_start", { from: "auto" });
+      setTour(true);
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [userId, loading, profile, tour, homeIdle]);
+
   // 「我的」按連結 LINE 回來：成功或失敗都提示，切到「我的」（沒登入時由登入畫面顯示原因）
   useEffect(() => {
     if (loading || !user) return;
@@ -932,9 +966,11 @@ export default function Page() {
     caregiver: () => setSubpage("caregiver"),
     scam_check: featureEnabled("scam_check") ? () => requireFeature("scam_check", () => setSubpage("scam-check")) : undefined,
     emergency_card: featureEnabled("emergency_card") ? () => requireFeature("emergency_card", () => setSubpage("emergency-card")) : undefined,
+    voice_notes: featureEnabled("family_voice") ? () => setSubpage("voice-notes") : undefined,
     birthdays: featureEnabled("birthday_reminder") ? () => requireFeature("birthday_reminder", () => setSubpage("birthdays")) : undefined,
     greeting_card: featureEnabled("greeting_card") ? () => requireFeature("greeting_card", () => setSubpage("greeting-card")) : undefined,
     travel_map: featureEnabled("travel_map") ? () => requireFeature("travel_map", () => setSubpage("travel-map")) : undefined,
+    deals: featureEnabled("partner_offers") ? () => requireFeature("partner_offers", () => setSubpage("deals")) : undefined,
     iot: () => setSubpage("iot"),
     family: () => setSubpage("family"),
     business_card: featureEnabled("business_card") ? () => requireFeature("business_card", () => setSubpage("business-card")) : undefined,
@@ -944,7 +980,7 @@ export default function Page() {
   };
 
   // 打開功能、選類別、換分頁都記一筆（只記點了哪一個，看大家找不找得到）
-  const openMenu = (id: MenuId, from: MenuSource | "nav") => {
+  const openMenu = (id: MenuId, from: MenuSource | "nav" | "home") => {
     trackEvent("menu_open", { id, from, ...(from === "category" || from === "all" ? { category } : {}) });
     menuActions[id]?.();
   };
@@ -956,6 +992,18 @@ export default function Page() {
     if (next !== tab) trackEvent("nav_tab", { tab: next });
     setCategory(null);
     setTab(next);
+  };
+  /** 「我的 → 重新看教學」：回首頁再帶一次 */
+  const replayTour = () => {
+    changeTab("home");
+    trackEvent("tour_start", { from: "profile" });
+    setTour(true);
+  };
+  const closeTour = () => {
+    setTour(false);
+    if (userId) markTourSeen(userId);
+    // 帶完停在羅盤：「現在按一個大按鈕試試看」
+    document.querySelector('[data-tour="compass"]')?.scrollIntoView({ block: "center" });
   };
 
   return (
@@ -988,12 +1036,11 @@ export default function Page() {
               setSubpage("alerts-center");
             }}
             partnerCampaigns={partnerCampaigns}
-            onPartnerClick={(campaign) => {
-              api.trackPartnerCampaign(campaign.id, "click").catch(console.error);
-              if (campaign.cta_url) window.open(campaign.cta_url, "_blank", "noopener,noreferrer");
-            }}
+            onDeals={menuActions.deals ? () => openMenu("deals", "home") : undefined}
             onClinic={openClinic}
             onBirthdays={menuActions.birthdays}
+            onVoiceNotes={menuActions.voice_notes}
+            voiceRefreshKey={`${userId ?? ""}|${subpage ?? ""}|${category ?? ""}|${tab}`}
             caregiver={careElderCount > 0 ? { count: careElderCount, needsAttention: careNeedsAttention } : null}
             onCaregiver={() => setSubpage("caregiver")}
           />
@@ -1027,7 +1074,7 @@ export default function Page() {
               if (page === "weekly-report") return requireFeature("weekly_report", () => setSubpage(page));
               setSubpage(page);
             }}
-            onOnboarding={() => setModal("onboarding")}
+            onOnboarding={replayTour}
           />
         )}
       </div>
@@ -1089,6 +1136,18 @@ export default function Page() {
         <TravelMapScreen onBack={() => setSubpage(null)} onMakeVideo={menuActions.travel_video} name={profile?.display_name} />
       )}
       {subpage === "greeting-card" && <GreetingCardScreen onBack={() => setSubpage(null)} />}
+      {subpage === "deals" && (
+        <DealsScreen
+          onBack={() => setSubpage(null)}
+          onOpenDeal={(campaign) => {
+            api.trackPartnerCampaign(campaign.id, "click").catch(console.error);
+            if (campaign.cta_url) window.open(campaign.cta_url, "_blank", "noopener,noreferrer");
+          }}
+        />
+      )}
+      {subpage === "voice-notes" && (
+        <VoiceNotesScreen onBack={() => setSubpage(null)} onFamilyShare={() => setSubpage("family")} />
+      )}
       {subpage === "birthdays" && (
         <BirthdaysScreen
           onBack={() => setSubpage(null)}
@@ -1191,7 +1250,12 @@ export default function Page() {
           tier={tier}
         />
       )}
-      {subpage === "family" && <FamilyShareScreen onBack={() => setSubpage(null)} />}
+      {subpage === "family" && (
+        <FamilyShareScreen
+          setupRequestFrom={familySetupRequest}
+          onBack={() => { setFamilySetupRequest(null); setSubpage(null); }}
+        />
+      )}
       {/* 這裡會改報平安、天氣的設定：回首頁時重讀個人資料，首頁的卡片才會跟著變 */}
       {subpage === "notif" && <NotificationScreen onBack={() => { setSubpage(null); void refreshProfile(); }} />}
       {subpage === "exercise" && <ExerciseScreen onBack={() => setSubpage(null)} />}
@@ -1200,10 +1264,9 @@ export default function Page() {
       )}
 
       {modal === "login" && <LoginScreen onDone={() => setModal(null)} />}
-      {modal === "onboarding" && (
-        <div style={{ position: "absolute", inset: 0, zIndex: 60, background: "var(--bg)", display: "flex", flexDirection: "column" }}>
-          <OnboardingScreen onDone={() => setModal(null)} />
-        </div>
+      {/* 其他視窗（兌換、集章、成就…）跳出來時先收起來，關掉後從頭再帶 */}
+      {tour && homeIdle && (
+        <FirstTour hide={hasFeature(gateTier, "ai_photo") ? [] : ["camera"]} onClose={closeTour} />
       )}
       {modal === "camera" && (
         <CameraScreen

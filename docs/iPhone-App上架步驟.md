@@ -49,6 +49,7 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
 - 「我的 → 刪除帳號」（網頁版也有）。
 - 審查員專用登入。
 - **Apple 推播**：長輩在 App 裡按「開啟通知」→ iPhone 問「允許通知嗎」→ 允許後，所有原本用網頁推播的提醒（報平安、回診、生日、天氣、影片做好、家人留言…）都會送到 iPhone。按通知會直接打開那一頁。
+  戴 Apple Watch 的話，手機鎖著時手錶也會收到。
   （資料表 `native_push_tokens` 已在 2026-12-14 建到正式資料庫。）
 - **存到「照片」**：影片和團體相簿的照片按「存到手機相簿」就直接存進「照片」，不用再跳分享選單。只要「加入照片」權限，看不到長輩其他照片。
 
@@ -61,6 +62,12 @@ https://developer.apple.com/programs/enroll/ ，用您的 Apple ID 登入（要�
 - **建議用「組織」身分**（公司、工作室）：健康類 App 用個人帳號可能被要求改用公司名義（5.1.1(ix)），App Store 上顯示的賣家名稱也會是公司名。
   組織要先有 **D-U-N-S 鄧白氏編碼**（免費，Apple 申請頁有連結，約 1～2 週），審核再約 1～2 天。
 - 個人身分比較快（約 1～2 天），賣家顯示您的本名。
+
+### 1-1. iPhone 通知金鑰
+
+推播和 Apple 登入共用一把金鑰，做法在下面「4. 建立 Apple 金鑰」。
+如果您已經照舊說明在 Vercel 設好 `APNS_KEY_ID`、`APNS_TEAM_ID`、`APNS_KEY_P8`，不用重設，伺服器兩種名字都認；
+Apple 登入那把另外做（步驟 4 只勾 Sign in with Apple），設成 `APPLE_SIGNIN_KEY_ID`、`APPLE_SIGNIN_PRIVATE_KEY`。
 
 ### 2. 打開 Xcode 專案
 
@@ -103,7 +110,8 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
 4. Vercel → `55-health` → Environment Variables（Production）新增：
    - `APNS_KEY_ID` = Key ID
    - `APNS_TEAM_ID` = Team ID
-   - `APNS_PRIVATE_KEY` = 用文字編輯器打開 .p8，**整份內容**貼上（含 `-----BEGIN PRIVATE KEY-----` 那兩行）
+   - `APNS_PRIVATE_KEY` = 用文字編輯器打開 .p8，**整份內容**貼上（含 `-----BEGIN PRIVATE KEY-----` 那兩行）。
+     之前照舊說明設成 `APNS_KEY_P8` 也可以，兩個名字都認。
 5. **Redeploy**。沒設這三個，App 裡的「開啟通知」會說「通知功能還在準備中」，其他功能照常。
    Apple 登入沒有這三個也能登入，但刪除帳號時沒辦法請 Apple 撤銷授權（Apple 規定要撤銷），所以上架前一定要設。
    （如果推播和 Apple 登入想用不同的金鑰：Apple 登入那把另外設 `APPLE_SIGNIN_KEY_ID`、`APPLE_SIGNIN_PRIVATE_KEY`。）
