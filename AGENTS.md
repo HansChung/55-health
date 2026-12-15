@@ -531,7 +531,9 @@ stack works well for auth + meal/diary CRUD:
 - `LINE_OFFICIAL_URL` (`src/lib/line-official.ts`, https://lin.ee/NLWQ4lNn) — unrelated to LINE 登入. `LineOfficialCard`
   (green 「＋ 加好友」 `<a target=_blank>`, `trackEvent("line_official_click", {from})`) sits at the bottom of 我的 (above 登出)
   and at the bottom of 在地好康; /faq 「找我們」 has a text link. Shown in the iPhone App too (it is not a login or payment).
-  Not on the home screen (nothing new above or around the compass).
+  Home also has one, `dismissible`, near the bottom (after the 在地好康 entry card, never above the compass): it hides for
+  good on that device after 「＋ 加好友」 or 「不用了」 (`localStorage nuannuan_line_official_done`; it renders nothing until
+  that is read, so no flash); events `line_official_click {from: home}` / `line_official_dismiss`.
 
 ### 常見問題（`/faq`, no SQL, no AI）
 - Public page (no login — people stuck at login can read it; family can pass the link around), written for elders and

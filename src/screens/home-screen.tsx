@@ -26,6 +26,7 @@ import { COMPASS_CENTER, COMPASS_DIRECTIONS, categoryItems, searchMenu, type Men
 import type { CategoryView } from "@/screens/category-screen";
 import { useIsIosApp } from "@/lib/native-app";
 import { dailyHighlight } from "@/lib/partner-deals";
+import { LineOfficialCard } from "@/components/line-official-card";
 
 /** 從哪裡打開功能的（記錄用） */
 export type MenuSource = "search" | "category" | "all" | "ask";
@@ -369,6 +370,11 @@ export function HomeScreen({
           </button>
         </div>
       )}
+
+      {/* 暖暖的 LINE 官方帳號：加過或按「不用了」就不再出現 */}
+      <div style={{ padding: "18px 24px 0" }}>
+        <LineOfficialCard from="home" dismissible />
+      </div>
 
       {!iosApp && !hasFeature(subscriptionTier, "partner_offers") && (
         <div style={{ padding: "18px 24px 0" }}>
