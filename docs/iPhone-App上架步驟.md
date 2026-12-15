@@ -60,6 +60,11 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
 - **主畫面小工具＋Siri**（iOS 17 起）：小工具「暖暖今天」顯示今天報平安了沒、還沒吃的藥（最多 2 個）、今天／明天的回診，
   按「👋 我今天很好」「已吃」不用打開 App。Siri 說「**跟暖暖報平安**」「**跟暖暖說我吃藥了**」（Apple 規定句子裡要有 App 名字，
   所以不能只說「我吃藥了」）；沒說哪一顆藥時，把時間到了、還沒按的那幾次一起記成已吃。鎖定畫面的小工具不顯示藥名。
+- **Apple Watch**（watchOS 10 起，跟著 iPhone 的暖暖一起裝）：手錶上大字大按鈕——「👋 我今天很好」、今天還沒吃的藥（每個都有「✅ 已吃」）、
+  今天／明天的回診；錶面可以放「暖暖今天」小圖示（只顯示報平安了沒、還有幾次藥，不顯示藥名）。iPhone 登入後自動把一組手錶專用的權杖交給手錶，
+  「我的 → 已連結的裝置」看得到「Apple Watch」，可以單獨取消。
+- **通知上的按鈕**：報平安提醒多一個「👋 報平安」按鈕；**吃藥提醒由 iPhone 自己照用藥清單排**（不用網路、伺服器不另外發），
+  附「✅ 已吃」按鈕。iPhone 鎖著時這些提醒會出現在手錶上，在手錶上按也一樣。
   登入用「裝置權杖」（不是網頁的登入）：「我的 → 已連結的裝置」可以一個一個取消，90 天沒用自動失效，登出或換人登入時撤銷。
   （資料表 `device_tokens` 已在 2026-12-15 建到正式資料庫：`supabase/add-device-tokens.sql`。）
 
@@ -106,6 +111,24 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
    TARGETS 的 **App** 和 **NuanWidgetExtension** 都選 **Signing & Capabilities** → 兩個都有 **App Groups**（勾著 `group.com.nuannuan.app`）
    和 **Keychain Sharing**（`com.nuannuan.app.shared`）。**NuanWidgetExtension 的 Team 也要選您的帳號**（跟 App 一樣）。
 5. 有開「自動簽署」的話，Xcode 會自己更新描述檔；如果說描述檔不含 App Groups，按一下 **Try Again** 或重開 Xcode。
+
+### 2-3. Apple Watch 要的設定（Apple Developer 網站＋Xcode）
+
+專案裡多了兩個 TARGETS：**NuanWatch**（手錶 App）和 **NuanWatchWidgetExtension**（錶面小圖示）。先做完 2-2，再做這幾項：
+
+1. **手錶 App 的 App ID**：https://developer.apple.com/account → **Certificates, Identifiers & Profiles** → **Identifiers** → **＋** →
+   App IDs → App → Description「暖暖手錶」、Bundle ID 選 Explicit 填 `com.nuannuan.app.watchkitapp` → 往下勾 **App Groups**
+   （右邊 Configure 勾 `group.com.nuannuan.app`）→ Continue → Register。
+2. **錶面小圖示的 App ID**：一樣 **＋** → App IDs → App → Description「暖暖錶面」、Bundle ID 填 `com.nuannuan.app.watchkitapp.widget` →
+   勾 **App Groups**（Configure 勾 `group.com.nuannuan.app`）→ Continue → Register。
+3. **Xcode**：TARGETS 的 **NuanWatch** 和 **NuanWatchWidgetExtension** 各自點進去 → **Signing & Capabilities** → **Team 選您的帳號**
+   （跟 App 一樣），確認兩個都有 **App Groups**（`group.com.nuannuan.app`）和 **Keychain Sharing**（`com.nuannuan.app.shared`）。
+4. 不用另外開推播：手錶上的提醒是 iPhone 轉過去的。手錶 App 不讀 Apple 健康（第三階段也只有 iPhone 讀）。
+5. **上架時**：App Store Connect 的版本頁面往下會多一個 **Apple Watch** 區塊，要放手錶截圖（至少 1 張，例如 Apple Watch Series 12 46mm
+   模擬器按 ⌘S）。手錶 App 跟 iPhone App 一起審、一起上架，不用另外建 App。
+
+**手錶實機才能試的**（模擬器試不出來）：手錶真的收到 iPhone 交的權杖、鎖著的 iPhone 把吃藥提醒轉到手錶、錶面小圖示多久更新一次。
+試法：iPhone 用 Xcode 裝好暖暖 → 手錶上的「Watch」App → 我的手錶 → 往下找到暖暖 → 安裝；打開 iPhone 的暖暖登入後，再打開手錶上的暖暖。
 
 ### 3. 設定審查員帳號（Vercel）
 
@@ -154,6 +177,7 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
 iPhone 接上 Mac → 上方裝置選您的 iPhone → 按 ▶️。第一次要在 iPhone 的「設定 → 一般 → VPN 與裝置管理」信任開發者，
 並打開「設定 → 隱私權與安全性 → 開發者模式」。
 試試：**用 LINE 登入**（手機有裝 LINE 的話會跳過去再回來）、**透過 Apple 登入**、Email 登入、拍餐點、用說的、看影片、**開啟通知（我的 → 提醒通知 → 通知這支手機）**、存到相簿、
+**吃藥提醒**（我的 → 慢性病用藥加一個 2 分鐘後的時間 → 回到主畫面等通知 → 在通知上往左滑「檢視」→「✅ 已吃」）、**Apple Watch**（見 2-3）、
 **連接 Apple 健康**（先在「健康」App 手動加幾筆血壓、體重，再到暖暖「健康紀錄」按連接；看紀錄有沒有標「來自 Apple 健康」、再按一次「現在同步」不會多出重複的）、
 刪除帳號（用測試帳號；用 Apple 登入的帳號刪掉後，到 iPhone「設定 → Apple 帳號 → 登入與安全性 → 透過 Apple 登入」看暖暖是否已經不在清單裡）。
 用 Xcode 直接裝的版本走 Apple 的測試推播環境，伺服器會自動認出來，不用另外設定。

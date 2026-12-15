@@ -27,6 +27,8 @@ export type ApnsMessage = {
   url: string;
   /** 同一個 tag 的新通知會取代舊的（對應 Web Push 的 tag） */
   tag?: string;
+  /** iPhone 通知上的按鈕組（App 登記的 UNNotificationCategory，例如 NUAN_CHECKIN =「👋 報平安」）；網頁推播沒有 */
+  category?: string;
 };
 
 export type ApnsConfig = {
@@ -112,6 +114,7 @@ export function buildApnsPayload(message: ApnsMessage): string {
       alert: { title: message.title, body: message.body },
       sound: "default",
       ...(message.tag ? { "thread-id": message.tag } : {}),
+      ...(message.category ? { category: message.category } : {}),
     },
     url: message.url || "/",
   });

@@ -8,5 +8,8 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(NativeAuthPlugin())
         bridge?.registerPluginInstance(AppleHealthPlugin())
         bridge?.registerPluginInstance(DeviceLinkPlugin())
+        bridge?.registerPluginInstance(NuanRemindersPlugin())
+        // Capacitor 剛把自己設成通知的 delegate：接回來，不是暖暖自己的通知再轉給它
+        NuanNotificationDelegate.shared.install(router: bridge?.notificationRouter, webView: webView)
     }
 }

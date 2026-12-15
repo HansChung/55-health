@@ -30,6 +30,19 @@
 		5A1CE0112F00000000000004 /* NuanIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0112F00000000000002 /* NuanIntents.swift */; };
 		5A1CE0152F00000000000001 /* NuanWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0152F00000000000002 /* NuanWidget.swift */; };
 		5A1CE0182F00000000000001 /* NuanWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A1CE0302F00000000000001 /* NuanNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0302F00000000000002 /* NuanNotifications.swift */; };
+		5A1CE0312F00000000000001 /* NuanRemindersPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0312F00000000000002 /* NuanRemindersPlugin.swift */; };
+		5A1CE0322F00000000000001 /* NuanNotificationDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0322F00000000000002 /* NuanNotificationDelegate.swift */; };
+		5A1CE0332F00000000000001 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0332F00000000000002 /* WatchLink.swift */; };
+		5A1CE0102F00000000000005 /* NuanShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0102F00000000000002 /* NuanShared.swift */; };
+		5A1CE0302F00000000000005 /* NuanNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0302F00000000000002 /* NuanNotifications.swift */; };
+		5A1CE0342F00000000000001 /* NuanWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0342F00000000000002 /* NuanWatchApp.swift */; };
+		5A1CE0352F00000000000001 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0352F00000000000002 /* TodayView.swift */; };
+		5A1CE0382F00000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A1CE0382F00000000000002 /* Assets.xcassets */; };
+		5A1CE0102F00000000000006 /* NuanShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0102F00000000000002 /* NuanShared.swift */; };
+		5A1CE0392F00000000000001 /* NuanWatchWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0392F00000000000002 /* NuanWatchWidget.swift */; };
+		5A1CE03C2F00000000000001 /* NuanWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 5A1CE03C2F00000000000002 /* NuanWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A1CE03D2F00000000000001 /* NuanWatchWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1CE03D2F00000000000002 /* NuanWatchWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -58,6 +71,20 @@
 		5A1CE0162F00000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5A1CE0172F00000000000002 /* NuanWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NuanWidget.entitlements; sourceTree = "<group>"; };
 		5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NuanWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1CE0302F00000000000002 /* NuanNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanNotifications.swift; sourceTree = "<group>"; };
+		5A1CE0312F00000000000002 /* NuanRemindersPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanRemindersPlugin.swift; sourceTree = "<group>"; };
+		5A1CE0322F00000000000002 /* NuanNotificationDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanNotificationDelegate.swift; sourceTree = "<group>"; };
+		5A1CE0332F00000000000002 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		5A1CE0342F00000000000002 /* NuanWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanWatchApp.swift; sourceTree = "<group>"; };
+		5A1CE0352F00000000000002 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		5A1CE0362F00000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A1CE0372F00000000000002 /* NuanWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NuanWatch.entitlements; sourceTree = "<group>"; };
+		5A1CE0382F00000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5A1CE0392F00000000000002 /* NuanWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanWatchWidget.swift; sourceTree = "<group>"; };
+		5A1CE03A2F00000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A1CE03B2F00000000000002 /* NuanWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NuanWatchWidget.entitlements; sourceTree = "<group>"; };
+		5A1CE03C2F00000000000002 /* NuanWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NuanWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1CE03D2F00000000000002 /* NuanWatchWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NuanWatchWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -72,6 +99,28 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1CE0452F00000000000001 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				5A1CE03C2F00000000000001 /* NuanWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1CE0412F00000000000004 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A1CE03D2F00000000000001 /* NuanWatchWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXContainerItemProxy section */
@@ -81,6 +130,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = 5A1CE0202F00000000000001;
 			remoteInfo = NuanWidgetExtension;
+		};
+		5A1CE0422F00000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1CE0432F00000000000001;
+			remoteInfo = NuanWatchWidgetExtension;
+		};
+		5A1CE0462F00000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1CE0402F00000000000001;
+			remoteInfo = NuanWatch;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -101,6 +164,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1CE0412F00000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1CE0442F00000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -111,6 +188,8 @@
 				504EC3061FED79650016851F /* App */,
 				5A1CE0192F00000000000001 /* Shared */,
 				5A1CE0192F00000000000002 /* NuanWidget */,
+				5A1CE0192F00000000000003 /* NuanWatch */,
+				5A1CE0192F00000000000004 /* NuanWatchWidget */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -120,6 +199,8 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */,
+				5A1CE03C2F00000000000002 /* NuanWatch.app */,
+				5A1CE03D2F00000000000002 /* NuanWatchWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -136,6 +217,9 @@
 				5A1CE0072F00000000000002 /* AppleHealthPlugin.swift */,
 				5A1CE0122F00000000000002 /* DeviceLinkPlugin.swift */,
 				5A1CE0132F00000000000002 /* NuanShortcuts.swift */,
+				5A1CE0312F00000000000002 /* NuanRemindersPlugin.swift */,
+				5A1CE0322F00000000000002 /* NuanNotificationDelegate.swift */,
+				5A1CE0332F00000000000002 /* WatchLink.swift */,
 				5A1CE0142F00000000000002 /* AppShortcuts.strings */,
 				5A1CE0042F00000000000002 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -153,6 +237,7 @@
 			children = (
 				5A1CE0102F00000000000002 /* NuanShared.swift */,
 				5A1CE0112F00000000000002 /* NuanIntents.swift */,
+				5A1CE0302F00000000000002 /* NuanNotifications.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -167,6 +252,28 @@
 			path = NuanWidget;
 			sourceTree = "<group>";
 		};
+		5A1CE0192F00000000000003 /* NuanWatch */ = {
+			isa = PBXGroup;
+			children = (
+				5A1CE0342F00000000000002 /* NuanWatchApp.swift */,
+				5A1CE0352F00000000000002 /* TodayView.swift */,
+				5A1CE0382F00000000000002 /* Assets.xcassets */,
+				5A1CE0362F00000000000002 /* Info.plist */,
+				5A1CE0372F00000000000002 /* NuanWatch.entitlements */,
+			);
+			path = NuanWatch;
+			sourceTree = "<group>";
+		};
+		5A1CE0192F00000000000004 /* NuanWatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				5A1CE0392F00000000000002 /* NuanWatchWidget.swift */,
+				5A1CE03A2F00000000000002 /* Info.plist */,
+				5A1CE03B2F00000000000002 /* NuanWatchWidget.entitlements */,
+			);
+			path = NuanWatchWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -178,11 +285,13 @@
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
 				5A1CE0212F00000000000004 /* Embed Foundation Extensions */,
+				5A1CE0452F00000000000001 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				5A1CE0222F00000000000001 /* PBXTargetDependency */,
+				5A1CE0462F00000000000001 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -210,6 +319,42 @@
 			productReference = 5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		5A1CE0402F00000000000001 /* NuanWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1CE0402F00000000000002 /* Build configuration list for PBXNativeTarget "NuanWatch" */;
+			buildPhases = (
+				5A1CE0412F00000000000001 /* Sources */,
+				5A1CE0412F00000000000002 /* Frameworks */,
+				5A1CE0412F00000000000003 /* Resources */,
+				5A1CE0412F00000000000004 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A1CE0422F00000000000001 /* PBXTargetDependency */,
+			);
+			name = NuanWatch;
+			productName = NuanWatch;
+			productReference = 5A1CE03C2F00000000000002 /* NuanWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5A1CE0432F00000000000001 /* NuanWatchWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1CE0432F00000000000002 /* Build configuration list for PBXNativeTarget "NuanWatchWidgetExtension" */;
+			buildPhases = (
+				5A1CE0442F00000000000001 /* Sources */,
+				5A1CE0442F00000000000002 /* Frameworks */,
+				5A1CE0442F00000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NuanWatchWidgetExtension;
+			productName = NuanWatchWidgetExtension;
+			productReference = 5A1CE03D2F00000000000002 /* NuanWatchWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -225,6 +370,14 @@
 						ProvisioningStyle = Automatic;
 					};
 					5A1CE0202F00000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+						ProvisioningStyle = Automatic;
+					};
+					5A1CE0402F00000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+						ProvisioningStyle = Automatic;
+					};
+					5A1CE0432F00000000000001 = {
 						CreatedOnToolsVersion = 27.2;
 						ProvisioningStyle = Automatic;
 					};
@@ -250,6 +403,8 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				5A1CE0202F00000000000001 /* NuanWidgetExtension */,
+				5A1CE0402F00000000000001 /* NuanWatch */,
+				5A1CE0432F00000000000001 /* NuanWatchWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -276,6 +431,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1CE0412F00000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1CE0382F00000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1CE0442F00000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -293,6 +463,10 @@
 				5A1CE0132F00000000000001 /* NuanShortcuts.swift in Sources */,
 				5A1CE0102F00000000000001 /* NuanShared.swift in Sources */,
 				5A1CE0112F00000000000001 /* NuanIntents.swift in Sources */,
+				5A1CE0302F00000000000001 /* NuanNotifications.swift in Sources */,
+				5A1CE0312F00000000000001 /* NuanRemindersPlugin.swift in Sources */,
+				5A1CE0322F00000000000001 /* NuanNotificationDelegate.swift in Sources */,
+				5A1CE0332F00000000000001 /* WatchLink.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -306,6 +480,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1CE0412F00000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1CE0102F00000000000005 /* NuanShared.swift in Sources */,
+				5A1CE0302F00000000000005 /* NuanNotifications.swift in Sources */,
+				5A1CE0342F00000000000001 /* NuanWatchApp.swift in Sources */,
+				5A1CE0352F00000000000001 /* TodayView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1CE0442F00000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1CE0102F00000000000006 /* NuanShared.swift in Sources */,
+				5A1CE0392F00000000000001 /* NuanWatchWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -313,6 +507,16 @@
 			isa = PBXTargetDependency;
 			target = 5A1CE0202F00000000000001 /* NuanWidgetExtension */;
 			targetProxy = 5A1CE0222F00000000000002 /* PBXContainerItemProxy */;
+		};
+		5A1CE0422F00000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1CE0432F00000000000001 /* NuanWatchWidgetExtension */;
+			targetProxy = 5A1CE0422F00000000000002 /* PBXContainerItemProxy */;
+		};
+		5A1CE0462F00000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1CE0402F00000000000001 /* NuanWatch */;
+			targetProxy = 5A1CE0462F00000000000002 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -556,6 +760,102 @@
 			};
 			name = Release;
 		};
+		5A1CE0402F00000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NuanWatch/NuanWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = NuanWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		5A1CE0402F00000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NuanWatch/NuanWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = NuanWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		5A1CE0432F00000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = NuanWatchWidget/NuanWatchWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = NuanWatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app.watchkitapp.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		5A1CE0432F00000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = NuanWatchWidget/NuanWatchWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = NuanWatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app.watchkitapp.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -582,6 +882,24 @@
 			buildConfigurations = (
 				5A1CE0202F00000000000003 /* Debug */,
 				5A1CE0202F00000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A1CE0402F00000000000002 /* Build configuration list for PBXNativeTarget "NuanWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1CE0402F00000000000003 /* Debug */,
+				5A1CE0402F00000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A1CE0432F00000000000002 /* Build configuration list for PBXNativeTarget "NuanWatchWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1CE0432F00000000000003 /* Debug */,
+				5A1CE0432F00000000000004 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
