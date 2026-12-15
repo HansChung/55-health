@@ -514,7 +514,7 @@ stack works well for auth + meal/diary CRUD:
   Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
 
 ### 在地好康（`subpage "deals"`, `supabase/add-partner-campaigns.sql`; no AI）
-- Partner campaigns are managed at `/admin/partner-campaigns`. Feature `partner_offers` (default 專業版). Since 2026-12-15
+- Partner campaigns are managed at `/admin/partner-campaigns`. Feature `partner_offers` (default 免費版 since 2026-12-15; production `app_settings` already had it at free from 2026-12-11). Since 2026-12-15
   they have their own page (`DealsScreen`): 首頁 → 出門運動 → 在地好康 (menu id `deals`; 研學護照 moved to that category's
   `less` to keep `items` ≤ 5), search keywords 好康／優惠／折扣…, deep link `/?open=deals`.
 - The home screen only shows **one entry card** (「在地好康・今天推薦：○○・看全部 N 則」 → opens the page, `menu_open
@@ -1117,6 +1117,12 @@ stack works well for auth + meal/diary CRUD:
   falls through to the next source (recording → voice reading → phone speech), skipped only when none is left. Every async step re-checks the play token so a pause/skip meanwhile wins. Auto-advances, prev/next, 0.8／1／1.2 speed, Media Session metadata for the lock screen.
 
 ### 方案與次數（後台 `/admin/plans`, needs `supabase/add-plan-settings.sql`）
+- **Two tiers for members since 2026-12-15 (owner: 「會員分成兩階、盡量廣收會員、測試期間盡量給會員用」)**: 免費版 and
+  專業版 NT$399. `/pricing` shows only those two plus a 「🧪 目前是測試版」 box, `/api/stripe/checkout` only sells `pro`,
+  /faq and /terms list two plans. Defaults: everything is `free` except the costly ones — `travel_video` (~1 算力 each),
+  `travel_mv` (Suno) and `voice_clone` (18.8 算力 activation) are `pro`; free gets `montage_monthly` 5. The `basic`
+  tier code stays only for old data (type, admin selects, promo campaigns); no default feature needs it (a test checks).
+  Production `app_settings.plan` overrides these defaults, so the live switch is that row, not this code.
 - **Every feature switch, minimum tier and quota lives in one place**: `src/lib/plan-settings.ts` (`FEATURE_DEFS`,
   `LIMIT_DEFS` with defaults = the old hard-coded numbers). Admins edit them at `/admin/plans`; they're stored in
   `app_settings` (`key='plan'`, normalised by `normalizePlanSettings`, so partial/old JSON is fine). Photo / video

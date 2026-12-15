@@ -280,7 +280,7 @@ export function HomeScreen({
           <LockedFeatureCard
             feature="medication_reminders"
             title="用藥提醒"
-            description="升級標準版後，可記錄藥物時間並在首頁提醒今天還沒吃的藥。"
+            description="升級專業版後，可記錄藥物時間並在首頁提醒今天還沒吃的藥。"
             compact
           />
         </div>
@@ -326,7 +326,7 @@ export function HomeScreen({
           <LockedFeatureCard
             feature="health_alerts"
             title="暖暖提醒"
-            description="升級標準版後，可看到血壓、血糖、用藥與餐點狀態提醒。"
+            description="升級專業版後，可看到血壓、血糖、用藥與餐點狀態提醒。"
             compact
           />
         </div>

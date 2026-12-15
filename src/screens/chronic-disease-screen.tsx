@@ -258,7 +258,7 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
               <LockedFeatureCard
                 feature="medication_reminders"
                 title="用藥提醒"
-                description="可先記錄慢性病與藥物名稱；升級標準版後，才能設定提醒時間與標記今天已吃。"
+                description="可先記錄慢性病與藥物名稱；升級專業版後，才能設定提醒時間與標記今天已吃。"
                 compact
               />
             </div>
@@ -354,7 +354,7 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
                   {!canUseMedicationReminders ? (
                     <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
                       {/* 家人模式（含 iPhone App）不出現升級字樣 */}
-                      {elder ? "這個方案還沒有用藥提醒。" : "用藥提醒需升級標準版後使用。"}
+                      {elder ? "這個方案還沒有用藥提醒。" : "用藥提醒需升級專業版後使用。"}
                     </div>
                   ) : (
                     <>
