@@ -60,6 +60,7 @@ const StoriesScreen = lazyScreen(() => import("@/screens/stories-screen").then((
 const TravelVideoScreen = lazyScreen(() => import("@/screens/travel-video-screen").then((m) => m.TravelVideoScreen));
 const WeatherScreen = lazyScreen(() => import("@/screens/weather-screen").then((m) => m.WeatherScreen));
 const BrainGameScreen = lazyScreen(() => import("@/screens/brain-game-screen").then((m) => m.BrainGameScreen));
+const VoiceNotesScreen = lazyScreen(() => import("@/screens/voice-notes-screen").then((m) => m.VoiceNotesScreen));
 const BirthdaysScreen = lazyScreen(() => import("@/screens/birthdays-screen").then((m) => m.BirthdaysScreen));
 const GreetingCardScreen = lazyScreen(() => import("@/screens/greeting-card-screen").then((m) => m.GreetingCardScreen));
 const TravelMapScreen = lazyScreen(() => import("@/screens/travel-map-screen").then((m) => m.TravelMapScreen));
@@ -82,7 +83,7 @@ const FirstTour = lazyScreen(() => import("@/components/first-tour").then((m) =>
 const LAZY_SCREENS = [
   CameraScreen, AskScreen, ResultScreen, VoiceScreen, MealDetailSheet, SuggestionSheet, HealthMetricsScreen, ChronicDiseaseScreen,
   CaregiverScreen, FamilyShareScreen, PhotoAskScreen, ScamCheckScreen, ClinicScreen, StoriesScreen, TravelVideoScreen, WeatherScreen,
-  BrainGameScreen, BirthdaysScreen, TravelMapScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
+  BrainGameScreen, VoiceNotesScreen, BirthdaysScreen, TravelMapScreen, RedeemSheet, GreetingCardScreen, EmergencyCardScreen, BusinessCardScreen, StudyToursScreen, ExerciseScreen, WeeklyReportScreen, NotificationScreen,
   EditProfileScreen, FontSizeScreen, AlertsCenterScreen, AchievementsScreen, PrescriptionScanScreen, SmartScreen, BlueprintScreen, IotScreen,
 ];
 
@@ -181,7 +182,7 @@ export default function Page() {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
-    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card", "family-share"].includes(open)) {
+    if (open && ["voice", "camera", "photo", "travel-video", "study-tours", "photo-ask", "caregiver", "ask", "stories", "scam-check", "clinic", "health-metrics", "brain", "business-card", "weather", "emergency-card", "birthdays", "travel-map", "greeting-card", "family-share", "voice-notes"].includes(open)) {
       pendingOpenRef.current = open;
     }
     // 研學團站點 QR：/?stamp=代碼 → 先記下來（還沒登入的話登入後再蓋），網址上的代碼馬上拿掉
@@ -272,6 +273,10 @@ export default function Page() {
     // 祝福卡片
     else if (open === "greeting-card") {
       if (featureEnabled("greeting_card")) requireFeature("greeting_card", () => setSubpage("greeting-card"));
+    }
+    // 家人每日語音留言（推播點進來）
+    else if (open === "voice-notes") {
+      if (featureEnabled("family_voice")) setSubpage("voice-notes");
     }
     else if (open === "birthdays") {
       if (featureEnabled("birthday_reminder")) requireFeature("birthday_reminder", () => setSubpage("birthdays"));
@@ -948,6 +953,7 @@ export default function Page() {
     caregiver: () => setSubpage("caregiver"),
     scam_check: featureEnabled("scam_check") ? () => requireFeature("scam_check", () => setSubpage("scam-check")) : undefined,
     emergency_card: featureEnabled("emergency_card") ? () => requireFeature("emergency_card", () => setSubpage("emergency-card")) : undefined,
+    voice_notes: featureEnabled("family_voice") ? () => setSubpage("voice-notes") : undefined,
     birthdays: featureEnabled("birthday_reminder") ? () => requireFeature("birthday_reminder", () => setSubpage("birthdays")) : undefined,
     greeting_card: featureEnabled("greeting_card") ? () => requireFeature("greeting_card", () => setSubpage("greeting-card")) : undefined,
     travel_map: featureEnabled("travel_map") ? () => requireFeature("travel_map", () => setSubpage("travel-map")) : undefined,
@@ -1022,6 +1028,8 @@ export default function Page() {
             }}
             onClinic={openClinic}
             onBirthdays={menuActions.birthdays}
+            onVoiceNotes={menuActions.voice_notes}
+            voiceRefreshKey={`${userId ?? ""}|${subpage ?? ""}|${category ?? ""}|${tab}`}
             caregiver={careElderCount > 0 ? { count: careElderCount, needsAttention: careNeedsAttention } : null}
             onCaregiver={() => setSubpage("caregiver")}
           />
@@ -1117,6 +1125,9 @@ export default function Page() {
         <TravelMapScreen onBack={() => setSubpage(null)} onMakeVideo={menuActions.travel_video} name={profile?.display_name} />
       )}
       {subpage === "greeting-card" && <GreetingCardScreen onBack={() => setSubpage(null)} />}
+      {subpage === "voice-notes" && (
+        <VoiceNotesScreen onBack={() => setSubpage(null)} onFamilyShare={() => setSubpage("family")} />
+      )}
       {subpage === "birthdays" && (
         <BirthdaysScreen
           onBack={() => setSubpage(null)}

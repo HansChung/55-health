@@ -727,6 +727,18 @@ export const api = {
     apiFetch<{ results: import("./travel-pins").PlaceResult[] }>(`/api/travel-map/search?${new URLSearchParams({ q })}`, { retries: 0, timeoutMs: 25000 }),
   // 家人生日提醒
   /** 首頁卡片用 retries: 0（沒跑 SQL 時是 503，不要每次開首頁都重試兩次） */
+  // 家人每日語音留言
+  listVoiceNotes: (opts: { retries?: number } = {}) =>
+    apiFetch<{ notes: import("./family-voice").VoiceNote[] }>("/api/voice-notes", opts),
+  voiceNoteAction: (id: string, action: "heard" | "heart") =>
+    apiFetch<{ note: import("./family-voice").VoiceNote | null }>(`/api/voice-notes/${id}`, { method: "POST", json: { action } }),
+  replyVoiceNote: (id: string, audio: { audioPath: string } | { audio: string }) =>
+    apiFetch<{ note: import("./family-voice").VoiceNote | null }>(`/api/voice-notes/${id}`, { method: "POST", json: audio, timeoutMs: 65000 }),
+  deleteVoiceNote: (id: string) => apiFetch<{ ok: true }>(`/api/voice-notes/${id}`, { method: "DELETE" }),
+  familyVoiceNotes: (elderId: string) =>
+    apiFetch<{ voice: import("./family-voice").FamilyVoiceView }>(`/api/family/voice-notes/${elderId}`, { retries: 0 }),
+  sendFamilyVoiceNote: (elderId: string, audio: { audioPath: string } | { audio: string }) =>
+    apiFetch<{ voice: import("./family-voice").FamilyVoiceView }>(`/api/family/voice-notes/${elderId}`, { method: "POST", json: audio, timeoutMs: 65000 }),
   listBirthdays: (opts: { retries?: number } = {}) => apiFetch<{ birthdays: import("./birthdays").Birthday[] }>("/api/birthdays", opts),
   createBirthday: (input: import("./birthdays").BirthdayInput) =>
     apiFetch<{ birthday: import("./birthdays").Birthday }>("/api/birthdays", { method: "POST", json: input }),

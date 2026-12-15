@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { cleanupStaleUserUploads } from "@/lib/ai/user-uploads-server";
 import { cleanupStaleStoryAudio } from "@/lib/story-audio-server";
+import { cleanupOldVoiceNotes } from "@/lib/family-voice-server";
 import { SCAM_CHECK_KEEP_DAYS } from "@/lib/scam-check";
 
 export const dynamic = "force-dynamic";
@@ -23,14 +24,19 @@ export async function GET(req: NextRequest) {
   const { count: scamChecks, error: scamErr } = await admin.from("scam_checks").delete({ count: "exact" }).lt("created_at", cutoff);
   if (scamErr) console.warn("[cron] cleanup scam checks:", scamErr.message);
   // 聲音故事沒存成故事的暫存錄音（還沒跑 add-story-audio.sql 時記錄就好，不影響清照片）。
-  // 兩段清理的時間加起來要留空間給 60 秒的上限（錄音 10 秒＋照片 35 秒）
+  // 幾段清理的時間加起來要留空間給 60 秒的上限（錄音 10 秒＋語音留言 5 秒＋照片 30 秒）
   const storyAudio = await cleanupStaleStoryAudio(admin, 10_000).catch((e) => {
     console.warn("[cron] cleanup story audio:", e instanceof Error ? e.message : e);
     return 0;
   });
+  // 家人語音留言超過 30 天的（還沒跑 add-family-voice-notes.sql 就是 0）
+  const familyVoice = await cleanupOldVoiceNotes(admin, 5_000).catch((e) => {
+    console.warn("[cron] cleanup family voice:", e instanceof Error ? e.message : e);
+    return 0;
+  });
   try {
-    const removed = await cleanupStaleUserUploads(admin, { budgetMs: 35_000 });
-    return NextResponse.json({ ok: true, removed, scamChecks: scamChecks ?? 0, storyAudio });
+    const removed = await cleanupStaleUserUploads(admin, { budgetMs: 30_000 });
+    return NextResponse.json({ ok: true, removed, scamChecks: scamChecks ?? 0, storyAudio, familyVoice });
   } catch (e) {
     // 還沒跑 add-user-uploads.sql 時 stale_user_uploads 不存在：記錄就好
     console.error("[cron] cleanup uploads:", e);
