@@ -1,10 +1,10 @@
 import { api, type NotificationSettings, type ProfileData } from "@/lib/api-client";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported } from "@/lib/push/client";
+import { enableWebPush, hasWebPushSubscription, isWebPushSupported, pushPermissionDenied } from "@/lib/push/client";
 import type { DailyWeatherSetting } from "@/lib/daily-weather";
 
 /** 這台裝置收得到、伺服器也設好了，才問縣市／顯示開關 */
 export async function dailyWeatherAvailable(): Promise<boolean> {
-  if (!isWebPushSupported() || Notification.permission === "denied") return false;
+  if (!isWebPushSupported() || pushPermissionDenied()) return false;
   const { available } = await api.dailyWeatherStatus();
   return available;
 }

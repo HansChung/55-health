@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { SubPage } from "@/components/sub-page";
 import { api, ApiError, type NotificationSettings } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported } from "@/lib/push/client";
+import { enableWebPush, hasWebPushSubscription, isWebPushSupported, pushPermissionDenied } from "@/lib/push/client";
 import { appointmentDayLabel } from "@/lib/clinic-appointments";
 import {
   BIRTHDAY_AHEAD_DAYS,
@@ -98,7 +98,7 @@ export function BirthdaysScreen({ onBack, onMakeGreeting, onMakeCard }: Props) {
 
   useEffect(() => {
     let alive = true;
-    if (!isWebPushSupported() || Notification.permission === "denied") return;
+    if (!isWebPushSupported() || pushPermissionDenied()) return;
     hasWebPushSubscription().then((has) => { if (alive) setPushOffer(!has); }).catch(() => undefined);
     return () => { alive = false; };
   }, []);

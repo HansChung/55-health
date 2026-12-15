@@ -13,7 +13,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { compressImage } from "@/lib/image-utils";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported } from "@/lib/push/client";
+import { enableWebPush, hasWebPushSubscription, isWebPushSupported, pushPermissionDenied, pushServerReady } from "@/lib/push/client";
 import { TravelMontageForm } from "@/components/travel-montage-form";
 import { VideoComments } from "@/components/video-comments";
 import { MvComposerSheet } from "@/components/mv-composer-sheet";
@@ -243,11 +243,11 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
 
   // 這台裝置還沒開推播 → 提供「做好時通知我」
   useEffect(() => {
-    if (!isWebPushSupported() || Notification.permission === "denied") return;
+    if (!isWebPushSupported() || pushPermissionDenied()) return;
     let cancelled = false;
     Promise.all([api.getVapidPublicKey(), hasWebPushSubscription()])
       .then(([vapid, subscribed]) => {
-        if (!cancelled) setPushOffer(Boolean(vapid.configured && vapid.publicKey) && !subscribed);
+        if (!cancelled) setPushOffer(pushServerReady(vapid) && !subscribed);
       })
       .catch(() => { /* 查不到就不顯示 */ });
     return () => { cancelled = true; };

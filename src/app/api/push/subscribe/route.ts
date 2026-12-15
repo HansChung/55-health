@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { z } from "zod";
+import { apnsEndpoint, isApnsConfigured, isApnsToken } from "@/lib/push/apns";
 
 /** 推播服務一定是 https 的公開網址（伺服器會 POST 過去，不能讓人填內網位址） */
 const PushEndpoint = z.string().url().max(2000).refine((u) => {
@@ -21,8 +22,14 @@ const PostSchema = z.object({
   userAgent: z.string().max(400).optional(),
 });
 
+/** iPhone App：Apple 給的裝置碼（存成 endpoint = "apns:<裝置碼>"，p256dh／auth 留空） */
+const ApnsSchema = z.object({
+  apnsToken: z.string().refine(isApnsToken),
+  userAgent: z.string().max(400).optional(),
+});
+
 const DeleteSchema = z.object({
-  endpoint: z.string().url().max(2000),
+  endpoint: z.string().max(2000).refine((e) => e.startsWith("apns:") || z.string().url().safeParse(e).success),
 });
 
 export async function POST(req: NextRequest) {
@@ -32,9 +39,19 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "未登入" }, { status: 401 });
 
-  let body: z.infer<typeof PostSchema>;
+  let row: { endpoint: string; p256dh: string; auth: string; userAgent?: string };
   try {
-    body = PostSchema.parse(await req.json());
+    const json: unknown = await req.json();
+    if (json && typeof json === "object" && "apnsToken" in json) {
+      const apns = ApnsSchema.parse(json);
+      if (!isApnsConfigured()) {
+        return NextResponse.json({ error: "伺服器還沒設定 iPhone 通知" }, { status: 503 });
+      }
+      row = { endpoint: apnsEndpoint(apns.apnsToken), p256dh: "", auth: "", userAgent: apns.userAgent };
+    } else {
+      const web = PostSchema.parse(json);
+      row = { endpoint: web.endpoint, p256dh: web.keys.p256dh, auth: web.keys.auth, userAgent: web.userAgent };
+    }
   } catch {
     return NextResponse.json({ error: "送出的資料格式有誤" }, { status: 400 });
   }
@@ -45,10 +62,10 @@ export async function POST(req: NextRequest) {
   const { error } = await createSupabaseAdmin().from("push_subscriptions").upsert(
     {
       user_id: user.id,
-      endpoint: body.endpoint,
-      p256dh: body.keys.p256dh,
-      auth: body.keys.auth,
-      user_agent: body.userAgent ?? null,
+      endpoint: row.endpoint,
+      p256dh: row.p256dh,
+      auth: row.auth,
+      user_agent: row.userAgent ?? null,
       updated_at: now,
     },
     { onConflict: "endpoint" }

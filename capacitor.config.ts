@@ -19,6 +19,12 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: false,
   },
+  plugins: {
+    // App 開著的時候收到通知也要跳出來（iOS 預設不顯示）
+    PushNotifications: {
+      presentationOptions: ["badge", "sound", "alert"],
+    },
+  },
   ios: {
     // 網站用這段字認出「在 iPhone App 裡」（src/lib/native-app.ts），把付款、兌換碼、LINE／Google 登入藏起來
     appendUserAgent: "NuanNuanApp-iOS",

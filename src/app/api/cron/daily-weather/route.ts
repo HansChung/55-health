@@ -6,7 +6,7 @@
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
-import { isWebPushConfigured, sendPushToUser } from "@/lib/push/send";
+import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
 import { countiesForecast, isWeatherConfigured } from "@/lib/weather-server";
 import { countiesAir } from "@/lib/air-quality-server";
 import { buildDailyWeatherPush, dailyWeatherCounty, taipeiDate, todayAndTonight } from "@/lib/daily-weather";
@@ -34,8 +34,8 @@ export async function GET(req: NextRequest) {
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!isWeatherConfigured() || !isWebPushConfigured()) {
-    return NextResponse.json({ ok: true, skipped: "CWA_API_KEY 或 VAPID 金鑰沒設定" });
+  if (!isWeatherConfigured() || !isPushConfigured()) {
+    return NextResponse.json({ ok: true, skipped: "CWA_API_KEY 或 推播金鑰沒設定" });
   }
 
   const admin = createSupabaseAdmin();

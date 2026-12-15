@@ -11,7 +11,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email/send";
 import { buildDailyCareEmail } from "@/lib/email/templates";
 import { mapWithConcurrency, createDeadline } from "@/lib/concurrency";
-import { isWebPushConfigured, sendPushToUser } from "@/lib/push/send";
+import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
 import { taipeiDate } from "@/lib/daily-weather";
 import { isPlaceholderEmail } from "@/lib/line-login";
 import { buildDailyCarePush, byLatestActivity, dailyCareChannel, dailyCareEmailMax } from "@/lib/daily-care";
@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
   let skippedForBudget = 0;
   let skippedForTime = 0;
   let emailLeft = dailyCareEmailMax();
-  const pushReady = isWebPushConfigured();
+  const pushReady = isPushConfigured();
   const today = taipeiDate(now);
 
   const userIds = byLatestActivity(latest).slice(0, 500);

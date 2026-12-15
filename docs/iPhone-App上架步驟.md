@@ -16,6 +16,8 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
   - LINE、Google 登入 → 有第三方登入就得同時提供「用 Apple 登入」（4.8）；Google 也不准在 App 內嵌瀏覽器登入。
 - 「我的 → 刪除帳號」（網頁版也有）→ 5.1.1(v) 規定 App 裡要能自己刪帳號。
 - 審查員專用登入（環境變數 `APP_REVIEW_EMAIL`、`APP_REVIEW_CODE`）。
+- 手機通知（Apple 原生推播）：報平安、吃藥、回診、家人留言等通知會跳在 iPhone 上，戴 Apple Watch 的話手機鎖著時手錶也會收到。
+  要先做下面的「1-1. iPhone 通知金鑰」。
 
 ## 您要做的
 
@@ -29,6 +31,23 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
 
 加完要 **Redeploy** 才會生效。為了防止有人猜碼，這個 Email 全站每小時最多試 10 次，打錯太多次要等一下。審查員在登入畫面輸入這個 Email → 按「用 Email 收驗證碼登入」→ 輸入這組數字就能登入。
 建議先用這個帳號登入一次，填好基本資料、記一兩餐，審查員看到的才不是空的。
+
+### 1-1. iPhone 通知金鑰（Apple 原生推播）
+
+1. 到 https://developer.apple.com/account → **Certificates, Identifiers & Profiles** → 左邊 **Keys** → **＋**。
+2. Key Name 隨便取（例如「暖暖推播」），勾 **Apple Push Notifications service (APNs)** → 右邊 **Configure** →
+   Environment 選 **Sandbox & Production** → Save → Continue → **Register**。
+3. 按 **Download** 下載 `AuthKey_XXXXXXXXXX.p8`。**這個檔只能下載一次**，請收好（不要放進 GitHub）。
+   同一頁會寫 **Key ID**（10 個英數字）。
+4. 右上角帳號 → **Membership details** 找 **Team ID**（10 個英數字）。
+5. Vercel 專案 `55-health` → Settings → Environment Variables 新增（只要 Production，勾 Sensitive）：
+   - `APNS_KEY_ID`：第 3 步的 Key ID
+   - `APNS_TEAM_ID`：第 4 步的 Team ID
+   - `APNS_KEY_P8`：用「文字編輯」打開 .p8 檔，**整份**貼上（包含 `-----BEGIN PRIVATE KEY-----` 和 `-----END PRIVATE KEY-----` 兩行）
+6. 加完要 **Redeploy** 才會生效。
+
+舊版 App（還沒有通知功能的）不會受影響；新版 App 裝上去之後，到「我的 → 提醒通知 → 手機即時通知」打開，
+按「允許」，幾秒內應該收到一則「🔔 通知開好了」。收不到請告訴我。
 
 ### 2. 打開 Xcode 專案
 
@@ -50,11 +69,16 @@ Xcode 左邊點最上面的 **App** → 中間選 TARGETS 的 **App** → **Sign
 
 Bundle Identifier 應該是 `com.nuannuan.app`。Xcode 會自動到 Apple Developer 網站登記。
 
+同一頁下面應該看得到 **Push Notifications**（程式裡已經加好 `App.entitlements`）。如果沒有：按左上 **＋ Capability** →
+選 **Push Notifications**。
+
 ### 4. 先用自己的 iPhone 試
 
 iPhone 接上 Mac → 上方裝置選您的 iPhone → 按 ▶️。第一次要在 iPhone 的「設定 → 一般 → VPN 與裝置管理」信任開發者，
 並打開「設定 → 隱私權與安全性 → 開發者模式」。
 試試：登入、拍餐點、用說的、看影片、存到相簿、刪除帳號（用測試帳號）。
+通知：我的 → 提醒通知 → 打開「手機即時通知」→ 允許 → 應該收到「🔔 通知開好了」；鎖上手機再試一次家人留言之類的通知，
+戴著 Apple Watch 的話手錶會震動。（Xcode 直接裝的版本走 Apple 的測試通道，伺服器會自動試，不用另外設定。）
 
 ### 5. 在 App Store Connect 建立 App
 
