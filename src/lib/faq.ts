@@ -395,7 +395,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "找我們。",
         a: [
           { kind: "link", text: "上面都試過還是不行，或想給我們建議，請寄信到：", label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
-          { kind: "link", text: "也可以加入暖暖的 LINE 官方帳號，新功能和活動會在那裡告訴你：", label: "加 LINE 好友", href: LINE_OFFICIAL_URL },
+          { kind: "link", text: "也可以加入 55+ 的 LINE 官方帳號，新功能和活動會在那裡告訴你：", label: "加 LINE 好友", href: LINE_OFFICIAL_URL },
         ],
       },
     ],

@@ -1,7 +1,7 @@
 "use client";
 
 // ────────────────────────────────────────────────
-// 「加入暖暖 LINE 好友」卡片：一顆大的綠色按鈕，點了打開 LINE 的加好友畫面
+// 「加入 55+ 的 LINE 好友」卡片：一顆大的綠色按鈕，點了打開 LINE 的加好友畫面
 // 用 <a> 不用 window.open：LINE／FB 的內建瀏覽器和 App 裡都比較穩
 // dismissible（首頁用）：按過「加好友」或「不用了」就不再出現（這支手機記住）
 // ────────────────────────────────────────────────
@@ -26,7 +26,7 @@ function markDone() {
   try { localStorage.setItem(DONE_KEY, "1"); } catch { /* 無痕模式：這次收起來就好 */ }
 }
 
-export function LineOfficialCard({ from, text = "新功能、活動和好康，暖暖會在 LINE 上告訴你。", dismissible = false }: LineOfficialCardProps) {
+export function LineOfficialCard({ from, text = "新功能、活動和好康，55+ 會在 LINE 上告訴你。", dismissible = false }: LineOfficialCardProps) {
   // 可收起的版本先不畫：讀到 localStorage 才知道要不要出現（伺服器那邊沒有 localStorage）
   const [hidden, setHidden] = useState(dismissible);
   useEffect(() => {
@@ -53,7 +53,7 @@ export function LineOfficialCard({ from, text = "新功能、活動和好康，�
           LINE
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)" }}>加入暖暖的 LINE 好友</div>
+          <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)" }}>加入 55+ 的 LINE 好友</div>
           <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5, marginTop: 2 }}>{text}</div>
         </div>
       </div>

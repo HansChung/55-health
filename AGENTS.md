@@ -527,8 +527,8 @@ stack works well for auth + meal/diary CRUD:
 - Market-research ideas not built yet: county filter (deals have no county column yet), categories, a detail page before
   the external link, saving/sharing a deal, a weekly digest push.
 
-### 暖暖 LINE 官方帳號（加好友連結, no SQL）
-- `LINE_OFFICIAL_URL` (`src/lib/line-official.ts`, https://lin.ee/NLWQ4lNn) — unrelated to LINE 登入. `LineOfficialCard`
+### 55+ LINE 官方帳號（加好友連結, no SQL）
+- The account is called 「55+」 (owner, 2026-12-15) — UI text says 「加入 55+ 的 LINE 好友」, never 「暖暖好友」. `LINE_OFFICIAL_URL` (`src/lib/line-official.ts`, https://lin.ee/NLWQ4lNn) — unrelated to LINE 登入. `LineOfficialCard`
   (green 「＋ 加好友」 `<a target=_blank>`, `trackEvent("line_official_click", {from})`) sits at the bottom of 我的 (above 登出)
   and at the bottom of 在地好康; /faq 「找我們」 has a text link. Shown in the iPhone App too (it is not a login or payment).
   Home also has one, `dismissible`, near the bottom (after the 在地好康 entry card, never above the compass): it hides for

@@ -371,7 +371,7 @@ export function HomeScreen({
         </div>
       )}
 
-      {/* 暖暖的 LINE 官方帳號：加過或按「不用了」就不再出現 */}
+      {/* 55+ 的 LINE 官方帳號：加過或按「不用了」就不再出現 */}
       <div style={{ padding: "18px 24px 0" }}>
         <LineOfficialCard from="home" dismissible />
       </div>
