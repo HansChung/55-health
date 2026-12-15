@@ -6,6 +6,7 @@ import { SubPage } from "@/components/sub-page";
 import { Toggle } from "@/components/toggle";
 import { api, type FamilyLink, type FamilyPermissions } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
+import { FAMILY_PERMISSIONS_CHANGED_EVENT } from "@/lib/watch-events-client";
 
 interface FamilyShareScreenProps {
   onBack: () => void;
@@ -45,6 +46,8 @@ export function FamilyShareScreen({ onBack }: FamilyShareScreenProps) {
     setFamily((arr) => arr.map((l) => l.id === link.id ? { ...l, permissions: newPerms } : l));
     try {
       await api.updateFamily(link.id, { permissions: newPerms });
+      // 手錶健康通知：iPhone 要開始／停止讀「健康」（第一次打開會跳授權畫面）
+      if (key === "watch" || key === "alerts") window.dispatchEvent(new Event(FAMILY_PERMISSIONS_CHANGED_EVENT));
     } catch (e) {
       console.error("更新家人權限失敗:", e);
       toast.error("更新沒成功，請再試一次。");
@@ -227,6 +230,18 @@ function FamilyCard({ link, colorIdx, onTogglePermission, onRemove }: {
             on={link.permissions.videos ?? true}
             onChange={(v) => onTogglePermission(link, "videos", v)}
           />
+          <PermissionRow
+            label="手錶記到跌倒、心跳異常時通知" icon="heart"
+            on={link.permissions.watch ?? false}
+            onChange={(v) => onTogglePermission(link, "watch", v)}
+          />
+          {link.permissions.watch && (
+            <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-2)", lineHeight: 1.6, margin: "-4px 0 6px 32px" }}>
+              {link.permissions.alerts === false
+                ? "要把上面的「健康警示」也打開，才會通知。"
+                : "要在 iPhone 的暖暖 App 連接 Apple 健康才會有。不是緊急求救，真的緊急請打 119。"}
+            </div>
+          )}
           {link.invite_code && link.status === "pending" && (
             <div style={{
               marginTop: 12, padding: 12,

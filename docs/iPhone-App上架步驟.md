@@ -67,6 +67,12 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
   附「✅ 已吃」按鈕。iPhone 鎖著時這些提醒會出現在手錶上，在手錶上按也一樣。
   登入用「裝置權杖」（不是網頁的登入）：「我的 → 已連結的裝置」可以一個一個取消，90 天沒用自動失效，登出或換人登入時撤銷。
   （資料表 `device_tokens` 已在 2026-12-15 建到正式資料庫：`supabase/add-device-tokens.sql`。）
+- **手錶記到跌倒、心跳異常時通知家人**（第三階段，**長輩自己打開，預設關**）：Apple Watch 記到跌倒、心跳太快／太慢、心律不規則時，
+  iPhone 上的暖暖從「健康」讀到，通知長輩同意的家人（「我的 → 家人共享」每位家人一個開關；連接 Apple 健康後也會問一次）。
+  只發給「健康警示」也開著的家人；24 小時以前的舊紀錄只記下來、不通知。**只有 iPhone 讀，手錶不讀。**
+  限制：iPhone 鎖著時「健康」的資料讀不到，要等解鎖才送得出去（可能晚幾十分鐘）；要打開「設定 → 一般 → 背景 App 重新整理」才會在背景送。
+  所以這**不是緊急求救**——真的跌倒，Apple Watch 自己的跌倒偵測會打 119／通知緊急聯絡人。
+  （資料表 `watch_health_events` 已在 2026-12-15 建到正式資料庫：`supabase/add-watch-health-events.sql`。）
 
 ## 四、您要做的（照順序）
 
@@ -124,6 +130,17 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
 3. **Xcode**：TARGETS 的 **NuanWatch** 和 **NuanWatchWidgetExtension** 各自點進去 → **Signing & Capabilities** → **Team 選您的帳號**
    （跟 App 一樣），確認兩個都有 **App Groups**（`group.com.nuannuan.app`）和 **Keychain Sharing**（`com.nuannuan.app.shared`）。
 4. 不用另外開推播：手錶上的提醒是 iPhone 轉過去的。手錶 App 不讀 Apple 健康（第三階段也只有 iPhone 讀）。
+
+### 2-4. 手錶健康事件通知家人要的設定（Apple Developer 網站＋Xcode）
+
+1. **App ID 的 HealthKit**：https://developer.apple.com/account → **Identifiers** → 點 `com.nuannuan.app` → 確認 **HealthKit** 有勾
+   （連接 Apple 健康時已經勾了）。HealthKit 底下如果有 **Background Delivery** 的選項，也勾起來 → **Save**。
+2. **Xcode**：TARGETS 的 **App** → **Signing & Capabilities** → **HealthKit** 那一格 → 勾 **Background Delivery**
+   （專案裡的 `App.entitlements` 已經加好 `com.apple.developer.healthkit.background-delivery`，打勾後 Xcode 會用同一個設定，不會重複）。
+   如果 Xcode 說描述檔不含這個權限，按 **Try Again** 讓它重新產生描述檔。
+3. 不用新的 App ID、不用改手錶的設定（手錶不讀）。
+4. **App 隱私**（步驟 9）：「健康與健身 → 健康」原本就勾了，不用多勾；但要記得這幾項也會給長輩同意的家人（用途仍然只選「App 功能」）。
+5. **審查備註**（步驟 9 的備註已經加上一句說明，直接貼即可）。
 5. **上架時**：App Store Connect 的版本頁面往下會多一個 **Apple Watch** 區塊，要放手錶截圖（至少 1 張，例如 Apple Watch Series 12 46mm
    模擬器按 ⌘S）。手錶 App 跟 iPhone App 一起審、一起上架，不用另外建 App。
 
@@ -179,6 +196,8 @@ iPhone 接上 Mac → 上方裝置選您的 iPhone → 按 ▶️。第一次要
 試試：**用 LINE 登入**（手機有裝 LINE 的話會跳過去再回來）、**透過 Apple 登入**、Email 登入、拍餐點、用說的、看影片、**開啟通知（我的 → 提醒通知 → 通知這支手機）**、存到相簿、
 **吃藥提醒**（我的 → 慢性病用藥加一個 2 分鐘後的時間 → 回到主畫面等通知 → 在通知上往左滑「檢視」→「✅ 已吃」）、**Apple Watch**（見 2-3）、
 **連接 Apple 健康**（先在「健康」App 手動加幾筆血壓、體重，再到暖暖「健康紀錄」按連接；看紀錄有沒有標「來自 Apple 健康」、再按一次「現在同步」不會多出重複的）、
+**手錶跌倒通知家人**（要兩個帳號：長輩的 iPhone＋Apple Watch，家人的手機開好通知。長輩在「家人共享」打開那位家人的「手錶記到跌倒、心跳異常時通知」→ 允許「健康」的四個項目；
+手錶要先在 iPhone「Watch」App → 緊急 SOS → 打開「跌倒偵測」。不要真的摔：如果 iPhone「健康」App → 瀏覽 → 其他資料 → 跌倒次數 有「加入資料」，填 1 → 解鎖狀態下幾秒內家人應該收到「⚠️ ○○的手錶記錄到跌倒」；沒有這個按鈕就先確認「家人共享」開關和授權畫面正常，等實際記錄時再看）、
 刪除帳號（用測試帳號；用 Apple 登入的帳號刪掉後，到 iPhone「設定 → Apple 帳號 → 登入與安全性 → 透過 Apple 登入」看暖暖是否已經不在清單裡）。
 用 Xcode 直接裝的版本走 Apple 的測試推播環境，伺服器會自動認出來，不用另外設定。
 
@@ -233,6 +252,7 @@ Xcode 上方裝置選 **Any iOS Device (arm64)** → 選單 **Product → Archiv
     > 這是給 55 歲以上長輩用的生活健康 App：拍照記錄飲食、記錄血壓血糖、用藥提醒、問 AI 助理「暖暖」、做出遊回憶影片、家人共享。
     > 原生功能：Apple 推播通知（每日報平安、回診與生日提醒，在「我的 → 提醒通知」開啟）、相機拍照辨識、麥克風語音輸入、把做好的影片直接存進「照片」、
     > 連接 Apple 健康（首頁「健康平安」→「血壓血糖」最上面，只讀取血壓、血糖、體重、步數，存成長輩自己的健康紀錄，不寫入「健康」、不用於廣告、不提供給第三方）。
+    > 手錶健康事件通知家人（預設關閉，長輩在「我的 → 家人共享」為每位家人自己打開）：只讀取 Apple Watch 記錄的跌倒、高／低心率、心律不規則通知的種類和時間，推播給長輩同意的家人，用 HealthKit 背景傳送；文字中性、不做診斷，並說明這不是緊急求救服務。
     > App 只提供生活紀錄與說明，不做醫療診斷。刪除帳號在「我的」頁面最下面。
 - **出口合規**：已在 Info.plist 設定「沒有使用非豁免加密」，不會再問。
 

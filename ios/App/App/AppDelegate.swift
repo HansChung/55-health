@@ -11,6 +11,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         NuanNotificationDelegate.shared.installEarly()
         // Apple Watch：交權杖、手錶按了「已吃」回報
         WatchLink.shared.activate()
+        // 手錶健康事件：「健康」的背景傳送會在 App 沒開時把它叫醒，observer 要在啟動時就掛好
+        HealthEvents.shared.startIfEnabled()
         return true
     }
 

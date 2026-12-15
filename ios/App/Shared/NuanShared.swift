@@ -230,6 +230,11 @@ enum NuanAPI {
         _ = try? await summary()
     }
 
+    /// 手錶健康事件（跌倒、心跳太快／太慢、心律不規則）：只有 iPhone 送，伺服器存起來、通知長輩同意的家人
+    static func healthEvents(_ events: [[String: Any]], link: DeviceLink) async throws {
+        _ = try await request("api/device/health-events", method: "POST", body: ["events": events], link: link)
+    }
+
     /// 登出、換人：讓伺服器撤銷這個權杖（網路不通也沒關係，90 天沒用會自己失效）
     static func revoke(_ link: DeviceLink) async {
         _ = try? await request("api/device", method: "DELETE", link: link)

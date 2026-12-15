@@ -26,6 +26,7 @@ import { lineErrorMessage } from "@/lib/line-login";
 import { useAppleHealthAutoSync } from "@/lib/apple-health-client";
 import { useDeviceLink } from "@/lib/device-link";
 import { useNativeMedicationReminders } from "@/lib/native-reminders";
+import { useWatchEventsSync } from "@/lib/watch-events-client";
 import { StampResultSheet, type StampSheetState } from "@/components/stamp-result-sheet";
 import { PhotoSourceSheet } from "@/components/photo-source-sheet";
 import type { MealRecord, AiSuggestion, ProfileMedication, HealthMetric, FavoriteMeal, PartnerCampaign, AchievementsResponse } from "@/lib/api-client";
@@ -119,6 +120,8 @@ export default function Page() {
   useDeviceLink(user?.id);
   // iPhone App：吃藥提醒由手機自己排（本機通知，附「已吃」按鈕）
   useNativeMedicationReminders(user?.id, profile?.medications);
+  // iPhone App：手錶記到跌倒、心跳異常時通知長輩同意的家人（連了 Apple 健康、家人開關打開才讀）
+  useWatchEventsSync(user?.id);
   const signedIn = Boolean(user);
   const toast = useToast();
 

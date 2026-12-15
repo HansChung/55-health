@@ -12,6 +12,7 @@ const InviteSchema = z.object({
     diary: z.boolean().optional(),
     voice: z.boolean().optional(),
     trips: z.boolean().optional(),
+    watch: z.boolean().optional(),
     videos: z.boolean().optional(),
   }).optional(),
 });

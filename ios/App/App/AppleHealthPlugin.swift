@@ -14,6 +14,10 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAuthorization", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "read", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "eventsStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "enableEvents", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "disableEvents", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "checkEventsNow", returnType: CAPPluginReturnPromise),
     ]
 
     private let store = HKHealthStore()
@@ -181,5 +185,45 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             result["more"] = more
             call.resolve(result)
         }
+    }
+
+    // MARK: - 手錶健康事件通知家人（HealthEvents.swift；網頁端 src/lib/watch-events-client.ts）
+
+    /// enabled = 這支手機在讀、送給誰（userId）；asked = 跟「健康」要過這幾種的權限了（之後 enable 不會再跳畫面）
+    @objc func eventsStatus(_ call: CAPPluginCall) {
+        let h = HealthEvents.shared
+        var out: [String: Any] = ["enabled": h.isEnabled, "asked": h.asked, "linked": DeviceLinkStore.load() != nil]
+        if let u = h.userId { out["userId"] = u }
+        if let d = h.lastSentAt { out["lastSentAt"] = ISO8601DateFormatter().string(from: d) }
+        call.resolve(out)
+    }
+
+    @objc func enableEvents(_ call: CAPPluginCall) {
+        guard let userId = call.getString("userId"), !userId.isEmpty else {
+            call.reject("缺少 userId", "BAD_INPUT")
+            return
+        }
+        HealthEvents.shared.enable(userId: userId) { result in
+            switch result {
+            case .success:
+                let link = DeviceLinkStore.load()
+                call.resolve(["enabled": true, "linked": link?.userId == userId])
+            case .failure(let error):
+                call.reject(error.localizedDescription, HKHealthStore.isHealthDataAvailable() ? "FAILED" : "UNAVAILABLE")
+            }
+        }
+    }
+
+    @objc func disableEvents(_ call: CAPPluginCall) {
+        HealthEvents.shared.disable { call.resolve() }
+    }
+
+    /// 馬上讀一次（測試、打開 App 時補送鎖著時讀不到的）
+    @objc func checkEventsNow(_ call: CAPPluginCall) {
+        guard HealthEvents.shared.isEnabled else {
+            call.resolve(["enabled": false])
+            return
+        }
+        HealthEvents.shared.collect { call.resolve(["enabled": true]) }
     }
 }

@@ -1012,6 +1012,8 @@ export interface FamilyPermissions {
   trips?: boolean;
   /** 出遊影片：家人看得到、可以按讚留言（沒設定＝看得到） */
   videos?: boolean;
+  /** 手錶記到跌倒、心跳太快／太慢、心律不規則時通知（長輩同意才開，預設關；健康警示也要開著） */
+  watch?: boolean;
 }
 
 /** 後台每月成本（/api/admin/costs） */
