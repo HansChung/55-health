@@ -560,14 +560,21 @@ stack works well for auth + meal/diary CRUD:
 - **Elder**: home `FamilyVoiceHomeCard` sits **first under the compass** (never above it) and only appears when a note
   from the last 3 days is unheard (`homeVoiceNotes`). One big ▶️ (`VoicePlayButton`); the first play posts
   `{action:"heard"}` (claims `heard_at` with a conditional update → one 「👂 媽媽聽了你的語音留言」 push to the author).
-  After listening the card stays and offers 「❤️ 回○○一個愛心」 and 「🎙️ 錄一句話回○○」 (one each per note, both
-  conditional updates; the reply goes to `{elder}/{id}-reply.m4a`). Replies push the author with the same tag as the
-  heard push, so the phone shows one notification per note. Pushes to the author are only sent while the link is still
+  After listening the card stays and offers 「❤️ 回一個愛心」 and 「🎙️ 錄一句話回去」 (no name in the button: 「小美（女兒）」 wrapped them to 3 lines at 320 px + large font) (one each per note, both
+  conditional updates). A voice reply uploads first to a fresh `{elder}/{id}-reply-<rand>.m4a`, then claims
+  `reply_audio_path is null`; the loser deletes its own file (a crash in between leaves at most an unused file, never a
+  note that can't be answered). Replies push the author with the same tag as the heard push, so the phone shows one
+  notification per note; new-note pushes are tagged per note. Pushes to the author are only sent while the link is still
   accepted. 「家人的話」 (`VoiceNotesScreen`, menu 家人朋友 → 家人的話, deep link `/?open=voice-notes`) lists 30 days,
   with delete.
 - Audio URLs are 1-hour signed URLs; notes and files older than 30 days are deleted by the daily `cleanup-uploads`
   cron (`cleanupOldVoiceNotes`, 5 s budget). Both routes trace ffmpeg in `next.config.ts`. Without the SQL the GETs
   answer 503 and both cards stay hidden.
+- The home card refetches whenever `voiceRefreshKey` changes (login finished, back from a subpage/category/tab — the
+  home stays mounted), when the app becomes visible again, and once when its signed URL fails to load (expired after
+  an hour). Its first fetch can run before the session cookie exists (401) — without the key it would never show.
+- Account deletion: `family-voice` is a `USER_PREFIX_BUCKETS` bucket (the elder's folder); a deleted family member's
+  notes are removed file by file from `family_voice_notes.author_id` before the cascade drops the rows.
 
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the

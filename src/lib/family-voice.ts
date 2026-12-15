@@ -48,8 +48,20 @@ export function voiceNotePath(elderId: string, noteId: string): string {
   return `${elderId}/${noteId}.m4a`;
 }
 
-export function voiceReplyPath(elderId: string, noteId: string): string {
-  return `${elderId}/${noteId}-reply.m4a`;
+/** 長輩錄回去的：每次送出一個新檔名（先傳檔再佔位，同時送兩次不會互相蓋掉） */
+export function voiceReplyPath(elderId: string, noteId: string, attempt: string): string {
+  return `${elderId}/${noteId}-reply-${attempt}.m4a`;
+}
+
+/**
+ * 聽過、回覆後伺服器回來的新資料：錄音網址沿用畫面上的（每次都重新簽，換掉的話正在播的聲音會被打斷）
+ */
+export function mergeNote(old: VoiceNote, next: VoiceNote): VoiceNote {
+  return {
+    ...next,
+    audioUrl: old.audioUrl ?? next.audioUrl,
+    replyAudioUrl: next.replyAudioUrl && old.replyAudioUrl ? old.replyAudioUrl : next.replyAudioUrl,
+  };
 }
 
 /** 首頁要提醒的：最近幾天、還沒聽的，新的在前 */

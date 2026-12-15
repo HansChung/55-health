@@ -11,7 +11,7 @@ import { VoicePlayButton, VoiceReplyControls } from "@/components/family-voice";
 import { api, ApiError } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
-import { FAMILY_VOICE_KEEP_DAYS, noteTimeLabel, type VoiceNote } from "@/lib/family-voice";
+import { FAMILY_VOICE_KEEP_DAYS, mergeNote, noteTimeLabel, type VoiceNote } from "@/lib/family-voice";
 
 export function VoiceNotesScreen({ onBack, onFamilyShare }: { onBack: () => void; onFamilyShare?: () => void }) {
   const toast = useToast();
@@ -31,7 +31,7 @@ export function VoiceNotesScreen({ onBack, onFamilyShare }: { onBack: () => void
     return () => { alive = false; };
   }, []);
 
-  const replace = (next: VoiceNote) => setNotes((list) => list?.map((n) => (n.id === next.id ? next : n)) ?? list);
+  const replace = (next: VoiceNote) => setNotes((list) => list?.map((n) => (n.id === next.id ? mergeNote(n, next) : n)) ?? list);
 
   const heard = (note: VoiceNote) => {
     setOpened((s) => new Set(s).add(note.id));

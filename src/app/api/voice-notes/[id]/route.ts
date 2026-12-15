@@ -11,9 +11,9 @@ import { createSupabaseServer, createSupabaseAdmin } from "@/lib/supabase/server
 import {
   deleteVoiceNote,
   isUuid,
-  listForElder,
   loadElderNote,
   markHeard,
+  noteForElder,
   notifyAuthor,
   prepareClip,
   readRecording,
@@ -40,11 +40,6 @@ async function access(ctx: { params: Promise<{ id: string }> }) {
   if (row === undefined) return { res: NextResponse.json({ error: "伺服器忙線中，請稍後再試" }, { status: 500 }) };
   if (!row) return notFound;
   return { user, admin, row };
-}
-
-async function current(admin: ReturnType<typeof createSupabaseAdmin>, elderId: string, id: string) {
-  const notes = await listForElder(admin, elderId);
-  return "missing" in notes ? null : notes.find((n) => n.id === id) ?? null;
 }
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
@@ -75,7 +70,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     } else {
       return NextResponse.json({ error: "送出的資料格式有誤" }, { status: 400 });
     }
-    return NextResponse.json({ note: await current(admin, user.id, row.id) });
+    return NextResponse.json({ note: await noteForElder(admin, user.id, row.id) });
   } catch (e) {
     console.error("[api] voice note POST:", e);
     return NextResponse.json({ error: "沒送出去，請再試一次" }, { status: 500 });

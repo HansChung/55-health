@@ -20,6 +20,7 @@ import {
   FAMILY_VOICE_REPLY_EMOJI,
   familyNoteStatus,
   homeVoiceNotes,
+  mergeNote,
   noteTimeLabel,
   secondsLabel,
   type FamilyVoiceView,
@@ -37,12 +38,15 @@ export function VoicePlayButton({
   seconds,
   label = "▶️ 按這裡聽",
   onFirstPlay,
+  onLoadError,
   tone = "primary",
 }: {
   url: string;
   seconds: number;
   label?: string;
   onFirstPlay?: () => void;
+  /** 讀不到錄音（多半是網址過期了）：給的話先換新網址，不顯示錯誤 */
+  onLoadError?: () => boolean;
   tone?: "primary" | "soft";
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -79,7 +83,10 @@ export function VoicePlayButton({
         }}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
-        onError={() => { setPlaying(false); setFailed(true); }}
+        onError={() => {
+          setPlaying(false);
+          if (!onLoadError?.()) setFailed(true);
+        }}
       />
       <button
         type="button"
@@ -224,7 +231,7 @@ export function VoiceReplyControls({ note, onChanged }: { note: VoiceNote; onCha
           disabled={busy}
           style={{ ...bigButton, border: "2px solid #F2B8C2", background: "#FFF1F3", color: "var(--berry)" }}
         >
-          {FAMILY_VOICE_REPLY_EMOJI} 回{note.who}一個愛心
+          {FAMILY_VOICE_REPLY_EMOJI} 回一個愛心
         </button>
       )}
       {note.replyAudioUrl ? (
@@ -237,26 +244,39 @@ export function VoiceReplyControls({ note, onChanged }: { note: VoiceNote; onCha
           onClick={() => setRecording(true)}
           style={{ ...bigButton, border: "2px solid var(--line-strong)", background: "var(--surface)", color: "var(--ink-1)" }}
         >
-          🎙️ 錄一句話回{note.who}
+          🎙️ 錄一句話回去
         </button>
       )}
     </div>
   );
 }
 
-/** 長輩首頁：家人錄的話還沒聽才出現；聽完留在畫面上讓他回覆 */
-export function FamilyVoiceHomeCard({ onOpenAll }: { onOpenAll: () => void }) {
+/**
+ * 長輩首頁：家人錄的話還沒聽才出現；聽完留在畫面上讓他回覆
+ * 首頁一直掛著（開類別、功能頁時只是藏起來），所以要自己重新讀：
+ * refreshKey 變了（登入完成、從功能頁回到首頁）、App 回到前景、錄音網址過期（1 小時）
+ */
+export function FamilyVoiceHomeCard({ onOpenAll, refreshKey }: { onOpenAll: () => void; refreshKey: string }) {
   const [notes, setNotes] = useState<VoiceNote[]>([]);
   /** 這次打開首頁聽過的（聽完不要馬上消失，讓長輩回覆） */
   const [shownId, setShownId] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  /** 換過網址的那一則：再讀不到就真的顯示錯誤，不會一直重讀 */
+  const renewedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === "visible") setTick((t) => t + 1); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   useEffect(() => {
     let alive = true;
     api.listVoiceNotes({ retries: 0 })
       .then((r) => { if (alive) setNotes(r.notes); })
-      .catch(() => { /* 沒跑 SQL、沒網路：不顯示 */ });
+      .catch(() => { /* 還沒登入好、沒跑 SQL、沒網路：先不顯示，下次再讀 */ });
     return () => { alive = false; };
-  }, []);
+  }, [refreshKey, tick]);
 
   const unheard = homeVoiceNotes(notes);
   const note = notes.find((n) => n.id === shownId) ?? unheard[0];
@@ -270,7 +290,7 @@ export function FamilyVoiceHomeCard({ onOpenAll }: { onOpenAll: () => void }) {
       .then(({ note: next }) => { if (next) replace(next); })
       .catch(() => { /* 下次打開再記 */ });
   };
-  const replace = (next: VoiceNote) => setNotes((list) => list.map((n) => (n.id === next.id ? next : n)));
+  const replace = (next: VoiceNote) => setNotes((list) => list.map((n) => (n.id === next.id ? mergeNote(n, next) : n)));
 
   return (
     <div style={{ padding: "20px 24px 0" }}>
@@ -288,7 +308,17 @@ export function FamilyVoiceHomeCard({ onOpenAll }: { onOpenAll: () => void }) {
             <div style={{ color: "var(--ink-2)", fontSize: "var(--fs-sm)" }}>{noteTimeLabel(note.createdAt)}</div>
           </div>
         </div>
-        <VoicePlayButton url={note.audioUrl} seconds={note.seconds} onFirstPlay={note.heardAt ? undefined : heard} />
+        <VoicePlayButton
+          url={note.audioUrl}
+          seconds={note.seconds}
+          onFirstPlay={note.heardAt ? undefined : heard}
+          onLoadError={() => {
+            if (renewedRef.current === note.id) return false;
+            renewedRef.current = note.id;
+            setTick((t) => t + 1);
+            return true;
+          }}
+        />
         {shownId === note.id && (
           <div style={{ marginTop: 10 }}>
             <VoiceReplyControls note={note} onChanged={replace} />

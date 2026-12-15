@@ -1029,6 +1029,7 @@ export default function Page() {
             onClinic={openClinic}
             onBirthdays={menuActions.birthdays}
             onVoiceNotes={menuActions.voice_notes}
+            voiceRefreshKey={`${userId ?? ""}|${subpage ?? ""}|${category ?? ""}|${tab}`}
             caregiver={careElderCount > 0 ? { count: careElderCount, needsAttention: careNeedsAttention } : null}
             onCaregiver={() => setSubpage("caregiver")}
           />

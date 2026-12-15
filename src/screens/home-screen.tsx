@@ -49,6 +49,8 @@ interface HomeScreenProps {
   onBirthdays?: () => void;
   /** 家人的話（家人錄的語音留言）；功能關掉就沒有 */
   onVoiceNotes?: () => void;
+  /** 變了就重新讀家人的話（登入好了、從功能頁回到首頁） */
+  voiceRefreshKey?: string;
   caregiver?: { count: number; needsAttention: boolean } | null;
   onCaregiver?: () => void;
   /** 報平安、每天早上天氣：還沒設定過就在首頁問一次 */
@@ -75,7 +77,7 @@ function getDateLabel(): string {
 export function HomeScreen({
   hidden = false, displayName, subscriptionTier, menuActions, onOpen, onCategory,
   medicationReminders = [], onTakeMedication, healthAlerts = [], onAlertsCenter,
-  partnerCampaigns = [], onPartnerClick, onClinic, onBirthdays, onVoiceNotes, caregiver = null, onCaregiver,
+  partnerCampaigns = [], onPartnerClick, onClinic, onBirthdays, onVoiceNotes, voiceRefreshKey = "", caregiver = null, onCaregiver,
   notificationSettings, onProfileUpdated,
 }: HomeScreenProps) {
   const iosApp = useIsIosApp();
@@ -139,7 +141,7 @@ export function HomeScreen({
       </section>
 
       {/* 今天要緊的事：有才出現（排在羅盤下面）。家人錄的話最先：每天回來打開的理由 */}
-      {onVoiceNotes && <FamilyVoiceHomeCard onOpenAll={onVoiceNotes} />}
+      {onVoiceNotes && <FamilyVoiceHomeCard onOpenAll={onVoiceNotes} refreshKey={voiceRefreshKey} />}
       {onClinic && <UpcomingAppointmentCard onOpen={onClinic} />}
       {onBirthdays && <UpcomingBirthdayCard onOpen={onBirthdays} />}
       {caregiver && onCaregiver && (

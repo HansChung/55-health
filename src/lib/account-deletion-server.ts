@@ -96,6 +96,22 @@ export async function removeUserFiles(admin: Admin, userId: string): Promise<num
   } catch (e) {
     console.warn("[account-delete] voice comments", e instanceof Error ? e.message : e);
   }
+  // 錄給長輩的語音留言放在 {長輩}/…：帳號刪了留言列也跟著刪，先照資料表把錄音（和長輩的回覆）刪掉
+  try {
+    const { data, error } = await admin
+      .from("family_voice_notes")
+      .select("audio_path, reply_audio_path")
+      .eq("author_id", userId)
+      .limit(MAX_FILES_PER_BUCKET);
+    if (error) throw error;
+    const paths = ((data ?? []) as { audio_path: unknown; reply_audio_path: unknown }[])
+      .flatMap((r) => [r.audio_path, r.reply_audio_path])
+      .filter((p): p is string => typeof p === "string" && p.endsWith(".m4a") && !p.split("/").includes(".."));
+    await removePaths(admin, "family-voice", paths);
+    removed += paths.length;
+  } catch (e) {
+    console.warn("[account-delete] family voice", e instanceof Error ? e.message : e);
+  }
   // 研學團相簿是 {tour}/{user}/…，照資料表上的路徑刪
   try {
     const { data, error } = await admin.from("study_tour_photos").select("path").eq("user_id", userId).limit(MAX_FILES_PER_BUCKET);

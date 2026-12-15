@@ -183,6 +183,28 @@ export async function listForElder(admin: Admin, elderId: string): Promise<Voice
   return toNotes(admin, rows, (r) => labels.get(r.author_id) ?? "家人");
 }
 
+/** 長輩：一則（回覆、聽過之後給畫面換新的；只簽這一則的網址） */
+export async function noteForElder(admin: Admin, elderId: string, noteId: string): Promise<VoiceNote | null> {
+  const row = await loadElderNote(admin, elderId, noteId);
+  if (!row) return null;
+  const labels = await authorLabels(admin, elderId, [row.author_id]);
+  const [note] = await toNotes(admin, [row], (r) => labels.get(r.author_id) ?? "家人");
+  return note;
+}
+
+/** 家人：今天錄給這位長輩幾則（送出前先擋，不用轉檔） */
+export async function countToday(admin: Admin, elderId: string, authorId: string): Promise<number | { missing: true }> {
+  const { count, error } = await admin
+    .from(VOICE_TABLE)
+    .select("id", { count: "exact", head: true })
+    .eq("elder_id", elderId)
+    .eq("author_id", authorId)
+    .gte("created_at", taipeiDayStartIso());
+  if (isMissingTable(error)) return { missing: true };
+  if (error) throw new Error(`voice count failed: ${error.message}`);
+  return count ?? 0;
+}
+
 /** 家人：我最近錄給這位長輩的，和今天錄了幾則 */
 export async function listForFamily(
   admin: Admin,
@@ -269,9 +291,11 @@ export async function markHeard(admin: Admin, row: VoiceRow): Promise<boolean> {
 /** 回愛心（只記一次）。回 true＝這次才記 */
 export async function replyEmoji(admin: Admin, row: VoiceRow, emoji: string): Promise<boolean> {
   const now = new Date().toISOString();
+  // 回覆了一定是聽過了：還沒記就補記（條件更新，不會蓋掉先記的時間）
+  if (!row.heard_at) await markHeard(admin, row);
   const { data, error } = await admin
     .from(VOICE_TABLE)
-    .update({ reply_emoji: emoji, replied_at: now, heard_at: row.heard_at ?? now })
+    .update({ reply_emoji: emoji, replied_at: now })
     .eq("id", row.id)
     .is("reply_emoji", null)
     .select("id");
@@ -279,24 +303,27 @@ export async function replyEmoji(admin: Admin, row: VoiceRow, emoji: string): Pr
   return ((data ?? []) as unknown[]).length > 0;
 }
 
-/** 錄一句回去（只能一次）。回 false＝已經回過了 */
+/**
+ * 錄一句回去（只能一次）。回 false＝已經回過了（或這則剛被刪了）
+ * 先傳檔、再佔位（條件更新）：中途斷掉頂多留一個沒人用的檔，不會讓長輩再也回不了；
+ * 同時送兩次各傳各的檔名，佔不到的把自己的檔刪掉
+ */
 export async function replyVoice(admin: Admin, row: VoiceRow, clip: { m4a: Buffer; seconds: number }): Promise<boolean> {
-  const path = voiceReplyPath(row.elder_id, row.id);
+  const path = voiceReplyPath(row.elder_id, row.id, crypto.randomUUID().slice(0, 8));
   const bucket = admin.storage.from(FAMILY_VOICE_BUCKET);
-  const now = new Date().toISOString();
-  // 先佔位（條件更新），佔到了才上傳：同時按兩次只有一次會存
+  const { error: upErr } = await bucket.upload(path, clip.m4a, { contentType: "audio/mp4", cacheControl: "3600" });
+  if (upErr) throw new Error(`voice reply upload failed: ${upErr.message}`);
+  if (!row.heard_at) await markHeard(admin, row).catch(() => false);
   const { data, error } = await admin
     .from(VOICE_TABLE)
-    .update({ reply_audio_path: path, reply_seconds: Number(clip.seconds.toFixed(2)), replied_at: now, heard_at: row.heard_at ?? now })
+    .update({ reply_audio_path: path, reply_seconds: Number(clip.seconds.toFixed(2)), replied_at: new Date().toISOString() })
     .eq("id", row.id)
     .is("reply_audio_path", null)
     .select("id");
-  if (error) throw new Error(`voice reply failed: ${error.message}`);
-  if (((data ?? []) as unknown[]).length === 0) return false;
-  const { error: upErr } = await bucket.upload(path, clip.m4a, { contentType: "audio/mp4", cacheControl: "3600", upsert: true });
-  if (upErr) {
-    await admin.from(VOICE_TABLE).update({ reply_audio_path: null, reply_seconds: null }).eq("id", row.id);
-    throw new Error(`voice reply upload failed: ${upErr.message}`);
+  if (error || ((data ?? []) as unknown[]).length === 0) {
+    await bucket.remove([path]);
+    if (error) throw new Error(`voice reply failed: ${error.message}`);
+    return false;
   }
   return true;
 }
@@ -311,9 +338,10 @@ export async function deleteVoiceNote(admin: Admin, row: VoiceRow): Promise<void
 }
 
 /** 推播給長輩：家人錄了一句話（失敗只記 log） */
-export async function notifyElderNewNote(elderId: string, familyName: string): Promise<void> {
+export async function notifyElderNewNote(elderId: string, noteId: string, familyName: string): Promise<void> {
   const msg = newVoiceNotePush({ familyName });
-  await sendPushToUser(elderId, { ...msg, url: "/?open=voice-notes", tag: "family-voice-new" }).catch((e) =>
+  // 每則自己的 tag：兩位家人都錄了，兩則通知都留著
+  await sendPushToUser(elderId, { ...msg, url: "/?open=voice-notes", tag: `family-voice-${noteId}` }).catch((e) =>
     console.warn("[family-voice] push elder:", e)
   );
 }

@@ -9,6 +9,7 @@ import { loadAsker } from "@/lib/ai/ask-quota-server";
 import { blockedResponse } from "@/lib/plan-access-server";
 import {
   addVoiceNote,
+  countToday,
   familyLinkName,
   isUuid,
   listForFamily,
@@ -73,9 +74,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ elderId: s
   const limit = a.plan.limit("family_voice_daily");
   try {
     // 先看今天的數量：已經滿了就不用轉檔（真正的上限在存的時候再數一次）
-    const before = await view(a);
-    if (!before) return NextResponse.json({ error: NOT_READY }, { status: 503 });
-    if (before.today >= limit) {
+    const today = await countToday(a.admin, a.elderId, a.user.id);
+    if (typeof today !== "number") return NextResponse.json({ error: NOT_READY }, { status: 503 });
+    if (today >= limit) {
       return NextResponse.json({ error: `今天已經錄了 ${limit} 則，明天再錄吧` }, { status: 429 });
     }
     const raw = await readRecording(a.admin, a.user.id, body);
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ elderId: s
     if ("error" in clip) return NextResponse.json({ error: clip.error }, { status: 400 });
     const id = await addVoiceNote(a.admin, { elderId: a.elderId, authorId: a.user.id, clip, dailyLimit: limit });
     if (!id) return NextResponse.json({ error: `今天已經錄了 ${limit} 則，明天再錄吧` }, { status: 429 });
-    after(() => notifyElderNewNote(a.elderId, a.familyName));
+    after(() => notifyElderNewNote(a.elderId, id, a.familyName));
     return NextResponse.json({ voice: await view(a) });
   } catch (e) {
     console.error("[api] family voice POST:", e);

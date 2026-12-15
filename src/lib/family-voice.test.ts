@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   familyNoteStatus,
   homeVoiceNotes,
+  mergeNote,
   newVoiceNotePush,
   noteTimeLabel,
   secondsLabel,
@@ -98,7 +99,7 @@ describe("推播文字", () => {
 describe("檔案位置", () => {
   it("放在長輩的資料夾，回覆另一個檔名", () => {
     expect(voiceNotePath("elder", "n1")).toBe("elder/n1.m4a");
-    expect(voiceReplyPath("elder", "n1")).toBe("elder/n1-reply.m4a");
+    expect(voiceReplyPath("elder", "n1", "a1")).toBe("elder/n1-reply-a1.m4a");
   });
 });
 
@@ -108,5 +109,17 @@ describe("選單", () => {
     const s = MENU_CATEGORIES.find((c) => c.items.includes("voice_notes"));
     expect(s?.label).toBe("家人朋友");
     expect(s?.items.length).toBeLessThanOrEqual(5);
+  });
+});
+
+describe("聽過、回覆後換新資料", () => {
+  it("錄音網址沿用畫面上的，回覆的錄音第一次出現才用新的", () => {
+    const old = note({ audioUrl: "https://x/old" });
+    const next = note({ audioUrl: "https://x/new", heardAt: "2026-12-15T02:00:00Z", replyAudioUrl: "https://x/r1", replySeconds: 3 });
+    const merged = mergeNote(old, next);
+    expect(merged.audioUrl).toBe("https://x/old");
+    expect(merged.heardAt).toBe("2026-12-15T02:00:00Z");
+    expect(merged.replyAudioUrl).toBe("https://x/r1");
+    expect(mergeNote(merged, { ...next, replyAudioUrl: "https://x/r2" }).replyAudioUrl).toBe("https://x/r1");
   });
 });
