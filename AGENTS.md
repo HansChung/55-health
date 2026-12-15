@@ -514,7 +514,7 @@ stack works well for auth + meal/diary CRUD:
   Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
 
 ### 在地好康（`subpage "deals"`, `supabase/add-partner-campaigns.sql`; no AI）
-- Partner campaigns are managed at `/admin/partner-campaigns`. Feature `partner_offers` (default 專業版). Since 2026-12-15
+- Partner campaigns are managed at `/admin/partner-campaigns`. Feature `partner_offers` (default 免費版 since 2026-12-15; production `app_settings` already had it at free from 2026-12-11). Since 2026-12-15
   they have their own page (`DealsScreen`): 首頁 → 出門運動 → 在地好康 (menu id `deals`; 研學護照 moved to that category's
   `less` to keep `items` ≤ 5), search keywords 好康／優惠／折扣…, deep link `/?open=deals`.
 - The home screen only shows **one entry card** (「在地好康・今天推薦：○○・看全部 N 則」 → opens the page, `menu_open

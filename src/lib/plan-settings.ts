@@ -50,7 +50,7 @@ export const FEATURE_DEFS = [
   { key: "weekly_report", label: "每週報告", group: "app", minTier: "pro" },
   { key: "family_summary", label: "家人摘要", group: "app", minTier: "pro" },
   { key: "line_share", label: "分享到 LINE", group: "app", minTier: "pro" },
-  { key: "partner_offers", label: "在地好康", group: "app", minTier: "pro" },
+  { key: "partner_offers", label: "在地好康", group: "app", minTier: "free" },
   { key: "alerts_center", label: "提醒中心", group: "app", minTier: "pro" },
 ] as const satisfies readonly { key: string; label: string; group: "ai" | "video" | "app"; minTier: SubscriptionTier; note?: string }[];
 
