@@ -10,6 +10,7 @@ import { lineAutoLoginLeavesThisBrowser, lineStartPath, placeholderLoginLabel } 
 import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginResult } from "@/lib/native-auth";
 import { useIsIosApp } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
+import { LineOfficialCard } from "@/components/line-official-card";
 
 interface ProfileScreenProps {
   onSubpage: (page: Subpage) => void;
@@ -155,6 +156,11 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
           <Row icon="settings" iconColor="var(--ink-2)" label="管理後台" value="Admin Dashboard" arrow onClick={() => window.location.href = "/admin"} />
         )}
       </Section>
+
+      {/* 暖暖的 LINE 官方帳號（加好友；跟上面的 LINE 登入無關） */}
+      <div style={{ padding: "20px 24px 0" }}>
+        <LineOfficialCard from="profile" />
+      </div>
 
       <div style={{ padding: "24px 24px 0" }}>
         <button

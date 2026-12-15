@@ -18,6 +18,8 @@ export const USER_PREFIX_BUCKETS = [
   "life-stories",
   "story-audio",
   "business-cards",
+  // 家人語音留言放在 {長輩}/…：長輩刪帳號就整個資料夾刪掉（家人刪帳號另外照資料表刪）
+  "family-voice",
 ] as const;
 
 /** 一個 bucket 最多刪幾個檔案（避免一次跑太久；剩下的檔案帳號刪了也沒人讀得到路徑） */

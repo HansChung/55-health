@@ -3,8 +3,8 @@ import Stripe from "stripe";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isIosAppUserAgent } from "@/lib/ios-app-ua";
 
+// 只賣專業版（2026-12-15 起會員只分免費版、專業版兩階；標準版不再販售）
 const PLAN_PRICE: Record<string, string | undefined> = {
-  basic: process.env.STRIPE_PRICE_BASIC,
   pro: process.env.STRIPE_PRICE_PRO,
 };
 

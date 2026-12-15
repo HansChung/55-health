@@ -20,10 +20,13 @@ import { FeatureRowList } from "@/components/feature-row";
 import { LifeCompass } from "@/components/life-compass";
 import { UpcomingAppointmentCard } from "@/components/upcoming-appointment-card";
 import { UpcomingBirthdayCard } from "@/components/upcoming-birthday-card";
+import { FamilyVoiceHomeCard } from "@/components/family-voice";
 import { hasFeature, type SubscriptionTier } from "@/lib/feature-gates";
 import { COMPASS_CENTER, COMPASS_DIRECTIONS, categoryItems, searchMenu, type MenuActions, type MenuId } from "@/lib/feature-menu";
 import type { CategoryView } from "@/screens/category-screen";
 import { useIsIosApp } from "@/lib/native-app";
+import { dailyHighlight } from "@/lib/partner-deals";
+import { LineOfficialCard } from "@/components/line-official-card";
 
 /** 從哪裡打開功能的（記錄用） */
 export type MenuSource = "search" | "category" | "all" | "ask";
@@ -40,12 +43,18 @@ interface HomeScreenProps {
   onTakeMedication?: (medication: ProfileMedication, time: string) => void;
   healthAlerts?: HealthAlert[];
   onAlertsCenter?: () => void;
+  /** 在地好康（全部）：首頁只拿來挑今天推薦的一則、算有幾則 */
   partnerCampaigns?: PartnerCampaign[];
-  onPartnerClick?: (campaign: PartnerCampaign) => void;
+  /** 打開好康頁 */
+  onDeals?: () => void;
   /** 今天、明天有回診時的卡片點下去 */
   onClinic?: () => void;
   /** 3 天內有家人生日時的卡片點下去 */
   onBirthdays?: () => void;
+  /** 家人的話（家人錄的語音留言）；功能關掉就沒有 */
+  onVoiceNotes?: () => void;
+  /** 變了就重新讀家人的話（登入好了、從功能頁回到首頁） */
+  voiceRefreshKey?: string;
   caregiver?: { count: number; needsAttention: boolean } | null;
   onCaregiver?: () => void;
   /** 報平安、每天早上天氣：還沒設定過就在首頁問一次 */
@@ -72,10 +81,11 @@ function getDateLabel(): string {
 export function HomeScreen({
   hidden = false, displayName, subscriptionTier, menuActions, onOpen, onCategory,
   medicationReminders = [], onTakeMedication, healthAlerts = [], onAlertsCenter,
-  partnerCampaigns = [], onPartnerClick, onClinic, onBirthdays, caregiver = null, onCaregiver,
+  partnerCampaigns = [], onDeals, onClinic, onBirthdays, onVoiceNotes, voiceRefreshKey = "", caregiver = null, onCaregiver,
   notificationSettings, onProfileUpdated,
 }: HomeScreenProps) {
   const iosApp = useIsIosApp();
+  const dealHighlight = dailyHighlight(partnerCampaigns);
   const [query, setQuery] = useState("");
   const [allMeds, setAllMeds] = useState(false);
 
@@ -119,17 +129,24 @@ export function HomeScreen({
       </div>
 
       {/* 報平安（矮版）：每天要按的，唯一放在羅盤上面的東西 */}
-      {onProfileUpdated && <DailyCheckinCard only="active" compact settings={notificationSettings} onSaved={onProfileUpdated} />}
+      {onProfileUpdated && (
+        <div data-tour="checkin">
+          <DailyCheckinCard only="active" compact settings={notificationSettings} onSaved={onProfileUpdated} />
+        </div>
+      )}
 
       {/* 生活羅盤：選一類 */}
       <section aria-label="生活羅盤" style={{ paddingTop: 18 }}>
         <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0, padding: "0 24px 8px" }}>今天想做什麼？</h2>
-        <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
+        <div data-tour="compass">
+          <LifeCompass directions={directions} centerEnabled={centerEnabled} onPick={onCategory} />
+        </div>
         {/* 說明放羅盤下面：放上面會多佔一行，小螢幕就看不到整個羅盤。字要短：320 px 開大字時一行放不下九個字 */}
         <div style={{ padding: "14px 24px 0", textAlign: "center", fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)" }}>👆 按一個看看</div>
       </section>
 
-      {/* 今天要緊的事：有才出現（排在羅盤下面） */}
+      {/* 今天要緊的事：有才出現（排在羅盤下面）。家人錄的話最先：每天回來打開的理由 */}
+      {onVoiceNotes && <FamilyVoiceHomeCard onOpenAll={onVoiceNotes} refreshKey={voiceRefreshKey} />}
       {onClinic && <UpcomingAppointmentCard onOpen={onClinic} />}
       {onBirthdays && <UpcomingBirthdayCard onOpen={onBirthdays} />}
       {caregiver && onCaregiver && (
@@ -201,30 +218,33 @@ export function HomeScreen({
 
       {/* 找不到：打字或用說的 */}
       <section aria-label="找功能" style={{ padding: "24px 24px 0" }}>
-        <label htmlFor="feature-search" style={{ display: "block", fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 }}>
-          🔎 找不到？打字或用說的
-        </label>
-        <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-          <input
-            id="feature-search"
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value.slice(0, 40))}
-            placeholder="例如：我想量血壓"
-            enterKeyHint="search"
-            style={{
-              flex: 1, minWidth: 0, minHeight: 60, padding: "0 16px", fontSize: "var(--fs-base)", fontFamily: "inherit",
-              color: "var(--ink-1)", background: "var(--surface)", border: "2px solid var(--line-strong)", borderRadius: "var(--r-md)",
-            }}
-          />
-          {searching && (
-            <button type="button" onClick={() => setQuery("")} className="btn-ghost" style={{ minHeight: 60, minWidth: 72, padding: "0 12px" }}>
-              清除
-            </button>
-          )}
-        </div>
-        <div style={{ marginTop: 8 }}>
-          <DictationButton where="features_search" onText={(t) => setQuery(t.slice(0, 40))} />
+        {/* 帶路圈這一塊：標題、輸入框、用說的（不含下面的結果和全部功能） */}
+        <div data-tour="search">
+          <label htmlFor="feature-search" style={{ display: "block", fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 }}>
+            🔎 找不到？打字或用說的
+          </label>
+          <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <input
+              id="feature-search"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value.slice(0, 40))}
+              placeholder="例如：我想量血壓"
+              enterKeyHint="search"
+              style={{
+                flex: 1, minWidth: 0, minHeight: 60, padding: "0 16px", fontSize: "var(--fs-base)", fontFamily: "inherit",
+                color: "var(--ink-1)", background: "var(--surface)", border: "2px solid var(--line-strong)", borderRadius: "var(--r-md)",
+              }}
+            />
+            {searching && (
+              <button type="button" onClick={() => setQuery("")} className="btn-ghost" style={{ minHeight: 60, minWidth: 72, padding: "0 12px" }}>
+                清除
+              </button>
+            )}
+          </div>
+          <div style={{ marginTop: 8 }}>
+            <DictationButton where="features_search" onText={(t) => setQuery(t.slice(0, 40))} />
+          </div>
         </div>
         {searching && (
           <div aria-live="polite" style={{ marginTop: 14 }}>
@@ -260,7 +280,7 @@ export function HomeScreen({
           <LockedFeatureCard
             feature="medication_reminders"
             title="用藥提醒"
-            description="升級標準版後，可記錄藥物時間並在首頁提醒今天還沒吃的藥。"
+            description="升級專業版後，可記錄藥物時間並在首頁提醒今天還沒吃的藥。"
             compact
           />
         </div>
@@ -306,76 +326,55 @@ export function HomeScreen({
           <LockedFeatureCard
             feature="health_alerts"
             title="暖暖提醒"
-            description="升級標準版後，可看到血壓、血糖、用藥與餐點狀態提醒。"
+            description="升級專業版後，可看到血壓、血糖、用藥與餐點狀態提醒。"
             compact
           />
         </div>
       )}
 
-      {partnerCampaigns.length > 0 && (
+      {/* 在地好康：首頁只放一張入口卡（今天推薦一則＋看全部），全部的在好康頁 */}
+      {dealHighlight && onDeals && (
         <div style={{ padding: "18px 24px 0" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
-            <h2 style={{ fontSize: "var(--fs-lg)", fontWeight: 800, margin: 0 }}>在地好康</h2>
-            <span style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)" }}>合作推薦</span>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {partnerCampaigns.map((campaign) => (
-              <button
-                key={campaign.id}
-                onClick={() => onPartnerClick?.(campaign)}
-                style={{
-                  width: "100%", textAlign: "left",
-                  background: "linear-gradient(135deg, #F7E6BD 0%, #FFFFFF 100%)",
-                  borderRadius: "var(--r-lg)", padding: 0,
-                  border: "1px solid var(--gold-soft)",
-                  boxShadow: "var(--shadow-sm)",
-                  overflow: "hidden", display: "block",
-                }}
-              >
-                {campaign.image_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={campaign.image_url}
-                    alt={campaign.title}
-                    loading="lazy"
-                    style={{
-                      display: "block", width: "100%",
-                      aspectRatio: "16 / 9", objectFit: "cover", background: "var(--surface)",
-                    }}
-                  />
-                )}
-                <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: 18 }}>
-                  {!campaign.image_url && (
-                    <div style={{
-                      width: 48, height: 48, borderRadius: 14,
-                      background: "var(--surface)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 24, flexShrink: 0,
-                    }}>
-                      🤝
-                    </div>
-                  )}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: "var(--fs-xs)", color: "var(--primary-deep)", fontWeight: 800, marginBottom: 4 }}>
-                      合作推薦 · {campaign.partner_name}
-                    </div>
-                    <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)", marginBottom: 4 }}>
-                      {campaign.title}
-                    </div>
-                    <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5 }}>
-                      {campaign.description}
-                    </div>
-                    <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", marginTop: 8 }}>
-                      {campaign.disclaimer ?? "合作活動資訊，非醫療建議，請自行評估。"}
-                    </div>
-                  </div>
-                  <Icon name="chevronR" size={22} color="var(--ink-3)" />
-                </div>
-              </button>
-            ))}
-          </div>
+          <button
+            onClick={onDeals}
+            style={{
+              width: "100%", textAlign: "left", fontFamily: "inherit", cursor: "pointer",
+              background: "linear-gradient(135deg, #F7E6BD 0%, #FFFFFF 100%)",
+              borderRadius: "var(--r-lg)", padding: 16,
+              border: "1px solid var(--gold-soft)", boxShadow: "var(--shadow-sm)",
+              display: "flex", alignItems: "center", gap: 12,
+            }}
+          >
+            <div style={{
+              width: 48, height: 48, borderRadius: 14, background: "var(--surface)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 26, flexShrink: 0,
+            }}>
+              🛍️
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)" }}>
+                在地好康
+              </div>
+              <div style={{
+                fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.4, marginTop: 2,
+                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+              }}>
+                今天推薦：{dealHighlight.title}
+              </div>
+              <div style={{ fontSize: "var(--fs-sm)", color: "var(--primary-deep)", fontWeight: 800, marginTop: 4 }}>
+                看全部 {partnerCampaigns.length} 則
+              </div>
+            </div>
+            <Icon name="chevronR" size={22} color="var(--ink-3)" />
+          </button>
         </div>
       )}
+
+      {/* 55+ 的 LINE 官方帳號：加過或按「不用了」就不再出現 */}
+      <div style={{ padding: "18px 24px 0" }}>
+        <LineOfficialCard from="home" dismissible />
+      </div>
 
       {!iosApp && !hasFeature(subscriptionTier, "partner_offers") && (
         <div style={{ padding: "18px 24px 0" }}>

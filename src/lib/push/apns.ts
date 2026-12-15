@@ -8,7 +8,7 @@
  * 環境變數（都要有才會發）：
  *   APNS_KEY_ID        金鑰 ID（10 碼，Apple Developer → Keys）
  *   APNS_TEAM_ID       Team ID（10 碼）
- *   APNS_PRIVATE_KEY   .p8 檔整份內容（可以把換行寫成 \n）
+ *   APNS_PRIVATE_KEY   .p8 檔整份內容（可以把換行寫成 \n；舊名 APNS_KEY_P8 也可以）
  *   APNS_BUNDLE_ID     選填，預設 com.nuannuan.app
  *   APNS_HOST_PRODUCTION / APNS_HOST_SANDBOX  選填，只給本機測試指到假伺服器
  *
@@ -60,7 +60,8 @@ export function normalizePrivateKey(raw: string): string {
 export function apnsConfigFromEnv(env: Record<string, string | undefined> = process.env): ApnsConfig | null {
   const keyId = env.APNS_KEY_ID?.trim();
   const teamId = env.APNS_TEAM_ID?.trim();
-  const privateKey = env.APNS_PRIVATE_KEY?.trim();
+  // APNS_KEY_P8 = 舊說明（PR 136）教的名字，兩個都認
+  const privateKey = (env.APNS_PRIVATE_KEY || env.APNS_KEY_P8)?.trim();
   if (!keyId || !teamId || !privateKey) return null;
   return {
     keyId,
