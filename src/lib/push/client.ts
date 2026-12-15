@@ -16,6 +16,8 @@ function pushPlugin(): Promise<PushNotificationsPlugin> {
 
 /** 這台 iPhone 送到伺服器的裝置碼（登出時用它請伺服器別再送） */
 const NATIVE_TOKEN_KEY = "nuannuan_apns_token";
+/** 在「提醒通知」關掉了這支手機的通知：登入時不要自動再登記（系統權限還是允許的） */
+const NATIVE_OFF_KEY = "nuannuan_apns_off";
 const REGISTER_TIMEOUT_MS = 15_000;
 
 /** 在 iPhone App 裡、而且 App 有推播外掛（新版 App 才有） */
@@ -38,6 +40,17 @@ export function isNativePush(): boolean {
 
 function storedNativeToken(): string | null {
   try { return localStorage.getItem(NATIVE_TOKEN_KEY); } catch { return null; }
+}
+
+export function nativePushTurnedOff(): boolean {
+  try { return localStorage.getItem(NATIVE_OFF_KEY) === "1"; } catch { return false; }
+}
+
+function setNativePushOff(off: boolean): void {
+  try {
+    if (off) localStorage.setItem(NATIVE_OFF_KEY, "1");
+    else localStorage.removeItem(NATIVE_OFF_KEY);
+  } catch { /* 無痕模式等 */ }
 }
 
 function storeNativeToken(token: string | null): void {
@@ -86,6 +99,7 @@ async function enableNativePush(): Promise<void> {
     throw new Error("還沒允許通知：請到 iPhone 的「設定 → 通知 → 暖暖」打開「允許通知」");
   }
   await saveNativeToken();
+  setNativePushOff(false);
 }
 
 /**
@@ -173,7 +187,8 @@ export async function syncWebPushSubscription(): Promise<void> {
   if (isNativePush()) {
     // 允許過通知才同步（不在這裡跳出權限詢問）；裝置碼可能換過，每次登入都重新送一次
     const perm = await (await pushPlugin()).checkPermissions();
-    if (perm.receive === "granted") await saveNativeToken();
+    // 自己在「提醒通知」關掉過 → 不自動打開回來（瀏覽器那邊關掉時訂閱也一起取消了，同樣不會回來）
+    if (perm.receive === "granted" && !nativePushTurnedOff()) await saveNativeToken();
     return;
   }
   if (!isWebPushSupported() || Notification.permission !== "granted") return;
@@ -250,6 +265,7 @@ export async function enableWebPush(): Promise<void> {
 /** 關掉這台裝置的通知（提醒通知頁的開關）：伺服器不再送，瀏覽器的訂閱也取消 */
 export async function disablePush(): Promise<void> {
   if (isNativePush()) {
+    setNativePushOff(true);
     const token = storedNativeToken();
     if (token) await api.unsubscribePush("apns:" + token.toLowerCase()).catch(() => undefined);
     storeNativeToken(null);

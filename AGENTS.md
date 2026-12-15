@@ -443,7 +443,8 @@ stack works well for auth + meal/diary CRUD:
   **with the plugin** — older app builds still hide the offers), and `isWebPushSupported` / `enableWebPush` / `hasWebPushSubscription` /
   `syncWebPushSubscription` / `releaseWebPushSubscription` / `disablePush` branch to the native flow (permission → `register()` → wait
   for the `registration` token → `POST /api/push/subscribe { apnsToken }`; token kept in `localStorage nuannuan_apns_token` for
-  logout). **Never read `Notification.permission` directly** — it doesn't exist in the app; use `pushPermissionDenied()`, and
+  logout). Turning it off in 提醒通知 sets `nuannuan_apns_off` — iOS permission stays granted, so without that flag the login
+  sync would quietly register again (Codex review on PR 136); enabling it again clears the flag. **Never read `Notification.permission` directly** — it doesn't exist in the app; use `pushPermissionDenied()`, and
   `pushServerReady(vapidInfo)` instead of checking VAPID (`/api/push/vapid-public-key` also returns `apns`). Tokens live in the same
   `push_subscriptions` table as `endpoint = "apns:<hex token>"` with empty `p256dh`/`auth`, so every "has a push subscription" query
   and `sendPushToUser` callers work unchanged. `src/lib/push/apns.ts` sends over HTTP/2 with an ES256 JWT (`APNS_KEY_ID`,
