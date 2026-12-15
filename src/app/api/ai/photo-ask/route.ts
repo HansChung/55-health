@@ -36,7 +36,7 @@ const RequestSchema = z.object({
 
 /**
  * 拍照問暖暖：看照片回答長輩的問題。所有人都能用（書本練習的拍照範例也用這個）：
- * 免費會員每天幾次（後台「方案與次數」）；標準版以上和拍照記餐共用每月拍照次數
+ * 免費會員每天幾次（後台「方案與次數」）；專業版和拍照記餐共用每月拍照次數
  */
 export async function POST(req: NextRequest) {
   const supabase = await createSupabaseServer();
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       );
     }
   } else if (!quota.allowed) {
-    // 標準版以上：和拍照記餐共用每月拍照次數
+    // 專業版：和拍照記餐共用每月拍照次數
     return NextResponse.json(
       {
         error: "本月拍照次數已用完",
