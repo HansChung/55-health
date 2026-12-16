@@ -55,7 +55,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>拍餐點、藥袋、照片問暖暖和做影片時，需要用相機拍照。</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>讀取「健康」App 裡的步數、睡眠、安靜心率、血壓、血糖和體重，自動記到暖暖，不用再自己打一次。只讀不改，也不會拿去做廣告或給別人。</string>
+	<string>讀取「健康」App 裡的步數、睡眠、安靜心率、血壓、血糖和體重，自動記到暖暖，不用再自己打一次；你同意的話，手錶記到跌倒、心跳太快太慢或心律不規則時通知你選的家人。只讀不改，也不會拿去做廣告。</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>用說的輸入文字、跟暖暖聊天、錄語音留言和錄自己的故事時，需要用麥克風。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

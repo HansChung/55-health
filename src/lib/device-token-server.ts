@@ -101,7 +101,7 @@ export async function revokeDeviceToken(admin: Admin, userId: string, id: string
   return (data ?? []).length > 0;
 }
 
-export type DeviceAuth = { userId: string; tokenId: string };
+export type DeviceAuth = { userId: string; tokenId: string; kind: DeviceKind };
 
 /**
  * 小工具／Siri 的請求：Authorization: Bearer nd1_… → 誰。
@@ -132,5 +132,5 @@ export async function authenticateDevice(
     // 不擋請求：更新失敗只是下次再更新
     await admin.from("device_tokens").update({ last_used_at: now.toISOString() }).eq("id", row.id).is("revoked_at", null);
   }
-  return { ok: true, auth: { userId: row.user_id, tokenId: row.id } };
+  return { ok: true, auth: { userId: row.user_id, tokenId: row.id, kind: row.kind } };
 }

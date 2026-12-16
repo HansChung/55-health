@@ -341,6 +341,9 @@ export const api = {
   shareScamCheck: (id: string) =>
     apiFetch<{ family: number; pushed: number; already?: boolean }>(`/api/scam-check/${id}/share`, { method: "POST" }),
   deleteScamCheck: (id: string) => apiFetch<{ ok: true }>(`/api/scam-check/${id}`, { method: "DELETE" }),
+  // 長輩手錶最近記到的跌倒、心跳比較快／慢、心律不規則（長輩同意通知的家人才有）
+  familyWatchEvents: () =>
+    apiFetch<{ elders: { elder_id: string; name: string; events: import("@/app/api/family/watch-events/route").FamilyWatchEvent[] }[] }>("/api/family/watch-events"),
   familyScamChecks: () =>
     apiFetch<{ elders: { elder_id: string; name: string; checks: import("./scam-check").ScamCheck[] }[] }>("/api/family/scam-checks"),
 
@@ -1032,6 +1035,8 @@ export interface FamilyPermissions {
   trips?: boolean;
   /** 出遊影片：家人看得到、可以按讚留言（沒設定＝看得到） */
   videos?: boolean;
+  /** 手錶記到跌倒、心跳太快／太慢、心律不規則時通知（長輩同意才開，預設關；健康警示也要開著） */
+  watch?: boolean;
   /** 讓這位家人幫忙設定用藥、回診、緊急聯絡卡、報平安（沒設定＝不行，見 family-setup.ts） */
   setup?: boolean;
 }

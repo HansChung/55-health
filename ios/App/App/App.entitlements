@@ -10,6 +10,9 @@
 	<true/>
 	<key>com.apple.developer.healthkit.access</key>
 	<array/>
+	<!-- 手錶記到跌倒、心跳異常：「健康」有新資料時在背景叫醒 App，通知長輩同意的家人 -->
+	<key>com.apple.developer.healthkit.background-delivery</key>
+	<true/>
 	<!-- 用 Apple 登入（App Store 4.8：有 LINE 登入就要一起給） -->
 	<key>com.apple.developer.applesignin</key>
 	<array>

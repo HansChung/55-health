@@ -209,6 +209,8 @@ export async function disconnectAppleHealth(userId: string, deleteImported: bool
   } catch {
     /* ignore */
   }
+  // 手錶健康事件也是從「健康」讀的：一起停掉
+  await import("@/lib/watch-events-client").then((m) => m.disableWatchEvents()).catch(() => undefined);
   window.dispatchEvent(new CustomEvent(APPLE_HEALTH_SYNCED_EVENT, { detail: null }));
 }
 

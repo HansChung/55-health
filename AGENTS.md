@@ -581,6 +581,29 @@ stack works well for auth + meal/diary CRUD:
   foreground. 已吃 on the watch tells the iPhone (`{took}` → `TakenLocally` + remove that reminder + reload widgets). Cancelling the
   watch row sets `nuannuan_watch_link_off:<uid>`; the 「Apple Watch — 按這裡讓手錶能用」 row turns it back on.
   Owner's Apple Developer steps: `docs/iPhone-App上架步驟.md` §2-3. Privacy policy `#widget` covers the watch and reminders.
+- **手錶健康事件通知家人（iPhone reads, never the watch; needs `supabase/add-watch-health-events.sql`, applied to production
+  2026-12-15）**: Apple Watch writes falls (`numberOfTimesFallen`), `highHeartRateEvent`, `lowHeartRateEvent` and
+  `irregularHeartRhythmEvent` into the iPhone's Health app. `HealthEvents.swift` (iPhone app only) keeps one `HKObserverQuery` per
+  type + `enableBackgroundDelivery(.immediate)` (entitlement `com.apple.developer.healthkit.background-delivery`; observers are
+  re-attached in `AppDelegate` because delivery can launch the app in the background), reads new samples with
+  `HKAnchoredObjectQuery` (anchors in the app's UserDefaults, first run looks back 7 days) and posts them with **the iPhone's device
+  token** to `POST /api/device/health-events` (watch tokens get 403). Anchors move only after a 2xx; a run whose Keychain link belongs
+  to another user sends nothing. The server (`watch-health-events.ts` pure + tested, `…-server.ts`) normalises (4 kinds, UUID,
+  ≤30 days old, ≤50 per call), stores `watch_health_events` (unique `user_id, source_uuid`, server-only RLS, deleted after 90 days
+  by `cleanup-uploads`) and, for new rows **≤24 h old**, claims `notified_at` then pushes one neutral message
+  (`watchEventPush`: 「王美玉的手錶記錄到心跳比較快」／「…今天下午 2:05，沒在活動時心跳超過每分鐘 120 下，可以打個電話關心一下。」,
+  times in Taipei, no diagnosis, falls add 「這不是緊急求救；真的緊急請打 119」, deep link `/?open=caregiver`) to family with
+  `permissions.watch === true` **and** `permissions.alerts !== false` (`familySeesWatchEvents` / `watchEventTargets`; missing `watch` =
+  off). 家人狀況 shows 「⌚ 手錶最近的紀錄」 (`FamilyWatchEvents`, `GET /api/family/watch-events`, last 14 days incl. old ones that
+  were only recorded; same permission rule; missing table → empty). Opt-in per family member,
+  default off: the 家人共享 card has 「手錶記到跌倒、心跳異常時通知」, and `WatchEventsConsent` (inside the Apple Health card) asks once
+  after connecting Apple Health. The web side only tells the phone to start/stop (`watch-events-client.ts`: `alignWatchEvents` on
+  login/foreground/permission change; the HealthKit sheet for the 4 types appears only when the elder turns it on in the app — automatic
+  alignment only enables phones already asked). Sign-out and 「取消連接 Apple 健康」 call `disableWatchEvents`.
+  **Limits**: Health data is encrypted while the iPhone is locked, so events go out after the next unlock (can be tens of minutes); iOS
+  only delivers in the background when 「背景 App 重新整理」 is on; Apple's own fall detection is what calls 119. The simulator can write
+  a fall but not heart events (Apple-only types) — tested 2026-12-15 with a temporary write method: the observer posted within 30 ms,
+  re-reading sent nothing twice, a missing/other-user link sent nothing and resent after relinking, `disable` stopped it.
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via

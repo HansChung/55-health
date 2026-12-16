@@ -34,6 +34,7 @@
 		5A1CE0312F00000000000001 /* NuanRemindersPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0312F00000000000002 /* NuanRemindersPlugin.swift */; };
 		5A1CE0322F00000000000001 /* NuanNotificationDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0322F00000000000002 /* NuanNotificationDelegate.swift */; };
 		5A1CE0332F00000000000001 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0332F00000000000002 /* WatchLink.swift */; };
+		5A1CE0602F00000000000001 /* HealthEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0602F00000000000002 /* HealthEvents.swift */; };
 		5A1CE0102F00000000000005 /* NuanShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0102F00000000000002 /* NuanShared.swift */; };
 		5A1CE0302F00000000000005 /* NuanNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0302F00000000000002 /* NuanNotifications.swift */; };
 		5A1CE0342F00000000000001 /* NuanWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0342F00000000000002 /* NuanWatchApp.swift */; };
@@ -75,6 +76,7 @@
 		5A1CE0312F00000000000002 /* NuanRemindersPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanRemindersPlugin.swift; sourceTree = "<group>"; };
 		5A1CE0322F00000000000002 /* NuanNotificationDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanNotificationDelegate.swift; sourceTree = "<group>"; };
 		5A1CE0332F00000000000002 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		5A1CE0602F00000000000002 /* HealthEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthEvents.swift; sourceTree = "<group>"; };
 		5A1CE0342F00000000000002 /* NuanWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanWatchApp.swift; sourceTree = "<group>"; };
 		5A1CE0352F00000000000002 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		5A1CE0362F00000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -220,6 +222,7 @@
 				5A1CE0312F00000000000002 /* NuanRemindersPlugin.swift */,
 				5A1CE0322F00000000000002 /* NuanNotificationDelegate.swift */,
 				5A1CE0332F00000000000002 /* WatchLink.swift */,
+				5A1CE0602F00000000000002 /* HealthEvents.swift */,
 				5A1CE0142F00000000000002 /* AppShortcuts.strings */,
 				5A1CE0042F00000000000002 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -467,6 +470,7 @@
 				5A1CE0312F00000000000001 /* NuanRemindersPlugin.swift in Sources */,
 				5A1CE0322F00000000000001 /* NuanNotificationDelegate.swift in Sources */,
 				5A1CE0332F00000000000001 /* WatchLink.swift in Sources */,
+				5A1CE0602F00000000000001 /* HealthEvents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

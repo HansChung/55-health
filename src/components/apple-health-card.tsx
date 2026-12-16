@@ -18,6 +18,7 @@ import {
 import { formatSleep, formatSteps } from "@/lib/apple-health";
 import { api, type AppleDailyRow } from "@/lib/api-client";
 import { trackEvent } from "@/lib/telemetry";
+import { WatchEventsConsent } from "@/components/watch-events-consent";
 
 const noop = () => () => {};
 
@@ -137,6 +138,7 @@ export function AppleHealthCard() {
           {hint}
         </p>
       )}
+      {connected && <WatchEventsConsent userId={userId} />}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         {!connected ? (
           <button type="button" style={btn(true)} disabled={busy !== null} onClick={connect}>
