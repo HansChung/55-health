@@ -46,13 +46,13 @@ describe("featureBlock／limitFor", () => {
     const now = new Date("2026-10-13T00:00:00Z");
     const grants = [
       { feature: "travel_mv" as const, tier: "pro" as const, expires_at: "2026-11-01T00:00:00Z" },
-      { feature: "weekly_report" as const, tier: "pro" as const, expires_at: "2026-10-01T00:00:00Z" },
+      { feature: "voice_clone" as const, tier: "pro" as const, expires_at: "2026-10-01T00:00:00Z" },
     ];
     expect(effectiveTier("free", "travel_mv", grants, now)).toBe("pro");
     expect(featureBlock(s, "free", "travel_mv", grants, now)).toBeNull();
     expect(limitFor(s, "free", "mv_monthly", grants, now)).toBe(6);
-    expect(limitFor(s, "free", "montage_monthly", grants, now)).toBe(0);
-    expect(featureBlock(s, "free", "weekly_report", grants, now)).toBe("tier");
+    expect(limitFor(s, "free", "video_monthly", grants, now)).toBe(0);
+    expect(featureBlock(s, "free", "voice_clone", grants, now)).toBe("tier");
     // 開通的方案比自己的低：照自己的
     expect(effectiveTier("pro", "ask", [{ feature: "ask", tier: "basic", expires_at: null }], now)).toBe("pro");
   });
@@ -65,16 +65,24 @@ describe("featureBlock／limitFor", () => {
 describe("pricingFeatures", () => {
   it("預設值：和原本方案頁一樣的數字", () => {
     const s = defaultPlanSettings();
-    expect(pricingFeatures(s, "free")).toEqual(["基本記錄", "每天拍照問暖暖 5 次", "每天問暖暖 20 句（打字）", "每年 1 支年度回憶影片"]);
-    expect(pricingFeatures(s, "basic")).toContain("每月 500 次 AI 拍照");
-    expect(pricingFeatures(s, "basic")).toContain("每天問暖暖 50 句（打字或用說的）");
-    expect(pricingFeatures(s, "basic")).toContain("每月 2 支出遊回憶影片");
-    expect(pricingFeatures(s, "basic")).not.toContain("影片口白、故事用自己的聲音念");
+    const free = pricingFeatures(s, "free");
+    expect(free).toContain("每月 100 次 AI 拍照");
+    expect(free).toContain("每天問暖暖 20 句（打字或用說的）");
+    expect(free).toContain("每月 5 支多張照片遊記影片");
+    expect(free).toContain("用藥提醒、健康提醒");
+    expect(free.some((x) => x.includes("出遊回憶影片") || x.includes("MV") || x.includes("自己的聲音"))).toBe(false);
+    expect(pricingFeatures(s, "pro")).toContain("每月 6 支出遊回憶影片");
+    expect(pricingFeatures(s, "pro")).toContain("影片口白、故事用自己的聲音念");
     expect(pricingFeatures(s, "pro")).toContain("每月 6 首遊記 MV（寫成一首歌）");
   });
   it("後台關掉或改數字就跟著變", () => {
     const s = normalizePlanSettings({ features: { travel_mv: { enabled: false } }, limits: { ask_daily: { pro: 99999 } } });
     expect(pricingFeatures(s, "pro").some((x) => x.includes("MV"))).toBe(false);
+    const split = normalizePlanSettings({ features: { health_alerts: { min_tier: "pro" }, family_summary: { enabled: false } } });
+    expect(pricingFeatures(split, "free")).toContain("用藥提醒");
+    expect(pricingFeatures(split, "free")).toContain("每週報告");
+    expect(pricingFeatures(split, "pro")).toContain("用藥提醒、健康提醒");
+    expect(pricingFeatures(split, "pro").some((x) => x.includes("家人摘要"))).toBe(false);
     expect(pricingFeatures(s, "pro")).toContain("每天問暖暖 不限（打字或用說的）");
   });
 });

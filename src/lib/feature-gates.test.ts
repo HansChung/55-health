@@ -5,10 +5,14 @@ import { defaultPlanSettings, FEATURE_DEFS } from "./plan-settings";
 afterEach(() => applyPlanSettings(defaultPlanSettings()));
 
 describe("hasFeature（預設值＝原本的規則）", () => {
-  it("free 沒有需要 basic 的功能", () => {
-    expect(hasFeature("free", "ai_photo")).toBe(false);
-    expect(hasFeature("basic", "ai_photo")).toBe(true);
-    expect(hasFeature("pro", "ai_photo")).toBe(true);
+  it("兩階（2026-12-15）：拍照記餐開放給免費版，出遊影片只給專業版", () => {
+    expect(hasFeature("free", "ai_photo")).toBe(true);
+    expect(hasFeature("free", "travel_video")).toBe(false);
+    expect(hasFeature("pro", "travel_video")).toBe(true);
+  });
+
+  it("預設沒有任何功能只給標準版（標準版不再販售）", () => {
+    for (const f of FEATURE_DEFS) expect(f.minTier).not.toBe("basic");
   });
 
   it("null/undefined 視為 free", () => {

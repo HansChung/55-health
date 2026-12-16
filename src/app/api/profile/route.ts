@@ -3,6 +3,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { z } from "zod";
 import { MedicationListSchema } from "@/lib/medication-schema";
 import { mergeEmergencyPatch } from "@/lib/emergency-card";
+import { AlertThresholdsSchema } from "@/lib/alert-thresholds-schema";
 
 const PatchSchema = z.object({
   display_name: z.string().min(1).max(50).optional(),
@@ -17,21 +18,7 @@ const PatchSchema = z.object({
   chronic_conditions: z.array(z.string()).optional(),
   medications: MedicationListSchema.optional(),
   notification_settings: z.record(z.string(), z.any()).optional(),
-  alert_thresholds: z
-    .object({
-      inactivityDays: z.number().int().min(1).max(30).optional(),
-      bpSystolicHigh: z.number().int().min(110).max(250).optional(),
-      bpDiastolicHigh: z.number().int().min(70).max(150).optional(),
-      bpSystolicLow: z.number().int().min(60).max(120).optional(),
-      bpDiastolicLow: z.number().int().min(40).max(90).optional(),
-      glucoseHigh: z.number().int().min(120).max(600).optional(),
-      glucoseFastingHigh: z.number().int().min(100).max(400).optional(),
-      glucoseLow: z.number().int().min(40).max(100).optional(),
-      weightChangeKg: z.number().min(0.5).max(20).optional(),
-      missedMedicationDays: z.number().int().min(1).max(14).optional(),
-    })
-    .partial()
-    .optional(),
+  alert_thresholds: AlertThresholdsSchema.optional(),
   // 緊急聯絡卡（聯絡人、血型、過敏、備註）：形狀和長度在 mergeEmergencyPatch 整理，這裡只擋太大的
   emergency_contact: z.record(z.string(), z.unknown()).nullable().optional()
     .refine((v) => v == null || JSON.stringify(v).length <= 2000, "太長了"),

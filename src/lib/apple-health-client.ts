@@ -2,7 +2,8 @@
  * iPhone App「連接 Apple 健康」（瀏覽器端）。
  *
  * 原生外掛 AppleHealth（ios/App/App/AppleHealthPlugin.swift）只讀不寫：血壓、血糖、體重用 HealthKit 的
- * anchored query 拿「上次之後新加進健康的」，步數按天加總。這裡把讀到的送到 POST /api/health-metrics/apple，
+ * anchored query 拿「上次之後新加進健康的」，步數按天加總、安靜心率按天平均、睡眠回睡著的時段（這裡按晚加總，
+ * 用手機當地的日期）。這裡把讀到的送到 POST /api/health-metrics/apple，
  * 伺服器收好了才把新的 anchor 存起來（失敗就下次重讀，伺服器用 HealthKit UUID 去重，不會重複）。
  *
  * 狀態按「這支手機 × 這個帳號」存在 localStorage：同一支手機換人登入，不會把別人的「健康」資料匯進來，
@@ -13,6 +14,7 @@
  */
 import { useEffect } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { buildAppleDays, type AppleDay } from "@/lib/apple-health";
 
 type AnchorKey = "bloodPressure" | "glucose" | "weight";
 
@@ -21,6 +23,8 @@ interface ReadResult {
   glucose?: unknown[];
   weight?: unknown[];
   steps?: unknown[];
+  restingHeartRate?: unknown[];
+  sleep?: unknown[];
   anchors?: Partial<Record<AnchorKey, string>>;
   more?: boolean;
 }
@@ -57,7 +61,16 @@ export interface AppleSyncResult {
   stepsDays: number;
   /** 讀到的最近一天步數（通常是今天） */
   todaySteps: number | null;
+  /** 昨晚睡了幾分鐘（今天醒來那晚）；沒有睡眠資料是 null */
+  lastSleepMinutes?: number | null;
 }
+
+/** 這支手機的日期（YYYY-MM-DD），跟外掛按天加總用的日曆一樣 */
+export function phoneDay(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 
 const storageKey = (userId: string) => `nuannuan_apple_health:${userId}`;
 
@@ -122,10 +135,12 @@ async function doSync(userId: string, force: boolean): Promise<AppleSyncResult |
 
   const total: AppleSyncResult = { inserted: 0, read: 0, stepsDays: 0, todaySteps: null };
   let anchors = { ...state.anchors };
+  const stepsDays = state.firstDone ? 7 : 30;
+  let days: AppleDay[] = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {
     let data: ReadResult;
     try {
-      data = await AppleHealth.read({ anchors, stepsDays: state.firstDone ? 7 : 30 });
+      data = await AppleHealth.read({ anchors, stepsDays });
     } catch (e) {
       const code = (e as { code?: string } | null)?.code;
       throw new AppleHealthError("讀不到「健康」的資料", code === "UNAVAILABLE" ? "unavailable" : "failed");
@@ -134,8 +149,8 @@ async function doSync(userId: string, force: boolean): Promise<AppleSyncResult |
       bloodPressure: data.bloodPressure ?? [],
       glucose: data.glucose ?? [],
       weight: data.weight ?? [],
-      // 步數只在第一輪送（後面幾輪是同一份）
-      steps: round === 0 ? data.steps ?? [] : [],
+      // 每天的步數、心率、睡眠只在第一輪送（後面幾輪是同一份）
+      days: round === 0 ? (days = buildAppleDays(data, stepsDays, phoneDay)) : [],
     };
     const res = await fetch("/api/health-metrics/apple", {
       method: "POST",
@@ -154,9 +169,8 @@ async function doSync(userId: string, force: boolean): Promise<AppleSyncResult |
     total.read += payload.bloodPressure.length + payload.glucose.length + payload.weight.length;
     if (round === 0) {
       total.stepsDays = body.stepsDays ?? 0;
-      const days = (data.steps ?? []) as { day?: string; steps?: number }[];
-      const latest = days.filter((d) => typeof d.day === "string").sort((a, b) => (a.day! < b.day! ? 1 : -1))[0];
-      total.todaySteps = typeof latest?.steps === "number" ? latest.steps : null;
+      total.todaySteps = days.find((d) => d.steps != null)?.steps ?? null;
+      total.lastSleepMinutes = days.find((d) => d.day === phoneDay(Date.now()))?.sleepMinutes ?? null;
     }
     // 伺服器收好了才往前走
     anchors = { ...anchors, ...(data.anchors ?? {}) };

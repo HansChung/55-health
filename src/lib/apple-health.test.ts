@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertableReading, formatSteps, isManualDuplicate, normalizeAppleImport } from "./apple-health";
+import { alertableReading, buildAppleDays, formatSleep, formatSteps, isManualDuplicate, normalizeAppleImport, sleepMinutesByDay } from "./apple-health";
 
 const NOW = Date.parse("2026-12-15T04:00:00Z");
 const ago = (h: number) => new Date(NOW - h * 3600_000).toISOString();
@@ -21,7 +21,10 @@ describe("normalizeAppleImport", () => {
       expect.objectContaining({ metric_type: "blood_glucose", glucose_mg_dl: 108, glucose_context: "after_meal", source_id: U2 }),
       expect.objectContaining({ metric_type: "weight", weight_kg: 61.3, source_id: U3.toUpperCase() }),
     ]);
-    expect(r.steps).toEqual([{ day: "2026-12-15", steps: 3211 }, { day: "2026-12-14", steps: 8123 }]);
+    expect(r.days).toEqual([
+      { day: "2026-12-15", steps: 3211, restingHr: null, sleepMinutes: null },
+      { day: "2026-12-14", steps: 8123, restingHr: null, sleepMinutes: null },
+    ]);
   });
 
   it("超出手動記錄的範圍、格式不對、太舊、未來時間的都不收", () => {
@@ -37,7 +40,7 @@ describe("normalizeAppleImport", () => {
       steps: [{ day: "2026-10-01", steps: 100 }, { day: "2026-12-15", steps: -1 }, { day: "12/15", steps: 10 }],
     }, NOW);
     expect(r.metrics).toEqual([]);
-    expect(r.steps).toEqual([]);
+    expect(r.days).toEqual([]);
     expect(r.dropped).toBe(10);
   });
 
@@ -51,7 +54,7 @@ describe("normalizeAppleImport", () => {
   });
 
   it("不是陣列就當沒有", () => {
-    expect(normalizeAppleImport({ bloodPressure: "x", glucose: null, weight: {}, steps: 3 }, NOW)).toEqual({ metrics: [], steps: [], dropped: 0 });
+    expect(normalizeAppleImport({ bloodPressure: "x", glucose: null, weight: {}, steps: 3 }, NOW)).toEqual({ metrics: [], days: [], dropped: 0 });
   });
 });
 
@@ -87,4 +90,65 @@ describe("alertableReading", () => {
 
 it("formatSteps 加千分位", () => {
   expect(formatSteps(8123.4)).toBe("8,123");
+});
+
+describe("每天的步數、安靜心率、睡眠", () => {
+  it("days 格式：三個都收，超出範圍的那一個當沒有；三個都沒有的天不收", () => {
+    const r = normalizeAppleImport({
+      days: [
+        { day: "2026-12-15", steps: 1200, restingHr: 61.6, sleepMinutes: 412 },
+        { day: "2026-12-14", restingHr: 300, sleepMinutes: 2000 },
+        { day: "2026-12-13", sleepMinutes: 380 },
+      ],
+    }, NOW);
+    expect(r.days).toEqual([
+      { day: "2026-12-15", steps: 1200, restingHr: 62, sleepMinutes: 412 },
+      { day: "2026-12-13", steps: null, restingHr: null, sleepMinutes: 380 },
+    ]);
+    expect(r.dropped).toBe(1);
+  });
+
+  // 測試用 UTC 日期（手機上是手機當地的日期）
+  const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const at = (s: string) => `2026-12-${s}:00Z`;
+
+  it("iPhone 和手錶重疊的時段只算一次；睡眠算在醒來那天", () => {
+    const m = sleepMinutesByDay([
+      { start: at("13T22:00"), end: at("14T06:00") }, // iPhone：8 小時
+      { start: at("14T01:00"), end: at("14T02:00") }, // 手錶的深層睡眠，包在裡面
+      { start: at("14T05:30"), end: at("14T06:30") }, // 手錶多記 30 分鐘
+      { start: at("14T13:00"), end: at("14T13:40") }, // 午睡，同一天
+    ], utcDay);
+    expect(m.get("2026-12-14")).toBe(8 * 60 + 30 + 40);
+    expect(m.size).toBe(1);
+  });
+
+  it("晚上 11 點半醒一下的那段算明天早上那晚；不合理的時段不收", () => {
+    const m = sleepMinutesByDay([
+      { start: at("13T22:30"), end: at("13T23:30") },
+      { start: at("13T23:45"), end: at("14T06:45") },
+      { start: at("14T08:00"), end: at("14T07:00") },
+      { start: "昨天", end: at("14T07:00") },
+      { start: at("10T00:00"), end: at("12T00:00") },
+    ], utcDay);
+    expect(Object.fromEntries(m)).toEqual({ "2026-12-14": 60 + 7 * 60 });
+  });
+
+  it("buildAppleDays：步數、心率、睡眠併成一天一筆，只留最近幾天，新的在前", () => {
+    const days = buildAppleDays({
+      steps: [{ day: "2026-12-15", steps: 1500 }, { day: "2026-12-01", steps: 9000 }],
+      restingHeartRate: [{ day: "2026-12-14", bpm: 63 }],
+      sleep: [{ start: at("14T23:00"), end: at("15T06:00") }],
+    }, 7, utcDay, NOW);
+    expect(days).toEqual([
+      { day: "2026-12-15", steps: 1500, restingHr: null, sleepMinutes: 420 },
+      { day: "2026-12-14", steps: null, restingHr: 63, sleepMinutes: null },
+    ]);
+  });
+
+  it("formatSleep", () => {
+    expect(formatSleep(430)).toBe("7 小時 10 分");
+    expect(formatSleep(480)).toBe("8 小時");
+    expect(formatSleep(45)).toBe("45 分鐘");
+  });
 });

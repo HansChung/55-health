@@ -431,7 +431,8 @@ stack works well for auth + meal/diary CRUD:
   `{uid}/`, plus `study_tour_photos` paths and the user's voice comments on **other people's** videos, which live under the
   video owner's prefix — `travel_video_comments.audio_path` by `author_id`; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
   `on delete cascade`／`set null`. Before ③ (and in the admin user delete) `revokeAppleForUser` asks Apple to revoke the stored
-  refresh token (Apple requires it for Sign in with Apple; failure only logs). Not run end to end yet (only against a dev server; no throwaway production account was deleted).
+  refresh token (Apple requires it for Sign in with Apple; failure only logs). Run end to end on production 2026-12-15 with a throwaway free account (before the Apple revoke step existed): the auth user,
+  profile, meals, storage files and `ai_usage` rows were all gone afterwards.
 - **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
   fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
   signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404. Brute-force guard (security
@@ -488,9 +489,14 @@ stack works well for auth + meal/diary CRUD:
   `NSHealthShareUsageDescription`, no share/update description because we never write). Blood pressure (correlation), glucose
   (mg/dL; `HKMetadataKeyBloodGlucoseMealTime` 1/2 → before_meal/after_meal), weight use **`HKAnchoredObjectQuery`** with a 30-day
   floor — anchors (base64 `NSKeyedArchiver`) are kept by the web side in `localStorage nuannuan_apple_health:<uid>` and only
-  advanced **after the server accepted the batch**, so late writes from a BP-cuff app are picked up and a reading deleted in 暖暖
-  doesn't come back. ≤1000 per type per read, `more` → up to 5 rounds. Steps = `HKStatisticsCollectionQuery` daily sums (30 days the
-  first time, then 7; HealthKit de-duplicates iPhone + Watch) → `daily_steps` (one row per user/day, overwritten; server-only RLS).
+  advanced **after the server accepted the batch**, so late writes from a BP-cuff app are picked up. A reading deleted in 暖暖
+  (`DELETE /api/health-metrics/[id]`) also stores its `source_id` in `health_import_skips` (server-only), and the import skips those —
+  so it doesn't come back after reconnecting, a new phone or lost anchors (「取消連接＋也刪掉」 does not add skips). ≤1000 per type per read, `more` → up to 5 rounds. Steps = `HKStatisticsCollectionQuery` daily sums (30 days the
+  first time, then 7; HealthKit de-duplicates iPhone + Watch); resting heart rate = daily `discreteAverage`; sleep = the asleep
+  samples (category raw values 1/3/4/5 — not in-bed/awake) from one day before the window. The phone turns them into one row per
+  phone-local day (`buildAppleDays`; `sleepMinutesByDay` merges overlapping iPhone + Watch + stage spans so a minute counts once and
+  files each night under the wake-up day, end + 6 h) → `daily_steps` (`steps`, `resting_hr`, `sleep_minutes`, each nullable; one
+  row per user/day, all three overwritten together; server-only RLS). Only minutes per night are stored, never bed/wake times.
   Client: `src/lib/apple-health-client.ts` — `AppleHealthCard` at the top of 血壓血糖 (`HealthMetricsScreen`), shown only when
   `Capacitor.isPluginAvailable("AppleHealth")`; `useAppleHealthAutoSync` in `page.tsx` syncs on launch and on `visibilitychange`
   (≥10 min apart) for accounts connected **on this device** (state is per device × user, so a shared phone never imports someone
@@ -502,7 +508,8 @@ stack works well for auth + meal/diary CRUD:
   imported rows + steps. Rows show 「來自 Apple 健康」. Trends, family trends, weekly report and clinic summaries read them like manual
   ones; **check-anomalies ignores imported readings measured >48 h ago** (`alertableReading`; manual rows unchanged) so the first
   30-day import can't flood family with alerts — those queries use `select("*")` so they still work where the SQL hasn't run.
-  Steps show on 運動記錄 (`StepsCard`, `GET /api/health-metrics/apple`). Never send HealthKit data to an AI model (5.1.3; privacy
+  Steps show on 運動記錄 (`StepsCard`, `GET /api/health-metrics/apple`); 血壓血糖 shows `AppleDailyCard` (last 7 days of steps /
+  sleep / resting HR, only when sleep or HR exists). Family can't see steps, sleep or HR yet. Never send HealthKit data to an AI model (5.1.3; privacy
   policy `#apple-health` promises it). A continuous glucose monitor writing to Health could add hundreds of readings a day — not
   filtered yet.
   Checked in the iOS 26 simulator (2026-12-15): a read before authorization, or with every type switched off, returns empty and
@@ -648,6 +655,28 @@ stack works well for auth + meal/diary CRUD:
   `?from=chapterXXXX` links (types are fine). Check with `npm run build` (the `/` row) after touching home imports.
   Local `next build` fails in the main checkout because of the untracked 「… 2.tsx」 Finder copies — build in a worktree.
 
+### 在地好康（`subpage "deals"`, `supabase/add-partner-campaigns.sql`; no AI）
+- Partner campaigns are managed at `/admin/partner-campaigns`. Feature `partner_offers` (default 免費版 since 2026-12-15; production `app_settings` already had it at free from 2026-12-11). Since 2026-12-15
+  they have their own page (`DealsScreen`): 首頁 → 出門運動 → 在地好康 (menu id `deals`; 研學護照 moved to that category's
+  `less` to keep `items` ≤ 5), search keywords 好康／優惠／折扣…, deep link `/?open=deals`.
+- The home screen only shows **one entry card** (「在地好康・今天推薦：○○・看全部 N 則」 → opens the page, `menu_open
+  {id: deals, from: home}`); it never lists deals itself, so more deals don't push anything down. The highlight rotates
+  daily among the first `HOME_HIGHLIGHT_POOL` (3) deals (`dailyHighlight`, Taipei day) — `src/lib/partner-deals.ts`, tested.
+- `GET /api/partner-campaigns` returns up to `PARTNER_DEALS_MAX` (100) live campaigns, those whose `tags` match the user's
+  `chronic_conditions` first (`sortDeals`), otherwise admin priority then newest. Impressions: the home card records one
+  for the highlighted deal; the page records each card once per visit when it scrolls into view (`PartnerCampaignCard
+  onSeen`, IntersectionObserver). Clicks are recorded on the page and open `cta_url` in a new tab.
+- Market-research ideas not built yet: county filter (deals have no county column yet), categories, a detail page before
+  the external link, saving/sharing a deal, a weekly digest push.
+
+### 55+ LINE 官方帳號（加好友連結, no SQL）
+- The account is called 「55+」 (owner, 2026-12-15) — UI text says 「加入 55+ 的 LINE 好友」, never 「暖暖好友」. `LINE_OFFICIAL_URL` (`src/lib/line-official.ts`, https://lin.ee/NLWQ4lNn) — unrelated to LINE 登入. `LineOfficialCard`
+  (green 「＋ 加好友」 `<a target=_blank>`, `trackEvent("line_official_click", {from})`) sits at the bottom of 我的 (above 登出)
+  and at the bottom of 在地好康; /faq 「找我們」 has a text link. Shown in the iPhone App too (it is not a login or payment).
+  Home also has one, `dismissible`, near the bottom (after the 在地好康 entry card, never above the compass): it hides for
+  good on that device after 「＋ 加好友」 or 「不用了」 (`localStorage nuannuan_line_official_done`; it renders nothing until
+  that is read, so no flash); events `line_official_click {from: home}` / `line_official_dismiss`.
+
 ### 常見問題（`/faq`, no SQL, no AI）
 - Public page (no login — people stuck at login can read it; family can pass the link around), written for elders and
   family. Content lives in `src/lib/faq.ts` (`FAQ_SECTIONS`; blocks `p` / `steps` / `table`); tables with more than two
@@ -661,12 +690,64 @@ stack works well for auth + meal/diary CRUD:
 - Numbers (quotas, prices) are copied from the `plan-settings.ts` defaults and `subscription_plans`; change both when
   they change. 「找我們」 uses `SUPPORT_EMAIL` (same address as /privacy and /terms). The source document is 「暖暖 55+ 常見問題」 (2026-12-08).
 
+### 第一次打開的帶路（`FirstTour`, no SQL, no AI）
+- Replaces the old diet-focused slide show (`onboarding-screen.tsx`, removed — it also mentioned 專業版, not allowed in the iOS
+  app). On the home screen a spotlight walks through the **real** buttons: 歡迎 → 報平安 → 羅盤 → 中間的問暖暖 → 📷 拍餐點 →
+  🔎 找不到 → 結束. Targets are `data-tour="checkin|compass|ask|camera|search"`; a target that isn't on screen (no check-in
+  card, `ask` switched off) is skipped, and 拍餐點 is skipped when the user's tier can't use `ai_photo` (never point an elder
+  at an upgrade prompt). Steps, texts and placement are in `src/lib/first-tour.ts` (pure, tested).
+- Shows **once per account per device** (`localStorage nuannuan_tour_done_<uid>`, written when it closes) ~0.9 s after the
+  home screen is idle (no category/subpage/modal/sheet/toast open). 「我的 → 重新看教學」 replays it on the home tab.
+  Closing it scrolls the compass into view (the last line says 「現在按一個大按鈕試試看」).
+- **Must fit 320×640 with large font**: the compass is ~240 px tall there, so targets are scrolled to the top
+  (`[data-tour] { scroll-margin-top }`, instant scroll — no smooth scroll or CSS transition, they freeze in background
+  tabs) and the card goes below (`placeCard`; the bottom-nav camera gets it above). That is why targeted steps keep the
+  title ≤ 8 and the body ≤ 12 characters (a test checks) and only the first/last card has the mascot. Measured there:
+  no step's card overlaps its spotlight.
+- 念給我聽 = speechSynthesis, spoken from the button click (browsers need a gesture); 🔇 is remembered in
+  `nuannuan_tour_voice`. Esc or 「跳過」 closes it. Events: `tour_start {from: auto|profile}`, `tour_step {step}`,
+  `tour_skip {step}`, `tour_done`.
+
+### 家人每日語音留言（`subpage "voice-notes"`, needs `supabase/add-family-voice-notes.sql` + VAPID; no AI）
+- Why: production showed most elders open the app and do nothing; a short voice from a daughter/son is a reason to
+  open it every day. Feature `family_voice` (free), limit `family_voice_daily` (3 per family member **per elder** per
+  Taipei day, the **recording family member's** tier) in 方案與次數.
+- **Family** (家人狀況 → each elder card → 「💌 每天錄一句話給○○」, `FamilyVoiceRecorder`): record ≤60 s
+  (`useVoiceRecorder`), listen once, 送出 → `audioPayload` → `POST /api/family/voice-notes/[elderId]` (accepted
+  `family_links` only, any permissions — it's a message, not the elder's data; not a family member → 404). The server
+  converts to m4a (`prepareClip`: ≥1 s, RMS silence check, like voice comments), stores it in the **private** bucket
+  `family-voice` at `{elder}/{id}.m4a` and pushes the elder 「💌 小美錄了一句話給你」 (`/?open=voice-notes`; the name is
+  the elder's own `family_name` for that person). The daily limit is checked before converting and enforced again
+  after insert (`addVoiceNote`: insert, list today's rows oldest first, keep only the first N — concurrent sends can't
+  exceed it). The card lists the last 3 notes of the last 7 days: 「還沒聽」／「媽媽今天 9:30 聽過了」, the elder's ❤️ and
+  their recorded reply.
+- **Elder**: home `FamilyVoiceHomeCard` sits **first under the compass** (never above it) and only appears when a note
+  from the last 3 days is unheard (`homeVoiceNotes`). One big ▶️ (`VoicePlayButton`); the first play posts
+  `{action:"heard"}` (claims `heard_at` with a conditional update → one 「👂 媽媽聽了你的語音留言」 push to the author).
+  After listening the card stays and offers 「❤️ 回一個愛心」 and 「🎙️ 錄一句話回去」 (no name in the button: 「小美（女兒）」 wrapped them to 3 lines at 320 px + large font) (one each per note, both
+  conditional updates). A voice reply uploads first to a fresh `{elder}/{id}-reply-<rand>.m4a`, then claims
+  `reply_audio_path is null`; the loser deletes its own file (a crash in between leaves at most an unused file, never a
+  note that can't be answered). Replies push the author with the same tag as the heard push, so the phone shows one
+  notification per note; new-note pushes are tagged per note. Pushes to the author are only sent while the link is still
+  accepted. 「家人的話」 (`VoiceNotesScreen`, menu 家人朋友 → 家人的話, deep link `/?open=voice-notes`) lists 30 days,
+  with delete.
+- Audio URLs are 1-hour signed URLs; notes and files older than 30 days are deleted by the daily `cleanup-uploads`
+  cron (`cleanupOldVoiceNotes`, 5 s budget). Both routes trace ffmpeg in `next.config.ts`. Without the SQL the GETs
+  answer 503 and both cards stay hidden.
+- A note counts as heard on the audio element's `playing` event (sound actually started), not `play` — `play` fires
+  before loading, so an expired URL would send a false 「聽了」.
+- The home card refetches whenever `voiceRefreshKey` changes (login finished, back from a subpage/category/tab — the
+  home stays mounted), when the app becomes visible again, and once when its signed URL fails to load (expired after
+  an hour). Its first fetch can run before the session cookie exists (401) — without the key it would never show.
+- Account deletion: `family-voice` is a `USER_PREFIX_BUCKETS` bucket (the elder's folder); a deleted family member's
+  notes are removed file by file from `family_voice_notes.author_id` before the cascade drops the rows.
+
 ### 緊急聯絡卡（`subpage "emergency-card"`, no SQL, no AI）
 - 首頁 → 健康平安 → 緊急聯絡卡 (deep link `/?open=emergency-card`, feature `emergency_card`, free); also 「我的緊急聯絡卡」 in the
   home 「求助」 sheet (`SosButton onOpenCard`). A red card for rescuers: name/age, 血型 (+ Rh 陰性), 過敏, 慢性病 and 目前用藥
   (read from `chronic_conditions` / `medications` — edited in 慢性病用藥, not here), 注意 (free text), up to 3 聯絡人, each with
   a `tel:` button, plus 119. 「🖨️ 印成小卡」 prints only `.emergency-print` at 9 cm wide with a dashed cut line
-  (`body.printing-emergency`). The card is private: no share link, family can't see it.
+  (`body.printing-emergency`). The card is private: no share link; only family the elder allowed to 「幫我設定」 can see/edit it (家人幫忙設定).
 - **Stored in the existing `profiles.emergency_contact` jsonb** (the column the SOS button already used):
   `{ name, phone, contacts: [{name, phone}], blood_type, rh_negative, allergies, note }`. `name`／`phone` always mirror the
   first contact (may be `""` when only medical info is filled). All rules are in `src/lib/emergency-card.ts`
@@ -678,6 +759,30 @@ stack works well for auth + meal/diary CRUD:
   a bare `{ name, phone }` from new code.
 - The screen waits for `profile` before mounting the form (an empty form saved over real data otherwise). Rows wrap
   under their label when the value column is < 150 px (320 px + large font), phone numbers never break mid-number.
+
+### 家人幫忙設定（family setup, no SQL, no AI）
+- Why: most elders open the app and do nothing (see 首頁 notes); setting up 用藥／回診／緊急聯絡卡／報平安 was the elder's job.
+  Now an accepted family member can do it from 家人狀況 → 「🛠️ 幫○○設定…」 (`FamilySetupScreen`).
+- **Consent** = `family_links.permissions.setup === true` (`canFamilySetup`; a missing key = off, so existing links stay
+  off until the elder agrees). The invite form ticks 「幫我設定」 by default (inviting is the consent moment); 家人共享 has
+  a per-family toggle. A family member without it sees 「傳通知請○○同意」 → `POST /api/family/setup/[elderId]/request`
+  pushes the elder `/?open=family-share&setup=<family user id>`, which opens 家人共享 with a 「讓○○幫我設定」 card on top
+  (throttled 6 h per pair per instance — only to avoid nagging).
+- Server: every `/api/family/setup/[elderId]/…` route goes through `loadSetupAccess` (`family-setup-server.ts`: logged
+  in → accepted link `owner_id = elder, family_user_id = me` → `setup`; not family → 404, no consent → 403
+  `needPermission`), then writes with the service role. `GET/PATCH /api/family/setup/[elderId]` reads/writes only
+  `chronic_conditions`, `medications`, `alert_thresholds`, `emergency_contact` (`mergeEmergencyPatch`) and
+  `notification_settings.daily_checkin` (`nextCheckinSetting`, keeps a pause) — never the whole profile. PATCH is an
+  optimistic loop on `profiles.updated_at` like `/api/profile/medications`, and `mergeFamilyMedications` keeps the
+  server's dose tracking (`taken_times`…; the elder presses 已吃, family can't) and only existing `photo_url`s.
+  Appointments: `/api/family/setup/[elderId]/appointments[/id]` use the same `createAppointment` / `updateAppointment`
+  / `deleteAppointment` as the elder's own routes (`clinic-appointments-server.ts`). Every change pushes the elder
+  (`familySetupPush`, tag `family-setup-<elder>`; who = the name the elder gave that family member).
+- Client: the elder's own screens are reused with a `ProfileBackend` (`selfBackend` / `familySetupBackend(elderId)` in
+  `api-client.ts`): `ChronicDiseaseScreen` (`backend` + `elder`: the elder's plan decides medication reminders, no
+  upgrade text, 已吃 is read-only, never `setProfileDirectly`), `EmergencyCardScreen` and `ClinicAppointments`
+  (`backend` + `elderName`; no push subscription on the family's device). Clicks: `family_setup_open {part}`,
+  `family_setup_checkin`, `family_setup_request {sent}`.
 
 ### 家人生日提醒（`subpage "birthdays"`, needs `supabase/add-family-birthdays.sql` + VAPID + `CRON_SECRET`; no AI）
 - 首頁 → 家人朋友 → 家人生日 (deep link `/?open=birthdays`, feature `birthday_reminder`, free). The elder records name, 是你的誰
@@ -1154,6 +1259,12 @@ stack works well for auth + meal/diary CRUD:
   falls through to the next source (recording → voice reading → phone speech), skipped only when none is left. Every async step re-checks the play token so a pause/skip meanwhile wins. Auto-advances, prev/next, 0.8／1／1.2 speed, Media Session metadata for the lock screen.
 
 ### 方案與次數（後台 `/admin/plans`, needs `supabase/add-plan-settings.sql`）
+- **Two tiers for members since 2026-12-15 (owner: 「會員分成兩階、盡量廣收會員、測試期間盡量給會員用」)**: 免費版 and
+  專業版 NT$399. `/pricing` shows only those two plus a 「🧪 目前是測試版」 box, `/api/stripe/checkout` only sells `pro`,
+  /faq and /terms list two plans. Defaults: everything is `free` except the costly ones — `travel_video` (~1 算力 each),
+  `travel_mv` (Suno) and `voice_clone` (18.8 算力 activation) are `pro`; free gets `montage_monthly` 5. The `basic`
+  tier code stays only for old data (type, admin selects, promo campaigns); no default feature needs it (a test checks).
+  Production `app_settings.plan` overrides these defaults, so the live switch is that row, not this code.
 - **Every feature switch, minimum tier and quota lives in one place**: `src/lib/plan-settings.ts` (`FEATURE_DEFS`,
   `LIMIT_DEFS` with defaults = the old hard-coded numbers). Admins edit them at `/admin/plans`; they're stored in
   `app_settings` (`key='plan'`, normalised by `normalizePlanSettings`, so partial/old JSON is fine). Photo / video

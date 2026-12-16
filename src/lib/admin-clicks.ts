@@ -58,6 +58,7 @@ const SOURCE_LABEL: Record<string, string> = {
   search: "打字找功能",
   ask: "問暖暖的回答",
   nav: "下面的「問暖暖」",
+  home: "首頁的卡片",
 };
 
 const TAB_LABEL: Record<string, { label: string; emoji: string }> = {
