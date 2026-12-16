@@ -545,6 +545,42 @@ stack works well for auth + meal/diary CRUD:
   from the 捷徑 app (second 我吃藥了 → 「還不到吃藥的時間」); a server-side revoke and sign-out both turn the widget into the 「打開暖暖
   App」 state and clear the Keychain. **Not testable without a device / signed build**: spoken Siri, real provisioning of the App
   Group + Keychain group, and iOS's widget refresh budget (the 30-min timeline is a request, not a promise).
+- **Apple Watch＋通知上的按鈕＋本機吃藥提醒（no SQL; uses the device tokens above）**:
+  **Notification buttons**: categories `NUAN_CHECKIN` (action 「👋 報平安」) and `NUAN_MED` (「✅ 已吃」), registered on iPhone and
+  watch (`ios/App/Shared/NuanNotifications.swift`, `NuanNotify`). Both run in the background with the device token
+  (`NuanAPI.checkin` / `NuanAPI.take`) and post a 「✅ …」 result notification (`nuan.result.*`). The server only adds
+  `aps.category` (`PushPayload.category` → `buildApnsPayload`); today only the check-in reminder sets it
+  (`checkinReminderPush()` → `CHECKIN_PUSH_CATEGORY`). Web Push ignores it. Capacitor's bridge owns the
+  `UNUserNotificationCenter` delegate, so `NuanNotificationDelegate.swift` wraps `bridge.notificationRouter`: our categories /
+  `nuan.med.*` / `nuan.result.*` are handled natively, everything else is forwarded (so push taps still reach
+  `@capacitor/push-notifications`). It is installed early in `AppDelegate` (an action can launch the app in the background before
+  the web view exists; responses before the router is known are queued) and again in `MainViewController`.
+  **吃藥提醒 = local notifications planned by the iPhone, no server push** (decided 2026-12-15): `planMedicationReminders`
+  (`src/lib/medication-reminders.ts`, pure + tested) turns `profile.medications` into ≤60 reminders over 7 Taipei days (iOS keeps 64
+  pending; the rest is for others), skipping `reminder_enabled: false`, past times and today's doses already taken
+  (`isDoseTaken`). Ids `nuan.med.<day>.<HH:MM>.<medicineKey>`; `medicineKey` = FNV-1a hex of `name|added_at`, computed the same way
+  in `MedicationReminders.key` (Swift) — keep them identical (test vector `"a|"` → `4f2508f0`). `useNativeMedicationReminders`
+  (page.tsx) calls `NuanReminders.schedule` (`NuanRemindersPlugin.swift`: removes our pending requests, adds the new ones;
+  needs notification permission, otherwise schedules nothing) whenever the list or `taken_times` change and when the app comes back
+  to the foreground; sign-out calls `clear`. A dose taken from a notification, the widget, Siri or the watch is written to
+  `TakenLocally` (App Group, today only) and its reminder removed, so a stale web profile can't bring it back before the next
+  reload. 「已吃」 on a reminder checks the reminder is for today and for the linked user. Reminders show the medicine name
+  (like the home widget). **iPhone notifications appear on the watch automatically while the iPhone is locked**, with the same
+  buttons — the watch app registers the same categories and handles the actions itself.
+  **watchOS app** `NuanWatch` (`ios/App/NuanWatch/`, single-target watch app, bundle `com.nuannuan.app.watchkitapp`, watchOS 10+,
+  embedded in App via 「Embed Watch Content」) + complications `NuanWatchWidgetExtension` (`ios/App/NuanWatchWidget/`, bundle
+  `…watchkitapp.widget`, accessoryCircular/Rectangular/Inline/Corner — counts only, never medicine names; tapping opens the app).
+  The app: big 「👋 我今天很好」 / 「報過平安了」, today's untaken doses with 「✅ 已吃」, today/tomorrow 回診, haptic on success; not
+  linked → 「請在 iPhone 打開暖暖 App」. It calls the same `/api/device/*` routes as the widget with **its own token**
+  (`kind: "watch"`), handed over by the iPhone: `syncWatchLink` (device-link.ts, after the iPhone link) → `DeviceLink.watchStatus`
+  (paired + app installed) → `POST /api/device-tokens {kind:"watch", label:"Apple Watch"}` → `linkWatch` → `WatchLink.swift`
+  (`WCSession.updateApplicationContext({link:{token, tokenId, userId}, at})` — delivered even if the watch app is closed) → the
+  watch stores it in its own Keychain (`PhoneLink` in `NuanWatchApp.swift`). Unlink (`{unlink, at}`; sign-out, account switch,
+  「我的 → 已連結的裝置」 cancel) → the watch self-revokes with `DELETE /api/device` and clears; the iPhone also revokes by id, so
+  either side alone is enough. A 401 on the watch clears it and tells the iPhone (`{unlinked}`), which re-issues on the next app
+  foreground. 已吃 on the watch tells the iPhone (`{took}` → `TakenLocally` + remove that reminder + reload widgets). Cancelling the
+  watch row sets `nuannuan_watch_link_off:<uid>`; the 「Apple Watch — 按這裡讓手錶能用」 row turns it back on.
+  Owner's Apple Developer steps: `docs/iPhone-App上架步驟.md` §2-3. Privacy policy `#widget` covers the watch and reminders.
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via

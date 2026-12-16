@@ -10,6 +10,8 @@
  * - 登出：原生用權杖自己撤銷再清掉（跟 releasePushSubscription 一樣，最多等 3 秒）。
  * - 「我的 → 已連結的裝置」取消的是這支手機：記下「這個人在這支手機不要自動連」，直到他在那裡再打開。
  * - 在 App 裡報平安、按已吃、App 退到背景：叫小工具重新讀。
+ * - Apple Watch：配對了、裝了暖暖手錶 App → 另外發一把 kind=watch 的權杖，原生用 WatchConnectivity 交給手錶
+ *   （手錶存在自己的 Keychain）。登出、換人、在「我的」取消手錶 → 伺服器撤銷＋叫手錶清掉。
  * 網頁版、Android App、還沒有這個外掛的舊版 iPhone App：什麼都不做。
  */
 import { useEffect } from "react";
@@ -21,11 +23,17 @@ interface DeviceLinkPlugin {
   /** 用權杖打 DELETE /api/device 撤銷，再清掉 Keychain；網路不通也會清掉 */
   unlink(): Promise<void>;
   reloadWidgets(): Promise<void>;
+  /** 手錶：有沒有配對、有沒有裝暖暖手錶 App、交給手錶的是哪一把（舊版 App 沒有這個方法） */
+  watchStatus?(): Promise<{ supported: boolean; paired: boolean; installed: boolean; linked: boolean; userId?: string; tokenId?: string }>;
+  linkWatch?(options: { token: string; tokenId: string; userId: string }): Promise<void>;
+  /** 叫手錶清掉（手錶收到後自己撤銷）；回傳原本那一把的 id，讓網頁也撤銷 */
+  unlinkWatch?(): Promise<{ tokenId?: string }>;
 }
 
 const DeviceLink = registerPlugin<DeviceLinkPlugin>("DeviceLink");
 
 const OFF_KEY = (userId: string) => `nuannuan_device_link_off:${userId}`;
+const WATCH_OFF_KEY = (userId: string) => `nuannuan_watch_link_off:${userId}`;
 
 export function isDeviceLinkAvailable(): boolean {
   if (typeof window === "undefined") return false;
@@ -44,12 +52,24 @@ export function deviceLinkTurnedOff(userId: string): boolean {
   }
 }
 
-function setTurnedOff(userId: string, off: boolean): void {
+function setFlag(key: string, off: boolean): void {
   try {
-    if (off) localStorage.setItem(OFF_KEY(userId), "1");
-    else localStorage.removeItem(OFF_KEY(userId));
+    if (off) localStorage.setItem(key, "1");
+    else localStorage.removeItem(key);
   } catch {
     /* ignore */
+  }
+}
+
+function setTurnedOff(userId: string, off: boolean): void {
+  setFlag(OFF_KEY(userId), off);
+}
+
+export function watchLinkTurnedOff(userId: string): boolean {
+  try {
+    return localStorage.getItem(WATCH_OFF_KEY(userId)) === "1";
+  } catch {
+    return false;
   }
 }
 
@@ -62,6 +82,69 @@ export async function thisDeviceTokenId(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+async function issueToken(kind: "iphone" | "watch", label: string): Promise<{ token: string; id: string; userId: string } | null> {
+  const res = await fetch("/api/device-tokens", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, label }),
+  });
+  if (!res.ok) return null; // 還沒跑 SQL（503）、沒登入：下次再試
+  return (await res.json()) as { token: string; id: string; userId: string };
+}
+
+async function revokeById(id: string): Promise<void> {
+  await fetch(`/api/device-tokens/${encodeURIComponent(id)}`, { method: "DELETE", credentials: "same-origin" }).catch(() => undefined);
+}
+
+export type WatchState = { supported: boolean; paired: boolean; installed: boolean; linked: boolean; userId?: string; tokenId?: string };
+
+/** 這支 iPhone 配對的手錶（沒有手錶外掛的舊版 App → null） */
+export async function watchState(): Promise<WatchState | null> {
+  if (!isDeviceLinkAvailable() || !DeviceLink.watchStatus) return null;
+  try {
+    return await DeviceLink.watchStatus();
+  } catch {
+    return null;
+  }
+}
+
+let watchSyncing: Promise<void> | null = null;
+
+/** 打開 App 時：手錶有裝暖暖 → 交一把手錶用的權杖給它（換人時先撤銷前一個人的） */
+export function syncWatchLink(userId: string, force = false): Promise<void> {
+  if (!isDeviceLinkAvailable() || !DeviceLink.watchStatus) return Promise.resolve();
+  if (force) setFlag(WATCH_OFF_KEY(userId), false);
+  if (watchLinkTurnedOff(userId)) return Promise.resolve();
+  watchSyncing ??= (async () => {
+    try {
+      const w = await DeviceLink.watchStatus!();
+      if (!w.supported || !w.paired || !w.installed) return;
+      if (w.linked && w.userId === userId) return;
+      // 手錶連的是別人（共用手機換人登入）：叫手錶清掉，手錶收到會用那把權杖自己撤銷
+      if (w.linked) await DeviceLink.unlinkWatch?.().catch(() => undefined);
+      const issued = await issueToken("watch", "Apple Watch");
+      if (!issued || issued.userId !== userId) return;
+      // 交不過去（手錶剛好沒準備好）：這把就不要了，下次打開 App 再發
+      await DeviceLink.linkWatch!({ token: issued.token, tokenId: issued.id, userId }).catch(async (e) => {
+        await revokeById(issued.id);
+        throw e;
+      });
+    } catch (e) {
+      console.warn("[device-link] watch sync failed:", e);
+    } finally {
+      watchSyncing = null;
+    }
+  })();
+  return watchSyncing;
+}
+
+/** 「我的 → 已連結的裝置」取消的是這支 iPhone 的手錶：叫手錶清掉、記下不要自動再連 */
+export async function forgetThisWatch(userId: string): Promise<void> {
+  setFlag(WATCH_OFF_KEY(userId), true);
+  await DeviceLink.unlinkWatch?.().catch(() => undefined);
 }
 
 let syncing: Promise<void> | null = null;
@@ -83,15 +166,8 @@ export function syncDeviceLink(userId: string, force = false): Promise<void> {
       }
       // 連的是別人（共用手機換人登入）：先把那個人的撤銷掉
       if (s.linked) await DeviceLink.unlink().catch(() => undefined);
-      const res = await fetch("/api/device-tokens", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "iphone", label: "iPhone 小工具、Siri" }),
-      });
-      if (!res.ok) return; // 還沒跑 SQL（503）、沒登入：下次再試
-      const issued = (await res.json()) as { token: string; id: string; userId: string };
-      if (issued.userId !== userId) return;
+      const issued = await issueToken("iphone", "iPhone 小工具、Siri");
+      if (!issued || issued.userId !== userId) return;
       await DeviceLink.link({ token: issued.token, tokenId: issued.id, userId });
     } catch (e) {
       console.warn("[device-link] sync failed:", e);
@@ -105,7 +181,15 @@ export function syncDeviceLink(userId: string, force = false): Promise<void> {
 /** 登出前：撤銷這支手機的權杖、清掉 Keychain（最多等 3 秒，失敗也照樣登出） */
 export async function releaseDeviceLink(): Promise<void> {
   if (!isDeviceLinkAvailable()) return;
-  await Promise.race([DeviceLink.unlink().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
+  const release = async () => {
+    // 手錶：叫它清掉（它收到會自己撤銷），趁還登入著也從這裡撤銷一次（手錶可能沒開）
+    const watch = await DeviceLink.unlinkWatch?.().catch(() => undefined);
+    await Promise.all([
+      DeviceLink.unlink().catch(() => undefined),
+      watch?.tokenId ? revokeById(watch.tokenId) : Promise.resolve(),
+    ]);
+  };
+  await Promise.race([release(), new Promise((r) => setTimeout(r, 3000))]);
 }
 
 /** 「我的 → 已連結的裝置」取消了這支手機：清掉、記下不要自動再連 */
@@ -125,10 +209,10 @@ export function reloadWidgets(): void {
 export function useDeviceLink(userId: string | undefined): void {
   useEffect(() => {
     if (!userId || !isDeviceLinkAvailable()) return;
-    void syncDeviceLink(userId);
+    void syncDeviceLink(userId).then(() => syncWatchLink(userId));
     const onVisibility = () => {
       if (document.visibilityState === "hidden") reloadWidgets();
-      else void syncDeviceLink(userId);
+      else void syncDeviceLink(userId).then(() => syncWatchLink(userId));
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);

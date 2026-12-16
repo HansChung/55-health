@@ -70,6 +70,12 @@ describe("APNs：JWT 和內容", () => {
     });
   });
 
+  it("有按鈕組時放進 aps.category（iPhone 通知上的「報平安」）", () => {
+    const payload = JSON.parse(buildApnsPayload({ title: "報平安", body: "還沒按", url: "/", tag: "checkin", category: "NUAN_CHECKIN" }));
+    expect(payload.aps.category).toBe("NUAN_CHECKIN");
+    expect(JSON.parse(buildApnsPayload({ title: "a", body: "b", url: "/" })).aps.category).toBeUndefined();
+  });
+
   it("collapse id 最多 64 bytes，不切壞中文字", () => {
     expect(collapseId(undefined)).toBeUndefined();
     expect(collapseId("birthday-1")).toBe("birthday-1");

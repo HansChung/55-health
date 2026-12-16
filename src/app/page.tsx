@@ -27,6 +27,7 @@ import { takePhotoAskSeed } from "@/lib/photo-ask";
 import { lineErrorMessage } from "@/lib/line-login";
 import { useAppleHealthAutoSync } from "@/lib/apple-health-client";
 import { useDeviceLink } from "@/lib/device-link";
+import { useNativeMedicationReminders } from "@/lib/native-reminders";
 import { StampResultSheet, type StampSheetState } from "@/components/stamp-result-sheet";
 import { PhotoSourceSheet } from "@/components/photo-source-sheet";
 import type { MealRecord, AiSuggestion, ProfileMedication, HealthMetric, FavoriteMeal, PartnerCampaign, AchievementsResponse } from "@/lib/api-client";
@@ -120,6 +121,8 @@ export default function Page() {
   useAppleHealthAutoSync(user?.id);
   // iPhone App：主畫面小工具、Siri 用的裝置權杖（登入就連、換人就換，見 device-link.ts）
   useDeviceLink(user?.id);
+  // iPhone App：吃藥提醒由手機自己排（本機通知，附「已吃」按鈕）
+  useNativeMedicationReminders(user?.id, profile?.medications);
   const signedIn = Boolean(user);
   const toast = useToast();
 

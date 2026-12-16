@@ -7,6 +7,8 @@ export type PushPayload = {
   body: string;
   url?: string;
   tag?: string;
+  /** 只有 iPhone App 用：通知上的按鈕（PUSH_CATEGORIES） */
+  category?: string;
 };
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
@@ -122,7 +124,7 @@ async function sendNativePush(supabase: Admin, userId: string, payload: PushPayl
 
   const outcomes = await sendApns(
     list.map((r) => ({ token: r.token, environment: r.environment })),
-    { title: payload.title, body: payload.body, url: payload.url || "/", tag: payload.tag || "nuannuan-alert" }
+    { title: payload.title, body: payload.body, url: payload.url || "/", tag: payload.tag || "nuannuan-alert", category: payload.category }
   );
   let sent = 0;
   let removed = 0;

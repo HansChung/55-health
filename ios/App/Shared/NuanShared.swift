@@ -2,6 +2,9 @@ import Foundation
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
+#if canImport(UserNotifications)
+import UserNotifications
+#endif
 
 // App 和主畫面小工具（NuanWidget）共用：裝置權杖（Keychain）、今天的摘要（伺服器 /api/device/summary）、
 // 報平安、標記吃藥。網頁端：src/lib/device-link.ts；伺服器：src/lib/device-token*.ts。
@@ -69,6 +72,7 @@ enum DeviceLinkStore {
     static func clear() {
         SecItemDelete(baseQuery() as CFDictionary)
         SummaryCache.clear()
+        TakenLocally.clear()
     }
 }
 
@@ -184,7 +188,10 @@ enum NuanAPI {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401 {
             // 撤銷了、過期了：清掉，小工具改顯示「打開 App」；下次打開 App 網頁會重新連
-            if DeviceLinkStore.load() == link { DeviceLinkStore.clear() }
+            if DeviceLinkStore.load() == link {
+                DeviceLinkStore.clear()
+                onUnauthorized?(link)
+            }
             throw NuanAPIError.unauthorized
         }
         guard (200..<300).contains(status) else {
@@ -208,10 +215,18 @@ enum NuanAPI {
         _ = try? await summary()
     }
 
+    /// 權杖失效被清掉了（手錶用：告訴 iPhone 下次打開 App 再發一把）
+    static var onUnauthorized: ((DeviceLink) -> Void)?
+
+    /// 手錶按了「已吃」要告訴 iPhone（取消 iPhone 上那一則提醒）：手錶 App 啟動時設定
+    static var onTook: ((_ name: String, _ addedAt: String?, _ time: String) -> Void)?
+
     static func take(name: String, addedAt: String?, time: String) async throws {
         var body: [String: Any] = ["name": name, "time": time]
         if let addedAt, !addedAt.isEmpty { body["added_at"] = addedAt }
         _ = try await request("api/device/medications/take", method: "POST", body: body)
+        MedicationReminders.didTake(name: name, addedAt: addedAt, time: time)
+        onTook?(name, addedAt, time)
         _ = try? await summary()
     }
 
@@ -225,4 +240,57 @@ enum NuanAPI {
         if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
         #endif
     }
+}
+
+// MARK: - 吃藥提醒（iPhone 自己排的本機通知；排法在網頁 src/lib/medication-reminders.ts）
+
+enum MedicationReminders {
+    static let idPrefix = "nuan.med."
+
+    /// 藥名＋加入時間 → 8 位 16 進位（FNV-1a 32 bit，跟 medication-reminders.ts 的 medicineKey 一樣）
+    static func key(name: String, addedAt: String?) -> String {
+        var h: UInt32 = 0x811c9dc5
+        for b in "\(name)|\(addedAt ?? "")".utf8 {
+            h ^= UInt32(b)
+            h = h &* 0x01000193
+        }
+        return String(format: "%08x", h)
+    }
+
+    static func id(day: String, time: String, name: String, addedAt: String?) -> String {
+        "\(idPrefix)\(day).\(time).\(key(name: name, addedAt: addedAt))"
+    }
+
+    /// 在小工具、Siri、通知、手錶上按了「已吃」：記下來（重排時跳過），取消今天那一則還沒響的提醒
+    static func didTake(name: String, addedAt: String?, time: String) {
+        let day = DeviceSummary.taipeiToday()
+        TakenLocally.record(day: day, time: time, key: key(name: name, addedAt: addedAt))
+        #if canImport(UserNotifications) && os(iOS)
+        let id = id(day: day, time: time, name: name, addedAt: addedAt)
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        center.removeDeliveredNotifications(withIdentifiers: [id])
+        #endif
+    }
+}
+
+/// 今天在原生這邊按過「已吃」的（網頁的藥單可能還是舊的，重排時不能把它排回去）
+enum TakenLocally {
+    private static let key = "nuan.takenLocal"
+    private static var defaults: UserDefaults? { UserDefaults(suiteName: NuanConfig.appGroup) }
+
+    static func record(day: String, time: String, key medKey: String) {
+        var keys = (defaults?.dictionary(forKey: key)?["day"] as? String) == day
+            ? (defaults?.dictionary(forKey: key)?["keys"] as? [String] ?? []) : []
+        let k = "\(time).\(medKey)"
+        if !keys.contains(k) { keys.append(k) }
+        defaults?.set(["day": day, "keys": keys], forKey: key)
+    }
+
+    static func contains(day: String, time: String, key medKey: String) -> Bool {
+        guard let d = defaults?.dictionary(forKey: key), (d["day"] as? String) == day else { return false }
+        return (d["keys"] as? [String] ?? []).contains("\(time).\(medKey)")
+    }
+
+    static func clear() { defaults?.removeObject(forKey: key) }
 }

@@ -12,6 +12,9 @@ public class DeviceLinkPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "link", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "unlink", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reloadWidgets", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "watchStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "linkWatch", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unlinkWatch", returnType: CAPPluginReturnPromise),
     ]
 
     @objc func status(_ call: CAPPluginCall) {
@@ -66,6 +69,36 @@ public class DeviceLinkPlugin: CAPPlugin, CAPBridgedPlugin {
             if DeviceLinkStore.load() != nil { _ = try? await NuanAPI.summary() }
             NuanAPI.reloadWidgets()
             call.resolve()
+        }
+    }
+
+    // MARK: Apple Watch（WatchLink.swift）：權杖一樣不回到網頁
+
+    @objc func watchStatus(_ call: CAPPluginCall) {
+        call.resolve(WatchLink.shared.status())
+    }
+
+    @objc func linkWatch(_ call: CAPPluginCall) {
+        guard let token = call.getString("token"), token.hasPrefix("nd1_"),
+              let tokenId = call.getString("tokenId"), !tokenId.isEmpty,
+              let userId = call.getString("userId"), !userId.isEmpty
+        else {
+            call.reject("缺少權杖", "INVALID")
+            return
+        }
+        do {
+            try WatchLink.shared.link(token: token, tokenId: tokenId, userId: userId)
+            call.resolve()
+        } catch {
+            call.reject("手錶還沒準備好", "WATCH_NOT_READY")
+        }
+    }
+
+    @objc func unlinkWatch(_ call: CAPPluginCall) {
+        if let id = WatchLink.shared.unlink() {
+            call.resolve(["tokenId": id])
+        } else {
+            call.resolve([:])
         }
     }
 }

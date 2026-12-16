@@ -11,7 +11,18 @@ import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginRe
 import { useIsIosApp } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
 import { api, type LinkedDevice } from "@/lib/api-client";
-import { deviceLinkTurnedOff, forgetThisDevice, isDeviceLinkAvailable, syncDeviceLink, thisDeviceTokenId } from "@/lib/device-link";
+import {
+  deviceLinkTurnedOff,
+  forgetThisDevice,
+  forgetThisWatch,
+  isDeviceLinkAvailable,
+  syncDeviceLink,
+  syncWatchLink,
+  thisDeviceTokenId,
+  watchLinkTurnedOff,
+  watchState,
+  type WatchState,
+} from "@/lib/device-link";
 import { LineOfficialCard } from "@/components/line-official-card";
 
 interface ProfileScreenProps {
@@ -327,23 +338,26 @@ function LoginMethodsSection({ iosApp }: { iosApp: boolean }) {
 }
 
 /**
- * 已連結的裝置：iPhone 主畫面小工具、Siri（之後還有手錶）用的裝置權杖，一個一個取消。
+ * 已連結的裝置：iPhone 主畫面小工具、Siri、Apple Watch 用的裝置權杖，一個一個取消。
  * 只放資料和設定，不放功能入口。沒有任何裝置、也不在 iPhone App 裡就整段不顯示。
  */
 function LinkedDevicesSection() {
   const { user } = useAuth();
   const [devices, setDevices] = useState<LinkedDevice[] | null>(null);
   const [thisId, setThisId] = useState<string | null>(null);
+  const [watch, setWatch] = useState<WatchState | null>(null);
   const [busy, setBusy] = useState(false);
   const canLink = isDeviceLinkAvailable();
 
   const load = async () => {
-    const [list, mine] = await Promise.all([
+    const [list, mine, w] = await Promise.all([
       api.linkedDevices().then((r) => r.devices).catch(() => null),
       thisDeviceTokenId(),
+      watchState(),
     ]);
     setDevices(list);
     setThisId(mine);
+    setWatch(w);
   };
 
   useEffect(() => {
@@ -352,7 +366,10 @@ function LinkedDevicesSection() {
 
   if (!user || devices === null) return null; // 還沒跑 SQL、讀不到：不顯示
   const offHere = canLink && !thisId && deviceLinkTurnedOff(user.id);
-  if (devices.length === 0 && !offHere) return null;
+  // 這支 iPhone 配對的手錶有裝暖暖，但被取消了（之後不會自動連）
+  const watchOff = Boolean(watch?.paired && watch.installed && !watch.linked && watchLinkTurnedOff(user.id));
+  const myWatchId = watch?.linked && watch.userId === user.id ? watch.tokenId ?? null : null;
+  if (devices.length === 0 && !offHere && !watchOff) return null;
 
   const onCancel = async (d: LinkedDevice) => {
     if (busy) return;
@@ -363,6 +380,7 @@ function LinkedDevicesSection() {
     try {
       await api.unlinkDevice(d.id);
       if (here) await forgetThisDevice(user.id);
+      if (d.id === myWatchId) await forgetThisWatch(user.id);
     } catch {
       alert("沒有取消成功，請再試一次。");
     }
@@ -378,6 +396,14 @@ function LinkedDevicesSection() {
     setBusy(false);
   };
 
+  const onRelinkWatch = async () => {
+    if (busy) return;
+    setBusy(true);
+    await syncWatchLink(user.id, true);
+    await load();
+    setBusy(false);
+  };
+
   return (
     <Section title="已連結的裝置">
       {devices.map((d) => (
@@ -385,7 +411,7 @@ function LinkedDevicesSection() {
           key={d.id}
           icon={d.kind === "watch" ? "bell" : "phone"}
           iconColor="var(--ink-2)"
-          label={d.id === thisId ? `${d.label}（這支手機）` : d.label}
+          label={d.id === thisId ? `${d.label}（這支手機）` : d.id === myWatchId ? `${d.label}（這支手機的手錶）` : d.label}
           value={`上次用：${new Date(d.lastUsedAt).toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric" })}　按這裡可以取消`}
           arrow
           onClick={() => onCancel(d)}
@@ -399,6 +425,16 @@ function LinkedDevicesSection() {
           value="目前沒有連結，按這裡讓它們能用"
           arrow
           onClick={onRelink}
+        />
+      )}
+      {watchOff && (
+        <Row
+          icon="bell"
+          iconColor="var(--primary)"
+          label="Apple Watch"
+          value="目前沒有連結，按這裡讓手錶能用"
+          arrow
+          onClick={onRelinkWatch}
         />
       )}
     </Section>

@@ -176,6 +176,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         import("@/lib/push/client").then((m) => m.releasePushSubscription()).catch(() => undefined),
         // iPhone 小工具、Siri 的裝置權杖也撤銷（換人用這支手機時，小工具不會再顯示上一個人的藥）
         import("@/lib/device-link").then((m) => m.releaseDeviceLink()).catch(() => undefined),
+        // iPhone 自己排的吃藥提醒也清掉（共用手機不會響到上一個人的藥）
+        import("@/lib/native-reminders").then((m) => m.clearMedicationReminders()).catch(() => undefined),
       ]),
       new Promise((r) => setTimeout(r, 3000)),
     ]);

@@ -7,7 +7,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // 通知上的「報平安」「已吃」：一啟動就要能接（可能只在背景被叫醒，不會載入畫面）
+        NuanNotificationDelegate.shared.installEarly()
+        // Apple Watch：交權杖、手錶按了「已吃」回報
+        WatchLink.shared.activate()
         return true
     }
 
