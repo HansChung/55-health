@@ -1,243 +1,264 @@
 /**
- * iPhone App 的原生推播（Apple Push Notification service, APNs）。
+ * Apple 推播（APNs）：iPhone App 收通知用。
  *
- * App 裡的網頁（WKWebView）收不到 Web Push，所以 iPhone App 用 @capacitor/push-notifications 跟 Apple 拿裝置碼，
- * 存在 push_subscriptions：endpoint = "apns:<裝置碼>"（p256dh／auth 留空字串），不用改資料表。
- * 戴 Apple Watch 的人，手機鎖著時通知會自動出現在手錶上。
+ * iPhone App 是 WKWebView 外殼，裡面沒有網頁推播（Web Push），所以 App 跟 Apple 要一個 device token，
+ * 存到 native_push_tokens；伺服器發通知時用 HTTP/2 + token 認證（.p8 金鑰簽的 ES256 JWT）直接打給 Apple。
+ * 不用套件：node 內建的 http2、crypto 就夠。
  *
- * 用金鑰（.p8）簽 JWT 連 Apple：環境變數 APNS_KEY_ID、APNS_TEAM_ID、APNS_KEY_P8（.p8 檔內容，換行可寫成 \n），
- * APNS_BUNDLE_ID（預設 com.nuannuan.app）。本機測試可用 APNS_BASE 指到假伺服器。
+ * 環境變數（都要有才會發）：
+ *   APNS_KEY_ID        金鑰 ID（10 碼，Apple Developer → Keys）
+ *   APNS_TEAM_ID       Team ID（10 碼）
+ *   APNS_PRIVATE_KEY   .p8 檔整份內容（可以把換行寫成 \n；舊名 APNS_KEY_P8 也可以）
+ *   APNS_BUNDLE_ID     選填，預設 com.nuannuan.app
+ *   APNS_HOST_PRODUCTION / APNS_HOST_SANDBOX  選填，只給本機測試指到假伺服器
  *
- * 正式版／TestFlight 的裝置碼屬於 production，Xcode 直接裝到手機的屬於 sandbox：先送 production，
- * Apple 回 BadDeviceToken 再試 sandbox；兩邊都不認 → 這筆裝置碼刪掉。
+ * 環境：TestFlight、App Store 版的 token 只能送正式環境（production）；Xcode 直接裝到手機的版本只能送 sandbox。
+ * App 不知道自己是哪一種，所以 token 第一次先送正式環境，Apple 回 BadDeviceToken 再試 sandbox，成功的那個記下來。
  */
-import crypto from "node:crypto";
+import { createPrivateKey, sign, type KeyObject } from "node:crypto";
 import http2 from "node:http2";
 
-export const APNS_ENDPOINT_PREFIX = "apns:";
-export const APNS_PRODUCTION = "https://api.push.apple.com";
-export const APNS_SANDBOX = "https://api.sandbox.push.apple.com";
-const DEFAULT_BUNDLE_ID = "com.nuannuan.app";
-/** 跟 Web Push 的 TTL 一樣：12 小時內送不到就算了 */
-const EXPIRE_SECONDS = 60 * 60 * 12;
-/** Apple 要求 20～60 分鐘換一次 JWT */
-const JWT_MAX_AGE_MS = 40 * 60 * 1000;
-const REQUEST_TIMEOUT_MS = 10_000;
+export type ApnsEnvironment = "production" | "sandbox";
 
-/** 讀得到環境變數的物件（測試可以傳自己的） */
-type Env = Record<string, string | undefined>;
+export type ApnsMessage = {
+  title: string;
+  body: string;
+  /** 點通知後打開的網址（站內路徑，例如 /?open=birthdays） */
+  url: string;
+  /** 同一個 tag 的新通知會取代舊的（對應 Web Push 的 tag） */
+  tag?: string;
+};
 
-export type ApnsMessage = { title: string; body: string; url?: string; tag?: string };
+export type ApnsConfig = {
+  keyId: string;
+  teamId: string;
+  privateKey: string;
+  bundleId: string;
+  hosts: Record<ApnsEnvironment, string>;
+};
 
-export type ApnsConfig = { keyId: string; teamId: string; key: string; bundleId: string };
+export const DEFAULT_APNS_BUNDLE_ID = "com.nuannuan.app";
+const DEFAULT_HOSTS: Record<ApnsEnvironment, string> = {
+  production: "https://api.push.apple.com",
+  sandbox: "https://api.sandbox.push.apple.com",
+};
 
-/** 裝置碼：Apple 給的是 32 bytes，十六進位 64 字；留點空間給以後變長 */
-export function isApnsToken(token: unknown): token is string {
-  return typeof token === "string" && /^[0-9a-f]{64,200}$/i.test(token);
+/** Apple 的 device token：十六進位字串（現在 64 碼，Apple 說以後可能變長） */
+export function isApnsToken(token: string): boolean {
+  return /^[0-9a-f]{64,200}$/.test(token);
 }
 
-export function apnsEndpoint(token: string): string {
-  return APNS_ENDPOINT_PREFIX + token.toLowerCase();
+/** .p8 內容：Vercel 環境變數常把換行存成字面上的 \n */
+export function normalizePrivateKey(raw: string): string {
+  const text = raw.trim().replace(/\\n/g, "\n");
+  if (text.includes("-----BEGIN")) return text;
+  // 只貼了中間那段 base64
+  const body = text.replace(/\s+/g, "").match(/.{1,64}/g)?.join("\n") ?? "";
+  return `-----BEGIN PRIVATE KEY-----\n${body}\n-----END PRIVATE KEY-----`;
 }
 
-/** push_subscriptions.endpoint 是不是 iPhone App 的裝置碼；是的話回傳裝置碼 */
-export function apnsTokenFromEndpoint(endpoint: string): string | null {
-  if (!endpoint.startsWith(APNS_ENDPOINT_PREFIX)) return null;
-  const token = endpoint.slice(APNS_ENDPOINT_PREFIX.length);
-  return isApnsToken(token) ? token : null;
-}
-
-export function apnsConfig(env: Env = process.env): ApnsConfig | null {
+export function apnsConfigFromEnv(env: Record<string, string | undefined> = process.env): ApnsConfig | null {
   const keyId = env.APNS_KEY_ID?.trim();
   const teamId = env.APNS_TEAM_ID?.trim();
-  const key = env.APNS_KEY_P8?.replace(/\\n/g, "\n").trim();
-  if (!keyId || !teamId || !key) return null;
-  return { keyId, teamId, key, bundleId: env.APNS_BUNDLE_ID?.trim() || DEFAULT_BUNDLE_ID };
-}
-
-export function isApnsConfigured(env: Env = process.env): boolean {
-  return apnsConfig(env) !== null;
-}
-
-/** 切到不超過 max bytes（UTF-8），不切斷中文字 */
-function truncateBytes(s: string, max: number): string {
-  if (Buffer.byteLength(s) <= max) return s;
-  let out = "";
-  for (const ch of s) {
-    if (Buffer.byteLength(out + ch) > max) break;
-    out += ch;
-  }
-  return out;
-}
-
-/** 通知內容：url 放在 aps 外面，App 點開通知時用它開到對的頁面 */
-export function buildApnsPayload(msg: ApnsMessage): string {
-  const tag = msg.tag || "nuannuan-alert";
-  return JSON.stringify({
-    aps: {
-      alert: { title: msg.title, body: msg.body },
-      sound: "default",
-      // 同一類通知在通知中心疊在一起
-      "thread-id": truncateBytes(tag, 64),
-    },
-    url: msg.url || "/",
-  });
-}
-
-/** collapse-id = Web Push 的 tag：同一個 tag 的新通知取代舊的（Apple 限 64 bytes） */
-export function buildApnsHeaders(
-  cfg: ApnsConfig,
-  jwt: string,
-  token: string,
-  msg: ApnsMessage,
-  nowMs = Date.now(),
-): Record<string, string> {
+  // APNS_KEY_P8 = 舊說明（PR 136）教的名字，兩個都認
+  const privateKey = (env.APNS_PRIVATE_KEY || env.APNS_KEY_P8)?.trim();
+  if (!keyId || !teamId || !privateKey) return null;
   return {
-    ":method": "POST",
-    ":path": `/3/device/${token}`,
-    authorization: `bearer ${jwt}`,
-    "apns-topic": cfg.bundleId,
-    "apns-push-type": "alert",
-    "apns-priority": "10",
-    "apns-expiration": String(Math.floor(nowMs / 1000) + EXPIRE_SECONDS),
-    "apns-collapse-id": truncateBytes(msg.tag || "nuannuan-alert", 64),
-    "content-type": "application/json",
+    keyId,
+    teamId,
+    privateKey: normalizePrivateKey(privateKey),
+    bundleId: env.APNS_BUNDLE_ID?.trim() || DEFAULT_APNS_BUNDLE_ID,
+    hosts: {
+      production: env.APNS_HOST_PRODUCTION?.trim() || DEFAULT_HOSTS.production,
+      sandbox: env.APNS_HOST_SANDBOX?.trim() || DEFAULT_HOSTS.sandbox,
+    },
   };
 }
 
-function b64url(data: Buffer | string): string {
-  return Buffer.from(data).toString("base64url");
+export function isApnsConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  return apnsConfigFromEnv(env) !== null;
 }
 
-/** ES256 JWT（header.kid = 金鑰 ID，iss = Team ID） */
-export function signApnsJwt(cfg: Pick<ApnsConfig, "keyId" | "teamId" | "key">, nowMs = Date.now()): string {
-  const header = b64url(JSON.stringify({ alg: "ES256", kid: cfg.keyId }));
-  const claims = b64url(JSON.stringify({ iss: cfg.teamId, iat: Math.floor(nowMs / 1000) }));
-  const input = `${header}.${claims}`;
-  const sig = crypto.sign("sha256", Buffer.from(input), {
-    key: crypto.createPrivateKey(cfg.key),
-    dsaEncoding: "ieee-p1363",
+function base64url(input: Buffer | string): string {
+  return Buffer.from(input).toString("base64url");
+}
+
+/** Apple 要的 provider token：ES256 簽的 JWT（header kid、claims iss + iat） */
+export function apnsJwt(config: Pick<ApnsConfig, "keyId" | "teamId" | "privateKey">, nowSeconds: number): string {
+  const header = base64url(JSON.stringify({ alg: "ES256", kid: config.keyId }));
+  const claims = base64url(JSON.stringify({ iss: config.teamId, iat: nowSeconds }));
+  const data = `${header}.${claims}`;
+  const key: KeyObject = createPrivateKey(config.privateKey);
+  const signature = sign("sha256", Buffer.from(data), { key, dsaEncoding: "ieee-p1363" });
+  return `${data}.${base64url(signature)}`;
+}
+
+// Apple：同一把金鑰 20 分鐘內不要換新 token、60 分鐘後一定要換 → 每個執行個體快取 40 分鐘
+const JWT_TTL_SECONDS = 40 * 60;
+let cachedJwt: { key: string; token: string; iat: number } | null = null;
+
+function providerToken(config: ApnsConfig): string {
+  const now = Math.floor(Date.now() / 1000);
+  const cacheKey = `${config.teamId}:${config.keyId}`;
+  if (cachedJwt && cachedJwt.key === cacheKey && now - cachedJwt.iat < JWT_TTL_SECONDS) return cachedJwt.token;
+  const token = apnsJwt(config, now);
+  cachedJwt = { key: cacheKey, token, iat: now };
+  return token;
+}
+
+/** 通知內容：標題、內文放 aps.alert，點了要開的網址放最外層 url（App 的 JS 從 notification.data.url 讀） */
+export function buildApnsPayload(message: ApnsMessage): string {
+  return JSON.stringify({
+    aps: {
+      alert: { title: message.title, body: message.body },
+      sound: "default",
+      ...(message.tag ? { "thread-id": message.tag } : {}),
+    },
+    url: message.url || "/",
   });
-  return `${input}.${b64url(sig)}`;
 }
 
-let jwtCache: { jwt: string; at: number; keyId: string } | null = null;
-
-function currentJwt(cfg: ApnsConfig): string {
-  const now = Date.now();
-  if (jwtCache && jwtCache.keyId === cfg.keyId && now - jwtCache.at < JWT_MAX_AGE_MS) return jwtCache.jwt;
-  const jwt = signApnsJwt(cfg, now);
-  jwtCache = { jwt, at: now, keyId: cfg.keyId };
-  return jwt;
+/** apns-collapse-id 最多 64 bytes */
+export function collapseId(tag: string | undefined): string | undefined {
+  if (!tag) return undefined;
+  const bytes = Buffer.from(tag);
+  return bytes.length <= 64 ? tag : bytes.subarray(0, 64).toString("utf8").replace(/�+$/, "");
 }
 
-export type ApnsOutcome =
-  /** Apple 收下了 */
-  | "sent"
-  /** 這個環境不認得這個裝置碼（production／sandbox 送錯邊，或裝置碼壞了） */
-  | "bad_token"
-  /** App 被刪了、或使用者關掉通知很久 → 這筆裝置碼不用再送 */
-  | "gone"
-  /** 其他錯誤（金鑰錯、Apple 忙線…）：裝置碼留著，下次再送 */
-  | "error";
+export type ApnsResult = { status: number; reason?: string };
 
-/** 照 Apple 的回應分類：https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns */
-export function classifyApnsResponse(status: number, body: string): ApnsOutcome {
-  if (status === 200) return "sent";
-  if (status === 410) return "gone";
-  let reason = "";
-  try {
-    reason = String((JSON.parse(body) as { reason?: unknown }).reason ?? "");
-  } catch { /* 沒有 JSON */ }
-  if (reason === "Unregistered") return "gone";
-  if (status === 400 && (reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic")) return "bad_token";
-  return "error";
+/**
+ * 收到 Apple 的回應後怎麼辦：
+ *   ok      送到了
+ *   other   這個 token 不是這個環境的（BadDeviceToken）→ 換另一個環境試一次
+ *   remove  token 已經失效（App 被刪、關了通知又重裝…）→ 刪掉
+ *   keep    其他錯誤（金鑰設錯、Apple 忙線）→ 留著，只記 log
+ */
+export function classifyApnsResult(result: ApnsResult): "ok" | "other" | "remove" | "keep" {
+  if (result.status === 200) return "ok";
+  if (result.status === 410) return "remove";
+  if (result.status === 400 && result.reason === "BadDeviceToken") return "other";
+  if (result.status === 400 && result.reason === "DeviceTokenNotForTopic") return "remove";
+  return "keep";
 }
 
-// 同一個執行個體重複用同一條 HTTP/2 連線（Apple 希望連線不要一直開關）
-const sessions = new Map<string, http2.ClientHttp2Session>();
+export type ApnsTarget = { token: string; environment: ApnsEnvironment | null };
 
-function sessionFor(origin: string): http2.ClientHttp2Session {
-  const existing = sessions.get(origin);
-  if (existing && !existing.closed && !existing.destroyed) return existing;
-  const session = http2.connect(origin);
-  const drop = () => { if (sessions.get(origin) === session) sessions.delete(origin); };
-  session.on("error", drop);
-  session.on("goaway", drop);
-  session.on("close", drop);
-  // 不讓這條連線把程式撐著不結束
-  session.unref();
-  sessions.set(origin, session);
-  return session;
-}
+export type ApnsOutcome = {
+  token: string;
+  /** 送到了：用的是哪個環境（呼叫端記下來，下次直接用） */
+  deliveredVia?: ApnsEnvironment;
+  /** 這個 token 該刪掉 */
+  remove?: boolean;
+};
 
-/** 關掉所有連線（測試用） */
-export function closeApnsSessions(): void {
-  for (const s of sessions.values()) s.close();
-  sessions.clear();
-}
+type Sessions = Partial<Record<ApnsEnvironment, http2.ClientHttp2Session>>;
 
-function requestOnce(
-  origin: string,
-  headers: Record<string, string>,
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function postOnce(
+  sessions: Sessions,
+  config: ApnsConfig,
+  environment: ApnsEnvironment,
+  token: string,
   payload: string,
-): Promise<{ status: number; body: string }> {
-  return new Promise((resolve, reject) => {
-    let session: http2.ClientHttp2Session;
+  headers: Record<string, string>
+): Promise<ApnsResult> {
+  return new Promise((resolve) => {
+    let session = sessions[environment];
+    if (!session || session.closed || session.destroyed) {
+      session = http2.connect(config.hosts[environment]);
+      session.on("error", (e) => console.warn(`[apns] ${environment} 連線錯誤:`, e.message));
+      sessions[environment] = session;
+    }
+    let req: http2.ClientHttp2Stream;
     try {
-      session = sessionFor(origin);
+      req = session.request({
+        ":method": "POST",
+        ":path": `/3/device/${token}`,
+        authorization: `bearer ${providerToken(config)}`,
+        "apns-topic": config.bundleId,
+        "apns-push-type": "alert",
+        "apns-priority": "10",
+        ...headers,
+        "content-type": "application/json",
+      });
     } catch (e) {
-      reject(e);
+      resolve({ status: 0, reason: e instanceof Error ? e.message : "request failed" });
       return;
     }
-    const req = session.request(headers);
     let status = 0;
     let body = "";
-    const timer = setTimeout(() => req.close(http2.constants.NGHTTP2_CANCEL), REQUEST_TIMEOUT_MS);
+    const timer = setTimeout(() => {
+      req.close(http2.constants.NGHTTP2_CANCEL);
+      resolve({ status: 0, reason: "timeout" });
+    }, REQUEST_TIMEOUT_MS);
     req.setEncoding("utf8");
-    req.on("response", (h) => { status = Number(h[":status"] ?? 0); });
+    req.on("response", (h) => { status = Number(h[":status"]) || 0; });
     req.on("data", (chunk: string) => { body += chunk; });
-    req.on("end", () => { clearTimeout(timer); resolve({ status, body }); });
-    req.on("error", (e) => { clearTimeout(timer); reject(e); });
-    req.on("close", () => {
+    req.on("end", () => {
       clearTimeout(timer);
-      if (!status) reject(new Error("APNs 沒有回應"));
+      let reason: string | undefined;
+      try { reason = body ? (JSON.parse(body) as { reason?: string }).reason : undefined; } catch { reason = body.slice(0, 100); }
+      resolve({ status, reason });
+    });
+    req.on("error", (e) => {
+      clearTimeout(timer);
+      resolve({ status: 0, reason: e.message });
     });
     req.end(payload);
   });
 }
 
-/** 送一個 request；連線斷掉（例如 Vercel 凍結後醒來）就換一條新連線再試一次 */
-async function request(origin: string, headers: Record<string, string>, payload: string) {
-  try {
-    return await requestOnce(origin, headers, payload);
-  } catch {
-    sessions.get(origin)?.destroy();
-    sessions.delete(origin);
-    return requestOnce(origin, headers, payload);
-  }
-}
-
 /**
- * 送到一支 iPhone。先 production，BadDeviceToken 再試 sandbox（Xcode 直接裝的開發版）。
- * APNS_BASE 有設就只送那裡（本機假伺服器）。
+ * 把一則通知送到這些 token；每個 token 回一個結果（送到哪個環境、要不要刪）。
+ * 沒設定 APNs 就什麼都不做。
  */
-export async function sendApns(token: string, msg: ApnsMessage, env: Env = process.env): Promise<ApnsOutcome> {
-  const cfg = apnsConfig(env);
-  if (!cfg) return "error";
-  const origins = env.APNS_BASE ? [env.APNS_BASE] : [APNS_PRODUCTION, APNS_SANDBOX];
-  const payload = buildApnsPayload(msg);
-  let outcome: ApnsOutcome = "error";
-  for (const origin of origins) {
-    try {
-      const res = await request(origin, buildApnsHeaders(cfg, currentJwt(cfg), token, msg), payload);
-      outcome = classifyApnsResponse(res.status, res.body);
-      if (outcome === "error") console.warn("[apns] 發送失敗:", res.status, res.body.slice(0, 200));
-    } catch (e) {
-      console.warn("[apns] 連線失敗:", e instanceof Error ? e.message : e);
-      outcome = "error";
+export async function sendApns(
+  targets: ApnsTarget[],
+  message: ApnsMessage,
+  options: { ttlSeconds?: number; config?: ApnsConfig | null } = {}
+): Promise<ApnsOutcome[]> {
+  const config = options.config === undefined ? apnsConfigFromEnv() : options.config;
+  if (!config || targets.length === 0) return [];
+
+  const payload = buildApnsPayload(message);
+  const expiration = Math.floor(Date.now() / 1000) + (options.ttlSeconds ?? 60 * 60 * 12);
+  const collapse = collapseId(message.tag);
+  const headers: Record<string, string> = {
+    "apns-expiration": String(expiration),
+    ...(collapse ? { "apns-collapse-id": collapse } : {}),
+  };
+
+  const sessions: Sessions = {};
+  const outcomes: ApnsOutcome[] = [];
+  try {
+    for (const target of targets) {
+      const first: ApnsEnvironment = target.environment ?? "production";
+      const order: ApnsEnvironment[] = [first, first === "production" ? "sandbox" : "production"];
+      let outcome: ApnsOutcome = { token: target.token };
+      for (const env of order) {
+        const result = await postOnce(sessions, config, env, target.token, payload, headers);
+        const verdict = classifyApnsResult(result);
+        if (verdict === "ok") {
+          outcome = { token: target.token, deliveredVia: env };
+          break;
+        }
+        if (verdict === "remove") {
+          outcome = { token: target.token, remove: true };
+          break;
+        }
+        if (verdict === "keep") {
+          console.warn("[apns] 發送失敗:", env, result.status, result.reason);
+          break;
+        }
+        // BadDeviceToken：換另一個環境；兩個都不認得就刪掉
+        outcome = env === order[1] ? { token: target.token, remove: true } : outcome;
+      }
+      outcomes.push(outcome);
     }
-    if (outcome !== "bad_token") return outcome;
+  } finally {
+    for (const s of Object.values(sessions)) s?.close();
   }
-  return outcome;
+  return outcomes;
 }

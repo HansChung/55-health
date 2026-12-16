@@ -423,38 +423,67 @@ stack works well for auth + meal/diary CRUD:
   `ios-app-ua.ts`, never `native-app.ts`** (it imports a React hook → module build error in route handlers). In the app:
   no `/pricing` link, upgrade button or "升級後…" text (3.1.1 — `LockedFeatureCard` shows `IOS_PLAN_LIMIT_MESSAGE`, home upgrade
   cards are hidden, `requireFeature` only toasts, `ApiError` messages go through `scrubUpgradeText`), no 兌換碼 (also 3.1.1),
-  no LINE / Google login (4.8 would require Sign in with Apple; Google blocks embedded web views). `/api/stripe/checkout` and
+  no Google login (Google blocks embedded web views; LINE + Apple are native, see below). `/api/stripe/checkout` and
   `/api/promo/redeem` answer 403 to the app's User-Agent. New upgrade prompts must check `isIosApp()` too.
 - **刪除帳號** (5.1.1(v), every platform): 我的 → bottom 「刪除帳號」 → `DeleteAccountSheet` (type 「刪除」) →
   `POST /api/account/delete`: admins refused (403); ① cancel Stripe subscriptions (profile `stripe_customer_id` + customers
   found by email; failure → 502, nothing deleted) ② remove the user's files (`USER_PREFIX_BUCKETS` listed recursively under
   `{uid}/`, plus `study_tour_photos` paths and the user's voice comments on **other people's** videos, which live under the
   video owner's prefix — `travel_video_comments.audio_path` by `author_id`; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
-  `on delete cascade`／`set null`. Run end to end on production 2026-12-15 with a throwaway free account (after a meal photo
-  was analysed and saved): the auth user, profile, meals, storage files and `ai_usage` rows were all gone afterwards.
+  `on delete cascade`／`set null`. Before ③ (and in the admin user delete) `revokeAppleForUser` asks Apple to revoke the stored
+  refresh token (Apple requires it for Sign in with Apple; failure only logs). Run end to end on production 2026-12-15 with a throwaway free account (before the Apple revoke step existed): the auth user,
+  profile, meals, storage files and `ai_usage` rows were all gone afterwards.
 - **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
   fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
   signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404. Brute-force guard (security
   review on PR 118): a wrong email returns 404 without counting; with the right email every attempt counts against one **global**
   `review` rate-limit bucket (10/hour, not per IP); and it only signs in to a user it created itself
   (`app_metadata.app_review = true`, `isReviewAccount`) — pointing `APP_REVIEW_EMAIL` at a real member/admin can't take it over.
-- **Native push (APNs, 2026-12-15; no SQL)**: WKWebView has no Web Push, so the app uses `@capacitor/push-notifications`
-  (iOS only — Android would need Firebase). `src/lib/push/client.ts` keeps one API for every screen: `isNativePush()` (iOS app
-  **with the plugin** — older app builds still hide the offers), and `isWebPushSupported` / `enableWebPush` / `hasWebPushSubscription` /
-  `syncWebPushSubscription` / `releaseWebPushSubscription` / `disablePush` branch to the native flow (permission → `register()` → wait
-  for the `registration` token → `POST /api/push/subscribe { apnsToken }`; token kept in `localStorage nuannuan_apns_token` for
-  logout). Turning it off in 提醒通知 sets `nuannuan_apns_off` — iOS permission stays granted, so without that flag the login
-  sync would quietly register again (Codex review on PR 136); enabling it again clears the flag. **Never read `Notification.permission` directly** — it doesn't exist in the app; use `pushPermissionDenied()`, and
-  `pushServerReady(vapidInfo)` instead of checking VAPID (`/api/push/vapid-public-key` also returns `apns`). Tokens live in the same
-  `push_subscriptions` table as `endpoint = "apns:<hex token>"` with empty `p256dh`/`auth`, so every "has a push subscription" query
-  and `sendPushToUser` callers work unchanged. `src/lib/push/apns.ts` sends over HTTP/2 with an ES256 JWT (`APNS_KEY_ID`,
-  `APNS_TEAM_ID`, `APNS_KEY_P8` = the .p8 text, optional `APNS_BUNDLE_ID`; `APNS_BASE` for a fake server): production first, on
-  `BadDeviceToken` the sandbox (Xcode-installed builds); `Unregistered`/410 or bad on both → row deleted. `tag` → `apns-collapse-id`,
-  `url` → payload `url`, opened by `initNativePushTaps()` (mounted in `page.tsx`). Crons gate on `isPushConfigured()` (VAPID **or**
-  APNs). Turning push on in 提醒通知 sends a test notification (`POST /api/push/test`, 1/min). iOS side: `App.entitlements`
-  (`aps-environment`), the two `didRegister…` methods in `AppDelegate.swift`, `presentationOptions` in `capacitor.config.ts`.
-  Apple Watch shows these automatically when the phone is locked. **Not yet tested on a real iPhone** (needs the Mac + APNs key —
-  steps in `docs/iPhone-App上架步驟.md`).
+- **Apple 推播（APNs）** (needs `supabase/add-native-push-tokens.sql` — applied to production 2026-12-14 — and `APNS_KEY_ID`,
+  `APNS_TEAM_ID`, `APNS_PRIVATE_KEY` (.p8 contents; `\n` escapes are fine), optional `APNS_BUNDLE_ID`): WKWebView has no Web Push,
+  so the app uses `@capacitor/push-notifications`. **Screens must use the generic functions in `src/lib/push/client.ts`**
+  (`isPushSupported`, `pushUnavailable`, `canOfferPush`, `pushServerReady`, `enablePush`, `hasPushSubscription`, `disablePush`,
+  `syncPushSubscription`, `releasePushSubscription`) — never `Notification.permission` (undefined in the app) or the `*WebPush`
+  ones; they pick `native.ts` when `isNativePushAvailable()` (iOS + plugin present; older app builds without it stay web-only).
+  The token goes to `POST /api/push/native` (service role upsert by token, like web push on a shared phone; `DELETE` on sign-out /
+  turning off), table `native_push_tokens` (server-only RLS). `sendPushToUser` sends to both channels; crons check
+  `isPushConfigured()` and `usersWithPush()` (both tables) instead of `push_subscriptions` alone. `src/lib/push/apns.ts` talks
+  HTTP/2 to Apple with an ES256 JWT (node `http2` + `crypto`, cached 40 min): a token without a known environment is tried on
+  production first, `BadDeviceToken` → sandbox (Xcode-installed builds), the one that works is stored; 410 / unknown on both →
+  row deleted. Payload `{aps:{alert}, url}`; tapping calls `listenForNotificationTaps` (page.tsx) → `location.assign(url)` for
+  same-site paths only. `AppDelegate.swift` forwards the device token to Capacitor; `App.entitlements` has `aps-environment`.
+  Simulator test: `xcrun simctl push <udid> com.nuannuan.app file.apns` (tested 2026-12-14: permission prompt, 160-hex simulator
+  token, banner, tap → `data.url`). Real delivery through Apple is not tested yet (needs the developer account's key).
+  `capacitor.config.ts` has `android.includePlugins: []` so this plugin (needs Firebase on Android) never lands in the Android
+  project — add names there if Android ever gets an npm plugin.
+- **LINE 登入 + 透過 Apple 登入 in the iPhone app** (decided 2026-12-15 so the 17 LINE-only accounts can use the app; 4.8 needs
+  Apple next to LINE). Native plugin `ios/App/App/NativeAuthPlugin.swift` (jsName `NativeAuth`, registered in
+  `MainViewController`; JS side `src/lib/native-auth.ts`) only fetches an ID token; the WebView then POSTs it, so the server's
+  session cookies land in the WebView (no Safari hop, no hand-off code). Both start with `GET …/native`, which sets a 10-minute
+  httpOnly nonce cookie (`nuan_line_native` / `nuan_apple_native`) that the token must carry; the POST clears it.
+  **LINE**: official LINE SDK (`line-sdk-ios-swift`, a remote SPM package added to `App.xcodeproj` itself — `CapApp-SPM/Package.swift`
+  is regenerated by `cap sync`). LINE installed → LINE app → back via `line3rdp.<bundle id>://` (Info.plist URL type +
+  `LSApplicationQueriesSchemes lineauth2`; `SceneDelegate.openURL` hands it to `LoginManager` first); otherwise the SDK shows LINE's
+  web login in-app. `POST /api/auth/line/native {idToken, mode}` → the same `verifyLineIdToken` / `createLineUser` /
+  `linkLineAccount` rules as the web callback. The LINE channel must list iOS bundle ID `com.nuannuan.app` (owner step).
+  **Apple**: AuthenticationServices; entitlement `com.apple.developer.applesignin`. `POST /api/auth/apple/native` verifies the
+  identity token ourselves (`apple-login-server.ts`: Apple JWKS RS256, iss, aud ∈ `APPLE_LOGIN_CLIENT_IDS` (default
+  `com.nuannuan.app`), exp, nonce) — **not** Supabase's Apple provider, whose `signInWithIdToken` auto-links accounts with the same
+  email; we keep LINE's rule (real email already registered → `email_exists`, sign in by email and link in 我的). Relay
+  (`@privaterelay.appleid.com`) or missing email (`apple-<sub>@apple-login.invalid`, counted by `isPlaceholderEmail`) can only be
+  this Apple ID's own half-created account → re-linked. Table `apple_accounts` (server-only RLS; `supabase/add-apple-login.sql`,
+  applied to production 2026-12-15). The authorization code is exchanged for a refresh token when a key is set
+  (`APPLE_TEAM_ID`/`APPLE_SIGNIN_KEY_ID`/`APPLE_SIGNIN_PRIVATE_KEY`, falling back to the `APNS_*` values — one .p8 can do both)
+  so delete / unlink can revoke it. Shared sign-in core: `signInUserId` (`external-login-server.ts`). 我的 → 登入方式
+  (`LoginMethodsSection`) links/unlinks both in the app; the web shows the Apple row only when already linked. No web Apple
+  button yet (needs a Services ID). Login screen: LINE in the app only when Apple is shown too (`showLine = lineEnabled && (!iosApp
+  || showApple)`); older app builds without the plugin keep Email only. Route tests mock Supabase
+  (`src/app/api/auth/*/native/route.test.ts`). Not tested on a device: the LINE app round trip (needs the bundle ID registered at
+  LINE) and Apple sign-in (needs a signed build / Apple ID).
+- **iPhone 存到「照片」**: `ios/App/App/GallerySaverPlugin.swift` (same JS name/API as the Android plugin; add-only photo permission,
+  downloads the URL, `PHAssetCreationRequest`; no 「暖暖」 album — that would need full library access) registered in
+  `MainViewController.capacitorDidLoad` (Main.storyboard's class). `saveMode()` returns `native` on iOS only when
+  `Capacitor.isPluginAvailable("GallerySaver")`, so older app builds keep the share-sheet path. Tested in the simulator.
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via

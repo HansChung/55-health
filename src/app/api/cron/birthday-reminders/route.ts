@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰沒設定" });
+  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰（VAPID／APNs）沒設定" });
 
   const admin = createSupabaseAdmin();
   const today = taipeiDate();

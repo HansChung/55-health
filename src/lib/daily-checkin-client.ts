@@ -1,5 +1,5 @@
 import { api, type NotificationSettings, type ProfileData } from "@/lib/api-client";
-import { enableWebPush, isWebPushSupported, pushPermissionDenied } from "@/lib/push/client";
+import { enablePush, pushUnavailable } from "@/lib/push/client";
 import { checkinSetting, type DailyCheckinSetting } from "@/lib/daily-checkin";
 
 /**
@@ -11,9 +11,9 @@ export async function saveDailyCheckin(value: DailyCheckinSetting): Promise<{ pr
   let pushOk = true;
   if (value.on) {
     try {
-      if (!isWebPushSupported() || pushPermissionDenied()) pushOk = false;
+      if (await pushUnavailable()) pushOk = false;
       // 已經訂閱過也再送一次：換帳號登入、伺服器那筆被刪掉時，訂閱才會記在現在這個人身上
-      else await enableWebPush();
+      else await enablePush();
     } catch (e) {
       console.warn("[checkin] push not enabled:", e);
       pushOk = false;

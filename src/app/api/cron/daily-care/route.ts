@@ -11,7 +11,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email/send";
 import { buildDailyCareEmail } from "@/lib/email/templates";
 import { mapWithConcurrency, createDeadline } from "@/lib/concurrency";
-import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
+import { isPushConfigured, sendPushToUser, usersWithPush } from "@/lib/push/send";
 import { taipeiDate } from "@/lib/daily-weather";
 import { isPlaceholderEmail } from "@/lib/line-login";
 import { buildDailyCarePush, byLatestActivity, dailyCareChannel, dailyCareEmailMax } from "@/lib/daily-care";
@@ -100,16 +100,12 @@ export async function GET(req: NextRequest) {
   for (const p of (profilesRes.data ?? []) as ProfileRow[]) profileById.set(p.id, p);
 
   // 誰有推播訂閱（讀不到就當沒有，改寄 Email，名額照樣有上限）
-  const hasPush = new Set<string>();
+  let hasPush = new Set<string>();
   if (pushReady) {
-    for (let i = 0; i < userIds.length; i += ID_CHUNK) {
-      const { data: subs, error: subErr } = await supabase
-        .from("push_subscriptions").select("user_id").in("user_id", userIds.slice(i, i + ID_CHUNK));
-      if (subErr) {
-        console.error("[cron] 每日關懷讀推播訂閱失敗:", subErr);
-        break;
-      }
-      for (const s of (subs ?? []) as { user_id: string }[]) hasPush.add(s.user_id);
+    try {
+      hasPush = await usersWithPush(supabase, userIds, ID_CHUNK);
+    } catch (subErr) {
+      console.error("[cron] 每日關懷讀推播訂閱失敗:", subErr);
     }
   }
 

@@ -6,7 +6,7 @@
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
-import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
+import { isPushConfigured, sendPushToUser, usersWithPush } from "@/lib/push/send";
 import { countiesForecast, isWeatherConfigured } from "@/lib/weather-server";
 import { countiesAir } from "@/lib/air-quality-server";
 import { buildDailyWeatherPush, dailyWeatherCounty, taipeiDate, todayAndTonight } from "@/lib/daily-weather";
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!isWeatherConfigured() || !isPushConfigured()) {
-    return NextResponse.json({ ok: true, skipped: "CWA_API_KEY 或 推播金鑰沒設定" });
+    return NextResponse.json({ ok: true, skipped: "CWA_API_KEY 或推播金鑰（VAPID／APNs）沒設定" });
   }
 
   const admin = createSupabaseAdmin();
@@ -60,15 +60,12 @@ export async function GET(req: NextRequest) {
     .filter((p): p is ProfileRow & { county: TaiwanCounty } => p.county !== null);
 
   // 只發給有訂閱推播的人（沒訂閱的不搶記號，之後開了推播當天還收得到）
-  const subscribed = new Set<string>();
-  for (let i = 0; i < candidates.length; i += ID_CHUNK) {
-    const ids = candidates.slice(i, i + ID_CHUNK).map((p) => p.id);
-    const { data: subs, error: subErr } = await admin.from("push_subscriptions").select("user_id").in("user_id", ids);
-    if (subErr) {
-      console.error("[cron] daily-weather subscriptions:", subErr);
-      return NextResponse.json({ error: "讀取失敗" }, { status: 500 });
-    }
-    for (const s of (subs ?? []) as { user_id: string }[]) subscribed.add(s.user_id);
+  let subscribed: Set<string>;
+  try {
+    subscribed = await usersWithPush(admin, candidates.map((p) => p.id), ID_CHUNK);
+  } catch (subErr) {
+    console.error("[cron] daily-weather subscriptions:", subErr);
+    return NextResponse.json({ error: "讀取失敗" }, { status: 500 });
   }
   const targets = candidates.filter((p) => subscribed.has(p.id));
   if (targets.length === 0) return NextResponse.json({ ok: true, candidates: candidates.length, sent: 0 });

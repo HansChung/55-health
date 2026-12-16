@@ -33,7 +33,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
     }
 
-    // 原生推播（@capacitor/push-notifications）：Apple 給的裝置碼／失敗原因交給外掛，網頁再送到伺服器
+    // Apple 推播：拿到／拿不到 device token 都轉給 Capacitor 的 PushNotifications 外掛（網頁端 src/lib/push/native.ts 在等）
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
     }

@@ -3,51 +3,71 @@
 App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著更新，**不用每次重新送審**。
 只有改到 `ios/` 裡的東西（圖示、權限說明、原生程式）才要重新打包送審。
 
-## 已經做好的（程式裡）
+（最後更新：2026-12-14）
+
+## 一、對照 App Store 審核規範
+
+| 規範 | 會被退件的原因 | 現在的做法 | 狀態 |
+|---|---|---|---|
+| 3.1.1／3.1.3 數位內容要用 App 內購買 | 網站用 Stripe 賣專業版 | iPhone App 裡完全不提付款、方案、升級、兌換碼；`/api/stripe/checkout`、`/api/promo/redeem` 對 App 回 403。在網站訂閱的人登入 App 照樣能用 | ✅ 已做（但有風險，見「二、要您決定的事」第 1 點） |
+| 4.2 只是把網站包起來 | 審查員覺得「跟用 Safari 開網站一樣」 | 加了網站做不到的原生功能：**Apple 推播**（報平安、回診、生日、天氣、影片做好…）、**直接存進「照片」**、相機、麥克風 | ✅ 已做（送審備註要寫出來，見步驟 10） |
+| 4.8 第三方登入要同時有「用 Apple 登入」 | 有 LINE、Google 登入 | iPhone App 裡：**用 LINE 登入**（LINE 官方 SDK）＋**透過 Apple 登入**（一樣大、一樣顯眼）＋ Email。Google 不放（Google 不准在 App 內嵌畫面登入）。舊版 App 沒有原生登入，就只顯示 Email | ✅ 程式已做，⬜ 您要設定（步驟 4、4-2） |
+| 5.1.1(v) App 內要能刪除帳號 | — | 「我的 → 最下面 → 刪除帳號」，打「刪除」才按得下去；會先停 Stripe 訂閱。**用 Apple 登入過的帳號會先請 Apple 撤銷授權**（Apple 規定） | ✅ 已做（還沒用真帳號跑到底；撤銷要有步驟 4 的金鑰） |
+| 5.1.1 隱私權政策 | 要有網址，內容要跟 App 實際收集的對得上 | https://nuan55.com/privacy，已補上血壓血糖用藥、照片錄音、推播代碼、App 內刪帳號 | ✅ 已做 |
+| 5.1.1 權限說明字串 | 用到相機／麥克風／相簿卻沒寫用途會直接被拒 | 相機、麥克風、讀相簿、加入相簿都有中文說明（`ios/App/App/Info.plist`）；通知用系統預設對話框 | ✅ 已做 |
+| App Privacy 標籤 | 填的跟實際不符 | 照步驟 9 的清單填 | ⬜ 您填 |
+| 5.1.1(ix) 健康等高度管制領域 | 個人開發者帳號送健康相關 App 可能被要求用公司名義 | 建議用**組織（公司）**身分申請開發者帳號 | ⬜ 您決定（步驟 1） |
+| 2.1 審查員要能登入 | 沒給測試帳號會被退 | 審查員專用登入（`APP_REVIEW_EMAIL`、`APP_REVIEW_CODE`） | ✅ 已做，⬜ 您要設定（步驟 3） |
+| Web Push 在 App 裡收不到 | WKWebView 沒有網頁推播 | 改用 Apple 推播（APNs），見下面 | ✅ 程式已做，⬜ 您要建金鑰（步驟 4） |
+
+## 二、要您決定的事
+
+1. **要不要在 iPhone 賣專業版（App 內購買）？**
+   現在的做法是 iPhone 版不賣、也不提；在網站訂閱的人登入後照樣能用。
+   Apple 3.1.3(b) 寫的是「在別處買的可以在 App 裡用，**前提是 App 裡也買得到**」，所以審查員有可能要求加 App 內購買。
+   - A（現在）：先這樣送審。被退的話再做 B。程式不用改。
+   - B：做 App 內購買（StoreKit，可用 RevenueCat 省事），年營收 100 萬美元以下申請「小型企業方案」抽 15%。
+     要另外在 App Store Connect 建訂閱商品、伺服器要能驗證 Apple 收據並更新 `subscription_tier`，大約是一個 PR 的工作量。
+2. ~~只用 LINE 登入的人在 iPhone App 裡登不進去~~ → **已決定（2026-12-15）：把 LINE 登入放回 App，再加用 Apple 登入。** 程式已做好，
+   您要做的設定在步驟 4、4-2、4-3。
+
+## 三、已經做好的（程式裡）
 
 - `ios/` 專案：Bundle ID `com.nuannuan.app`、名稱「暖暖」、只支援 iPhone、只能直式。
 - 相機、麥克風、相簿的中文用途說明（`ios/App/App/Info.plist`）。
 - App 圖示（橘子）和啟動畫面。
 - 沒網路時的提示頁（`mobile-shell/offline.html`）。
 - iOS 27 一定要的 Scene 啟動方式（`SceneDelegate.swift`；少了它 App 一打開就被系統關掉）。
-- 在 iPhone App 裡自動藏起來（網頁版、Android 不變）：
-  - 付款頁、升級按鈕、「升級後就能…」的字 → App Store 3.1.1 不准用 App 內購買以外的方式賣數位內容。
-  - 兌換碼 → 3.1.1 也不准用兌換碼開通功能。
-  - LINE、Google 登入 → 有第三方登入就得同時提供「用 Apple 登入」（4.8）；Google 也不准在 App 內嵌瀏覽器登入。
-- 「我的 → 刪除帳號」（網頁版也有）→ 5.1.1(v) 規定 App 裡要能自己刪帳號。
-- 審查員專用登入（環境變數 `APP_REVIEW_EMAIL`、`APP_REVIEW_CODE`）。
-- 手機通知（Apple 原生推播）：報平安、吃藥、回診、家人留言等通知會跳在 iPhone 上，戴 Apple Watch 的話手機鎖著時手錶也會收到。
-  要先做下面的「1-1. iPhone 通知金鑰」。
+- 在 iPhone App 裡自動藏起來（網頁版、Android 不變）：付款頁、升級按鈕、「升級後就能…」的字、兌換碼、Google 登入。
+- **用 LINE 登入（iPhone App）**：用 LINE 官方 SDK。手機有裝 LINE → 跳到 LINE App 按「許可」→ 自動回到暖暖，已經登入；
+  沒裝 LINE → 在 App 裡打開 LINE 的網頁登入。登入狀態留在 App 裡，不會跑到 Safari。規則跟網頁版一樣：同一個 LINE 登入同一個帳號；
+  LINE 給的 Email 已經有暖暖帳號時**不自動合併**，請他先用 Email 登入、再到「我的 → 登入方式」連結。
+- **透過 Apple 登入（iPhone App）**：系統內建（Face ID／密碼）。伺服器自己驗 Apple 的簽章，**不用在 Supabase 打開 Apple**（Supabase 的做法會把同一個 Email 的帳號自動合併，跟 LINE 的規則不一樣）。
+  長輩選「隱藏我的電子郵件」時，帳號的 Email 是 Apple 的轉寄地址（見步驟 4-3）。Apple 給的 Email 已經有帳號 → 不自動合併，同上。
+  已經有帳號的人可以在「我的 → 登入方式」連結 Apple ID。
+  （資料表 `apple_accounts` 已在 2026-12-15 建到正式資料庫。網頁版和 Android 沒有 Apple 登入按鈕。）
+- 「我的 → 刪除帳號」（網頁版也有）。
+- 審查員專用登入。
+- **Apple 推播**：長輩在 App 裡按「開啟通知」→ iPhone 問「允許通知嗎」→ 允許後，所有原本用網頁推播的提醒（報平安、回診、生日、天氣、影片做好、家人留言…）都會送到 iPhone。按通知會直接打開那一頁。
+  戴 Apple Watch 的話，手機鎖著時手錶也會收到。
+  （資料表 `native_push_tokens` 已在 2026-12-14 建到正式資料庫。）
+- **存到「照片」**：影片和團體相簿的照片按「存到手機相簿」就直接存進「照片」，不用再跳分享選單。只要「加入照片」權限，看不到長輩其他照片。
 
-## 您要做的
+## 四、您要做的（照順序）
 
-### 1. 設定審查員帳號（Vercel）
+### 1. 申請 Apple Developer Program（US$99／年）
 
-在 Vercel 專案 `55-health` → Settings → Environment Variables 新增（只要 Production）：
+https://developer.apple.com/programs/enroll/ ，用您的 Apple ID 登入（要開雙重認證）。
 
-- `APP_REVIEW_EMAIL`：一個專門給審查員、**還沒註冊過暖暖**的 Email，例如您自己信箱加 `+review`。
-  （用已經有帳號的信箱會登不進去——為了安全，這個功能只登入它自己建立的帳號。）
-- `APP_REVIEW_CODE`：6～8 位數字，自己想一組。
+- **建議用「組織」身分**（公司、工作室）：健康類 App 用個人帳號可能被要求改用公司名義（5.1.1(ix)），App Store 上顯示的賣家名稱也會是公司名。
+  組織要先有 **D-U-N-S 鄧白氏編碼**（免費，Apple 申請頁有連結，約 1～2 週），審核再約 1～2 天。
+- 個人身分比較快（約 1～2 天），賣家顯示您的本名。
 
-加完要 **Redeploy** 才會生效。為了防止有人猜碼，這個 Email 全站每小時最多試 10 次，打錯太多次要等一下。審查員在登入畫面輸入這個 Email → 按「用 Email 收驗證碼登入」→ 輸入這組數字就能登入。
-建議先用這個帳號登入一次，填好基本資料、記一兩餐，審查員看到的才不是空的。
+### 1-1. iPhone 通知金鑰
 
-### 1-1. iPhone 通知金鑰（Apple 原生推播）
-
-1. 到 https://developer.apple.com/account → **Certificates, Identifiers & Profiles** → 左邊 **Keys** → **＋**。
-2. Key Name 隨便取（例如「暖暖推播」），勾 **Apple Push Notifications service (APNs)** → 右邊 **Configure** →
-   Environment 選 **Sandbox & Production** → Save → Continue → **Register**。
-3. 按 **Download** 下載 `AuthKey_XXXXXXXXXX.p8`。**這個檔只能下載一次**，請收好（不要放進 GitHub）。
-   同一頁會寫 **Key ID**（10 個英數字）。
-4. 右上角帳號 → **Membership details** 找 **Team ID**（10 個英數字）。
-5. Vercel 專案 `55-health` → Settings → Environment Variables 新增（只要 Production，勾 Sensitive）：
-   - `APNS_KEY_ID`：第 3 步的 Key ID
-   - `APNS_TEAM_ID`：第 4 步的 Team ID
-   - `APNS_KEY_P8`：用「文字編輯」打開 .p8 檔，**整份**貼上（包含 `-----BEGIN PRIVATE KEY-----` 和 `-----END PRIVATE KEY-----` 兩行）
-6. 加完要 **Redeploy** 才會生效。
-
-舊版 App（還沒有通知功能的）不會受影響；新版 App 裝上去之後，到「我的 → 提醒通知 → 手機即時通知」打開，
-按「允許」，幾秒內應該收到一則「🔔 通知開好了」。收不到請告訴我。
+推播和 Apple 登入共用一把金鑰，做法在下面「4. 建立 Apple 金鑰」。
+如果您已經照舊說明在 Vercel 設好 `APNS_KEY_ID`、`APNS_TEAM_ID`、`APNS_KEY_P8`，不用重設，伺服器兩種名字都認；
+Apple 登入那把另外做（步驟 4 只勾 Sign in with Apple），設成 `APPLE_SIGNIN_KEY_ID`、`APPLE_SIGNIN_PRIVATE_KEY`。
 
 ### 2. 打開 Xcode 專案
 
@@ -60,27 +80,66 @@ open ios/App/App.xcodeproj
 
 （`npx cap sync ios` 會產生 Xcode 需要的設定檔，每次拉新程式後都跑一次。）
 
-### 3. 簽署
-
 Xcode 左邊點最上面的 **App** → 中間選 TARGETS 的 **App** → **Signing & Capabilities**：
 
 - 勾 **Automatically manage signing**
 - **Team** 選您的開發者帳號（第一次要先在 Xcode → Settings → Accounts 登入 Apple ID）
+- 下面應該已經有 **Push Notifications**（專案裡已經設好）。沒有的話按「＋ Capability」加上。
 
-Bundle Identifier 應該是 `com.nuannuan.app`。Xcode 會自動到 Apple Developer 網站登記。
+Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer 網站登記（含推播權限）。
 
-同一頁下面應該看得到 **Push Notifications**（程式裡已經加好 `App.entitlements`）。如果沒有：按左上 **＋ Capability** →
-選 **Push Notifications**。
+### 3. 設定審查員帳號（Vercel）
 
-### 4. 先用自己的 iPhone 試
+在 Vercel 專案 `55-health` → Settings → Environment Variables 新增（只要 Production）：
+
+- `APP_REVIEW_EMAIL`：一個專門給審查員、**還沒註冊過暖暖**的 Email，例如您自己信箱加 `+review`。
+  （用已經有帳號的信箱會登不進去——為了安全，這個功能只登入它自己建立的帳號。）
+- `APP_REVIEW_CODE`：6～8 位數字，自己想一組。
+
+為了防止有人猜碼，這個 Email 全站每小時最多試 10 次。審查員在登入畫面輸入這個 Email → 按「用 Email 收驗證碼登入」→ 輸入這組數字就能登入。
+建議先用這個帳號登入一次，填好基本資料、記一兩餐，審查員看到的才不是空的。
+
+### 4. 建立 Apple 金鑰（推播＋Apple 登入共用一把）
+
+1. https://developer.apple.com/account/resources/authkeys/list → **＋** → 名稱打「暖暖」→
+   - 勾 **Apple Push Notifications service (APNs)** → Configure 選 **Sandbox & Production**；
+   - 也勾 **Sign in with Apple** → Configure → Primary App ID 選 `com.nuannuan.app`（要先做完步驟 2，App ID 才會出現）；
+   - Continue → Register。
+2. **Download** 下載 `AuthKey_XXXXXXXXXX.p8`（**只能下載一次**，請收好）。記下 **Key ID**（10 碼）。
+3. 右上角帳號名稱旁，或 Membership 頁，記下 **Team ID**（10 碼）。
+4. Vercel → `55-health` → Environment Variables（Production）新增：
+   - `APNS_KEY_ID` = Key ID
+   - `APNS_TEAM_ID` = Team ID
+   - `APNS_PRIVATE_KEY` = 用文字編輯器打開 .p8，**整份內容**貼上（含 `-----BEGIN PRIVATE KEY-----` 那兩行）。
+     之前照舊說明設成 `APNS_KEY_P8` 也可以，兩個名字都認。
+5. **Redeploy**。沒設這三個，App 裡的「開啟通知」會說「通知功能還在準備中」，其他功能照常。
+   Apple 登入沒有這三個也能登入，但刪除帳號時沒辦法請 Apple 撤銷授權（Apple 規定要撤銷），所以上架前一定要設。
+   （如果推播和 Apple 登入想用不同的金鑰：Apple 登入那把另外設 `APPLE_SIGNIN_KEY_ID`、`APPLE_SIGNIN_PRIVATE_KEY`。）
+
+### 4-2. LINE 頻道加上 iPhone App（LINE Developers）
+
+1. https://developers.line.biz/console/ → 暖暖的 Provider → 現在網頁版在用的那個 **LINE Login** 頻道（Channel ID 跟 Vercel 的 `LINE_LOGIN_CHANNEL_ID` 一樣）。
+2. **LINE Login** 分頁 → **App types** 勾 **Mobile app**（Web app 保持勾著）。
+3. 同一頁的 **iOS bundle ID** 填 `com.nuannuan.app`；**iOS universal link** 空著。按 Update。
+4. 不用改 Vercel。沒做這一步，App 裡按「用 LINE 登入」會在 LINE 那邊顯示錯誤。
+
+### 4-3. 讓 Apple 的轉寄 Email 收得到信
+
+長輩用 Apple 登入時如果選「隱藏我的電子郵件」，暖暖拿到的是 `xxxx@privaterelay.appleid.com`。要先向 Apple 登記寄件人，這些信（Email 驗證碼、健康報告）才轉得過去：
+
+1. https://developer.apple.com/account/resources/services/configure → **Sign in with Apple for Email Communication** → Configure。
+2. **Email Sources** → ＋ → Domains 填 `nuan55.com`，Email Addresses 填 `noreply@nuan55.com`；Supabase 寄驗證碼用的寄件地址如果不一樣（Supabase → Authentication → SMTP Settings 的 Sender email）也加上。
+3. 照畫面提示確認 nuan55.com 的 SPF（Resend 的 DNS 設定通常已經有）。
+
+### 5. 先用自己的 iPhone 試
 
 iPhone 接上 Mac → 上方裝置選您的 iPhone → 按 ▶️。第一次要在 iPhone 的「設定 → 一般 → VPN 與裝置管理」信任開發者，
 並打開「設定 → 隱私權與安全性 → 開發者模式」。
-試試：登入、拍餐點、用說的、看影片、存到相簿、刪除帳號（用測試帳號）。
-通知：我的 → 提醒通知 → 打開「手機即時通知」→ 允許 → 應該收到「🔔 通知開好了」；鎖上手機再試一次家人留言之類的通知，
-戴著 Apple Watch 的話手錶會震動。（Xcode 直接裝的版本走 Apple 的測試通道，伺服器會自動試，不用另外設定。）
+試試：**用 LINE 登入**（手機有裝 LINE 的話會跳過去再回來）、**透過 Apple 登入**、Email 登入、拍餐點、用說的、看影片、**開啟通知（我的 → 提醒通知 → 通知這支手機）**、存到相簿、
+刪除帳號（用測試帳號；用 Apple 登入的帳號刪掉後，到 iPhone「設定 → Apple 帳號 → 登入與安全性 → 透過 Apple 登入」看暖暖是否已經不在清單裡）。
+用 Xcode 直接裝的版本走 Apple 的測試推播環境，伺服器會自動認出來，不用另外設定。
 
-### 5. 在 App Store Connect 建立 App
+### 6. 在 App Store Connect 建立 App
 
 https://appstoreconnect.apple.com → 我的 App → ＋ → 新增 App：
 
@@ -90,19 +149,20 @@ https://appstoreconnect.apple.com → 我的 App → ＋ → 新增 App：
 - SKU：隨便，例如 `nuannuan001`
 - 使用者存取權限：完整存取權
 
-### 6. 打包上傳
+### 7. 打包上傳
 
 Xcode 上方裝置選 **Any iOS Device (arm64)** → 選單 **Product → Archive** →
 跑完會開 Organizer → **Distribute App** → **App Store Connect** → **Upload**。
 
 每次上傳前把版本號加一：TARGETS App → General → **Build**（1、2、3…）；給大家的新版本再改 **Version**（1.0 → 1.1）。
 
-### 7. TestFlight
+### 8. TestFlight
 
 上傳後 10～30 分鐘出現在 App Store Connect 的 **TestFlight**。
 「內部測試」可以直接加自己；給郭教授和長輩試用要用「外部測試」（第一次要經過簡單審查，約一天）。
+**在 TestFlight 版再試一次通知**（TestFlight 走正式推播環境，跟步驟 5 不一樣）。
 
-### 8. 填上架資料（App Store Connect → 您的 App）
+### 9. 填上架資料（App Store Connect → 您的 App）
 
 - **截圖**：6.9 吋 iPhone（1320×2868），至少 3 張。可以用 Xcode 模擬器 iPhone 17 Pro Max 開 App，按 ⌘S 存圖。
 - **描述、關鍵字、宣傳文字**（繁體中文）。
@@ -110,24 +170,32 @@ Xcode 上方裝置選 **Any iOS Device (arm64)** → 選單 **Product → Archiv
 - **隱私權政策網址**：https://nuan55.com/privacy
 - **類別**：健康與健身（第二類別可選生活風格）。
 - **年齡分級**：照問卷回答（沒有暴力、賭博等，通常是 4+）。
-- **App 隱私**（很重要，要照實填）：會收集 Email、姓名、健康資料（血壓、血糖、體重、用藥）、照片、聲音、使用紀錄；
-  用途是 App 功能；都跟使用者身分連結；**不用於追蹤**。
+- **App 隱私**（要照實填；都選「與使用者身分連結」、「不用於追蹤」、用途選「App 功能」）：
+  - 聯絡資訊：電子郵件地址、姓名（Email 驗證碼、LINE／Apple 登入時取得）
+  - 健康與健身：健康（血壓、血糖、體重、用藥、慢性病）
+  - 使用者內容：照片或影片、音訊資料（錄音、語音留言）、其他使用者內容（故事、對話）
+  - 識別碼：使用者 ID
+  - 使用資料：產品互動（功能點擊統計）
+  - 診斷：當機資料（若有開錯誤回報）
+  - 購買項目：**不用勾**（iPhone App 裡沒有購買）
 - **價格**：免費；**銷售地區**先選台灣。
 - **App 審查資訊**：
-  - 登入資訊：填步驟 1 的 Email；密碼欄填那組驗證碼。
+  - 登入資訊：填步驟 3 的 Email；密碼欄填那組驗證碼。
   - 備註（可以直接貼）：
-    > 登入方式：在登入畫面輸入上面的 Email，按「用 Email 收驗證碼登入」，再輸入上面的 6 位數字（審查專用固定驗證碼）。
+    > 登入方式：在登入畫面輸入上面的 Email，按「用 Email 收驗證碼登入」，再輸入上面的 6 位數字（審查專用固定驗證碼）。也可以用「透過 Apple 登入」或「用 LINE 登入」。
     > 這是給 55 歲以上長輩用的生活健康 App：拍照記錄飲食、記錄血壓血糖、用藥提醒、問 AI 助理「暖暖」、做出遊回憶影片、家人共享。
+    > 原生功能：Apple 推播通知（每日報平安、回診與生日提醒，在「我的 → 提醒通知」開啟）、相機拍照辨識、麥克風語音輸入、把做好的影片直接存進「照片」。
     > App 只提供生活紀錄與說明，不做醫療診斷。刪除帳號在「我的」頁面最下面。
 - **出口合規**：已在 Info.plist 設定「沒有使用非豁免加密」，不會再問。
 
-### 9. 送審
+### 10. 送審
 
-選好剛上傳的版本 → **新增以供審查** → **提交**。通常 1～3 天。被退件時 Apple 會寫是哪一條，改好再送。
+選好剛上傳的版本 → **新增以供審查** → **提交**。通常 1～3 天。被退件時 Apple 會寫是哪一條，改好再送；看不懂可以把退件訊息貼給 Claude。
 
-## 之後可以再做（這次沒做）
+## 五、之後可以再做（這次沒做）
 
-- **iPhone 通知**：網頁推播在 iPhone App 裡不能用（報平安、天氣、回診提醒都收不到），要接 Apple 推播（APNs）。
-  這也是審查員可能說「跟網站沒差別」（4.2）時最好的補強。
-- **用 Apple 登入**：加了才能把 LINE／Google 登入放回 iPhone App。
-- **App 內購買**：想在 iPhone App 裡賣專業版，要用 Apple 的 App 內購買（抽 15～30%）。
+- **網頁版的 Apple 登入**：現在只有 iPhone App 有。在 iPhone 用 Apple 登入、又選了隱藏 Email 的人，到電腦或 Android 只能用 Email 驗證碼
+  （寄到 Apple 轉寄地址，要先做步驟 4-3；地址可以在 App 的「我的」看到）。要做網頁版得在 Apple Developer 建 Services ID、登記網域和回傳網址。
+- **Google 登入放回 iPhone App**：要接 Google 的原生 SDK（Google 不准在 App 內嵌畫面登入）。
+- **App 內購買**：見「二」第 1 點。
+- **Android 的原生推播**：Android App 現在還是用網頁推播（Android 的 WebView 也收不到），要接 Firebase。

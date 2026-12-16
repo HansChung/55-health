@@ -172,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch { /* ignore */ }
     // 這台裝置不再收這個人的通知（例如女兒在媽媽手機登入過；最多等 3 秒，失敗也照樣登出）
     await Promise.race([
-      import("@/lib/push/client").then((m) => m.releaseWebPushSubscription()).catch(() => undefined),
+      import("@/lib/push/client").then((m) => m.releasePushSubscription()).catch(() => undefined),
       new Promise((r) => setTimeout(r, 3000)),
     ]);
     await supabase.auth.signOut();

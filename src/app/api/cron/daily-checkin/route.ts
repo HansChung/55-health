@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   }
   const params = parseCheckinCronParams(req.nextUrl.searchParams.get("step"), req.nextUrl.searchParams.get("slot"));
   if (!params) return NextResponse.json({ error: "step／slot 不對" }, { status: 400 });
-  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰沒設定" });
+  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰（VAPID／APNs）沒設定" });
 
   const admin = createSupabaseAdmin();
   const now = new Date();

@@ -595,7 +595,14 @@ export const api = {
     apiFetch<{ daily_checkin: { on: boolean; deadline: number; pause_until?: string } }>("/api/checkin/pause", { method: "POST", json: { until } }),
 
   getVapidPublicKey: () =>
-    apiFetch<{ configured: boolean; publicKey: string | null; apns?: boolean }>("/api/push/vapid-public-key"),
+    apiFetch<{ configured: boolean; publicKey: string | null }>("/api/push/vapid-public-key"),
+
+  // iPhone App 的 Apple 推播
+  nativePushStatus: () => apiFetch<{ configured: boolean }>("/api/push/native"),
+  registerNativePush: (token: string) =>
+    apiFetch<{ ok: true }>("/api/push/native", { method: "POST", json: { token } }),
+  unregisterNativePush: (token: string) =>
+    apiFetch<{ ok: true }>("/api/push/native", { method: "DELETE", json: { token } }),
 
   subscribePush: (input: {
     endpoint: string;
@@ -603,13 +610,6 @@ export const api = {
     userAgent?: string;
   }) =>
     apiFetch<{ ok: true }>("/api/push/subscribe", { method: "POST", json: input }),
-
-  /** iPhone App：Apple 給的裝置碼 */
-  subscribeNativePush: (input: { apnsToken: string; userAgent?: string }) =>
-    apiFetch<{ ok: true }>("/api/push/subscribe", { method: "POST", json: input }),
-
-  /** 送一則測試通知給自己的裝置 */
-  testPush: () => apiFetch<{ sent: number }>("/api/push/test", { method: "POST" }),
 
   unsubscribePush: (endpoint: string) =>
     apiFetch<{ ok: true }>("/api/push/subscribe", {

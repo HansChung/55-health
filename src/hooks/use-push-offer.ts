@@ -4,18 +4,17 @@
 // enable()：要權限、訂閱、存到伺服器，並同步「提醒通知」頁的開關
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api-client";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported, pushPermissionDenied, pushServerReady } from "@/lib/push/client";
+import { canOfferPush, enablePush, hasPushSubscription } from "@/lib/push/client";
 
 export function usePushOffer() {
   const [offer, setOffer] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!isWebPushSupported() || pushPermissionDenied()) return;
     let cancelled = false;
-    Promise.all([api.getVapidPublicKey(), hasWebPushSubscription()])
-      .then(([vapid, subscribed]) => {
-        if (!cancelled) setOffer(pushServerReady(vapid) && !subscribed);
+    Promise.all([canOfferPush(), hasPushSubscription()])
+      .then(([canOffer, subscribed]) => {
+        if (!cancelled) setOffer(canOffer && !subscribed);
       })
       .catch(() => { /* 查不到就不顯示 */ });
     return () => { cancelled = true; };
@@ -24,7 +23,7 @@ export function usePushOffer() {
   const enable = useCallback(async (): Promise<boolean> => {
     setBusy(true);
     try {
-      await enableWebPush();
+      await enablePush();
       setOffer(false);
     } catch (e) {
       setBusy(false);

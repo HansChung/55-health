@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { SubPage } from "@/components/sub-page";
 import { api, ApiError, type NotificationSettings } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported, pushPermissionDenied } from "@/lib/push/client";
+import { enablePush, hasPushSubscription, pushUnavailable } from "@/lib/push/client";
 import { appointmentDayLabel } from "@/lib/clinic-appointments";
 import {
   BIRTHDAY_AHEAD_DAYS,
@@ -98,8 +98,9 @@ export function BirthdaysScreen({ onBack, onMakeGreeting, onMakeCard }: Props) {
 
   useEffect(() => {
     let alive = true;
-    if (!isWebPushSupported() || pushPermissionDenied()) return;
-    hasWebPushSubscription().then((has) => { if (alive) setPushOffer(!has); }).catch(() => undefined);
+    Promise.all([pushUnavailable(), hasPushSubscription()])
+      .then(([unavailable, has]) => { if (alive) setPushOffer(!unavailable && !has); })
+      .catch(() => undefined);
     return () => { alive = false; };
   }, []);
 
@@ -116,7 +117,7 @@ export function BirthdaysScreen({ onBack, onMakeGreeting, onMakeCard }: Props) {
     if (enablingPush) return;
     setEnablingPush(true);
     try {
-      await enableWebPush();
+      await enablePush();
       // 「提醒通知」那一頁的開關也跟著打開（notification_settings 是整包覆蓋 → 先讀再合併）
       const { profile } = await api.getProfile();
       const ns: NotificationSettings = { ...(profile.notification_settings ?? {}), web_push: { on: true } };

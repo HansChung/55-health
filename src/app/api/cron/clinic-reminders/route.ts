@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   }
   const kind = parseReminderKind(req.nextUrl.searchParams.get("kind"));
   if (!kind) return NextResponse.json({ error: "kind 不對" }, { status: 400 });
-  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰沒設定" });
+  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰（VAPID／APNs）沒設定" });
 
   const admin = createSupabaseAdmin();
   const now = new Date();

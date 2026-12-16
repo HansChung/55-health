@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { ApiError, selfBackend, type ProfileBackend } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
-import { enableWebPush, isWebPushSupported, pushPermissionDenied } from "@/lib/push/client";
+import { enablePush, pushUnavailable } from "@/lib/push/client";
 import {
   APPOINTMENT_DEPARTMENT_MAX,
   APPOINTMENT_HOSPITAL_MAX,
@@ -68,8 +68,8 @@ function emptyDraft(prefill?: { department?: string | null; hospital?: string | 
  */
 async function tryEnablePush(): Promise<boolean> {
   try {
-    if (!isWebPushSupported() || pushPermissionDenied()) return false;
-    await enableWebPush();
+    if (await pushUnavailable()) return false;
+    await enablePush();
     return true;
   } catch (e) {
     console.warn("[appointments] push not enabled:", e);
