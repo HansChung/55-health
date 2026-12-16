@@ -10,7 +10,7 @@ import { bpLevel, glucoseLevel, splitPeriods, type GlucoseContext, type Level, t
 import { metricFeedback, type MetricFeedback } from "@/lib/metric-feedback";
 import { trackError, trackEvent } from "@/lib/telemetry";
 import { checkMetricInput } from "@/lib/metric-input";
-import { AppleHealthCard } from "@/components/apple-health-card";
+import { AppleDailyCard, AppleHealthCard } from "@/components/apple-health-card";
 import { APPLE_HEALTH_SYNCED_EVENT } from "@/lib/apple-health-client";
 import { APPLE_HEALTH_LABEL, APPLE_HEALTH_SOURCE } from "@/lib/apple-health";
 
@@ -86,6 +86,7 @@ export function HealthMetricsScreen({ onBack }: HealthMetricsScreenProps) {
     >
       {/* iPhone App：連接 Apple 健康 */}
       <AppleHealthCard />
+      <AppleDailyCard />
 
       {/* Tabs */}
       <div style={{
@@ -285,7 +286,9 @@ function MetricRow({ metric, onDeleted }: { metric: HealthMetric; onDeleted: () 
   const info = TAB_INFO[metric.metric_type as TabType];
 
   const handleDelete = async () => {
-    if (!confirm("刪除這筆記錄？")) return;
+    if (!confirm(metric.source === APPLE_HEALTH_SOURCE
+      ? "刪除這筆從 Apple 健康帶進來的記錄？\n之後同步不會再把它帶回來；「健康」App 裡的不會動。"
+      : "刪除這筆記錄？")) return;
     try {
       await api.deleteMetric(metric.id);
       onDeleted();

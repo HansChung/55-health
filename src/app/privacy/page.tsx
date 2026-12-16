@@ -4,7 +4,7 @@ export const metadata = {
 };
 
 export default function PrivacyPage() {
-  const updated = "2026 年 12 月 14 日";
+  const updated = "2026 年 12 月 15 日";
 
   return (
     <div style={{
@@ -42,8 +42,8 @@ export default function PrivacyPage() {
             <li><strong>運動記錄</strong>：您手動記錄的運動類型與時間。</li>
             <li id="apple-health">
               <strong>Apple 健康（HealthKit，iPhone App）</strong>：您在「血壓血糖」（健康紀錄）頁按「連接 Apple 健康」並在 iPhone 的授權畫面允許後，
-              暖暖會<strong>讀取</strong>您選擇分享的血壓、血糖、體重和每天步數（最多往回 30 天，之後每次打開 App 讀新的），
-              存成您的健康紀錄，標示「來自 Apple 健康」。暖暖<strong>只讀不寫</strong>，不會更改或刪除「健康」App 裡的任何資料。
+              暖暖會<strong>讀取</strong>您選擇分享的血壓、血糖、體重，以及每天的步數、睡眠時間和安靜心率（最多往回 30 天，之後每次打開 App 讀新的），
+              存成您的健康紀錄，標示「來自 Apple 健康」。睡眠只存每晚睡了多久，不存幾點睡、幾點醒；在暖暖刪掉的匯入紀錄，只留它在「健康」的編號，讓它不會再被帶回來。暖暖<strong>只讀不寫</strong>，不會更改或刪除「健康」App 裡的任何資料。
               這些資料和您手動輸入的健康紀錄一樣，只用於在暖暖裡顯示趨勢、每週報告，以及您授權的家人查看與異常提醒；
               <strong>不會用於廣告或行銷、不會販售，也不會提供給任何第三方</strong>——只有寄給您授權家人的提醒與報告會經由第 3 節的
               Email 和推播服務送出；Apple 健康的資料不會送給 AI 模型。從 Apple 健康匯入的舊紀錄不會觸發家人的異常提醒，只有 48 小時內量的才會。
