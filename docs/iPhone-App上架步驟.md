@@ -200,6 +200,8 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
 
 ### 5. 先用自己的 iPhone 試
 
+一步一步、每項寫了「應該看到什麼」的版本：[iPhone-App實機測試步驟.md](./iPhone-App實機測試步驟.md)。
+
 iPhone 接上 Mac → 上方裝置選您的 iPhone → 按 ▶️。第一次要在 iPhone 的「設定 → 一般 → VPN 與裝置管理」信任開發者，
 並打開「設定 → 隱私權與安全性 → 開發者模式」。
 試試：**用 LINE 登入**（手機有裝 LINE 的話會跳過去再回來）、**透過 Apple 登入**、Email 登入、拍餐點、用說的、看影片、**開啟通知（我的 → 提醒通知 → 通知這支手機）**、存到相簿、
