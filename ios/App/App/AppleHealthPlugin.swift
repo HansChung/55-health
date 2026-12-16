@@ -2,7 +2,7 @@ import Capacitor
 import Foundation
 import HealthKit
 
-/// 讀「健康」App 的步數、血壓、血糖、體重（只讀，不寫）。網頁端：src/lib/apple-health.ts。
+/// 讀「健康」App 的步數、安靜心率、睡眠、血壓、血糖、體重（只讀，不寫）。網頁端：src/lib/apple-health.ts。
 ///
 /// HealthKit 為了保護隱私，**不會告訴 App 使用者有沒有拒絕讀取**：拒絕的話，查詢只是回空的。
 /// 所以這裡只回報「問過了沒」（requestAuthorization 之後 asked = true），有沒有資料由網頁端判斷。
@@ -24,10 +24,11 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private var readTypes: Set<HKObjectType> {
         var types = Set<HKObjectType>()
-        let ids: [HKQuantityTypeIdentifier] = [.stepCount, .bloodPressureSystolic, .bloodPressureDiastolic, .bloodGlucose, .bodyMass]
+        let ids: [HKQuantityTypeIdentifier] = [.stepCount, .restingHeartRate, .bloodPressureSystolic, .bloodPressureDiastolic, .bloodGlucose, .bodyMass]
         for id in ids {
             if let t = HKObjectType.quantityType(forIdentifier: id) { types.insert(t) }
         }
+        if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { types.insert(sleep) }
         return types
     }
 
@@ -58,7 +59,8 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// 讀血壓、血糖、體重：用 HKAnchoredObjectQuery，只拿上次之後「新加進健康」的資料
     /// （血壓計的 App 晚一天才寫進健康也接得到；在暖暖刪掉的那筆不會再跑回來）。
     /// anchors 由網頁端保存：伺服器收好了才存新的 anchor，上傳失敗下次會重讀。
-    /// 步數另外按天加總，讀最近 stepsDays 天（今天的步數一直在變，每次都整天覆蓋）。
+    /// 步數另外按天加總、安靜心率按天平均、睡眠回「睡著的時段」，都讀最近 stepsDays 天（每次整天覆蓋）。
+    /// 睡眠每晚算幾分鐘由網頁端算（src/lib/apple-health.ts sleepMinutesByDay：iPhone 和手錶重疊的時段只算一次）。
     @objc func read(_ call: CAPPluginCall) {
         guard HKHealthStore.isHealthDataAvailable() else {
             call.reject("這台裝置沒有「健康」", "UNAVAILABLE")
@@ -148,32 +150,62 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             }
         }
 
-        // 步數：每天加總（HealthKit 會自己把 iPhone 和 Apple Watch 重複算的扣掉）
-        if let sType = HKQuantityType.quantityType(forIdentifier: .stepCount) {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let anchorDate = calendar.date(byAdding: .day, value: -(stepsDays - 1), to: today) ?? today
+        let dayFormat = DateFormatter()
+        dayFormat.calendar = calendar
+        dayFormat.timeZone = calendar.timeZone
+        dayFormat.locale = Locale(identifier: "en_US_POSIX")
+        dayFormat.dateFormat = "yyyy-MM-dd"
+
+        /// 每天一個數字（步數加總、心率平均）
+        func daily(_ key: String, _ id: HKQuantityTypeIdentifier, _ options: HKStatisticsOptions, _ field: String, _ value: @escaping (HKStatistics) -> Double?) {
+            guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return }
             group.enter()
-            let calendar = Calendar.current
-            let today = calendar.startOfDay(for: Date())
-            let anchorDate = calendar.date(byAdding: .day, value: -(stepsDays - 1), to: today) ?? today
             let q = HKStatisticsCollectionQuery(
-                quantityType: sType,
+                quantityType: type,
                 quantitySamplePredicate: HKQuery.predicateForSamples(withStart: anchorDate, end: nil, options: []),
-                options: .cumulativeSum,
+                options: options,
                 anchorDate: anchorDate,
                 intervalComponents: DateComponents(day: 1)
             )
             q.initialResultsHandler = { _, results, _ in
                 var rows: [[String: Any]] = []
-                let dayFormat = DateFormatter()
-                dayFormat.calendar = calendar
-                dayFormat.timeZone = calendar.timeZone
-                dayFormat.locale = Locale(identifier: "en_US_POSIX")
-                dayFormat.dateFormat = "yyyy-MM-dd"
                 results?.enumerateStatistics(from: anchorDate, to: Date()) { stat, _ in
-                    if let sum = stat.sumQuantity() {
-                        rows.append(["day": dayFormat.string(from: stat.startDate), "steps": Int(sum.doubleValue(for: .count()))])
+                    if let v = value(stat) {
+                        rows.append(["day": dayFormat.string(from: stat.startDate), field: Int(v.rounded())])
                     }
                 }
-                lock.lock(); out["steps"] = rows; lock.unlock()
+                lock.lock(); out[key] = rows; lock.unlock()
+                group.leave()
+            }
+            store.execute(q)
+        }
+
+        // 步數：每天加總（HealthKit 會自己把 iPhone 和 Apple Watch 重複算的扣掉）
+        daily("steps", .stepCount, .cumulativeSum, "steps") { $0.sumQuantity()?.doubleValue(for: .count()) }
+        // 安靜心率：手錶每天算一兩次，取當天平均（次／分）
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        daily("restingHeartRate", .restingHeartRate, .discreteAverage, "bpm") { $0.averageQuantity()?.doubleValue(for: bpm) }
+
+        // 睡眠：只回「睡著」的時段（不含躺在床上、醒著）。從視窗前一天開始讀，才接得到第一天前一晚上床的那段
+        if let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
+            group.enter()
+            let from = calendar.date(byAdding: .day, value: -1, to: anchorDate) ?? anchorDate
+            // rawValue：0 在床上、1 睡著（沒分階段）、2 醒著、3 核心、4 深層、5 快速動眼
+            let asleep: Set<Int> = [1, 3, 4, 5]
+            let q = HKSampleQuery(
+                sampleType: sleepType,
+                predicate: HKQuery.predicateForSamples(withStart: from, end: nil, options: []),
+                limit: 5000,
+                sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+            ) { _, samples, _ in
+                let rows: [[String: Any]] = (samples ?? []).compactMap { sample in
+                    guard let c = sample as? HKCategorySample, asleep.contains(c.value) else { return nil }
+                    return ["start": iso.string(from: c.startDate), "end": iso.string(from: c.endDate)]
+                }
+                lock.lock(); out["sleep"] = rows; lock.unlock()
                 group.leave()
             }
             store.execute(q)

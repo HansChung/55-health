@@ -32,6 +32,10 @@ describe("APNs：設定", () => {
     });
   });
 
+  it("舊名 APNS_KEY_P8 也認", () => {
+    expect(apnsConfigFromEnv({ APNS_KEY_ID: "K", APNS_TEAM_ID: "T", APNS_KEY_P8: PEM })).not.toBeNull();
+  });
+
   it("Vercel 把換行存成 \\n、或只貼中間那段，都還原成 PEM", () => {
     const escaped = PEM.trim().replace(/\n/g, "\\n");
     expect(normalizePrivateKey(escaped)).toBe(PEM.trim());

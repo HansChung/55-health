@@ -11,6 +11,9 @@ import { FamilyScamChecks } from "@/components/family-scam-checks";
 import { FamilyWatchEvents } from "@/components/family-watch-events";
 import { FamilyHealthTrends } from "@/components/family-health-trends";
 import { useToast } from "@/hooks/use-toast";
+import { FamilySetupScreen } from "@/screens/family-setup-screen";
+import { FamilyVoiceRecorder } from "@/components/family-voice";
+import { featureEnabled } from "@/lib/feature-gates";
 
 interface CaregiverScreenProps {
   onBack: () => void;
@@ -27,6 +30,8 @@ const STATUS: Record<string, { label: string; color: string; bg: string; dot: st
 export function CaregiverScreen({ onBack, onOpenAlerts }: CaregiverScreenProps) {
   const [elders, setElders] = useState<ElderOverview[]>([]);
   const [loading, setLoading] = useState(true);
+  /** 正在幫哪一位長輩設定（打開「幫○○設定」） */
+  const [setupFor, setSetupFor] = useState<{ id: string; name: string } | null>(null);
 
   const load = useCallback(() => {
     api.familyOverview()
@@ -35,6 +40,17 @@ export function CaregiverScreen({ onBack, onOpenAlerts }: CaregiverScreenProps) 
       .finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  if (setupFor) {
+    return (
+      <FamilySetupScreen
+        elderId={setupFor.id}
+        elderName={setupFor.name}
+        // 回來時重讀：報平安、回診可能改了
+        onBack={() => { setSetupFor(null); load(); }}
+      />
+    );
+  }
 
   return (
     <SubPage
@@ -64,6 +80,7 @@ export function CaregiverScreen({ onBack, onOpenAlerts }: CaregiverScreenProps) 
             <ElderCard
               key={e.elder_id}
               elder={e}
+              onSetup={() => setSetupFor({ id: e.elder_id, name: e.name })}
               onOpenAlerts={
                 onOpenAlerts
                   ? () => onOpenAlerts({ elderId: e.elder_id, elderName: e.name })
@@ -158,9 +175,12 @@ function InviteCodeCard({ first, onAccepted }: { first: boolean; onAccepted: () 
 function ElderCard({
   elder,
   onOpenAlerts,
+  onSetup,
 }: {
   elder: ElderOverview;
   onOpenAlerts?: () => void;
+  /** 打開「幫○○設定」 */
+  onSetup: () => void;
 }) {
   const st = STATUS[elder.overall] ?? STATUS.normal;
   const perms = elder.permissions ?? {};
@@ -312,6 +332,19 @@ function ElderCard({
             {elder.alerts_unresolved > 0 ? `（${elder.alerts_unresolved} 則未處理）` : ""}
           </button>
         )}
+        <button
+          type="button"
+          onClick={onSetup}
+          style={{
+            width: "100%", marginTop: 8, padding: "12px 14px", minHeight: 52,
+            borderRadius: 12, border: "2px solid var(--primary)",
+            background: "var(--primary-soft)", fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--primary-deep)",
+            cursor: "pointer", fontFamily: "inherit",
+          }}
+        >
+          🛠️ 幫{elder.name}設定用藥、回診、緊急聯絡卡
+        </button>
+        {featureEnabled("family_voice") && <FamilyVoiceRecorder elderId={elder.elder_id} elderName={elder.name} />}
       </div>
     </div>
   );

@@ -270,7 +270,10 @@ function StepsCard() {
     let alive = true;
     const load = () => {
       api.appleSteps(7)
-        .then(({ steps }) => { if (alive) setSteps(steps); })
+        .then(({ steps }) => {
+          // 只有睡眠、心率沒有步數的天不算
+          if (alive) setSteps(steps.flatMap((s) => (s.steps == null ? [] : [{ day: s.day, steps: s.steps }])));
+        })
         .catch(() => { if (alive) setSteps([]); });
     };
     load();

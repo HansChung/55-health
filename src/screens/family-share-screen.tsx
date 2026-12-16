@@ -7,19 +7,27 @@ import { Toggle } from "@/components/toggle";
 import { api, type FamilyLink, type FamilyPermissions } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
 import { FAMILY_PERMISSIONS_CHANGED_EVENT } from "@/lib/watch-events-client";
+import { SETUP_PERMISSION_HINT, canFamilySetup } from "@/lib/family-setup";
 
 interface FamilyShareScreenProps {
   onBack: () => void;
+  /** 推播「家人想幫你設定」點進來：那位家人的 family_user_id */
+  setupRequestFrom?: string | null;
 }
 
 const AVATAR_COLORS = ["#7AA779", "#E8845A", "#D9A441", "#C95B6E", "#5BA0C9"];
 
-export function FamilyShareScreen({ onBack }: FamilyShareScreenProps) {
+export function FamilyShareScreen({ onBack, setupRequestFrom }: FamilyShareScreenProps) {
   const toast = useToast();
   const [family, setFamily] = useState<FamilyLink[]>([]);
   const [loading, setLoading] = useState(true);
   const [showInvite, setShowInvite] = useState(false);
   const [lastInvite, setLastInvite] = useState<FamilyLink | null>(null);
+  const [requestDismissed, setRequestDismissed] = useState(false);
+  // 推播點進來：那位家人還沒有「幫我設定」→ 最上面直接問
+  const requester = setupRequestFrom && !requestDismissed
+    ? family.find((l) => l.status === "accepted" && l.family_user_id === setupRequestFrom && !canFamilySetup(l.permissions as Record<string, unknown>))
+    : undefined;
 
   const reload = async () => {
     try {
@@ -48,6 +56,7 @@ export function FamilyShareScreen({ onBack }: FamilyShareScreenProps) {
       await api.updateFamily(link.id, { permissions: newPerms });
       // 手錶健康通知：iPhone 要開始／停止讀「健康」（第一次打開會跳授權畫面）
       if (key === "watch" || key === "alerts") window.dispatchEvent(new Event(FAMILY_PERMISSIONS_CHANGED_EVENT));
+      if (key === "setup") toast.success(value ? `好了，${link.family_name}可以幫你設定了` : `${link.family_name}不能再幫你設定了`);
     } catch (e) {
       console.error("更新家人權限失敗:", e);
       toast.error("更新沒成功，請再試一次。");
@@ -100,6 +109,24 @@ export function FamilyShareScreen({ onBack }: FamilyShareScreenProps) {
           </div>
         </div>
       </div>
+
+      {requester && (
+        <div className="card" style={{ padding: 18, marginBottom: 22, border: "2px solid var(--primary)", background: "var(--primary-soft)" }}>
+          <div style={{ fontSize: "var(--fs-lg)", fontWeight: 800, marginBottom: 6 }}>
+            🤝 {requester.family_name}想幫你設定暖暖
+          </div>
+          <div style={{ fontSize: "var(--fs-base)", color: "var(--ink-1)", lineHeight: 1.6, marginBottom: 14 }}>
+            同意後，{requester.family_name}可以幫你設定{SETUP_PERMISSION_HINT}。每次改了什麼都會通知你，隨時可以在這裡關掉。
+          </div>
+          <button type="button" className="btn-primary" style={{ width: "100%", marginBottom: 10 }}
+            onClick={() => { togglePermission(requester, "setup", true); setRequestDismissed(true); }}>
+            讓{requester.family_name}幫我設定
+          </button>
+          <button type="button" className="btn-ghost" style={{ width: "100%" }} onClick={() => setRequestDismissed(true)}>
+            不用了
+          </button>
+        </div>
+      )}
 
       <div style={{ fontSize: "var(--fs-sm)", fontWeight: 700, color: "var(--ink-2)", marginBottom: 12 }}>
         已連結的家人
@@ -242,6 +269,14 @@ function FamilyCard({ link, colorIdx, onTogglePermission, onRemove }: {
                 : "要在 iPhone 的暖暖 App 連接 Apple 健康才會有。不是緊急求救，真的緊急請打 119。"}
             </div>
           )}
+          <div style={{ fontSize: "var(--fs-sm)", fontWeight: 700, color: "var(--ink-2)", margin: "14px 0 8px" }}>
+            可以幫你做的事
+          </div>
+          <PermissionRow
+            label={`幫我設定（${SETUP_PERMISSION_HINT}）`} icon="settings"
+            on={link.permissions.setup ?? false}
+            onChange={(v) => onTogglePermission(link, "setup", v)}
+          />
           {link.invite_code && link.status === "pending" && (
             <div style={{
               marginTop: 12, padding: 12,
@@ -290,8 +325,9 @@ function InviteModal({ onClose, onCreated }: {
   const toast = useToast();
   const [name, setName] = useState("");
   const [relationship, setRelationship] = useState("");
+  // 幫我設定預設打開：邀請家人時就是長輩同意的時候（不想要可以取消勾選，之後也能關）
   const [perm, setPerm] = useState<FamilyPermissions>({
-    calories: true, alerts: true, diary: true, voice: false,
+    calories: true, alerts: true, diary: true, voice: false, setup: true,
   });
   const [saving, setSaving] = useState(false);
 
@@ -367,7 +403,7 @@ function InviteModal({ onClose, onCreated }: {
             ))}
           </div>
         </Field>
-        <Field label="家人可以看到">
+        <Field label="家人可以看到、可以幫你做的事">
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <PermissionRow label="今日卡路里" icon="flame" on={perm.calories ?? true}
               onChange={(v) => setPerm({ ...perm, calories: v })} />
@@ -381,6 +417,8 @@ function InviteModal({ onClose, onCreated }: {
               onChange={(v) => setPerm({ ...perm, trips: v })} />
             <PermissionRow label="出遊影片（看影片、按讚留言）" icon="camera" on={perm.videos ?? true}
               onChange={(v) => setPerm({ ...perm, videos: v })} />
+            <PermissionRow label={`幫我設定（${SETUP_PERMISSION_HINT}）`} icon="settings" on={perm.setup ?? false}
+              onChange={(v) => setPerm({ ...perm, setup: v })} />
           </div>
         </Field>
 

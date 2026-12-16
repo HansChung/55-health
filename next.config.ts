@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
     "/api/stories/[id]/voice": ["./node_modules/ffmpeg-static/ffmpeg"],
     "/api/ai/voice-turn": ["./node_modules/ffmpeg-static/ffmpeg"],
     "/api/ai/transcribe": ["./node_modules/ffmpeg-static/ffmpeg"],
+    // 家人每日語音留言：家人錄的、長輩錄回去的 → m4a
+    "/api/family/voice-notes/[elderId]": ["./node_modules/ffmpeg-static/ffmpeg"],
+    "/api/voice-notes/[id]": ["./node_modules/ffmpeg-static/ffmpeg"],
   },
   // Capacitor build 時透過 BUILD_TARGET=mobile 切換成 static export
   ...(process.env.BUILD_TARGET === "mobile" && {

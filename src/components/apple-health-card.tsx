@@ -15,7 +15,8 @@ import {
   syncAppleHealth,
   type AppleSyncResult,
 } from "@/lib/apple-health-client";
-import { formatSteps } from "@/lib/apple-health";
+import { formatSleep, formatSteps } from "@/lib/apple-health";
+import { api, type AppleDailyRow } from "@/lib/api-client";
 import { trackEvent } from "@/lib/telemetry";
 import { WatchEventsConsent } from "@/components/watch-events-consent";
 
@@ -124,12 +125,12 @@ export function AppleHealthCard() {
       </div>
       {!connected ? (
         <p style={{ margin: 0, fontSize: "var(--fs-base)", lineHeight: 1.6, color: "var(--ink-1)" }}>
-          血壓計、體重計、手錶記在 iPhone「健康」App 的血壓、血糖、體重和步數，會自動記到暖暖，不用再自己打一次。只讀不改。
+          血壓計、體重計、手錶記在 iPhone「健康」App 的血壓、血糖、體重，還有步數、睡眠、安靜時的心跳，會自動記到暖暖，不用再自己打一次。只讀不改。
         </p>
       ) : (
         <p style={{ margin: 0, fontSize: "var(--fs-base)", lineHeight: 1.6, color: "var(--ink-1)" }}>
           每次打開暖暖都會自動拿「健康」裡新的數字。
-          {last && <><br />剛剛：{resultLine(last)}{last.todaySteps != null && `，今天走了 ${formatSteps(last.todaySteps)} 步`}。</>}
+          {last && <><br />剛剛：{resultLine(last)}{last.todaySteps != null && `，今天走了 ${formatSteps(last.todaySteps)} 步`}{last.lastSleepMinutes != null && `，昨晚睡了 ${formatSleep(last.lastSleepMinutes)}`}。</>}
         </p>
       )}
       {hint && (
@@ -153,6 +154,62 @@ export function AppleHealthCard() {
             </button>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+const WEEKDAY = ["日", "一", "二", "三", "四", "五", "六"];
+
+function dayLabel(day: string, today: string): string {
+  if (day === today) return "今天";
+  const [y, m, d] = day.split("-").map(Number);
+  const w = new Date(y, m - 1, d).getDay();
+  return `${m}/${d}（${WEEKDAY[w]}）`;
+}
+
+/**
+ * 健康紀錄頁：最近 7 天的步數、睡眠、安靜心跳（從 Apple 健康同步來的；沒有睡眠或心跳的資料就不顯示）。
+ * 步數本來就在「記錄運動」，這裡只是一起列，方便一眼看完。家人目前看不到這些。
+ */
+export function AppleDailyCard() {
+  const [rows, setRows] = useState<AppleDailyRow[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      api.appleSteps(7)
+        .then(({ steps }) => { if (alive) setRows(steps); })
+        .catch(() => { if (alive) setRows([]); });
+    };
+    load();
+    window.addEventListener(APPLE_HEALTH_SYNCED_EVENT, load);
+    return () => { alive = false; window.removeEventListener(APPLE_HEALTH_SYNCED_EVENT, load); };
+  }, []);
+
+  if (!rows || !rows.some((r) => r.sleep_minutes != null || r.resting_hr != null)) return null;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const chip: React.CSSProperties = { whiteSpace: "nowrap" };
+
+  return (
+    <div style={{ marginBottom: 20, padding: 18, borderRadius: 18, background: "var(--surface)", border: "2px solid var(--line-strong)" }}>
+      <div style={{ fontSize: "var(--fs-lg)", fontWeight: 800, color: "var(--ink-1)", marginBottom: 4 }}>最近 7 天</div>
+      <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", marginBottom: 10 }}>來自 Apple 健康・睡眠算在醒來那天</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {rows.map((r) => (
+          <div key={r.day} style={{ paddingTop: 10, borderTop: "1px solid var(--line)" }}>
+            <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)" }}>{dayLabel(r.day, today)}</div>
+            <div style={{ display: "flex", flexWrap: "wrap", columnGap: 16, rowGap: 4, fontSize: "var(--fs-base)", color: "var(--ink-1)" }}>
+              {r.steps != null && <span style={chip}>👣 {formatSteps(r.steps)} 步</span>}
+              {r.sleep_minutes != null && <span style={chip}>😴 睡 {formatSleep(r.sleep_minutes)}</span>}
+              {r.resting_hr != null && <span style={chip}>❤️ 安靜心跳 {r.resting_hr} 下</span>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 10, fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.6 }}>
+        安靜心跳＝坐著休息時，每分鐘心跳幾下（手錶量的）。數字只是參考，有不舒服請問醫生。
       </div>
     </div>
   );
