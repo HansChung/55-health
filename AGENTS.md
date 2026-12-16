@@ -489,9 +489,14 @@ stack works well for auth + meal/diary CRUD:
   `NSHealthShareUsageDescription`, no share/update description because we never write). Blood pressure (correlation), glucose
   (mg/dL; `HKMetadataKeyBloodGlucoseMealTime` 1/2 → before_meal/after_meal), weight use **`HKAnchoredObjectQuery`** with a 30-day
   floor — anchors (base64 `NSKeyedArchiver`) are kept by the web side in `localStorage nuannuan_apple_health:<uid>` and only
-  advanced **after the server accepted the batch**, so late writes from a BP-cuff app are picked up and a reading deleted in 暖暖
-  doesn't come back. ≤1000 per type per read, `more` → up to 5 rounds. Steps = `HKStatisticsCollectionQuery` daily sums (30 days the
-  first time, then 7; HealthKit de-duplicates iPhone + Watch) → `daily_steps` (one row per user/day, overwritten; server-only RLS).
+  advanced **after the server accepted the batch**, so late writes from a BP-cuff app are picked up. A reading deleted in 暖暖
+  (`DELETE /api/health-metrics/[id]`) also stores its `source_id` in `health_import_skips` (server-only), and the import skips those —
+  so it doesn't come back after reconnecting, a new phone or lost anchors (「取消連接＋也刪掉」 does not add skips). ≤1000 per type per read, `more` → up to 5 rounds. Steps = `HKStatisticsCollectionQuery` daily sums (30 days the
+  first time, then 7; HealthKit de-duplicates iPhone + Watch); resting heart rate = daily `discreteAverage`; sleep = the asleep
+  samples (category raw values 1/3/4/5 — not in-bed/awake) from one day before the window. The phone turns them into one row per
+  phone-local day (`buildAppleDays`; `sleepMinutesByDay` merges overlapping iPhone + Watch + stage spans so a minute counts once and
+  files each night under the wake-up day, end + 6 h) → `daily_steps` (`steps`, `resting_hr`, `sleep_minutes`, each nullable; one
+  row per user/day, all three overwritten together; server-only RLS). Only minutes per night are stored, never bed/wake times.
   Client: `src/lib/apple-health-client.ts` — `AppleHealthCard` at the top of 血壓血糖 (`HealthMetricsScreen`), shown only when
   `Capacitor.isPluginAvailable("AppleHealth")`; `useAppleHealthAutoSync` in `page.tsx` syncs on launch and on `visibilitychange`
   (≥10 min apart) for accounts connected **on this device** (state is per device × user, so a shared phone never imports someone
@@ -503,7 +508,8 @@ stack works well for auth + meal/diary CRUD:
   imported rows + steps. Rows show 「來自 Apple 健康」. Trends, family trends, weekly report and clinic summaries read them like manual
   ones; **check-anomalies ignores imported readings measured >48 h ago** (`alertableReading`; manual rows unchanged) so the first
   30-day import can't flood family with alerts — those queries use `select("*")` so they still work where the SQL hasn't run.
-  Steps show on 運動記錄 (`StepsCard`, `GET /api/health-metrics/apple`). Never send HealthKit data to an AI model (5.1.3; privacy
+  Steps show on 運動記錄 (`StepsCard`, `GET /api/health-metrics/apple`); 血壓血糖 shows `AppleDailyCard` (last 7 days of steps /
+  sleep / resting HR, only when sleep or HR exists). Family can't see steps, sleep or HR yet. Never send HealthKit data to an AI model (5.1.3; privacy
   policy `#apple-health` promises it). A continuous glucose monitor writing to Health could add hundreds of readings a day — not
   filtered yet.
   Checked in the iOS 26 simulator (2026-12-15): a read before authorization, or with every type switched off, returns empty and

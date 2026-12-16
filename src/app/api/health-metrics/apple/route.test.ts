@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 // 假的 Supabase：health_metrics 照 (user_id, source_id) 唯一、upsert ignoreDuplicates = on conflict do nothing；
 // daily_steps 照 (user_id, day) 覆蓋
 type Row = Record<string, unknown>;
-const tables: Record<string, Row[]> = { health_metrics: [], daily_steps: [] };
+const tables: Record<string, Row[]> = { health_metrics: [], daily_steps: [], health_import_skips: [] };
 let currentUser: { id: string } | null = { id: "elder-1" };
 
 function query(table: string) {
@@ -61,6 +61,7 @@ const post = (body: unknown) =>
 beforeEach(() => {
   tables.health_metrics = [];
   tables.daily_steps = [];
+  tables.health_import_skips = [];
   currentUser = { id: "elder-1" };
 });
 
@@ -88,6 +89,20 @@ describe("POST /api/health-metrics/apple", () => {
     tables.health_metrics.push({ id: "m1", user_id: "elder-1", metric_type: "blood_pressure", measured_at: at, systolic: 128, diastolic: 82, source: null });
     const res = await (await post({ bloodPressure: [{ uuid: U(1), date: at, systolic: 128, diastolic: 82 }, { uuid: U(2), date: hoursAgo(2), systolic: 140, diastolic: 90 }] })).json();
     expect(res).toMatchObject({ inserted: 1, manualDuplicates: 1 });
+  });
+
+  it("在暖暖刪過的（health_import_skips）不再匯入", async () => {
+    tables.health_import_skips.push({ user_id: "elder-1", source_id: U(1) });
+    tables.health_import_skips.push({ user_id: "someone-else", source_id: U(2) });
+    const res = await (await post({ weight: [{ uuid: U(1), date: hoursAgo(1), kg: 60 }, { uuid: U(2), date: hoursAgo(1), kg: 61 }] })).json();
+    expect(res).toMatchObject({ inserted: 1, skipped: 1 });
+    expect(tables.health_metrics.map((r) => r.source_id)).toEqual([U(2)]);
+  });
+
+  it("每天的步數、安靜心率、睡眠存成一列，再送一次整列覆蓋", async () => {
+    await post({ days: [{ day: "2026-12-14", steps: 3000, restingHr: 64, sleepMinutes: 400 }] });
+    await post({ days: [{ day: "2026-12-14", steps: 5200, sleepMinutes: 410 }] });
+    expect(tables.daily_steps).toEqual([expect.objectContaining({ user_id: "elder-1", day: "2026-12-14", steps: 5200, resting_hr: null, sleep_minutes: 410 })]);
   });
 
   it("別人的同一個 UUID 不影響（去重是每個人自己的）", async () => {

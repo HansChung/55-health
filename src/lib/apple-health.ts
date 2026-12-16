@@ -1,8 +1,9 @@
 /**
  * 「連接 Apple 健康」的規則（純函式，伺服器和測試共用）。
  *
- * iPhone App 的原生外掛（ios/App/App/AppleHealthPlugin.swift）從「健康」讀出血壓、血糖、體重和每天步數，
- * 網頁把它送到 POST /api/health-metrics/apple；這裡把送來的東西整理成 health_metrics / daily_steps 的列。
+ * iPhone App 的原生外掛（ios/App/App/AppleHealthPlugin.swift）從「健康」讀出血壓、血糖、體重和每天步數、安靜心率、睡眠，
+ * 網頁把它送到 POST /api/health-metrics/apple；這裡把送來的東西整理成 health_metrics / daily_steps 的列
+ * （daily_steps 一天一列：steps、resting_hr、sleep_minutes，三個都可能是 null）。
  * 範圍跟手動記錄的 API 一樣（超出的不收），每筆用 HealthKit 的 UUID 去重（source_id）。
  */
 
@@ -23,12 +24,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface AppleBloodPressureSample { uuid: string; date: string; systolic: number; diastolic: number }
 export interface AppleGlucoseSample { uuid: string; date: string; mgdl: number; mealTime?: "before_meal" | "after_meal" | null }
 export interface AppleWeightSample { uuid: string; date: string; kg: number }
-export interface AppleStepsDay { day: string; steps: number }
+/** 一天的步數、安靜心率（次／分）、睡眠（分鐘）；沒有的是 null */
+export interface AppleDay { day: string; steps: number | null; restingHr: number | null; sleepMinutes: number | null }
+/** @deprecated 舊名字 */
+export type AppleStepsDay = AppleDay;
 
 export interface AppleHealthPayload {
   bloodPressure?: unknown;
   glucose?: unknown;
   weight?: unknown;
+  /** 每天一筆 { day, steps?, restingHr?, sleepMinutes? } */
+  days?: unknown;
+  /** 舊格式（只有步數）：跟 days 一樣處理 */
   steps?: unknown;
 }
 
@@ -47,7 +54,7 @@ export interface ImportedMetricRow {
 
 export interface NormalizedAppleImport {
   metrics: ImportedMetricRow[];
-  steps: AppleStepsDay[];
+  days: AppleDay[];
   /** 格式不對、超出範圍、太舊或太新而沒收的筆數 */
   dropped: number;
 }
@@ -115,19 +122,22 @@ export function normalizeAppleImport(payload: AppleHealthPayload, now = Date.now
     push({ metric_type: "weight", measured_at: at, weight_kg: kg, systolic: null, diastolic: null, glucose_mg_dl: null, glucose_context: null, source: APPLE_HEALTH_SOURCE, source_id: id });
   }
 
-  const steps: AppleStepsDay[] = [];
-  const days = new Set<string>();
+  const days: AppleDay[] = [];
+  const seenDays = new Set<string>();
   const earliest = new Date(now - (APPLE_IMPORT_MAX_DAYS + 1) * DAY_MS).toISOString().slice(0, 10);
   const latest = new Date(now + DAY_MS).toISOString().slice(0, 10);
-  for (const s of asArray(payload.steps).slice(0, APPLE_IMPORT_MAX_DAYS + 2)) {
+  const inRange = (v: number | null, lo: number, hi: number) => (v != null && v >= lo && v <= hi ? Math.round(v) : null);
+  for (const s of asArray(payload.days ?? payload.steps).slice(0, APPLE_IMPORT_MAX_DAYS + 2)) {
     const day = typeof s.day === "string" && DAY_RE.test(s.day) ? s.day : null;
-    const n = num(s.steps);
-    if (!day || day < earliest || day > latest || days.has(day) || n == null || n < 0 || n > 200000) { dropped++; continue; }
-    days.add(day);
-    steps.push({ day, steps: Math.round(n) });
+    const steps = inRange(num(s.steps), 0, 200000);
+    const restingHr = inRange(num(s.restingHr), 25, 200);
+    const sleepMinutes = inRange(num(s.sleepMinutes), 1, 1440);
+    if (!day || day < earliest || day > latest || seenDays.has(day) || (steps == null && restingHr == null && sleepMinutes == null)) { dropped++; continue; }
+    seenDays.add(day);
+    days.push({ day, steps, restingHr, sleepMinutes });
   }
 
-  return { metrics, steps, dropped };
+  return { metrics, days, dropped };
 }
 
 /** 既有的手動記錄（比對用的欄位） */
@@ -169,4 +179,83 @@ export function alertableReading(reading: { source?: string | null; measured_at?
 /** 步數顯示：「8,123」 */
 export function formatSteps(n: number): string {
   return Math.round(n).toLocaleString("en-US");
+}
+
+/** 睡著的一段（外掛只回睡著的：不含「在床上」「醒著」） */
+export interface AppleSleepSpan { start: string; end: string }
+
+/** 睡眠算在「醒來那天」：結束時間加 6 小時再取日期 —— 晚上 11 點半醒一下的那段也算明天早上那晚 */
+export const SLEEP_DAY_SHIFT_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * 每晚睡了幾分鐘（key = dayOf 給的日期，iPhone 用手機當地的日期）。
+ * iPhone 和 Apple Watch 常同時記、分階段（核心／深層／快速動眼）的時段也會重疊 →
+ * 先把所有睡著的時段合併，再加總，同一分鐘只算一次。超過 24 小時的不合理資料不收。
+ */
+export function sleepMinutesByDay(spans: unknown, dayOf: (ms: number) => string): Map<string, number> {
+  const list = (Array.isArray(spans) ? spans : [])
+    .map((s) => {
+      const r = s as { start?: unknown; end?: unknown } | null;
+      const a = typeof r?.start === "string" ? Date.parse(r.start) : NaN;
+      const b = typeof r?.end === "string" ? Date.parse(r.end) : NaN;
+      return [a, b] as [number, number];
+    })
+    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > a && b - a <= DAY_MS)
+    .sort((x, y) => x[0] - y[0]);
+  const merged: [number, number][] = [];
+  for (const [a, b] of list) {
+    const last = merged[merged.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+    else merged.push([a, b]);
+  }
+  const out = new Map<string, number>();
+  for (const [a, b] of merged) {
+    const day = dayOf(b + SLEEP_DAY_SHIFT_MS);
+    out.set(day, (out.get(day) ?? 0) + (b - a) / 60000);
+  }
+  for (const [day, m] of out) out.set(day, Math.min(1440, Math.round(m)));
+  return out;
+}
+
+/** 「7 小時 10 分」「45 分鐘」 */
+export function formatSleep(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  if (h === 0) return `${m} 分鐘`;
+  return m === 0 ? `${h} 小時` : `${h} 小時 ${m} 分`;
+}
+
+/**
+ * 外掛讀到的步數、心率、睡眠 → 一天一筆，新的在前（只留最近 windowDays 天；三個都沒有的天不送）。
+ * dayOf = 手機當地的日期（iPhone 外掛按天加總用的日曆）。
+ */
+export function buildAppleDays(
+  data: { steps?: unknown; restingHeartRate?: unknown; sleep?: unknown },
+  windowDays: number,
+  dayOf: (ms: number) => string,
+  now = Date.now(),
+): AppleDay[] {
+  const keep = new Set<string>();
+  for (let i = 0; i < windowDays; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    keep.add(dayOf(d.getTime()));
+  }
+  const days = new Map<string, AppleDay>();
+  const get = (day: string) => {
+    let d = days.get(day);
+    if (!d) { d = { day, steps: null, restingHr: null, sleepMinutes: null }; days.set(day, d); }
+    return d;
+  };
+  const rows = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => !!x && typeof x === "object");
+  for (const r of rows(data.steps)) {
+    if (typeof r.day === "string" && keep.has(r.day) && typeof r.steps === "number") get(r.day).steps = r.steps;
+  }
+  for (const r of rows(data.restingHeartRate)) {
+    if (typeof r.day === "string" && keep.has(r.day) && typeof r.bpm === "number") get(r.day).restingHr = r.bpm;
+  }
+  for (const [day, minutes] of sleepMinutesByDay(data.sleep, dayOf)) {
+    if (keep.has(day) && minutes > 0) get(day).sleepMinutes = minutes;
+  }
+  return [...days.values()].sort((a, b) => (a.day < b.day ? 1 : -1));
 }
