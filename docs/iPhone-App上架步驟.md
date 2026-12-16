@@ -58,6 +58,12 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
   趨勢圖、家人看的趨勢、每週報告直接用得到；步數在「飲食 → 記錄運動」最上面。**匯入的舊資料不會觸發家人的異常通知**（只有 48 小時內量的才會）。
   （資料表欄位已在 2026-12-15 建到正式資料庫：`supabase/add-apple-health.sql`。）
 
+- **主畫面小工具＋Siri**（iOS 17 起）：小工具「暖暖今天」顯示今天報平安了沒、還沒吃的藥（最多 2 個）、今天／明天的回診，
+  按「👋 我今天很好」「已吃」不用打開 App。Siri 說「**跟暖暖報平安**」「**跟暖暖說我吃藥了**」（Apple 規定句子裡要有 App 名字，
+  所以不能只說「我吃藥了」）；沒說哪一顆藥時，把時間到了、還沒按的那幾次一起記成已吃。鎖定畫面的小工具不顯示藥名。
+  登入用「裝置權杖」（不是網頁的登入）：「我的 → 已連結的裝置」可以一個一個取消，90 天沒用自動失效，登出或換人登入時撤銷。
+  （資料表 `device_tokens` 已在 2026-12-15 建到正式資料庫：`supabase/add-device-tokens.sql`。）
+
 ## 四、您要做的（照順序）
 
 ### 1. 申請 Apple Developer Program（US$99／年）
@@ -92,6 +98,21 @@ Xcode 左邊點最上面的 **App** → 中間選 TARGETS 的 **App** → **Sign
 - 下面應該已經有 **Push Notifications**（專案裡已經設好）。沒有的話按「＋ Capability」加上。
 
 Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer 網站登記（含推播權限）。
+
+### 2-2. 小工具和 Siri 要的設定（Apple Developer 網站＋Xcode）
+
+專案裡已經有小工具（TARGETS 多了一個 **NuanWidgetExtension**）和這些能力的設定檔，但 Apple 那邊要登記才能裝到真的 iPhone、上傳：
+
+1. **App Group**：https://developer.apple.com/account → **Certificates, Identifiers & Profiles** → **Identifiers** →
+   右上角下拉選 **App Groups** → **＋** → Description 填「暖暖共用」、Identifier 填 `group.com.nuannuan.app` → Continue → Register。
+2. **App 的 App ID 打開 App Groups**：Identifiers → 點 `com.nuannuan.app` → 往下勾 **App Groups** → 右邊 **Configure** →
+   勾 `group.com.nuannuan.app` → Continue → Save。
+3. **小工具的 App ID**：Identifiers → **＋** → App IDs → App → Description「暖暖小工具」、Bundle ID 選 Explicit 填
+   `com.nuannuan.app.widget` → 往下勾 **App Groups**（Configure 一樣勾 `group.com.nuannuan.app`）→ Continue → Register。
+4. **Keychain 共用不用在網站設定**（Keychain Sharing 不是 App ID 的選項，只要兩個 target 是同一個 Team 就行）。在 Xcode 確認：
+   TARGETS 的 **App** 和 **NuanWidgetExtension** 都選 **Signing & Capabilities** → 兩個都有 **App Groups**（勾著 `group.com.nuannuan.app`）
+   和 **Keychain Sharing**（`com.nuannuan.app.shared`）。**NuanWidgetExtension 的 Team 也要選您的帳號**（跟 App 一樣）。
+5. 有開「自動簽署」的話，Xcode 會自己更新描述檔；如果說描述檔不含 App Groups，按一下 **Try Again** 或重開 Xcode。
 
 ### 3. 設定審查員帳號（Vercel）
 

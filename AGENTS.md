@@ -516,6 +516,35 @@ stack works well for auth + meal/diary CRUD:
   still hands back anchors — reading with those anchors after access is (re)granted **still returns the existing samples**, so no
   special anchor handling is needed. iOS also asks how much history to share (「過去 30 天」 or 「所有」); 30 days matches our floor.
   The Settings path on iOS 26 is 設定 → App → 健康 → 資料權限與裝置 → 暖暖 (older iOS: 設定 → 健康 → 資料取用權限與裝置).
+- **主畫面小工具＋Siri（裝置權杖, needs `supabase/add-device-tokens.sql` — applied to production 2026-12-15）**: widget extension
+  `NuanWidgetExtension` (`ios/App/NuanWidget/`, bundle `com.nuannuan.app.widget`, **iOS 17+** for interactive `Button(intent:)`;
+  the app stays iOS 15 and weak-links AppIntents via `OTHER_LDFLAGS -weak_framework AppIntents`) and App Intents in
+  `ios/App/Shared/` (compiled into both targets). Widget = 今天報平安了沒 (👋 button), up to 2 untaken doses with 「已吃」, and a
+  today/tomorrow 回診. Lock-screen sizes (`accessory*`) show **counts only, never medicine names**. Refresh: every 30 min, at
+  Taipei midnight, and `WidgetCenter.reloadAllTimelines()` when the app goes to the background or after 已吃／報平安 in the app
+  (`refreshWidgets` in `api-client.ts`); on a network error the last summary from the App Group cache is shown.
+  **Siri / 捷徑**: `NuanShortcuts.swift` (AppShortcutsProvider). Every phrase must contain `\(.applicationName)`, so 「我吃藥了」 is
+  「跟暖暖說我吃藥了」／「暖暖我吃藥了」, 「跟暖暖報平安」; Chinese phrases in `App/zh-Hant.lproj/AppShortcuts.strings`. 「我吃藥了」 without a
+  medicine marks **every dose that is due now** (time ≤ now, Taipei) and otherwise answers 「現在還不到吃藥的時間，下一次是…」 —
+  it never marks a future dose.
+  **Auth = a device token, never the Supabase session** (the refresh token stays in the WebView): `POST /api/device-tokens`
+  (logged in) returns `nd1_…` once; the server stores only its sha256 (`device_tokens`, server-only RLS). The plugin
+  `DeviceLinkPlugin.swift` (`DeviceLink`; JS `src/lib/device-link.ts`) writes it to the **Keychain** (group
+  `$(AppIdentifierPrefix)com.nuannuan.app.shared`, `AfterFirstUnlockThisDeviceOnly`) and never hands it back to JS. Device routes
+  (`Authorization: Bearer`, `authenticateDevice`) can only: `GET /api/device/summary` (`buildDeviceSummary`), `POST
+  /api/device/checkin` (same `recordCheckin` + 「報平安了」 push as the app), `POST /api/device/medications/take` (same
+  `applyMedicationAction` as `/api/profile/medications`), `DELETE /api/device` (self-revoke). Expires after **90 days unused**
+  (`last_used_at` touched at most hourly), ≤10 active per user (oldest revoked). `useDeviceLink` (page.tsx) links on login /
+  foreground; an account switch unlinks the old user's token first; sign-out revokes it (raced with push release, 3 s). A 401
+  makes the widget clear the Keychain and show 「打開暖暖 App 登入就能用」. 我的 → 「已連結的裝置」 lists tokens (`GET /api/device-tokens`)
+  and cancels one (`DELETE /api/device-tokens/[id]`); cancelling **this** phone sets `localStorage nuannuan_device_link_off:<uid>`
+  so it isn't re-linked automatically, and a 「按這裡讓它們能用」 row turns it back on. Privacy policy `#widget`.
+  Apple Developer setup the owner does by hand (App Group `group.com.nuannuan.app`, widget App ID, Keychain Sharing): `docs/iPhone-App上架步驟.md` §2-2.
+  **Simulator test (2026-12-15, iOS 27 simulator, fake API server via a temporary `NuanAPIBase`)**: gallery shows 「暖暖今天」;
+  medium + small widgets render live data; 已吃 and 👋 update the server and the widget at once; the 我吃藥了 / 報平安 shortcuts run
+  from the 捷徑 app (second 我吃藥了 → 「還不到吃藥的時間」); a server-side revoke and sign-out both turn the widget into the 「打開暖暖
+  App」 state and clear the Keychain. **Not testable without a device / signed build**: spoken Siri, real provisioning of the App
+  Group + Keychain group, and iOS's widget refresh budget (the 30-min timeline is a request, not a promise).
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via

@@ -6,6 +6,11 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hant</string>
+	<!-- 主畫面小工具、Siri 用的伺服器和 Keychain 群組（Shared/NuanShared.swift） -->
+	<key>NuanAPIBase</key>
+	<string>https://nuan55.com</string>
+	<key>NuanKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.nuannuan.app.shared</string>
 	<key>CFBundleDisplayName</key>
 	<string>暖暖</string>
 	<key>CFBundleExecutable</key>

@@ -21,6 +21,15 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		5A1CE0102F00000000000001 /* NuanShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0102F00000000000002 /* NuanShared.swift */; };
+		5A1CE0112F00000000000001 /* NuanIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0112F00000000000002 /* NuanIntents.swift */; };
+		5A1CE0122F00000000000001 /* DeviceLinkPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0122F00000000000002 /* DeviceLinkPlugin.swift */; };
+		5A1CE0132F00000000000001 /* NuanShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0132F00000000000002 /* NuanShortcuts.swift */; };
+		5A1CE0142F00000000000001 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5A1CE0142F00000000000002 /* AppShortcuts.strings */; };
+		5A1CE0102F00000000000004 /* NuanShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0102F00000000000002 /* NuanShared.swift */; };
+		5A1CE0112F00000000000004 /* NuanIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0112F00000000000002 /* NuanIntents.swift */; };
+		5A1CE0152F00000000000001 /* NuanWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0152F00000000000002 /* NuanWidget.swift */; };
+		5A1CE0182F00000000000001 /* NuanWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,7 +49,40 @@
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		5A1CE0102F00000000000002 /* NuanShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanShared.swift; sourceTree = "<group>"; };
+		5A1CE0112F00000000000002 /* NuanIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanIntents.swift; sourceTree = "<group>"; };
+		5A1CE0122F00000000000002 /* DeviceLinkPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLinkPlugin.swift; sourceTree = "<group>"; };
+		5A1CE0132F00000000000002 /* NuanShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanShortcuts.swift; sourceTree = "<group>"; };
+		5A1CE0142F00000000000003 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		5A1CE0152F00000000000002 /* NuanWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NuanWidget.swift; sourceTree = "<group>"; };
+		5A1CE0162F00000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A1CE0172F00000000000002 /* NuanWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NuanWidget.entitlements; sourceTree = "<group>"; };
+		5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NuanWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5A1CE0212F00000000000004 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A1CE0182F00000000000001 /* NuanWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		5A1CE0222F00000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1CE0202F00000000000001;
+			remoteInfo = NuanWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		504EC3011FED79650016851F /* Frameworks */ = {
@@ -52,6 +94,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1CE0212F00000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -60,6 +109,8 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				5A1CE0192F00000000000001 /* Shared */,
+				5A1CE0192F00000000000002 /* NuanWidget */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -68,6 +119,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -82,6 +134,9 @@
 				5A1CE0022F00000000000002 /* GallerySaverPlugin.swift */,
 				5A1CE0052F00000000000002 /* NativeAuthPlugin.swift */,
 				5A1CE0072F00000000000002 /* AppleHealthPlugin.swift */,
+				5A1CE0122F00000000000002 /* DeviceLinkPlugin.swift */,
+				5A1CE0132F00000000000002 /* NuanShortcuts.swift */,
+				5A1CE0142F00000000000002 /* AppShortcuts.strings */,
 				5A1CE0042F00000000000002 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -91,6 +146,25 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		5A1CE0192F00000000000001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5A1CE0102F00000000000002 /* NuanShared.swift */,
+				5A1CE0112F00000000000002 /* NuanIntents.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		5A1CE0192F00000000000002 /* NuanWidget */ = {
+			isa = PBXGroup;
+			children = (
+				5A1CE0152F00000000000002 /* NuanWidget.swift */,
+				5A1CE0162F00000000000002 /* Info.plist */,
+				5A1CE0172F00000000000002 /* NuanWidget.entitlements */,
+			);
+			path = NuanWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -103,10 +177,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				5A1CE0212F00000000000004 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5A1CE0222F00000000000001 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -116,6 +192,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		5A1CE0202F00000000000001 /* NuanWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1CE0202F00000000000002 /* Build configuration list for PBXNativeTarget "NuanWidgetExtension" */;
+			buildPhases = (
+				5A1CE0212F00000000000001 /* Sources */,
+				5A1CE0212F00000000000002 /* Frameworks */,
+				5A1CE0212F00000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NuanWidgetExtension;
+			productName = NuanWidgetExtension;
+			productReference = 5A1CE0182F00000000000002 /* NuanWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -131,6 +224,10 @@
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
 					};
+					5A1CE0202F00000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
@@ -140,6 +237,7 @@
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hant",
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -151,6 +249,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				5A1CE0202F00000000000001 /* NuanWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -166,6 +265,14 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				5A1CE0142F00000000000001 /* AppShortcuts.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1CE0212F00000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -182,10 +289,32 @@
 				5A1CE0052F00000000000001 /* NativeAuthPlugin.swift in Sources */,
 				5A1CE0072F00000000000001 /* AppleHealthPlugin.swift in Sources */,
 				5A1CE0032F00000000000001 /* MainViewController.swift in Sources */,
+				5A1CE0122F00000000000001 /* DeviceLinkPlugin.swift in Sources */,
+				5A1CE0132F00000000000001 /* NuanShortcuts.swift in Sources */,
+				5A1CE0102F00000000000001 /* NuanShared.swift in Sources */,
+				5A1CE0112F00000000000001 /* NuanIntents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1CE0212F00000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1CE0152F00000000000001 /* NuanWidget.swift in Sources */,
+				5A1CE0102F00000000000004 /* NuanShared.swift in Sources */,
+				5A1CE0112F00000000000004 /* NuanIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5A1CE0222F00000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1CE0202F00000000000001 /* NuanWidgetExtension */;
+			targetProxy = 5A1CE0222F00000000000002 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -202,6 +331,14 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		5A1CE0142F00000000000002 /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				5A1CE0142F00000000000003 /* zh-Hant */,
+			);
+			name = AppShortcuts.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -332,6 +469,11 @@
 				);
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AppIntents,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -354,9 +496,61 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AppIntents,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		5A1CE0202F00000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = NuanWidget/NuanWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = NuanWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5A1CE0202F00000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = NuanWidget/NuanWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = NuanWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuannuan.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -379,6 +573,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A1CE0202F00000000000002 /* Build configuration list for PBXNativeTarget "NuanWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1CE0202F00000000000003 /* Debug */,
+				5A1CE0202F00000000000004 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
