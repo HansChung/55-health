@@ -8,6 +8,7 @@ import {
   resolveAlertThresholds,
   type AlertThresholdOverrides,
 } from "@/lib/alerts/thresholds";
+import { alertableReading } from "@/lib/apple-health";
 
 // 用 any 表示 supabase admin client（避免引入完整型別）
 type SupabaseAdmin = {
@@ -67,14 +68,16 @@ export async function detectAnomalies(
   }
 
   // ── 規則 2：血壓異常（最近一筆）──
+  // 從 Apple 健康匯入的讀數只看 48 小時內量的（alertableReading）：第一次連接會匯入 30 天的舊資料。
+  // 用 select("*")：還沒跑 add-apple-health.sql 時沒有 source 欄，指名選它會整個查詢失敗、警示全停。
   const { data: bp } = await supabase
     .from("health_metrics")
-    .select("systolic, diastolic, measured_at")
+    .select("*")
     .eq("user_id", elderId)
     .eq("metric_type", "blood_pressure")
     .order("measured_at", { ascending: false })
     .limit(1);
-  if (bp?.[0]) {
+  if (bp?.[0] && alertableReading(bp[0], now)) {
     const { systolic, diastolic } = bp[0];
     if (systolic != null && diastolic != null) {
       if (systolic >= T.bpSystolicHigh || diastolic >= T.bpDiastolicHigh) {
@@ -100,12 +103,12 @@ export async function detectAnomalies(
   // ── 規則 3：血糖異常（最近一筆）──
   const { data: bg } = await supabase
     .from("health_metrics")
-    .select("glucose_mg_dl, glucose_context, measured_at")
+    .select("*")
     .eq("user_id", elderId)
     .eq("metric_type", "blood_glucose")
     .order("measured_at", { ascending: false })
     .limit(1);
-  if (bg?.[0]?.glucose_mg_dl != null) {
+  if (bg?.[0]?.glucose_mg_dl != null && alertableReading(bg[0], now)) {
     const g = bg[0].glucose_mg_dl as number;
     const isFasting = bg[0].glucose_context === "fasting";
     const highLimit = isFasting ? T.glucoseFastingHigh : T.glucoseHigh;
@@ -132,14 +135,15 @@ export async function detectAnomalies(
   const weekAgo = new Date(now - 7 * DAY_MS).toISOString();
   const { data: weights } = await supabase
     .from("health_metrics")
-    .select("weight_kg, measured_at")
+    .select("*")
     .eq("user_id", elderId)
     .eq("metric_type", "weight")
     .gte("measured_at", weekAgo)
     .order("measured_at", { ascending: false });
   if (weights && weights.length >= 2) {
     const valid = weights.filter((w: any) => w.weight_kg != null);
-    if (valid.length >= 2) {
+    // 最新那筆是匯入的舊資料 → 不通知（一週內的變化等下一筆新量的再說）
+    if (valid.length >= 2 && alertableReading(valid[0], now)) {
       const latest = valid[0].weight_kg as number;
       const oldest = valid[valid.length - 1].weight_kg as number;
       const diff = latest - oldest;

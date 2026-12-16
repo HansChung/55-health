@@ -10,6 +10,9 @@ import { bpLevel, glucoseLevel, splitPeriods, type GlucoseContext, type Level, t
 import { metricFeedback, type MetricFeedback } from "@/lib/metric-feedback";
 import { trackError, trackEvent } from "@/lib/telemetry";
 import { checkMetricInput } from "@/lib/metric-input";
+import { AppleDailyCard, AppleHealthCard } from "@/components/apple-health-card";
+import { APPLE_HEALTH_SYNCED_EVENT } from "@/lib/apple-health-client";
+import { APPLE_HEALTH_LABEL, APPLE_HEALTH_SOURCE } from "@/lib/apple-health";
 
 interface HealthMetricsScreenProps {
   onBack: () => void;
@@ -62,6 +65,13 @@ export function HealthMetricsScreen({ onBack }: HealthMetricsScreenProps) {
     reload();
   }, [tab, range]);
 
+  // 從 Apple 健康匯入了新的紀錄 → 重讀
+  useEffect(() => {
+    const onSynced = () => { reload(); };
+    window.addEventListener(APPLE_HEALTH_SYNCED_EVENT, onSynced);
+    return () => window.removeEventListener(APPLE_HEALTH_SYNCED_EVENT, onSynced);
+  }, [tab, range]);
+
   return (
     <SubPage
       title="健康紀錄"
@@ -74,6 +84,10 @@ export function HealthMetricsScreen({ onBack }: HealthMetricsScreenProps) {
         </button>
       }
     >
+      {/* iPhone App：連接 Apple 健康 */}
+      <AppleHealthCard />
+      <AppleDailyCard />
+
       {/* Tabs */}
       <div style={{
         display: "flex", gap: 8, marginBottom: 20,
@@ -272,7 +286,9 @@ function MetricRow({ metric, onDeleted }: { metric: HealthMetric; onDeleted: () 
   const info = TAB_INFO[metric.metric_type as TabType];
 
   const handleDelete = async () => {
-    if (!confirm("刪除這筆記錄？")) return;
+    if (!confirm(metric.source === APPLE_HEALTH_SOURCE
+      ? "刪除這筆從 Apple 健康帶進來的記錄？\n之後同步不會再把它帶回來；「健康」App 裡的不會動。"
+      : "刪除這筆記錄？")) return;
     try {
       await api.deleteMetric(metric.id);
       onDeleted();
@@ -308,6 +324,7 @@ function MetricRow({ metric, onDeleted }: { metric: HealthMetric; onDeleted: () 
           {new Date(metric.measured_at).toLocaleString("zh-TW", {
             month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
           })}
+          {metric.source === APPLE_HEALTH_SOURCE && <span> · 來自{APPLE_HEALTH_LABEL}</span>}
         </div>
         {metric.notes && (
           <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", marginTop: 2 }}>

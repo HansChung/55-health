@@ -15,6 +15,7 @@
 		5A1CE0022F00000000000001 /* GallerySaverPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0022F00000000000002 /* GallerySaverPlugin.swift */; };
 		5A1CE0052F00000000000001 /* NativeAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0052F00000000000002 /* NativeAuthPlugin.swift */; };
 		5A1CE0062F00000000000001 /* LineSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1CE0062F00000000000003 /* LineSDK */; };
+		5A1CE0072F00000000000001 /* AppleHealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0072F00000000000002 /* AppleHealthPlugin.swift */; };
 		5A1CE0032F00000000000001 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1CE0032F00000000000002 /* MainViewController.swift */; };
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
@@ -31,6 +32,7 @@
 		5A1CE0022F00000000000002 /* GallerySaverPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GallerySaverPlugin.swift; sourceTree = "<group>"; };
 		5A1CE0032F00000000000002 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		5A1CE0052F00000000000002 /* NativeAuthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAuthPlugin.swift; sourceTree = "<group>"; };
+		5A1CE0072F00000000000002 /* AppleHealthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthPlugin.swift; sourceTree = "<group>"; };
 		5A1CE0042F00000000000002 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -79,6 +81,7 @@
 				5A1CE0032F00000000000002 /* MainViewController.swift */,
 				5A1CE0022F00000000000002 /* GallerySaverPlugin.swift */,
 				5A1CE0052F00000000000002 /* NativeAuthPlugin.swift */,
+				5A1CE0072F00000000000002 /* AppleHealthPlugin.swift */,
 				5A1CE0042F00000000000002 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -177,6 +180,7 @@
 				5A1CE0012F00000000000001 /* SceneDelegate.swift in Sources */,
 				5A1CE0022F00000000000001 /* GallerySaverPlugin.swift in Sources */,
 				5A1CE0052F00000000000001 /* NativeAuthPlugin.swift in Sources */,
+				5A1CE0072F00000000000001 /* AppleHealthPlugin.swift in Sources */,
 				5A1CE0032F00000000000001 /* MainViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
