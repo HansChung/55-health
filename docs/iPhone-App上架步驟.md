@@ -240,6 +240,8 @@ Xcode 上方裝置選 **Any iOS Device (arm64)** → 選單 **Product → Archiv
 
 ### 9. 填上架資料（App Store Connect → 您的 App）
 
+可以直接複製貼上的名稱、副標題、描述、關鍵字、截圖清單、年齡分級：[App-Store上架資料.md](./App-Store上架資料.md)。
+
 - **截圖**：6.9 吋 iPhone（1320×2868），至少 3 張。可以用 Xcode 模擬器 iPhone 17 Pro Max 開 App，按 ⌘S 存圖。
 - **描述、關鍵字、宣傳文字**（繁體中文）。
 - **支援網址**：https://nuan55.com
