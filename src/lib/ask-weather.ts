@@ -20,6 +20,9 @@ function recentUserTexts(messages: AskMessage[]): string[] {
   return messages.filter((m) => m.role === "user").slice(-2).reverse().map((m) => m.text);
 }
 
+/** 找縣市時往回看幾則使用者的話（「台南今天天氣」→「明天會下雨嗎」→「要帶傘嗎」還是台南） */
+const COUNTY_LOOKBACK = 6;
+
 /** 這一輪要不要給模型天氣：最新一則問天氣，或上一則問天氣、這一則補了縣市 */
 export function askNeedsWeather(messages: AskMessage[]): boolean {
   const [latest, previous] = recentUserTexts(messages);
@@ -36,7 +39,12 @@ export function askWeatherCounty(
   deviceCounty: unknown,
   savedCounty: unknown
 ): TaiwanCounty | null {
-  for (const text of recentUserTexts(messages)) {
+  const userTexts = messages
+    .filter((m) => m.role === "user")
+    .slice(-COUNTY_LOOKBACK)
+    .reverse()
+    .map((m) => m.text);
+  for (const text of userTexts) {
     const found = countiesInText(text);
     if (found.length) return found[0];
   }

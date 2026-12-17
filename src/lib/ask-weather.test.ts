@@ -28,6 +28,10 @@ describe("問暖暖問天氣", () => {
     expect(askWeatherCounty([user("今天天氣")], "台北市", "高雄市")).toBe("臺北市");
     expect(askWeatherCounty([user("今天天氣")], "亂寫", "高雄市")).toBe("高雄市");
     expect(askWeatherCounty([user("今天天氣")], null, null)).toBeNull();
+    // 第三輪以後還是剛剛講的縣市，不會換成手機選的
+    const thread = [user("台南今天天氣"), bot("…"), user("明天會下雨嗎"), bot("…"), user("要帶傘嗎")];
+    expect(askWeatherCounty(thread, "臺北市", null)).toBe("臺南市");
+    expect(askWeatherCounty(thread, null, null)).toBe("臺南市");
   });
 
   it("給模型的預報只有氣象署的數字，系統提示裡會出現；沒有縣市就叫它問，不准猜", () => {
