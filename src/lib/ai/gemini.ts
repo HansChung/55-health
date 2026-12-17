@@ -60,20 +60,22 @@ export function isGeminiConfigured(): boolean {
 }
 
 /**
- * 看圖模型的備援：主模型在邁笙的線路全掛時改用這個再試一次
- * 2026-11-12 gem-3.8-flash 勾選的兩條線路（AM-cli、ZG-Anti-GEM-1）同時「臨時下線」→ 拍照記餐、拍照問暖暖整天都失敗；
- * gem-3.5-flash-lite 也看得懂照片（實測約 2 秒、JSON 正常），平常就給文字用，線路是另一組。
- * LK888_VISION_FALLBACK_MODEL 可改；設成 none 就關掉。只有走邁笙的看圖任務才有。
+ * 邁笙線路掛掉時的備援模型：主模型失敗就用這個再試一次（只試一次）
+ * - 看圖：2026-11-12 gem-3.8-flash 勾選的兩條線路（AM-cli、ZG-Anti-GEM-1）同時「臨時下線」→ 拍照記餐、拍照問暖暖整天都失敗；
+ *   gem-3.5-flash-lite 也看得懂照片（實測約 2 秒、JSON 正常），平常就給文字用，線路是另一組。LK888_VISION_FALLBACK_MODEL 可改。
+ * - 文字：2026-12-17 gem-3.5-flash-lite 的線路回 429 upstream_saturated（滿載）→ 問暖暖、首頁 AI 建議失敗；
+ *   改用看圖的 gem-3.8-flash（線路是另一組，比較貴，只有失敗時才用）。LK888_TEXT_FALLBACK_MODEL 可改。
+ * 設成 none 就關掉。只有走邁笙才有（Google 直連沒有）。
  */
-export function visionFallbackModel(
+export function lk888FallbackModel(
   env: Record<string, string | undefined>,
   task: GeminiTask,
   config: GeminiConfig
 ): string | null {
-  if (config.provider !== "lk888" || task !== "vision") return null;
-  const raw = env.LK888_VISION_FALLBACK_MODEL?.trim();
+  if (config.provider !== "lk888") return null;
+  const raw = (task === "vision" ? env.LK888_VISION_FALLBACK_MODEL : env.LK888_TEXT_FALLBACK_MODEL)?.trim();
   if (raw && raw.toLowerCase() === "none") return null;
-  const model = raw || LK888_DEFAULT_MODEL.text;
+  const model = raw || LK888_DEFAULT_MODEL[task === "vision" ? "text" : "vision"];
   return model === config.model ? null : model;
 }
 
@@ -100,7 +102,7 @@ export function getGeminiModel(
     );
   const model = build(config.model);
 
-  const fallback = visionFallbackModel(process.env, opts.task ?? "vision", config);
+  const fallback = lk888FallbackModel(process.env, opts.task ?? "vision", config);
   if (fallback) {
     const primary = model.generateContent.bind(model);
     model.generateContent = async (...args) => {

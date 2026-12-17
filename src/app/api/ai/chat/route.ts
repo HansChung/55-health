@@ -26,6 +26,11 @@ import {
   trimAskHistory,
 } from "@/lib/ask";
 import { blockedResponse, type PlanAccess } from "@/lib/plan-access-server";
+import type { AskMessage } from "@/lib/ask";
+import { askNeedsWeather, askWeatherCounty, weatherContextText, type AskWeather } from "@/lib/ask-weather";
+import { countiesAir } from "@/lib/air-quality-server";
+import { buildTodayWeather } from "@/lib/today-weather";
+import { countyForecast, isWeatherConfigured } from "@/lib/weather-server";
 
 export const maxDuration = 60;
 
@@ -41,7 +46,38 @@ const Schema = z.object({
   chapterId: z.string().regex(/^\d{4}$/).nullish(),
   chapterTitle: z.string().max(ASK_CHAPTER_TITLE_MAX * 2).nullish(),
   guide: z.object({ label: z.string().max(40), text: z.string().max(ASK_GUIDE_MAX * 2) }).nullish(),
+  /** 這支手機「今天天氣」選過的縣市；只在問天氣時用 */
+  weatherCounty: z.string().max(10).nullish(),
 });
+
+/**
+ * 問天氣才查（跟「今天天氣」同一份、同一個快取，不花 AI 錢）；天氣功能關掉、沒設 CWA_API_KEY、故事／書本模式都不查。
+ * 查不到縣市 → 叫模型問他在哪裡；氣象署拿不到 → 叫模型說等一下再問。絕不讓模型自己猜天氣
+ */
+async function weatherForAsk(
+  userId: string,
+  messages: AskMessage[],
+  deviceCounty: string | null | undefined,
+  conditions: string[],
+  access: PlanAccess
+): Promise<AskWeather | null> {
+  if (!askNeedsWeather(messages) || !isWeatherConfigured() || blockedResponse(access, "weather")) return null;
+  let county = askWeatherCounty(messages, deviceCounty, null);
+  if (!county) {
+    const { data } = await createSupabaseAdmin().from("profiles").select("notification_settings").eq("id", userId).maybeSingle();
+    const saved = (data?.notification_settings as { daily_weather?: { county?: unknown } } | null)?.daily_weather?.county;
+    county = askWeatherCounty(messages, null, saved);
+  }
+  if (!county) return { kind: "no_county" };
+  try {
+    const [periods, air] = await Promise.all([countyForecast(county), countiesAir()]);
+    const weather = periods ? buildTodayWeather({ county, periods, air: air.get(county) ?? null, conditions }) : null;
+    return weather ? { kind: "forecast", text: weatherContextText(weather) } : { kind: "unavailable" };
+  } catch (e) {
+    console.warn("[api] 問暖暖天氣:", e instanceof Error ? e.message : e);
+    return { kind: "unavailable" };
+  }
+}
 
 async function quotaFor(userId: string, access: PlanAccess) {
   const used = await countEndpointSuccessSince(userId, ENDPOINT, taipeiDayStartIso());
@@ -110,6 +146,10 @@ export async function POST(req: NextRequest) {
     ? { label: body.guide.label.trim().slice(0, 40), text: [...body.guide.text.trim()].slice(0, ASK_GUIDE_MAX).join("") }
     : null;
   try {
+    const weather =
+      body.mode === "chat"
+        ? await weatherForAsk(user.id, messages, body.weatherCounty, profile?.chronic_conditions ?? [], access)
+        : null;
     const { reply, usage } = await askNuannuan(messages, {
       displayName: profile?.display_name,
       age: profile?.age,
@@ -118,8 +158,15 @@ export async function POST(req: NextRequest) {
       mode: body.mode,
       chapterTitle,
       guide,
+      weather,
     });
-    const metadata = { provider: usage.provider, mode: body.mode, chapter: body.chapterId ?? null, turns: messages.length };
+    const metadata = {
+      provider: usage.provider,
+      mode: body.mode,
+      chapter: body.chapterId ?? null,
+      turns: messages.length,
+      ...(weather ? { weather: weather.kind } : {}),
+    };
     if (slot.id) {
       await finishReservedUsage(slot.id, { model: usage.model, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, metadata });
     } else {

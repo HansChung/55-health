@@ -163,8 +163,11 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   day): `getGeminiModel` retries a failed lk888 **vision** call once with `LK888_VISION_FALLBACK_MODEL` (default
   `gem-3.5-flash-lite`, which reads photos fine — tested ~2 s, valid JSON; `none` disables) on 403/408/429/5xx/network
   errors (`shouldFallBack`; not 400/401), and sets `config.model` to the model that answered — so callers must record
-  usage from the `config` returned by `getGeminiModel`, not a separate `resolveGeminiConfig()`. Text tasks have no
-  fallback. Still tick a second group for gem-3.8-flash in the lk888 console; the fallback is only a safety net.
+  usage from the `config` returned by `getGeminiModel`, not a separate `resolveGeminiConfig()`. **Text fallback**
+  (2026-12-17: gem-3.5-flash-lite answered 429 `upstream_saturated` → 問暖暖 and the home AI suggestion failed): text
+  tasks retry the same way with `LK888_TEXT_FALLBACK_MODEL` (default `gem-3.8-flash`, a different channel group; pricier,
+  only used on failure; `none` disables) — `lk888FallbackModel`. Still tick a second group for both models in the lk888
+  console; the fallback is only a safety net.
 
 - **Database privileges** (`supabase/fix-privilege-escalation.sql`, needs `add-stripe-customer.sql` first): the anon
   key is public, so anything enforced only in an API route can be bypassed with PostgREST + the user's own JWT.
@@ -1208,6 +1211,14 @@ stack works well for auth + meal/diary CRUD:
   server adds 暖暖's instructions (`buildAskSystemPrompt`: Traditional Chinese, short, no Markdown, no diagnosis,
   no invented live info, anti-fraud, never recommends other AI products, describes 暖暖's real features) via
   Gemini `systemInstruction`; text model = `gem-3.5-flash-lite` through lk888 (~0.004 算力 per reply).
+- **問天氣** (2026-12-17, owner: 「問暖暖沒辦法問天氣，會說他不知道」 — rule 4 forbids inventing live info): when the latest
+  user message asks about the weather (`isWeatherQuestion`), or the previous one did and this one names a county,
+  `/api/ai/chat` (mode `chat` only) fetches the same CWA forecast + AQI as 今天天氣 (`countyForecast` / `countiesAir`, cached,
+  no AI cost) and puts it in the system prompt (`askWeatherPrompt`, `src/lib/ask-weather.ts`). County = one named in the
+  question > this phone's 今天天氣 county (the client sends `weatherCounty` from `localStorage nuannuan_weather_county`) >
+  the morning-push county; none → the model asks which county; CWA down → it says try later. Never lets the model guess.
+  Skipped when `weather` is switched off or `CWA_API_KEY` is missing. `ai_usage.metadata.weather` = forecast｜no_county｜
+  unavailable. 跟暖暖聊聊 (voice) doesn't get it yet — the question is audio, so the server can't see the words first.
 - Book context: `chapterTitle`, plus the user's own guide from browser storage (`buildGuideContext`: 0407←0406
   日常飲食指南, 0607←0606 動能指南, 0707←0706 活動參與指南). `mode: "guided"` (0801, 0805) makes 暖暖 ask one
   question at a time; `mode: "summary"` summarises the thread, which is saved to

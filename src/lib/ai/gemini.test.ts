@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { analyzeFoodImage, getGeminiModel, modelText, parseModelJson, resolveGeminiConfig, shouldFallBack, visionFallbackModel } from "./gemini";
+import { analyzeFoodImage, getGeminiModel, modelText, parseModelJson, resolveGeminiConfig, shouldFallBack, lk888FallbackModel } from "./gemini";
 
 describe("resolveGeminiConfig", () => {
   it("有 LK888_API_KEY → 走邁笙，預設 gem-3.8-flash", () => {
@@ -184,13 +184,22 @@ describe("parseModelJson：前後多了文字也拿得到 JSON", () => {
 describe("看圖模型備援（2026-11-12 gem-3.8-flash 的線路全部臨時下線）", () => {
   const lk = resolveGeminiConfig({ LK888_API_KEY: "sk" });
 
-  it("走邁笙的看圖任務才有備援，預設 gem-3.5-flash-lite，可改、可關", () => {
-    expect(visionFallbackModel({}, "vision", lk)).toBe("gem-3.5-flash-lite");
-    expect(visionFallbackModel({ LK888_VISION_FALLBACK_MODEL: "gem-3.5-flash" }, "vision", lk)).toBe("gem-3.5-flash");
-    expect(visionFallbackModel({ LK888_VISION_FALLBACK_MODEL: "none" }, "vision", lk)).toBeNull();
-    expect(visionFallbackModel({}, "text", lk)).toBeNull();
-    expect(visionFallbackModel({}, "vision", { ...lk, model: "gem-3.5-flash-lite" })).toBeNull();
-    expect(visionFallbackModel({}, "vision", resolveGeminiConfig({ GEMINI_API_KEY: "g" }))).toBeNull();
+  it("走邁笙的看圖任務：預設備援 gem-3.5-flash-lite，可改、可關", () => {
+    expect(lk888FallbackModel({}, "vision", lk)).toBe("gem-3.5-flash-lite");
+    expect(lk888FallbackModel({ LK888_VISION_FALLBACK_MODEL: "gem-3.5-flash" }, "vision", lk)).toBe("gem-3.5-flash");
+    expect(lk888FallbackModel({ LK888_VISION_FALLBACK_MODEL: "none" }, "vision", lk)).toBeNull();
+    expect(lk888FallbackModel({}, "vision", { ...lk, model: "gem-3.5-flash-lite" })).toBeNull();
+    expect(lk888FallbackModel({}, "vision", resolveGeminiConfig({ GEMINI_API_KEY: "g" }))).toBeNull();
+  });
+
+  it("走邁笙的文字任務（2026-12-17 gem-3.5-flash-lite 滿載）：預設備援 gem-3.8-flash，可改、可關；看圖的設定不影響文字", () => {
+    const text = resolveGeminiConfig({ LK888_API_KEY: "sk" }, { task: "text" });
+    expect(lk888FallbackModel({}, "text", text)).toBe("gem-3.8-flash");
+    expect(lk888FallbackModel({ LK888_TEXT_FALLBACK_MODEL: "gem-3.5-flash" }, "text", text)).toBe("gem-3.5-flash");
+    expect(lk888FallbackModel({ LK888_TEXT_FALLBACK_MODEL: "none" }, "text", text)).toBeNull();
+    expect(lk888FallbackModel({ LK888_VISION_FALLBACK_MODEL: "none" }, "text", text)).toBe("gem-3.8-flash");
+    expect(lk888FallbackModel({}, "text", { ...text, model: "gem-3.8-flash" })).toBeNull();
+    expect(lk888FallbackModel({}, "text", resolveGeminiConfig({ GEMINI_API_KEY: "g" }, { task: "text" }))).toBeNull();
   });
 
   it("線路下線、限流、5xx、連不上才換；請求本身錯了不換", () => {
@@ -263,8 +272,22 @@ describe("看圖模型備援（2026-11-12 gem-3.8-flash 的線路全部臨時下
     });
   });
 
-  it("文字任務不備援", async () => {
-    await withFetch([fail(403)], async (urls) => {
+  it("文字任務：gem-3.5-flash-lite 回 429 滿載 → 改用 gem-3.8-flash，用量記成真的回答的模型", async () => {
+    await withFetch([fail(429), ok("天冷先暖身再量")], async (urls) => {
+      const { model, config } = getGeminiModel({}, { task: "text" });
+      const res = await model.generateContent("hi");
+      expect(modelText(res.response)).toBe("天冷先暖身再量");
+      expect(urls).toEqual([
+        "https://api.lk888.ai/v1beta/models/gem-3.5-flash-lite:generateContent",
+        "https://api.lk888.ai/v1beta/models/gem-3.8-flash:generateContent",
+      ]);
+      expect(config.model).toBe("gem-3.8-flash");
+    });
+  });
+
+  it("文字任務：LK888_TEXT_FALLBACK_MODEL=none 就不備援", async () => {
+    await withFetch([fail(429)], async (urls) => {
+      vi.stubEnv("LK888_TEXT_FALLBACK_MODEL", "none");
       const { model } = getGeminiModel({}, { task: "text" });
       await expect(model.generateContent("hi")).rejects.toThrow();
       expect(urls).toHaveLength(1);

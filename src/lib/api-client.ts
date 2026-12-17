@@ -49,6 +49,15 @@ function refreshWidgets<T>(result: T): T {
   return result;
 }
 
+/** 這支手機在「今天天氣」選過的縣市（weather-screen 的 nuannuan_weather_county）；沒有就 null */
+function deviceWeatherCounty(): string | null {
+  try {
+    return typeof window !== "undefined" ? localStorage.getItem("nuannuan_weather_county") : null;
+  } catch {
+    return null;
+  }
+}
+
 /** 「我的 → 已連結的裝置」的一列 */
 export interface LinkedDevice {
   id: string;
@@ -395,7 +404,8 @@ export const api = {
   }) =>
     apiFetch<{ reply: string; quota: { used: number; limit: number } }>("/api/ai/chat", {
       method: "POST",
-      json: input,
+      // 問天氣時用這支手機「今天天氣」選過的縣市（伺服器只在問天氣時才用）
+      json: { ...input, weatherCounty: deviceWeatherCounty() },
       timeoutMs: 60000,
     }),
 
