@@ -24,11 +24,11 @@
 	<key>NuanAPIBase</key>
 	<string>https://nuan55.com</string>
 	<key>NuanKeychainGroup</key>
-	<string>$(AppIdentifierPrefix)com.nuannuan.app.shared</string>
+	<string>$(AppIdentifierPrefix)com.nuan55.app.shared</string>
 	<!-- 單一 target 的手錶 App，跟著 iPhone 的暖暖一起裝 -->
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
-	<string>com.nuannuan.app</string>
+	<string>com.nuan55.app</string>
 </dict>
 </plist>

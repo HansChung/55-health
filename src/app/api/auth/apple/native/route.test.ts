@@ -97,7 +97,7 @@ const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 function identityToken(claims: Record<string, unknown>) {
   const now = Math.floor(Date.now() / 1000);
   const head = `${b64({ alg: "RS256", kid: "k1" })}.${b64({
-    iss: "https://appleid.apple.com", aud: "com.nuannuan.app", iat: now, exp: now + 600, email_verified: "true", ...claims,
+    iss: "https://appleid.apple.com", aud: "com.nuan55.app", iat: now, exp: now + 600, email_verified: "true", ...claims,
   })}`;
   return `${head}.${sign("RSA-SHA256", Buffer.from(head), privateKey).toString("base64url")}`;
 }

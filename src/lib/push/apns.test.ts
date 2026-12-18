@@ -27,7 +27,7 @@ describe("APNs：設定", () => {
     expect(cfg).toMatchObject({
       keyId: "K",
       teamId: "T",
-      bundleId: "com.nuannuan.app",
+      bundleId: "com.nuan55.app",
       hosts: { production: "https://api.push.apple.com", sandbox: "https://api.sandbox.push.apple.com" },
     });
   });
@@ -139,7 +139,7 @@ describe("APNs：送出", () => {
       keyId: "KEY123",
       teamId: "TEAM456",
       privateKey: PEM,
-      bundleId: "com.nuannuan.app",
+      bundleId: "com.nuan55.app",
       hosts: { production: prod.url, sandbox: sand.url },
     };
     const TOKEN_GONE = "c".repeat(64);
@@ -167,7 +167,7 @@ describe("APNs：送出", () => {
 
     const first = seen[0];
     expect(first.path).toBe(`/3/device/${TOKEN_A}`);
-    expect(first.headers["apns-topic"]).toBe("com.nuannuan.app");
+    expect(first.headers["apns-topic"]).toBe("com.nuan55.app");
     expect(first.headers["apns-push-type"]).toBe("alert");
     expect(first.headers["apns-collapse-id"]).toBe("birthday");
     expect(String(first.headers.authorization)).toMatch(/^bearer [\w-]+\.[\w-]+\.[\w-]+$/);

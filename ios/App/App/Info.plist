@@ -10,7 +10,7 @@
 	<key>NuanAPIBase</key>
 	<string>https://nuan55.com</string>
 	<key>NuanKeychainGroup</key>
-	<string>$(AppIdentifierPrefix)com.nuannuan.app.shared</string>
+	<string>$(AppIdentifierPrefix)com.nuan55.app.shared</string>
 	<key>CFBundleDisplayName</key>
 	<string>暖暖</string>
 	<key>CFBundleExecutable</key>

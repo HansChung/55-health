@@ -28,7 +28,7 @@ function token(claims: Record<string, unknown>, header: Record<string, unknown> 
 const NOW = 1_800_000_000;
 const base = {
   iss: "https://appleid.apple.com",
-  aud: "com.nuannuan.app",
+  aud: "com.nuan55.app",
   exp: NOW + 600,
   iat: NOW,
   sub: "001234.abcdef.0123",
@@ -47,7 +47,7 @@ const cfg = appleConfig({})!;
 
 describe("appleConfig", () => {
   it("defaults to the app bundle id and borrows the APNs key", () => {
-    expect(cfg.clientIds).toEqual(["com.nuannuan.app"]);
+    expect(cfg.clientIds).toEqual(["com.nuan55.app"]);
     expect(cfg.teamId).toBeNull();
     const c = appleConfig({ APNS_TEAM_ID: "T", APNS_KEY_ID: "K", APNS_PRIVATE_KEY: "P", APPLE_LOGIN_CLIENT_IDS: "a, b" })!;
     expect(c).toMatchObject({ clientIds: ["a", "b"], teamId: "T", keyId: "K", privateKey: "P" });
@@ -60,7 +60,7 @@ describe("verifyAppleIdentityToken", () => {
   it("accepts a good token and lower-cases the email", async () => {
     stubKeys();
     const p = await verifyAppleIdentityToken(cfg, token(base), "n-1", NOW);
-    expect(p).toEqual({ sub: base.sub, clientId: "com.nuannuan.app", email: "grandma@example.com", isPrivateEmail: false });
+    expect(p).toEqual({ sub: base.sub, clientId: "com.nuan55.app", email: "grandma@example.com", isPrivateEmail: false });
   });
 
   it("marks private relay addresses", async () => {
@@ -102,14 +102,14 @@ describe("verifyAppleIdentityToken", () => {
 
 describe("appleClientSecret", () => {
   it("is null without a key and a valid ES256 JWT with one", () => {
-    expect(appleClientSecret(cfg, "com.nuannuan.app")).toBeNull();
+    expect(appleClientSecret(cfg, "com.nuan55.app")).toBeNull();
     const pair = generateKeyPairSync("ec", { namedCurve: "P-256" });
     const pem = pair.privateKey.export({ format: "pem", type: "pkcs8" }).toString();
-    const secret = appleClientSecret({ ...cfg, teamId: "TEAM", keyId: "KEY", privateKey: pem }, "com.nuannuan.app", NOW)!;
+    const secret = appleClientSecret({ ...cfg, teamId: "TEAM", keyId: "KEY", privateKey: pem }, "com.nuan55.app", NOW)!;
     const [h, b, s] = secret.split(".");
     expect(JSON.parse(Buffer.from(h, "base64url").toString())).toEqual({ alg: "ES256", kid: "KEY" });
     expect(JSON.parse(Buffer.from(b, "base64url").toString())).toEqual({
-      iss: "TEAM", iat: NOW, exp: NOW + 300, aud: "https://appleid.apple.com", sub: "com.nuannuan.app",
+      iss: "TEAM", iat: NOW, exp: NOW + 300, aud: "https://appleid.apple.com", sub: "com.nuan55.app",
     });
     const pub = createPublicKey(pair.privateKey);
     expect(verify("sha256", Buffer.from(`${h}.${b}`), { key: pub, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url"))).toBe(true);
