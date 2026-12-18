@@ -31,7 +31,7 @@ export interface AppleConfig {
 
 type Env = Record<string, string | undefined>;
 
-export const DEFAULT_APPLE_CLIENT_ID = "com.nuannuan.app";
+export const DEFAULT_APPLE_CLIENT_ID = "com.nuan55.app";
 
 /**
  * 金鑰可以跟 Apple 推播共用同一把 .p8（建立金鑰時兩個都勾）：沒設 APPLE_SIGNIN_* 就用 APNS_*。

@@ -5,11 +5,11 @@
 	<!-- 跟手錶 App 共用：快取的今天摘要（App Group）、裝置權杖（Keychain 共用群組） -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.nuannuan.app</string>
+		<string>group.com.nuan55.app</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)com.nuannuan.app.shared</string>
+		<string>$(AppIdentifierPrefix)com.nuan55.app.shared</string>
 	</array>
 </dict>
 </plist>

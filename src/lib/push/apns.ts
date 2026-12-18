@@ -9,7 +9,7 @@
  *   APNS_KEY_ID        金鑰 ID（10 碼，Apple Developer → Keys）
  *   APNS_TEAM_ID       Team ID（10 碼）
  *   APNS_PRIVATE_KEY   .p8 檔整份內容（可以把換行寫成 \n；舊名 APNS_KEY_P8 也可以）
- *   APNS_BUNDLE_ID     選填，預設 com.nuannuan.app
+ *   APNS_BUNDLE_ID     選填，預設 com.nuan55.app
  *   APNS_HOST_PRODUCTION / APNS_HOST_SANDBOX  選填，只給本機測試指到假伺服器
  *
  * 環境：TestFlight、App Store 版的 token 只能送正式環境（production）；Xcode 直接裝到手機的版本只能送 sandbox。
@@ -39,7 +39,7 @@ export type ApnsConfig = {
   hosts: Record<ApnsEnvironment, string>;
 };
 
-export const DEFAULT_APNS_BUNDLE_ID = "com.nuannuan.app";
+export const DEFAULT_APNS_BUNDLE_ID = "com.nuan55.app";
 const DEFAULT_HOSTS: Record<ApnsEnvironment, string> = {
   production: "https://api.push.apple.com",
   sandbox: "https://api.sandbox.push.apple.com",

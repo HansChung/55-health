@@ -34,7 +34,7 @@ App 是外殼：打開就載入 https://nuan55.com，網站更新 App 就跟著�
 
 ## 三、已經做好的（程式裡）
 
-- `ios/` 專案：Bundle ID `com.nuannuan.app`、名稱「暖暖」、只支援 iPhone、只能直式。
+- `ios/` 專案：Bundle ID `com.nuan55.app`、名稱「暖暖」、只支援 iPhone、只能直式。
 - 相機、麥克風、相簿的中文用途說明（`ios/App/App/Info.plist`）。
 - App 圖示（橘子）和啟動畫面。
 - 沒網路時的提示頁（`mobile-shell/offline.html`）。
@@ -109,21 +109,21 @@ Xcode 左邊點最上面的 **App** → 中間選 TARGETS 的 **App** → **Sign
 - **Team** 選您的開發者帳號（第一次要先在 Xcode → Settings → Accounts 登入 Apple ID）
 - 下面應該已經有 **Push Notifications**（專案裡已經設好）。沒有的話按「＋ Capability」加上。
 
-Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer 網站登記（含推播權限）。
+Bundle Identifier 是 `com.nuan55.app`，Xcode 會自動到 Apple Developer 網站登記（含推播權限）。
 
 ### 2-2. 小工具和 Siri 要的設定（Apple Developer 網站＋Xcode）
 
 專案裡已經有小工具（TARGETS 多了一個 **NuanWidgetExtension**）和這些能力的設定檔，但 Apple 那邊要登記才能裝到真的 iPhone、上傳：
 
 1. **App Group**：https://developer.apple.com/account → **Certificates, Identifiers & Profiles** → **Identifiers** →
-   右上角下拉選 **App Groups** → **＋** → Description 填「暖暖共用」、Identifier 填 `group.com.nuannuan.app` → Continue → Register。
-2. **App 的 App ID 打開 App Groups**：Identifiers → 點 `com.nuannuan.app` → 往下勾 **App Groups** → 右邊 **Configure** →
-   勾 `group.com.nuannuan.app` → Continue → Save。
+   右上角下拉選 **App Groups** → **＋** → Description 填「暖暖共用」、Identifier 填 `group.com.nuan55.app` → Continue → Register。
+2. **App 的 App ID 打開 App Groups**：Identifiers → 點 `com.nuan55.app` → 往下勾 **App Groups** → 右邊 **Configure** →
+   勾 `group.com.nuan55.app` → Continue → Save。
 3. **小工具的 App ID**：Identifiers → **＋** → App IDs → App → Description「暖暖小工具」、Bundle ID 選 Explicit 填
-   `com.nuannuan.app.widget` → 往下勾 **App Groups**（Configure 一樣勾 `group.com.nuannuan.app`）→ Continue → Register。
+   `com.nuan55.app.widget` → 往下勾 **App Groups**（Configure 一樣勾 `group.com.nuan55.app`）→ Continue → Register。
 4. **Keychain 共用不用在網站設定**（Keychain Sharing 不是 App ID 的選項，只要兩個 target 是同一個 Team 就行）。在 Xcode 確認：
-   TARGETS 的 **App** 和 **NuanWidgetExtension** 都選 **Signing & Capabilities** → 兩個都有 **App Groups**（勾著 `group.com.nuannuan.app`）
-   和 **Keychain Sharing**（`com.nuannuan.app.shared`）。**NuanWidgetExtension 的 Team 也要選您的帳號**（跟 App 一樣）。
+   TARGETS 的 **App** 和 **NuanWidgetExtension** 都選 **Signing & Capabilities** → 兩個都有 **App Groups**（勾著 `group.com.nuan55.app`）
+   和 **Keychain Sharing**（`com.nuan55.app.shared`）。**NuanWidgetExtension 的 Team 也要選您的帳號**（跟 App 一樣）。
 5. 有開「自動簽署」的話，Xcode 會自己更新描述檔；如果說描述檔不含 App Groups，按一下 **Try Again** 或重開 Xcode。
 
 ### 2-3. Apple Watch 要的設定（Apple Developer 網站＋Xcode）
@@ -131,17 +131,17 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
 專案裡多了兩個 TARGETS：**NuanWatch**（手錶 App）和 **NuanWatchWidgetExtension**（錶面小圖示）。先做完 2-2，再做這幾項：
 
 1. **手錶 App 的 App ID**：https://developer.apple.com/account → **Certificates, Identifiers & Profiles** → **Identifiers** → **＋** →
-   App IDs → App → Description「暖暖手錶」、Bundle ID 選 Explicit 填 `com.nuannuan.app.watchkitapp` → 往下勾 **App Groups**
-   （右邊 Configure 勾 `group.com.nuannuan.app`）→ Continue → Register。
-2. **錶面小圖示的 App ID**：一樣 **＋** → App IDs → App → Description「暖暖錶面」、Bundle ID 填 `com.nuannuan.app.watchkitapp.widget` →
-   勾 **App Groups**（Configure 勾 `group.com.nuannuan.app`）→ Continue → Register。
+   App IDs → App → Description「暖暖手錶」、Bundle ID 選 Explicit 填 `com.nuan55.app.watchkitapp` → 往下勾 **App Groups**
+   （右邊 Configure 勾 `group.com.nuan55.app`）→ Continue → Register。
+2. **錶面小圖示的 App ID**：一樣 **＋** → App IDs → App → Description「暖暖錶面」、Bundle ID 填 `com.nuan55.app.watchkitapp.widget` →
+   勾 **App Groups**（Configure 勾 `group.com.nuan55.app`）→ Continue → Register。
 3. **Xcode**：TARGETS 的 **NuanWatch** 和 **NuanWatchWidgetExtension** 各自點進去 → **Signing & Capabilities** → **Team 選您的帳號**
-   （跟 App 一樣），確認兩個都有 **App Groups**（`group.com.nuannuan.app`）和 **Keychain Sharing**（`com.nuannuan.app.shared`）。
+   （跟 App 一樣），確認兩個都有 **App Groups**（`group.com.nuan55.app`）和 **Keychain Sharing**（`com.nuan55.app.shared`）。
 4. 不用另外開推播：手錶上的提醒是 iPhone 轉過去的。手錶 App 不讀 Apple 健康（第三階段也只有 iPhone 讀）。
 
 ### 2-4. 手錶健康事件通知家人要的設定（Apple Developer 網站＋Xcode）
 
-1. **App ID 的 HealthKit**：https://developer.apple.com/account → **Identifiers** → 點 `com.nuannuan.app` → 確認 **HealthKit** 有勾
+1. **App ID 的 HealthKit**：https://developer.apple.com/account → **Identifiers** → 點 `com.nuan55.app` → 確認 **HealthKit** 有勾
    （連接 Apple 健康時已經勾了）。HealthKit 底下如果有 **Background Delivery** 的選項，也勾起來 → **Save**。
 2. **Xcode**：TARGETS 的 **App** → **Signing & Capabilities** → **HealthKit** 那一格 → 勾 **Background Delivery**
    （專案裡的 `App.entitlements` 已經加好 `com.apple.developer.healthkit.background-delivery`，打勾後 Xcode 會用同一個設定，不會重複）。
@@ -170,7 +170,7 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
 
 1. https://developer.apple.com/account/resources/authkeys/list → **＋** → 名稱打「暖暖」→
    - 勾 **Apple Push Notifications service (APNs)** → Configure 選 **Sandbox & Production**；
-   - 也勾 **Sign in with Apple** → Configure → Primary App ID 選 `com.nuannuan.app`（要先做完步驟 2，App ID 才會出現）；
+   - 也勾 **Sign in with Apple** → Configure → Primary App ID 選 `com.nuan55.app`（要先做完步驟 2，App ID 才會出現）；
    - Continue → Register。
 2. **Download** 下載 `AuthKey_XXXXXXXXXX.p8`（**只能下載一次**，請收好）。記下 **Key ID**（10 碼）。
 3. 右上角帳號名稱旁，或 Membership 頁，記下 **Team ID**（10 碼）。
@@ -187,7 +187,7 @@ Bundle Identifier 是 `com.nuannuan.app`，Xcode 會自動到 Apple Developer �
 
 1. https://developers.line.biz/console/ → 暖暖的 Provider → 現在網頁版在用的那個 **LINE Login** 頻道（Channel ID 跟 Vercel 的 `LINE_LOGIN_CHANNEL_ID` 一樣）。
 2. **LINE Login** 分頁 → **App types** 勾 **Mobile app**（Web app 保持勾著）。
-3. 同一頁的 **iOS bundle ID** 填 `com.nuannuan.app`；**iOS universal link** 空著。按 Update。
+3. 同一頁的 **iOS bundle ID** 填 `com.nuan55.app`；**iOS universal link** 空著。按 Update。
 4. 不用改 Vercel。沒做這一步，App 裡按「用 LINE 登入」會在 LINE 那邊顯示錯誤。
 
 ### 4-3. 讓 Apple 的轉寄 Email 收得到信
@@ -215,13 +215,13 @@ iPhone 接上 Mac → 上方裝置選您的 iPhone → 按 ▶️。第一次要
 ### 6. 在 App Store Connect 建立 App
 
 （Xcode 專案已經打開 **HealthKit** 能力（`App.entitlements`）。如果 Xcode 說描述檔不含 HealthKit：Signing & Capabilities → 確認有 HealthKit 這一格，
-自動簽署會幫您更新 App ID。developer.apple.com 的 Identifiers → `com.nuannuan.app` 也要看到 HealthKit 打勾。）
+自動簽署會幫您更新 App ID。developer.apple.com 的 Identifiers → `com.nuan55.app` 也要看到 HealthKit 打勾。）
 
 https://appstoreconnect.apple.com → 我的 App → ＋ → 新增 App：
 
 - 平台 iOS；名稱「暖暖 55+」（「暖暖」可能已被用走）
 - 主要語言：繁體中文
-- 套裝識別碼：`com.nuannuan.app`
+- 套裝識別碼：`com.nuan55.app`
 - SKU：隨便，例如 `nuannuan001`
 - 使用者存取權限：完整存取權
 

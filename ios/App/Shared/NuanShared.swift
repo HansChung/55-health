@@ -14,8 +14,8 @@ import UserNotifications
 
 enum NuanConfig {
     /// App 和小工具共用的 App Group（放快取的摘要，沒有權杖）
-    static let appGroup = "group.com.nuannuan.app"
-    /// Keychain 共用群組（Info.plist 的 NuanKeychainGroup = $(AppIdentifierPrefix)com.nuannuan.app.shared）
+    static let appGroup = "group.com.nuan55.app"
+    /// Keychain 共用群組（Info.plist 的 NuanKeychainGroup = $(AppIdentifierPrefix)com.nuan55.app.shared）
     static var keychainGroup: String? {
         let v = Bundle.main.object(forInfoDictionaryKey: "NuanKeychainGroup") as? String
         return (v?.isEmpty == false) ? v : nil
