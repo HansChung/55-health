@@ -1,5 +1,5 @@
 /**
- * 邁笙平台 AI 配音（預設 gem-3.1-tts），出遊影片口白用
+ * 邁笙平台 AI 配音（預設豆包 3.0），出遊影片口白用
  * 流程同影片：POST /v1/media/generate 拿 task_id → 輪詢 task-status → 下載音檔
  * 配音通常 10～20 秒完成，所以在請求內直接等結果
  *
@@ -17,7 +17,13 @@ import {
   type NarrationVoiceId,
 } from "../travel-video";
 
-const DEFAULT_TTS_MODEL = "gem-3.1-tts";
+const DEFAULT_TTS_MODEL = "doubao-seed-tts-3.0";
+const DOUBAO_VOICES: Record<NarrationVoiceId, string> = {
+  female: "multi_female_zhixingnv_v3_uranus_bigtts",
+  male: "multi_male_m191_v3_uranus_bigtts",
+  young_female: "multi_female_xiaohe_taiwan_v3_uranus_bigtts",
+  young_male: "multi_male_taocheng_v3_uranus_bigtts",
+};
 /** 複製聲音用的配音模型（邁笙只有 speech-2.8 支援複製的音色） */
 export const CLONE_TTS_MODEL = "speech-2.8";
 
@@ -33,7 +39,8 @@ const POLL_INTERVAL_MS = 2_000;
 const TOTAL_BUDGET_MS = 45_000;
 
 export function ttsModel(): string {
-  return process.env.LK888_TTS_MODEL || DEFAULT_TTS_MODEL;
+  const configured = process.env.LK888_TTS_MODEL?.trim();
+  return configured && configured !== "gem-3.1-tts" ? configured : DEFAULT_TTS_MODEL;
 }
 
 /** 換口音時不提台灣，免得口音被拉回台灣腔 */
@@ -48,32 +55,43 @@ const ACCENT_SPEAKER: Record<NarrationVoiceId, string> = {
  * 實測：用英文描述語氣＋口音，模型不會把指示念出來。
  * 預設台灣口音沿用最早實測過的指示；換口音時模型容易自己加「齁、捏、啊」，所以要求一字不改（字幕照原句）
  */
-export function buildTtsPrompt(text: string, voice: NarrationVoiceId, accent: NarrationAccentId = DEFAULT_NARRATION_ACCENT): string {
+export function buildTtsStyle(voice: NarrationVoiceId, accent: NarrationAccentId = DEFAULT_NARRATION_ACCENT): string {
   const { persona, young } = narrationVoice(voice);
   if (accent === DEFAULT_NARRATION_ACCENT) {
     return young
-      ? `Read in a warm, friendly, ${persona}'s voice (in their late twenties), with a natural Taiwanese Mandarin accent, at a relaxed pace: ${text}`
-      : `Read slowly in a warm, kind, ${persona}'s voice, with a gentle Taiwanese Mandarin accent: ${text}`;
+      ? `Read in a warm, friendly, ${persona}'s voice (in their late twenties), with a natural Taiwanese Mandarin accent, at a relaxed pace`
+      : `Read slowly in a warm, kind, ${persona}'s voice, with a gentle Taiwanese Mandarin accent`;
   }
   const tone = young ? "warm, friendly" : "warm, kind";
   const pace = young ? "at a relaxed pace" : "slowly";
   return (
     `In the ${tone} voice of ${ACCENT_SPEAKER[voice]}, speak Mandarin with ${narrationAccent(accent).phrase}, ${pace}. ` +
-    `Read these exact words only, without adding or changing any word or particle: ${text}`
+    `Read these exact words only, without adding or changing any word or particle`
   );
 }
 
-/** 送去平台的請求內容（兩種模型的參數不同） */
+/** 送去平台的請求內容（各模型的參數不同） */
 export function buildTtsRequest(text: string, speaker: NarrationSpeaker): { model: string; prompt: string; params: Record<string, string> } {
   if (speaker.kind === "clone") {
     // speech-2.8：Turbo 目前平台沒開，只能用 HD；念的就是原句，不加語氣指示（會被念出來）
     return { model: CLONE_TTS_MODEL, prompt: text, params: { voice_id: speaker.providerVoiceId, quality: "hd" } };
   }
-  return {
-    model: ttsModel(),
-    prompt: buildTtsPrompt(text, speaker.voice, speaker.accent),
-    params: { voice_id: narrationVoice(speaker.voice).ttsVoice },
-  };
+  const style = buildTtsStyle(speaker.voice, speaker.accent);
+  const model = ttsModel();
+  if (model === DEFAULT_TTS_MODEL) {
+    const accent = speaker.accent ?? DEFAULT_NARRATION_ACCENT;
+    // 仍然朗讀國語。客家、四川等腔調交給語氣指示，避免改成整句方言。
+    return { model, prompt: text, params: {
+      voice_id: DOUBAO_VOICES[speaker.voice],
+      instructions: style,
+      language_code: accent === "taiwan" || accent === "taigi" ? "zh-CN-x-taiwan" : "zh",
+      format: "wav",
+    } };
+  }
+  const voice_id = narrationVoice(speaker.voice).ttsVoice;
+  // 3.8 把朗讀內容和語氣分開，避免把英文指示一起念出來。
+  if (model === "gem-3.8-tts") return { model, prompt: text, params: { voice_id, style } };
+  return { model, prompt: `${style}: ${text}`, params: { voice_id } };
 }
 
 /** 讀 WAV 標頭算秒數（放在 audio-convert，這裡轉出去給既有的呼叫端用） */

@@ -973,6 +973,9 @@ function VideoCard({
         </span>
         <span style={{ marginLeft: "auto", fontSize: "var(--fs-xs)" }}>{formatWhen(v.created_at)}</span>
       </div>
+      {v.subtitles_only && v.status === "succeeded" && (
+        <p>配音服務暫停，這支遊記保留了字幕，沒有旁白。</p>
+      )}
       {mv && v.mv ? (
         <div style={{ marginTop: 6 }}>
           <button

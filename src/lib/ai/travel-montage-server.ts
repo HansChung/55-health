@@ -1,16 +1,17 @@
 /**
  * 多張照片遊記影片 — 伺服器端製作流程（每次畫面輪詢做一段，不會超過 60 秒）：
- *   1. 配音：每張照片那一句話同時送去 AI 配音（邁笙 gem-3.1-tts），音檔存 Storage
+ *   1. 配音：每張照片那一句話同時送去 AI 配音（邁笙 doubao-seed-tts-3.0），音檔存 Storage
  *   2. 片段：一張一張做成「慢慢移動＋字幕」的小片段（時間夠就連做好幾張），存 Storage
  *   3. 合成：片段直接接起來＋口白依序疊上 → video.mp4，推播通知
  * 同一支遊記同時只讓一個請求處理（lease_until 租約）；每一步做完就存進度，中斷了下次接著做
  */
 
+import { VideoProviderError } from "./lk888-video";
 import { access } from "node:fs/promises";
 import path from "node:path";
 import { createSupabaseAdmin } from "../supabase/server";
 import { trackAiUsage } from "./usage-tracker";
-import { synthesizeNarration } from "./lk888-tts";
+import { CLONE_TTS_MODEL, synthesizeNarration, ttsModel } from "./lk888-tts";
 import { claimOrAwaitFirstUse, markVoiceActivated, releaseFirstUse, resolveSpeaker } from "./voice-clone-server";
 import { ComposeBudgetError, fetchSubtitleFont } from "./video-compose";
 import { MIN_CLIP_BUDGET_MS, clipBudgetNeededMs, muxMontage, renderMontageClip } from "./montage-compose";
@@ -275,7 +276,7 @@ async function runTts(admin: Admin, row: TravelVideoRow, state: MontageState): P
       await trackAiUsage({
         userId: row.user_id,
         service,
-        model: speaker.kind === "clone" ? "speech-2.8" : "gem-3.1-tts",
+        model: speaker.kind === "clone" ? CLONE_TTS_MODEL : ttsModel(),
         endpoint: MONTAGE_ENDPOINT,
         success: false,
         errorMessage: msg,
@@ -284,6 +285,17 @@ async function runTts(admin: Admin, row: TravelVideoRow, state: MontageState): P
     }
   }
   if (errors.length > 0) {
+    // 平台停用模型或關閉渠道時，重送同一批沒有用。整支改成字幕版，避免只有部分照片有聲音。
+    if (speaker.kind === "preset" && results.every((r) => r.status === "fulfilled" ||
+      (r.reason instanceof VideoProviderError && [403, 404].includes(r.reason.httpStatus)))) {
+      return {
+        ...next,
+        subtitles_only: true,
+        photos: next.photos.map((p) => ({
+          ...p, audio_path: null, narration_seconds: Math.max(4, [...p.line].length / 4),
+        })),
+      };
+    }
     await saveState(admin, row, next);
     throw new Error(`tts failed (${errors.length}): ${errors[0]}`);
   }
@@ -302,7 +314,7 @@ async function runClips(
   try {
     font = await fetchSubtitleFont(allText, Math.min(FONT_TIMEOUT_MS, Math.max(1_000, deadline - Date.now() - MIN_CLIP_BUDGET_MS)));
   } catch (e) {
-    if (state.attempts < NO_SUBTITLE_AFTER_ATTEMPTS) throw e;
+    if (state.subtitles_only || state.attempts < NO_SUBTITLE_AFTER_ATTEMPTS) throw e;
     console.warn("[montage] subtitle font unavailable, rendering without subtitles:", e);
   }
 
@@ -339,7 +351,7 @@ async function runClips(
 /** 3. 合成：片段＋口白 → video.mp4，標記完成並推播 */
 async function runFinal(admin: Admin, row: TravelVideoRow, state: MontageState, deadline: number): Promise<TravelVideoRow> {
   const clips = await Promise.all(state.photos.map((p) => download(admin, p.clip_path!)));
-  const narrations = await Promise.all(state.photos.map((p) => download(admin, p.audio_path!)));
+  const narrations = state.subtitles_only ? [] : await Promise.all(state.photos.map((p) => download(admin, p.audio_path!)));
   const clipSeconds = state.photos.map((p) => Number(p.clip_seconds ?? 0));
   const video = await muxMontage({ clips, narrations, clipSeconds, deadline, musicPath: await musicPathFor(state) });
   const videoPath = montageVideoPath(row);

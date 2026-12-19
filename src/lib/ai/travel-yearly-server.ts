@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createSupabaseAdmin } from "../supabase/server";
 import { ComposeBudgetError, fetchSubtitleFont, runFfmpeg } from "./video-compose";
-import { buildConcatList, clipBudgetNeededMs, montageSize, renderMontageClip } from "./montage-compose";
+import { buildYearlyMuxArgs, buildConcatList, clipBudgetNeededMs, montageSize, renderMontageClip } from "./montage-compose";
 import { acquireLease, download, leaseMsFor, releaseLease, scheduleContinuation, upload } from "./travel-montage-server";
 import { TRAVEL_VIDEO_BUCKET, finishRow, notifyOwner, reloadRow, type TravelVideoRow } from "./travel-video-server";
 import { STORY_BUCKET } from "../life-stories-server";
@@ -337,26 +337,7 @@ async function runClips(admin: Admin, row: TravelVideoRow, state: YearlyState, d
   return { row: current, state: next };
 }
 
-/** 片段直接接（不重新編碼）＋配樂（循環、淡入淡出）；沒有配樂檔就配安靜的音軌（播放器才不會怪怪的） */
-export function buildYearlyMuxArgs(opts: { listPath: string; musicPath: string | null; totalSeconds: number; outPath: string }): string[] {
-  const t = opts.totalSeconds.toFixed(2);
-  const fadeOut = Math.max(0, opts.totalSeconds - 4).toFixed(2);
-  const audioIn = opts.musicPath
-    ? ["-stream_loop", "-1", "-i", opts.musicPath]
-    : ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"];
-  return [
-    "-hide_banner", "-y",
-    "-f", "concat", "-safe", "0", "-i", opts.listPath,
-    ...audioIn,
-    "-filter_complex", `[1:a]aresample=44100,atrim=0:${t},asetpts=PTS-STARTPTS,afade=t=in:d=1.5,afade=t=out:st=${fadeOut}:d=4[a]`,
-    "-map", "0:v", "-map", "[a]",
-    "-c:v", "copy",
-    "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
-    "-t", t,
-    "-movflags", "+faststart",
-    opts.outPath,
-  ];
-}
+export { buildYearlyMuxArgs } from "./montage-compose";
 
 async function musicPathFor(state: YearlyState): Promise<string | null> {
   if (!isMontageMusicId(state.music)) return null;

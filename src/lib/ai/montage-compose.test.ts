@@ -131,6 +131,16 @@ describe("遊記影片：進度與設定", () => {
     audio_path: null, narration_seconds: null, clip_path: null, clip_seconds: null, ...over,
   });
 
+  it("字幕版跳過配音，剪輯完成後只混入原選配樂", () => {
+    const state: MontageState = { size: { width: 1280, height: 720 }, attempts: 0, photos: [photo()], subtitles_only: true };
+    expect(montageStage(state)).toBe("clips");
+    state.photos[0].clip_path = "clip";
+    expect(montageStage(state)).toBe("final");
+    const args = buildMuxArgs({ listPath: "list", audioPaths: [], clipSeconds: [6], musicPath: "warm.m4a", outPath: "out" });
+    expect(args).toContain("warm.m4a");
+    expect(args.join(" ")).not.toContain("amix");
+  });
+
   it("配音 → 剪輯 → 合成", () => {
     const state: MontageState = { size: { width: 1280, height: 720 }, attempts: 0, photos: [photo(), photo()] };
     expect(montageStage(state)).toBe("tts");

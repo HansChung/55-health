@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import {
-  buildTtsPrompt,
+  buildTtsStyle,
   buildTtsRequest,
   parseCloneResponse,
   synthesizeNarration,
@@ -33,45 +33,58 @@ describe("wavDurationSeconds", () => {
   });
 });
 
-describe("buildTtsPrompt", () => {
-  it("阿嬤／阿公：長輩語氣、慢慢念，台灣口音，原句放最後（與實測過的指示完全相同）", () => {
-    expect(buildTtsPrompt("好漂亮", "female")).toBe(
-      "Read slowly in a warm, kind, elderly Taiwanese grandmother's voice, with a gentle Taiwanese Mandarin accent: 好漂亮"
+describe("buildTtsStyle", () => {
+  it("阿嬤／阿公：長輩語氣、慢慢念，台灣口音（與實測過的指示完全相同）", () => {
+    expect(buildTtsStyle("female")).toBe(
+      "Read slowly in a warm, kind, elderly Taiwanese grandmother's voice, with a gentle Taiwanese Mandarin accent"
     );
-    expect(buildTtsPrompt("好漂亮", "male")).toContain("elderly Taiwanese grandfather");
+    expect(buildTtsStyle("male")).toContain("elderly Taiwanese grandfather");
   });
 
   it("年輕女聲／男聲：二十多歲語氣（與實測過的指示完全相同）", () => {
-    expect(buildTtsPrompt("好漂亮", "young_female")).toBe(
-      "Read in a warm, friendly, young Taiwanese woman's voice (in their late twenties), with a natural Taiwanese Mandarin accent, at a relaxed pace: 好漂亮"
+    expect(buildTtsStyle("young_female")).toBe(
+      "Read in a warm, friendly, young Taiwanese woman's voice (in their late twenties), with a natural Taiwanese Mandarin accent, at a relaxed pace"
     );
-    expect(buildTtsPrompt("好漂亮", "young_male")).toContain("young Taiwanese man's voice");
+    expect(buildTtsStyle("young_male")).toContain("young Taiwanese man's voice");
   });
 });
 
 describe("口音", () => {
   it("預設台灣口音：指示和原本實測過的一模一樣", () => {
-    expect(buildTtsPrompt("好漂亮", "female", "taiwan")).toBe(buildTtsPrompt("好漂亮", "female"));
+    expect(buildTtsStyle("female", "taiwan")).toBe(buildTtsStyle("female"));
   });
 
-  it("換口音：不提台灣人設、帶口音描述、要求一字不改，原句放最後", () => {
-    const p = buildTtsPrompt("好漂亮", "male", "sichuan");
+  it("換口音：不提台灣人設、帶口音描述、要求一字不改", () => {
+    const p = buildTtsStyle("male", "sichuan");
     expect(p).toContain("elderly grandfather");
     expect(p).not.toContain("Taiwanese grandfather");
     expect(p).toContain("Sichuan accent");
     expect(p).toContain("without adding or changing any word");
-    expect(p.endsWith(": 好漂亮")).toBe(true);
-    expect(buildTtsPrompt("好漂亮", "young_female", "cantonese")).toContain("young woman in her late twenties");
-    expect(buildTtsPrompt("好漂亮", "female", "taigi")).toContain("Taiwanese Hokkien accent");
+    expect(p).not.toContain("好漂亮");
+    expect(buildTtsStyle("young_female", "cantonese")).toContain("young woman in her late twenties");
+    expect(buildTtsStyle("female", "taigi")).toContain("Taiwanese Hokkien accent");
   });
 });
 
 describe("buildTtsRequest", () => {
-  it("AI 聲音：gem-3.1-tts＋預設音色＋口音指示", () => {
+  it("舊環境仍指定已停用的 3.1 時改走豆包，台灣國語只送原文", () => {
+    vi.stubEnv("LK888_TTS_MODEL", "gem-3.1-tts");
+    try {
+      const r = buildTtsRequest("大家好", { kind: "preset", voice: "young_female", accent: "taigi" });
+      expect(r).toMatchObject({ model: "doubao-seed-tts-3.0", prompt: "大家好", params: {
+        voice_id: "multi_female_xiaohe_taiwan_v3_uranus_bigtts", language_code: "zh-CN-x-taiwan", format: "wav",
+      } });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("AI 聲音：doubao-seed-tts-3.0＋預設音色＋口音指示", () => {
     const r = buildTtsRequest("好漂亮", { kind: "preset", voice: "young_male", accent: "hakka" });
-    expect(r.model).toBe("gem-3.1-tts");
-    expect(r.params).toEqual({ voice_id: "Achird" });
-    expect(r.prompt).toContain("Hakka");
+    expect(r.model).toBe("doubao-seed-tts-3.0");
+    expect(r.params.voice_id).toBe("multi_male_taocheng_v3_uranus_bigtts");
+    expect(r.params.instructions).toContain("Hakka");
+    expect(r.prompt).toBe("好漂亮");
   });
 
   it("我的聲音：speech-2.8＋複製的音色、HD，只送原句（語氣指示會被念出來）", () => {
@@ -100,7 +113,7 @@ describe("parseCloneResponse", () => {
 });
 
 describe("synthesizeNarration（攔截 fetch）", () => {
-  it("送出 gem-3.1-tts、輪詢到完成、下載音檔並算秒數", async () => {
+  it("送出 doubao-seed-tts-3.0、輪詢到完成、下載音檔並算秒數", async () => {
     vi.stubEnv("LK888_API_KEY", "sk-test");
     vi.useFakeTimers();
     const wav = makeWav(3.2);
@@ -109,7 +122,7 @@ describe("synthesizeNarration（攔截 fetch）", () => {
       calls.push(String(url));
       if (String(url).endsWith("/v1/media/generate")) {
         const body = JSON.parse(String(init?.body));
-        expect(body).toMatchObject({ model: "gem-3.1-tts", params: { voice_id: "Achird" } });
+        expect(body).toMatchObject({ model: "doubao-seed-tts-3.0", params: { voice_id: "multi_male_m191_v3_uranus_bigtts", format: "wav", language_code: "zh-CN-x-taiwan" } });
         return new Response(JSON.stringify({ code: 200, data: { task_id: 77 } }));
       }
       if (String(url).includes("/v1/skills/task-status")) {

@@ -9,7 +9,7 @@ import { z } from "zod";
 import { createSupabaseServer, createSupabaseAdmin } from "@/lib/supabase/server";
 import { checkUserQuota, countMonthlyEndpointUsage, trackAiUsage } from "@/lib/ai/usage-tracker";
 import { isVideoProviderConfigured } from "@/lib/ai/lk888-video";
-import { synthesizeNarration } from "@/lib/ai/lk888-tts";
+import { CLONE_TTS_MODEL, synthesizeNarration, ttsModel } from "@/lib/ai/lk888-tts";
 import {
   FIRST_USE_BUSY_MESSAGE,
   claimFirstUse,
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
     await trackAiUsage({
       userId: user.id,
       service,
-      model: speaker.kind === "clone" ? "speech-2.8" : "gem-3.1-tts",
+      model: speaker.kind === "clone" ? CLONE_TTS_MODEL : ttsModel(),
       endpoint: ENDPOINT,
       success: false,
       errorMessage: msg,

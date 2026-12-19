@@ -153,7 +153,7 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   60) per run, most recently active first — Resend's free plan stops at 100 emails/day (OTP, alerts and weekly
   reports share it). **lk888 channel strategy**: a key on 「综合最优」 fails over to pricier groups for every
   model (minimax-h3 0.095 → 0.792 /s; gem-3.8-flash up to ~43×). Use 「自定义」 and pick groups for **every** model
-  the app calls (gem-3.8-flash, gem-3.5-flash-lite, gem-3.1-tts, speech-2.8, suno-v4.5, minimax-h3) — a model with
+  the app calls (gem-3.8-flash, gem-3.5-flash-lite, doubao-seed-tts-3.0, speech-2.8, suno-v4.5, minimax-h3) — a model with
   no groups returns 403. minimax-h3 must use a group that supports 首尾帧 (`mode=shouweizhen`); MC-H3特价 does not.
   Check with the free `GET /v1/skills/models/{model}/pricing` (`key_channel_strategy`, `in_key_whitelist`).
   **Some channels (AM-cli for gem-3.8-flash) return the model's thinking as an extra `thought: true` part** —
@@ -221,8 +221,12 @@ stack works well for auth + meal/diary CRUD:
   `GET /api/ai/travel-video` every 10s, which queries `/v1/skills/task-status` and, on success, copies
   the mp4 into the public `travel-videos` bucket. Videos commonly take 5–60 min; >2h = failed (not counted).
 - lk888 success is `body.code === 200` (not 0); `data.task_id` is a number. Failed tasks are auto-refunded.
+- 2026-12-19: lk888 removed gem-3.1-tts (404). Presets now use doubao-seed-tts-3.0 with separate
+  instructions and plain text. Keep the official channel enabled. The DB service label gemini_tts is the legacy
+  preset category, check model for actual usage. A preset montage rejected with 403/404 renders with subtitles
+  and the selected music, requiring a working subtitle font. Cloned voices never switch to a preset.
 - Optional 口白＋字幕: the screen previews narration via `POST /api/ai/travel-video/narration` (lk888
-  `gem-3.1-tts`, voices Sulafat=female / Achird=male, WAV stored at `travel-videos/{user}/narrations/{id}.wav`);
+  `doubao-seed-tts-3.0`, preset voices via DOUBAO_VOICES, WAV stored at `travel-videos/{user}/narrations/{id}.wav`);
   `/api/ai/travel-video/script` lets AI write the line from the photo. The video length follows the
   narration (`videoSecondsForNarration`, 4–15 s). When H3 finishes, `syncTravelVideo` runs ffmpeg
   (`ffmpeg-static`, traced into the functions via `outputFileTracingIncludes` in `next.config.ts`) to mix the
@@ -260,7 +264,7 @@ stack works well for auth + meal/diary CRUD:
   (~0.01 算力 per line). The Linux ffmpeg has every filter used (verified in Docker amazonlinux).
 - **口音與「我的聲音」** (needs `supabase/add-narration-voices.sql`): the four AI voices take an accent
   (`NARRATION_ACCENTS`: 台灣口音 default / 台灣國語 / 客家腔 / 廣東腔 / 四川腔 / 山東腔) — still Mandarin, just
-  accented, via the gem-3.1-tts prompt (`buildTtsPrompt`); the default prompt is the original tested one, the
+  accented, via the doubao-seed-tts-3.0 instructions (`buildTtsStyle`); the default prompt is the original tested one, the
   others demand "exact words only" (the model otherwise adds 齁／捏／啊 and the burned subtitle stops matching).
   Tested 2026-09-30: an AI judge couldn't reliably tell these accents apart — they need human ears.
   `voice="mine"` (Pro, `voice_clone` feature) uses the elder's own cloned voice: `/api/ai/voice-clone` takes an

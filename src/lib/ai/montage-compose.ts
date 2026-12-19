@@ -158,6 +158,27 @@ export function buildMusicGraph(musicInput: number, total: number): string[] {
   ];
 }
 
+/** 片段直接接（不重新編碼）＋配樂（循環、淡入淡出）；沒有配樂檔就配安靜的音軌（播放器才不會怪怪的） */
+export function buildYearlyMuxArgs(opts: { listPath: string; musicPath: string | null; totalSeconds: number; outPath: string }): string[] {
+  const t = opts.totalSeconds.toFixed(2);
+  const fadeOut = Math.max(0, opts.totalSeconds - 4).toFixed(2);
+  const audioIn = opts.musicPath
+    ? ["-stream_loop", "-1", "-i", opts.musicPath]
+    : ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"];
+  return [
+    "-hide_banner", "-y",
+    "-f", "concat", "-safe", "0", "-i", opts.listPath,
+    ...audioIn,
+    "-filter_complex", `[1:a]aresample=44100,atrim=0:${t},asetpts=PTS-STARTPTS,afade=t=in:d=1.5,afade=t=out:st=${fadeOut}:d=4[a]`,
+    "-map", "0:v", "-map", "[a]",
+    "-c:v", "copy",
+    "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+    "-t", t,
+    "-movflags", "+faststart",
+    opts.outPath,
+  ];
+}
+
 /** 片段接起來（不重新編碼）＋口白依序疊上；有配樂就墊在底下 */
 export function buildMuxArgs(opts: {
   listPath: string;
@@ -168,6 +189,7 @@ export function buildMuxArgs(opts: {
   musicPath?: string | null;
 }): string[] {
   const total = opts.clipSeconds.reduce((a, b) => a + b, 0);
+  if (!opts.audioPaths.length) return buildYearlyMuxArgs({ ...opts, totalSeconds: total, musicPath: opts.musicPath ?? null });
   const starts = narrationStarts(opts.clipSeconds);
   const delays = opts.audioPaths.map(
     (_, i) => `[${i + 1}:a]aresample=44100,adelay=${Math.round(starts[i] * 1000)}:all=1[a${i}]`
@@ -265,7 +287,7 @@ export async function muxMontage(opts: {
 }): Promise<Buffer> {
   const left = () => opts.deadline - Date.now();
   if (left() < 5_000) throw new ComposeBudgetError();
-  if (opts.clips.length === 0 || opts.clips.length !== opts.narrations.length) {
+  if (opts.clips.length === 0 || (opts.narrations.length > 0 && opts.clips.length !== opts.narrations.length)) {
     throw new Error("montage clips/narrations mismatch");
   }
   const dir = await mkdtemp(path.join(tmpdir(), "montage-mux-"));

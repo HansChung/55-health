@@ -108,7 +108,7 @@ export function travelVideoExtrasLimit(videoLimit: number): number {
 export const NARRATION_DELAY_SECONDS = 0.4;
 
 /**
- * 實測挑選的 Gemini 配音（邁笙 gem-3.1-tts）。同一個音色換語氣指示就能變年輕／年長：
+ * 實測挑選的 Gemini 配音（邁笙 gem-3.8-tts）。同一個音色換語氣指示就能變年輕／年長：
  * 長輩語氣約 60～70 歲感、年輕語氣約 20～30 歲感，都是台灣口音、念的內容與原句一致。
  * id 已存進 travel_videos.narration_voice，female／male 不要改名
  */
@@ -322,6 +322,8 @@ export interface MontagePhoto {
 
 /** travel_videos.montage 欄位 */
 export interface MontageState {
+  /** 平台停用配音時整支改用字幕與原選配樂 */
+  subtitles_only?: boolean;
   size: { width: number; height: number };
   photos: MontagePhoto[];
   /** 連續失敗次數（成功一步就歸零） */
@@ -361,7 +363,7 @@ export function montageMusicFile(id: MontageMusicId): string {
 export type MontageStage = "tts" | "clips" | "final";
 
 export function montageStage(state: MontageState): MontageStage {
-  if (state.photos.some((p) => !p.audio_path)) return "tts";
+  if (!state.subtitles_only && state.photos.some((p) => !p.audio_path)) return "tts";
   if (state.photos.some((p) => !p.clip_path)) return "clips";
   return "final";
 }
@@ -540,6 +542,7 @@ export interface TravelVideo {
   kind: TravelVideoKind;
   /** 遊記：每張照片那一句話 */
   montage_lines: string[] | null;
+  subtitles_only?: boolean;
   /** 遊記製作進度（做好或失敗就是 null） */
   montage_progress: { stage: MontageStage; done: number; total: number } | null;
   status: TravelVideoStatus;

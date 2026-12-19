@@ -154,6 +154,7 @@ export function toClientVideo(admin: Admin, row: TravelVideoRow): TravelVideo {
     completed_at: row.completed_at,
     narration_text: row.narration_text ?? null,
     kind: row.kind === "montage" || row.kind === "mv" || isCompilationKind(row.kind) ? row.kind : "single",
+    subtitles_only: row.montage?.subtitles_only,
     montage_lines: row.kind === "montage" && row.montage ? row.montage.photos.map((p) => p.line) : null,
     montage_progress:
       row.kind === "montage" && row.montage && isTravelVideoPending(row.status) ? montageProgress(row.montage) : null,
