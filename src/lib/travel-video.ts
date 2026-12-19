@@ -322,6 +322,12 @@ export interface MontagePhoto {
 
 /** travel_videos.montage 欄位 */
 export interface MontageState {
+  restarted_at?: string;
+  retry_count?: number;
+  revoice_count?: number;
+  failure_stage?: MontageStage;
+  restoring_voice?: boolean;
+
   /** 平台停用配音時整支改用字幕與原選配樂 */
   subtitles_only?: boolean;
   size: { width: number; height: number };
@@ -542,6 +548,8 @@ export interface TravelVideo {
   kind: TravelVideoKind;
   /** 遊記：每張照片那一句話 */
   montage_lines: string[] | null;
+  retry_version?: string;
+  retry_stage?: "voice" | "render";
   subtitles_only?: boolean;
   /** 遊記製作進度（做好或失敗就是 null） */
   montage_progress: { stage: MontageStage; done: number; total: number } | null;

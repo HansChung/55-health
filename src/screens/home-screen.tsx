@@ -7,7 +7,7 @@
 // 熱量環、暖暖的建議、三餐在「飲食」分頁（diet-screen）
 // ────────────────────────────────────────────────
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { NotificationSettings, PartnerCampaign, ProfileData, ProfileMedication } from "@/lib/api-client";
 import type { HealthAlert } from "@/lib/health-alerts";
 import { Icon } from "@/components/icons";
@@ -29,7 +29,7 @@ import { dailyHighlight } from "@/lib/partner-deals";
 import { LineOfficialCard } from "@/components/line-official-card";
 
 /** 從哪裡打開功能的（記錄用） */
-export type MenuSource = "search" | "category" | "all" | "ask";
+export type MenuSource = "search" | "category" | "all" | "ask" | "daily";
 
 interface HomeScreenProps {
   /** 類別頁開著的時候首頁先藏起來（不卸載：捲到哪裡、卡片讀到的資料都還在） */
@@ -37,6 +37,8 @@ interface HomeScreenProps {
   displayName?: string | null;
   subscriptionTier: SubscriptionTier;
   menuActions: MenuActions;
+  onMealPhoto?: () => void;
+  onReviewDay?: () => void;
   onOpen: (id: MenuId, from: MenuSource) => void;
   onCategory: (category: CategoryView) => void;
   medicationReminders?: { med: ProfileMedication; time: string }[];
@@ -82,7 +84,7 @@ export function HomeScreen({
   hidden = false, displayName, subscriptionTier, menuActions, onOpen, onCategory,
   medicationReminders = [], onTakeMedication, healthAlerts = [], onAlertsCenter,
   partnerCampaigns = [], onDeals, onClinic, onBirthdays, onVoiceNotes, voiceRefreshKey = "", caregiver = null, onCaregiver,
-  notificationSettings, onProfileUpdated,
+  notificationSettings, onProfileUpdated, onMealPhoto, onReviewDay,
 }: HomeScreenProps) {
   const iosApp = useIsIosApp();
   const dealHighlight = dailyHighlight(partnerCampaigns);
@@ -93,6 +95,25 @@ export function HomeScreen({
   const available = (Object.keys(menuActions) as MenuId[]).filter(has);
   const directions = COMPASS_DIRECTIONS.filter((d) => categoryItems(d).some(has));
   const centerEnabled = categoryItems(COMPASS_CENTER).some(has);
+
+  const [hour, setHour] = useState<number | null>(null);
+  useEffect(() => {
+    const update = () => setHour(new Date().getHours());
+    update();
+    const timer = window.setInterval(update, 60000);
+    document.addEventListener("visibilitychange", update);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
+  }, []);
+  const daily = hour === null ? null
+    : hour < 11 && menuActions.weather && hasFeature(subscriptionTier, "weather")
+      ? { label: "🌤 出門前，看看今天天氣", open: () => onOpen("weather", "daily") }
+    : hour >= 11 && hour < 14 && onMealPhoto
+      ? { label: "📷 午餐吃什麼？拍下來", open: onMealPhoto }
+    : hour >= 18 && onReviewDay
+      ? { label: "📖 看看今天的飲食記錄", open: onReviewDay }
+    : menuActions.brain_game && hasFeature(subscriptionTier, "brain_game")
+      ? { label: "🧩 玩一題，動動腦", open: () => onOpen("brain_game", "daily") }
+    : null;
 
   const searching = query.trim().length > 0;
   const results = searching ? searchMenu(query, available) : [];
@@ -216,12 +237,20 @@ export function HomeScreen({
         </div>
       )}
 
+      {daily && !searching && (
+        <div style={{ padding: "18px 24px 0" }}>
+          <button type="button" className="btn-ghost" style={{ width: "100%", minHeight: 56, whiteSpace: "normal" }} onClick={daily.open}>
+            {daily.label}
+          </button>
+        </div>
+      )}
+
       {/* 找不到：打字或用說的 */}
       <section aria-label="找功能" style={{ padding: "24px 24px 0" }}>
         {/* 帶路圈這一塊：標題、輸入框、用說的（不含下面的結果和全部功能） */}
         <div data-tour="search">
           <label htmlFor="feature-search" style={{ display: "block", fontSize: "var(--fs-base)", fontWeight: 800, marginBottom: 8 }}>
-            🔎 找不到？打字或用說的
+            🔎 找功能
           </label>
           <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
             <input

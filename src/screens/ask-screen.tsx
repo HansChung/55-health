@@ -100,11 +100,17 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const [preview, setPreview] = useState(false);
+  const previewButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (preview) previewButton.current?.focus();
+  }, [preview]);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   // 書本範例：換成新的一段對話，範例放進輸入框（看過再送出）；沒有就接著上次的對話
   useEffect(() => {
     if (!userId) return;
+    trackEvent("ask_open");
     if (seed) {
       const prompt = [...seed.prompt].slice(0, ASK_MESSAGE_MAX).join("");
       const next: Thread = {
@@ -148,6 +154,9 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
   const send = async (text?: string) => {
     const q = [...(text ?? input).trim()].slice(0, ASK_MESSAGE_MAX).join("");
     if (!q || busy) return;
+    const started = Date.now();
+    trackEvent("ask_submit", { source: preview ? "example" : "input" });
+    setPreview(false);
     stopGuideSpeech();
     setSpeaking(null);
     setError(null);
@@ -168,8 +177,9 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
       });
       update({ ...pending, messages: [...messages, { role: "assistant", text: res.reply }] });
       setQuota(res.quota);
-      trackEvent("ask_sent", { chapter: thread.chapterId ?? "", mode: thread.mode, turns: messages.length });
+      trackEvent("ask_sent", { elapsed_ms: Date.now() - started, chapter: thread.chapterId ?? "", mode: thread.mode, turns: messages.length });
     } catch (e) {
+      trackEvent("ask_failed", { status: e instanceof ApiError ? e.status : 0 });
       // 沒問成功：把問題放回輸入框，不留在對話裡
       update({ ...thread, draft: q });
       setInput(q);
@@ -245,6 +255,7 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
     setSummary(null);
     setError(null);
     setInput("");
+    setPreview(false);
     update(EMPTY_THREAD);
   };
 
@@ -293,7 +304,7 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
             </div>
           )}
         </div>
-      ) : thread.messages.length === 0 && (
+      ) : !preview && thread.messages.length === 0 && (
         <div style={{
           background: "var(--surface-warm)", border: "1px solid var(--gold-soft)",
           borderRadius: "var(--r-lg)", padding: 16, display: "flex", gap: 12, alignItems: "center",
@@ -384,7 +395,7 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
             <button
               key={s}
               type="button"
-              onClick={() => { changeInput(s); inputRef.current?.focus(); }}
+              onClick={() => { trackEvent("ask_example"); changeInput(s); setPreview(true); }}
               style={{ ...smallBtn, textAlign: "left", borderRadius: 12, padding: "10px 14px", color: "var(--ink-1)" }}
             >
               {s}
@@ -395,6 +406,17 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
 
       {/* 輸入 */}
       <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+        {preview ? (
+          <>
+            <p style={{ fontSize: "var(--fs-lg)", lineHeight: 1.6, margin: 0 }}>{input}</p>
+            <button ref={previewButton} style={{ paddingInline: 8 }} className="btn-primary" onClick={() => send()} disabled={busy || remaining === 0}>送出這個問題</button>
+            <button className="btn-ghost" onClick={() => {
+              setPreview(false);
+              requestAnimationFrame(() => inputRef.current?.focus());
+            }}>改一下或用說的</button>
+            <button style={{ minHeight: 48 }} onClick={() => { setPreview(false); changeInput(""); }}>換個問題</button>
+          </>
+        ) : <>
         <textarea
           ref={inputRef}
           value={input}
@@ -414,13 +436,14 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
           <button
             type="button"
             onClick={() => send()}
-            disabled={busy || !input.trim()}
+            disabled={busy || !input.trim() || remaining === 0}
             className="btn-primary"
             style={{ flex: 1, minHeight: 56 }}
           >
             {busy ? "暖暖想一下…" : "送出"}
           </button>
         </div>
+        </>}
         {remaining !== null && (
           <div style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center" }}>
             今天還可以問 {remaining} 題

@@ -171,3 +171,40 @@ describe("synthesizeNarration 總期限", () => {
     }
   });
 });
+
+describe("平台拒絕建立配音", () => {
+  it.each([403, 404, 429])("主模型 %i 時只換一次，使用實際回答模型", async (code) => {
+    vi.useFakeTimers();
+    vi.stubEnv("LK888_API_KEY", "test");
+    const models: string[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url.endsWith("/generate")) {
+        const body = JSON.parse(String(init.body));
+        models.push(body.model);
+        expect(body.prompt).toBe("大家好");
+        return Response.json(models.length === 1 ? { code } : { code: 200, data: { task_id: 88 } });
+      }
+      if (url.includes("task-status")) return Response.json({ state: "success", is_final: true, result_url: "https://cdn/a.wav" });
+      return new Response(new Uint8Array(makeWav(2)));
+    });
+    try {
+      const result = synthesizeNarration("大家好", { kind: "preset", voice: "female" });
+      await vi.advanceTimersByTimeAsync(2500);
+      expect((await result).model).toBe("doubao-tts-2.0");
+      expect(models).toEqual(["doubao-seed-tts-3.0", "doubao-tts-2.0"]);
+    } finally {
+      vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
+    }
+  });
+
+  it("我的聲音不換成平台音色，網路中斷也不另建同一任務", async () => {
+    vi.stubEnv("LK888_API_KEY", "test");
+    const fetch = vi.fn().mockResolvedValueOnce(Response.json({ code: 403 })).mockRejectedValueOnce(new TypeError("network"));
+    vi.stubGlobal("fetch", fetch);
+    try {
+      await expect(synthesizeNarration("大家好", { kind: "clone", providerVoiceId: "LK_test" })).rejects.toMatchObject({ httpStatus: 403 });
+      await expect(synthesizeNarration("大家好", { kind: "preset", voice: "male" })).rejects.toThrow("network");
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+  });
+});

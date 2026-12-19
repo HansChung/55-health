@@ -84,7 +84,7 @@ export function shouldFallBack(e: unknown): boolean {
   if (e instanceof Error && e.name === "AbortError") return false;
   const status = (e as { status?: unknown } | null)?.status;
   if (typeof status !== "number") return true;
-  return status === 403 || status === 408 || status === 429 || status >= 500;
+  return status === 403 || status === 404 || status === 408 || status === 429 || status >= 500;
 }
 
 export function getGeminiModel(

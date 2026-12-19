@@ -1,5 +1,7 @@
 // 管理員：使用分析 + 錯誤總覽
 import { NextRequest, NextResponse } from "next/server";
+import { productMetrics } from "@/lib/product-metrics";
+import { modelHealth, montageHealth } from "@/lib/ai/model-health";
 import { requireAdmin } from "@/lib/admin-guard";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { summarizeClicks } from "@/lib/admin-clicks";
@@ -16,8 +18,7 @@ export async function GET(req: NextRequest) {
 
   const requested = Number(req.nextUrl.searchParams.get("days") ?? 7);
   const days = Number.isFinite(requested) ? Math.min(90, Math.max(1, Math.round(requested))) : 7;
-  const since = new Date();
-  since.setDate(since.getDate() - days);
+  const since = new Date(Date.now() - days * 86400000);
 
   // 讀的時候大家還在用 App：新的事件會把後面幾頁往後擠，同一筆就會被讀到兩次。
   // 所以只讀「開始讀的那一刻」以前的，再用 id 擋掉重複的（兩台機器的時鐘可能差幾秒）
@@ -51,7 +52,19 @@ export async function GET(req: NextRequest) {
   }
 
   // 點擊統計不算管理員（自己點來點去測試的不算數）
-  const { data: adminRows } = await supabase.from("profiles").select("id").eq("is_admin", true);
+  const [adminResult, members, usageRows, failures, health] = await Promise.all([
+    supabase.from("profiles").select("id").eq("is_admin", true),
+    supabase.from("profiles").select("id,created_at").gte("created_at", since.toISOString()).lte("created_at", until).limit(1000),
+    supabase.from("ai_usage").select("model,success,created_at,video:metadata->>video_id,points:metadata->>platform_cost")
+      .eq("endpoint", "/api/ai/travel-video/montage").gte("created_at", since.toISOString()).lte("created_at", until)
+      .order("created_at", { ascending: false }).limit(1000),
+    supabase.from("travel_videos").select("stage:montage->>failure_stage").eq("kind", "montage")
+      .is("deleted_at", null).not("montage->>failure_stage", "is", null).gte("updated_at", since.toISOString())
+      .lte("updated_at", until).order("updated_at", { ascending: false }).limit(1000),
+    modelHealth(),
+  ]);
+  const { data: adminRows } = adminResult;
+  if (adminResult.error) return NextResponse.json({ error: "讀不到會員身分" }, { status: 500 });
   const adminIds = ((adminRows ?? []) as { id: string }[]).map((r) => r.id);
 
   // 使用事件：依名稱計次 + 不重複使用者數
@@ -97,6 +110,11 @@ export async function GET(req: NextRequest) {
     top_errors: topErrors,
     recent_errors: recentErrors,
     truncated,
+    product: !truncated && members.data && members.data.length < 1000
+      ? productMetrics(all, adminIds, members.data, new Date(until)) : null,
+    health,
+    stages: failures.data ? ["tts", "clips", "final"].map(stage => failures.data.filter((f: { stage: string }) => f.stage === stage).length) : null,
+    montage: usageRows.data ? montageHealth(usageRows.data) : null,
     clicks: summarizeClicks(all, { since: since.toISOString(), adminIds }),
   });
 }

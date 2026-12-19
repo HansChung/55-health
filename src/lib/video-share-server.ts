@@ -25,12 +25,13 @@ export async function loadSharedVideo(id: string, opts: { withViewer: boolean })
     .from("travel_videos")
     .select("*")
     .eq("id", id)
-    .eq("status", "succeeded")
+    .in("status", ["succeeded", "queued", "running"])
     .is("deleted_at", null)
     .maybeSingle();
   const row = data as TravelVideoRow | null;
   if (!row?.video_path) return null;
-  const video = toClientVideo(admin, row);
+  if (row.status !== "succeeded" && !(row.kind === "montage" && row.montage?.restoring_voice)) return null;
+  const video = toClientVideo(admin, { ...row, status: "succeeded" });
   if (!opts.withViewer) return { video, viewer: null, comments: null };
 
   const supabase = await createSupabaseServer();

@@ -45,6 +45,15 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
     console.error("[api] travel video voice comments lookup:", e);
     return NextResponse.json({ error: "刪除沒成功，請再試一次" }, { status: 500 });
   }
+  // 與重試使用同一個版本條件。移除儲存檔案期間不可重新排隊。
+  if (row.kind === "montage") {
+    const now = new Date();
+    const { data: locked } = await admin.from("travel_videos")
+      .update({ updated_at: now.toISOString(), lease_until: new Date(now.getTime() + 90000).toISOString() })
+      .eq("id", id).eq("user_id", user.id).eq("status", row.status).eq("updated_at", row.updated_at)
+      .is("deleted_at", null).or(`lease_until.is.null,lease_until.lt.${now.toISOString()}`).select("id").maybeSingle();
+    if (!locked) return NextResponse.json({ error: "影片狀態已變更，請稍後重新整理" }, { status: 409 });
+  }
   const paths = [
     row.photo_path,
     row.video_path,

@@ -286,6 +286,11 @@ export const api = {
   createMvAltVersion: (mvId: string) =>
     apiFetch<{ video: TravelVideo }>(`/api/ai/travel-video/${mvId}/mv/alt`, { method: "POST", timeoutMs: 70000 }),
 
+  retryMontage: (id: string, version: string, mode: "voice" | "captions" | "restore") =>
+    apiFetch<{ video: TravelVideo }>("/api/ai/travel-video/montage", {
+      method: "POST", json: { retry: { id, version, mode } },
+    }),
+
   deleteTravelVideo: (id: string) =>
     apiFetch<{ ok: true }>(`/api/ai/travel-video/${id}`, { method: "DELETE" }),
 
@@ -1131,6 +1136,10 @@ export interface BrandRow {
 
 /** 管理員遙測總覽 */
 export interface AdminTelemetry {
+  product?: ReturnType<typeof import("./product-metrics").productMetrics> | null;
+  stages?: number[] | null;
+  health?: Awaited<ReturnType<typeof import("./ai/model-health").modelHealth>>;
+  montage?: ReturnType<typeof import("./ai/model-health").montageHealth> | null;
   days: number;
   total_events: number;
   active_users: number;

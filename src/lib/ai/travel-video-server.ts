@@ -155,6 +155,13 @@ export function toClientVideo(admin: Admin, row: TravelVideoRow): TravelVideo {
     narration_text: row.narration_text ?? null,
     kind: row.kind === "montage" || row.kind === "mv" || isCompilationKind(row.kind) ? row.kind : "single",
     subtitles_only: row.montage?.subtitles_only,
+    ...(row.kind === "montage" && row.montage && (
+      (row.status === "failed" && (row.montage.retry_count ?? 0) < 3) ||
+      (row.status === "succeeded" && row.montage.subtitles_only && (row.montage.revoice_count ?? 0) < 2)
+    ) ? {
+      retry_version: row.updated_at,
+      retry_stage: /tts|voice/i.test(row.error_message ?? "") ? "voice" as const : "render" as const,
+    } : {}),
     montage_lines: row.kind === "montage" && row.montage ? row.montage.photos.map((p) => p.line) : null,
     montage_progress:
       row.kind === "montage" && row.montage && isTravelVideoPending(row.status) ? montageProgress(row.montage) : null,
@@ -184,11 +191,13 @@ export async function finishRow(
   patch: Partial<TravelVideoRow>
 ): Promise<TravelVideoRow | null> {
   const now = new Date().toISOString();
-  const { data, error } = await admin
+  let query = admin
     .from("travel_videos")
     .update({ ...patch, updated_at: now, completed_at: now })
     .eq("id", row.id)
-    .in("status", ["queued", "running"])
+    .in("status", ["queued", "running"]);
+  if (row.kind === "montage" && row.lease_until) query = query.eq("lease_until", row.lease_until);
+  const { data, error } = await query
     .select("*")
     .maybeSingle();
   if (error) {
@@ -222,7 +231,11 @@ export async function notifyOwner(row: TravelVideoRow): Promise<void> {
         : { title: "MV 這次沒做成功", body: "不會扣次數，請再做一次試試看" }
       : row.status === "succeeded"
       ? montage
-        ? { title: "📚 遊記影片做好了！", body: `${where}遊記影片做好了，點這裡播放、分享給家人` }
+        ? row.montage?.subtitles_only
+          ? row.error_message
+            ? { title: "補配音暫時沒成功", body: "原本的字幕版還在，仍然可以播放。" }
+            : { title: "📚 字幕版遊記做好了", body: "這支影片沒有旁白，可以先看字幕，之後再補配音。" }
+          : { title: "📚 遊記影片做好了！", body: `${where}遊記影片做好了，點這裡播放、分享給家人` }
         : { title: "🎬 出遊影片做好了！", body: `${where}回憶影片做好了，點這裡播放、分享給家人` }
       : montage
         ? { title: "遊記影片這次沒做成功", body: "不會扣次數，請再做一次試試看" }

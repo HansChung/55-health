@@ -17,6 +17,13 @@ import {
   type NarrationVoiceId,
 } from "../travel-video";
 
+export const BACKUP_TTS_MODEL = "doubao-tts-2.0";
+const BACKUP_VOICES: Record<NarrationVoiceId, string> = {
+  female: "zh_female_cancan_uranus_bigtts",
+  male: "zh_male_m191_uranus_bigtts",
+  young_female: "zh_female_xiaohe_uranus_bigtts",
+  young_male: "zh_male_taocheng_uranus_bigtts",
+};
 const DEFAULT_TTS_MODEL = "doubao-seed-tts-3.0";
 const DOUBAO_VOICES: Record<NarrationVoiceId, string> = {
   female: "multi_female_zhixingnv_v3_uranus_bigtts",
@@ -71,13 +78,15 @@ export function buildTtsStyle(voice: NarrationVoiceId, accent: NarrationAccentId
 }
 
 /** 送去平台的請求內容（各模型的參數不同） */
-export function buildTtsRequest(text: string, speaker: NarrationSpeaker): { model: string; prompt: string; params: Record<string, string> } {
+export function buildTtsRequest(text: string, speaker: NarrationSpeaker, model = ttsModel()): { model: string; prompt: string; params: Record<string, string> } {
   if (speaker.kind === "clone") {
     // speech-2.8：Turbo 目前平台沒開，只能用 HD；念的就是原句，不加語氣指示（會被念出來）
     return { model: CLONE_TTS_MODEL, prompt: text, params: { voice_id: speaker.providerVoiceId, quality: "hd" } };
   }
   const style = buildTtsStyle(speaker.voice, speaker.accent);
-  const model = ttsModel();
+  if (model === BACKUP_TTS_MODEL) {
+    return { model, prompt: text, params: { voice_id: BACKUP_VOICES[speaker.voice], format: "wav" } };
+  }
   if (model === DEFAULT_TTS_MODEL) {
     const accent = speaker.accent ?? DEFAULT_NARRATION_ACCENT;
     // 仍然朗讀國語。客家、四川等腔調交給語氣指示，避免改成整句方言。
@@ -109,17 +118,31 @@ export async function synthesizeNarration(text: string, speaker: NarrationSpeake
   const apiKey = lk888ApiKey();
   if (!apiKey) throw new VideoProviderError("LK888_API_KEY not configured", 0, "not_configured");
   const request = buildTtsRequest(text, speaker);
-  const model = request.model;
+  let model = request.model;
   const deadline = Date.now() + TOTAL_BUDGET_MS;
   const budget = (maxMs: number) => Math.max(1_000, Math.min(maxMs, deadline - Date.now()));
 
-  const res = await fetch(`${lk888BaseUrl()}/v1/media/generate`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify(request),
-    signal: AbortSignal.timeout(budget(15_000)),
-  });
-  const taskId = parseCreateResponse(res.status, await res.json().catch(() => null));
+  const create = async (body: typeof request) => {
+    const res = await fetch(`${lk888BaseUrl()}/v1/media/generate`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(budget(15_000)),
+    });
+    return parseCreateResponse(res.status, await res.json().catch(() => null));
+  };
+  let taskId: string;
+  try {
+    taskId = await create(request);
+  } catch (e) {
+    // 只在建立任務被拒時換一次。已拿到 task_id、連線中斷或複製音色都不另送。
+    if (speaker.kind !== "preset" || model === BACKUP_TTS_MODEL ||
+        process.env.LK888_TTS_FALLBACK_MODEL === "none" ||
+        !(e instanceof VideoProviderError) || ![403, 404, 429].includes(e.httpStatus)) throw e;
+    console.warn("[tts] preset model unavailable", model, e.httpStatus);
+    model = BACKUP_TTS_MODEL;
+    taskId = await create(buildTtsRequest(text, speaker, model));
+  }
 
   while (deadline - Date.now() > POLL_INTERVAL_MS) {
     await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));

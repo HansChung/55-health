@@ -225,6 +225,10 @@ stack works well for auth + meal/diary CRUD:
   instructions and plain text. Keep the official channel enabled. The DB service label gemini_tts is the legacy
   preset category, check model for actual usage. A preset montage rejected with 403/404 renders with subtitles
   and the selected music, requiring a working subtitle font. Cloned voices never switch to a preset.
+- Preset TTS retries rejected creation (403/404/429) once with doubao-tts-2.0 unless LK888_TTS_FALLBACK_MODEL=none.
+  Never switch cloned voices. Admin telemetry checks pricing availability on page load. Montage retries use the
+  original owner's photos and a conditional updated_at match. Keep retry generations separate, preserve playback
+  during revoice, and respect the per-record limits (3 failed-work retries, 2 revoice attempts).
 - Optional 口白＋字幕: the screen previews narration via `POST /api/ai/travel-video/narration` (lk888
   `doubao-seed-tts-3.0`, preset voices via DOUBAO_VOICES, WAV stored at `travel-videos/{user}/narrations/{id}.wav`);
   `/api/ai/travel-video/script` lets AI write the line from the photo. The video length follows the

@@ -59,6 +59,8 @@ const SOURCE_LABEL: Record<string, string> = {
   ask: "問暖暖的回答",
   nav: "下面的「問暖暖」",
   home: "首頁的卡片",
+  tour: "第一次使用",
+  daily: "今天的活動",
 };
 
 const TAB_LABEL: Record<string, { label: string; emoji: string }> = {

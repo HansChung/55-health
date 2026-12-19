@@ -203,6 +203,7 @@ describe("看圖模型備援（2026-11-12 gem-3.8-flash 的線路全部臨時下
   });
 
   it("線路下線、限流、5xx、連不上才換；請求本身錯了不換", () => {
+    expect(shouldFallBack({ status: 404 })).toBe(true);
     expect(shouldFallBack({ status: 403 })).toBe(true);
     expect(shouldFallBack({ status: 429 })).toBe(true);
     expect(shouldFallBack({ status: 502 })).toBe(true);

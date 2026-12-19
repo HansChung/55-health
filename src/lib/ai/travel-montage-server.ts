@@ -61,18 +61,26 @@ const FONT_TIMEOUT_MS = 8_000;
 export function montagePhotoPath(userId: string, videoId: string, index: number): string {
   return `${userId}/${videoId}/photo-${index}.jpg`;
 }
-export function montageAudioPath(row: Pick<TravelVideoRow, "user_id" | "id">, index: number): string {
-  return `${row.user_id}/${row.id}/line-${index}.wav`;
+// 每次重做使用不同檔名。舊工作的清理或延遲上傳不能覆蓋新片，也不會讀到 CDN 的舊檔。
+type MontageFiles = Pick<TravelVideoRow, "user_id" | "id" | "montage">;
+
+function filePrefix(row: MontageFiles) {
+  const generation = (row.montage?.retry_count ?? 0) + (row.montage?.revoice_count ?? 0);
+  return `${row.user_id}/${row.id}/${generation ? `r${generation}-` : ""}`;
 }
-export function montageClipPath(row: Pick<TravelVideoRow, "user_id" | "id">, index: number): string {
-  return `${row.user_id}/${row.id}/clip-${index}.mp4`;
+
+export function montageAudioPath(row: MontageFiles, index: number): string {
+  return `${filePrefix(row)}line-${index}.wav`;
 }
-export function montageVideoPath(row: Pick<TravelVideoRow, "user_id" | "id">): string {
-  return `${row.user_id}/${row.id}/video.mp4`;
+export function montageClipPath(row: MontageFiles, index: number): string {
+  return `${filePrefix(row)}clip-${index}.mp4`;
+}
+export function montageVideoPath(row: MontageFiles): string {
+  return `${filePrefix(row)}video.mp4`;
 }
 
 /** 做好之後就用不到的中間檔（配音、片段） */
-export function montageIntermediatePaths(row: Pick<TravelVideoRow, "user_id" | "id">, count: number): string[] {
+export function montageIntermediatePaths(row: MontageFiles, count: number): string[] {
   return Array.from({ length: count }, (_, i) => [montageAudioPath(row, i), montageClipPath(row, i)]).flat();
 }
 
@@ -81,8 +89,10 @@ export function montageAllPaths(row: Pick<TravelVideoRow, "user_id" | "id" | "mo
   const count = row.montage?.photos.length ?? 0;
   return [
     ...(row.montage?.photos.map((p) => p.path) ?? []),
-    ...montageIntermediatePaths(row, count),
-    montageVideoPath(row),
+    ...Array.from({ length: 1 + (row.montage?.retry_count ?? 0) + (row.montage?.revoice_count ?? 0) }, (_, i) => {
+      const generation = { ...row, montage: row.montage && { ...row.montage, retry_count: i, revoice_count: 0 } };
+      return [...montageIntermediatePaths(generation, count), montageVideoPath(generation)];
+    }).flat(),
   ];
 }
 
@@ -151,6 +161,7 @@ export async function acquireLease(admin: Admin, row: TravelVideoRow, leaseMs = 
     })
     .eq("id", row.id)
     .in("status", ["queued", "running"])
+    .is("deleted_at", null)
     .or(`lease_until.is.null,lease_until.lt.${now.toISOString()}`)
     .select("*")
     .maybeSingle();
@@ -169,6 +180,7 @@ export async function releaseLease(admin: Admin, row: TravelVideoRow): Promise<T
   const { data, error } = await admin
     .from("travel_videos")
     .update({ lease_until: null, updated_at: new Date().toISOString() })
+    .eq("lease_until", row.lease_until!)
     .eq("id", row.id)
     .in("status", ["queued", "running"])
     .select("*")
@@ -184,7 +196,8 @@ async function saveState(
   extra: Partial<TravelVideoRow> = {}
 ): Promise<TravelVideoRow> {
   const patch = { montage: state, updated_at: new Date().toISOString(), ...extra };
-  const { error } = await admin.from("travel_videos").update(patch).eq("id", row.id).in("status", ["queued", "running"]);
+  const { error } = await admin.from("travel_videos").update(patch).eq("id", row.id)
+    .eq("lease_until", row.lease_until!).in("status", ["queued", "running"]).select("id").single();
   if (error) throw new Error(`save montage state failed: ${error.message}`);
   return { ...row, ...patch } as TravelVideoRow;
 }
@@ -288,18 +301,23 @@ async function runTts(admin: Admin, row: TravelVideoRow, state: MontageState): P
     // 平台停用模型或關閉渠道時，重送同一批沒有用。整支改成字幕版，避免只有部分照片有聲音。
     if (speaker.kind === "preset" && results.every((r) => r.status === "fulfilled" ||
       (r.reason instanceof VideoProviderError && [403, 404].includes(r.reason.httpStatus)))) {
-      return {
-        ...next,
-        subtitles_only: true,
-        photos: next.photos.map((p) => ({
-          ...p, audio_path: null, narration_seconds: Math.max(4, [...p.line].length / 4),
-        })),
-      };
+      if (state.restoring_voice) throw new MontageFatalError("tts unavailable");
+      return subtitleMontage(next);
     }
     await saveState(admin, row, next);
     throw new Error(`tts failed (${errors.length}): ${errors[0]}`);
   }
   return next;
+}
+
+export function subtitleMontage(next: MontageState): MontageState {
+  return {
+    ...next,
+    subtitles_only: true,
+    photos: next.photos.map((p) => ({
+      ...p, audio_path: null, narration_seconds: Math.max(4, [...p.line].length / 4),
+    })),
+  };
 }
 
 /** 2. 片段：時間夠就一張接一張做，每做好一張就存進度 */
@@ -314,7 +332,7 @@ async function runClips(
   try {
     font = await fetchSubtitleFont(allText, Math.min(FONT_TIMEOUT_MS, Math.max(1_000, deadline - Date.now() - MIN_CLIP_BUDGET_MS)));
   } catch (e) {
-    if (state.subtitles_only || state.attempts < NO_SUBTITLE_AFTER_ATTEMPTS) throw e;
+    if (state.subtitles_only || state.restoring_voice || state.attempts < NO_SUBTITLE_AFTER_ATTEMPTS) throw e;
     console.warn("[montage] subtitle font unavailable, rendering without subtitles:", e);
   }
 
@@ -362,7 +380,7 @@ async function runFinal(admin: Admin, row: TravelVideoRow, state: MontageState, 
     status: "succeeded",
     video_path: videoPath,
     duration_seconds: Math.round(total),
-    montage: { ...state, attempts: 0 },
+    montage: { ...state, attempts: 0, restoring_voice: false },
     lease_until: null,
     error_message: null,
   });
@@ -389,8 +407,21 @@ async function musicPathFor(state: MontageState): Promise<string | null> {
 }
 
 async function failMontage(admin: Admin, row: TravelVideoRow, reason: string): Promise<TravelVideoRow> {
+  if (row.montage?.restoring_voice && row.video_path) {
+    const restored = await finishRow(admin, row, {
+      status: "succeeded", lease_until: null, error_message: reason.slice(0, 500),
+      montage: { ...subtitleMontage(row.montage), failure_stage: montageStage(row.montage), restoring_voice: false, attempts: 0 },
+    });
+    if (!restored) return reloadRow(admin, row);
+    await admin.storage.from(TRAVEL_VIDEO_BUCKET).remove([
+      ...montageIntermediatePaths(row, row.montage.photos.length), montageVideoPath(row),
+    ]);
+    await notifyOwner(restored);
+    return restored;
+  }
   const updated = await finishRow(admin, row, {
     status: "failed",
+    montage: row.montage ? { ...row.montage, failure_stage: montageStage(row.montage) } : null,
     error_message: reason.slice(0, 500),
     lease_until: null,
   });
@@ -422,11 +453,11 @@ async function advanceMontage(
 ): Promise<{ row: TravelVideoRow; worked: boolean }> {
   if (!isTravelVideoPending(row.status) || !row.montage) return { row, worked: false };
   const admin = createSupabaseAdmin();
-  if (Date.now() - new Date(row.created_at).getTime() > MONTAGE_STALE_MS) {
-    return { row: await failMontage(admin, row, "montage timeout"), worked: false };
-  }
   const leased = await acquireLease(admin, row, leaseMsFor(opts.budgetMs ?? WORK_BUDGET_MS));
   if (!leased?.montage) return { row, worked: false };
+  if (Date.now() - Date.parse(leased.montage.restarted_at ?? leased.created_at) > MONTAGE_STALE_MS) {
+    return { row: await failMontage(admin, leased, "montage timeout"), worked: false };
+  }
   return { row: await processLeased(admin, leased, opts), worked: true };
 }
 
