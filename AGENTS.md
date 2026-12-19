@@ -489,7 +489,7 @@ stack works well for auth + meal/diary CRUD:
   `Capacitor.isPluginAvailable("GallerySaver")`, so older app builds keep the share-sheet path. Tested in the simulator.
 - **連接 Apple 健康（HealthKit, iPhone app only; needs `supabase/add-apple-health.sql` — applied to production 2026-12-15）**:
   `ios/App/App/AppleHealthPlugin.swift` (`AppleHealth`, read-only: entitlement `com.apple.developer.healthkit`,
-  `NSHealthShareUsageDescription`, no share/update description because we never write). Blood pressure (correlation), glucose
+  `NSHealthShareUsageDescription`; we never write, but App Store Connect rejects an upload without `NSHealthUpdateUsageDescription` once the HealthKit entitlement is there (2026-12-19), so it exists and says 「只讀取，不會寫入」). Blood pressure (correlation), glucose
   (mg/dL; `HKMetadataKeyBloodGlucoseMealTime` 1/2 → before_meal/after_meal), weight use **`HKAnchoredObjectQuery`** with a 30-day
   floor — anchors (base64 `NSKeyedArchiver`) are kept by the web side in `localStorage nuannuan_apple_health:<uid>` and only
   advanced **after the server accepted the batch**, so late writes from a BP-cuff app are picked up. A reading deleted in 暖暖
