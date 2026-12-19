@@ -1137,6 +1137,7 @@ export interface BrandRow {
 /** 管理員遙測總覽 */
 export interface AdminTelemetry {
   product?: ReturnType<typeof import("./product-metrics").productMetrics> | null;
+  reports?: { id: string; kind: string; work_id: string; target_id: string; created_at: string }[] | null;
   stages?: number[] | null;
   health?: Awaited<ReturnType<typeof import("./ai/model-health").modelHealth>>;
   montage?: ReturnType<typeof import("./ai/model-health").montageHealth> | null;

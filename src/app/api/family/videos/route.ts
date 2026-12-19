@@ -1,3 +1,4 @@
+import { blockedPeers } from "@/lib/content-safety";
 // ────────────────────────────────────────────────
 // 家人看長輩的出遊影片（含按讚、留言）
 // 只列出已接受、而且長輩沒關掉「出遊影片」權限的長輩；只給做好的影片
@@ -20,6 +21,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "未登入" }, { status: 401 });
 
   const admin = createSupabaseAdmin();
+  const hidden = await blockedPeers(admin, user.id);
   const { data: links } = await admin
     .from("family_links")
     .select("owner_id, permissions")
@@ -29,7 +31,7 @@ export async function GET() {
     ...new Set(
       ((links ?? []) as { owner_id: string; permissions: Record<string, unknown> | null }[])
         .filter((l) => familyCanSeeVideos(l.permissions))
-        .map((l) => l.owner_id)
+        .map((l) => l.owner_id).filter(id => !hidden.has(id))
     ),
   ];
   if (ownerIds.length === 0) return NextResponse.json({ elders: [] satisfies FamilyElderVideos[] });

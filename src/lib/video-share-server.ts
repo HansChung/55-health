@@ -1,3 +1,4 @@
+import { blockedPeers } from "@/lib/content-safety";
 // ────────────────────────────────────────────────
 // 影片分享頁（/v/<影片 id>）的資料：任何拿到連結的人都看得到影片（跟原本分享影片檔連結一樣），
 // 只有長輩本人和看得到影片的家人（已登入）才看得到按讚、留言
@@ -37,6 +38,7 @@ export async function loadSharedVideo(id: string, opts: { withViewer: boolean })
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { video, viewer: null, comments: null };
+  if ((await blockedPeers(admin, user.id)).has(row.user_id)) return null;
   const access = await loadVideoAccess(admin, row.id, user.id);
   if (!access) return { video, viewer: null, comments: null };
   const views = await loadCommentsViews(admin, [access.video], user.id);

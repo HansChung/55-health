@@ -4,7 +4,7 @@ export const metadata = {
 };
 
 export default function PrivacyPage() {
-  const updated = "2026 年 12 月 15 日";
+  const updated = "2026 年 12 月 19 日";
 
   return (
     <div style={{
@@ -88,6 +88,7 @@ export default function PrivacyPage() {
             <li>研學團報名資料僅提供給該活動的主辦單位聯絡與安排行程；本服務不代收活動費用。</li>
             <li>改善服務品質與 AI 模型表現（採用匿名化資料）。</li>
           </ul>
+          <p>檢舉時會記錄檢舉人、被檢舉人、作品或留言的編號與時間，供管理員處理。封鎖會保存雙方帳號編號，隱藏彼此的家人影片、故事和留言，不會關閉健康共享。若要取消健康共享，請到「我的」的「家人共享」移除家人。公開連結仍可供持有連結的人觀看。</p>
           <p><strong>我們不會將您的個人資料販售給第三方，亦不會用於廣告投放。</strong></p>
         </Section>
 
@@ -99,8 +100,9 @@ export default function PrivacyPage() {
             <li><strong>Apple</strong>：Apple 登入（僅在您選擇用 Apple 登入或連結時，由 Apple 驗證您的身分；刪除帳號時請 Apple 撤銷授權）。</li>
             <li><strong>邁笙 AI 影音創作平台（lk888）／Google Gemini</strong>：食物與藥袋照片 AI 辨識、「拍照問暖暖」的景物解說、每日飲食建議（照片、您輸入的問題與地點，以及稱呼、年齡、慢性病與當日飲食摘要，會經由該平台傳送給 Gemini 模型處理；「拍照問暖暖」的照片不會存到本服務）。</li>
             <li><strong>邁笙 AI 影音創作平台（lk888）／Google Gemini</strong>：「問暖暖」打字對話與「跟暖暖聊聊」語音對話（您輸入的文字或說話的錄音，以及稱呼、年齡、慢性病，會經由該平台傳送給 Gemini 模型理解並回答；錄音在伺服器轉檔送出後就刪除，不會保存；回答由您手機內建的語音念出來）。</li>
-            <li><strong>邁笙 AI 影音創作平台（lk888）／MiniMax</strong>：出遊回憶影片（您選擇的照片會經由該平台傳送給 MiniMax 海螺模型生成影片；若選擇口白，口白文字會傳送給 Gemini 配音模型，照片也可能用於 AI 撰寫口白；完成的影片與口白音檔存放在本服務的儲存空間）；多張照片遊記影片：照片會經由該平台傳送給 Gemini 模型協助撰寫每張的一句話（若您按「AI 幫我寫」），口白文字傳送給配音模型，影片本身在本服務的伺服器上製作。</li>
+            <li><strong>邁笙 AI 影音創作平台（lk888）／MiniMax、豆包、Google Gemini</strong>：出遊回憶影片（您選擇的照片會經由該平台傳送給 MiniMax 海螺模型生成影片；若選擇口白，預設口白文字會傳送給豆包配音模型（含備援），照片也可能用於 AI 撰寫口白；完成的影片與口白音檔存放在本服務的儲存空間）；多張照片遊記影片：照片會經由該平台傳送給 Gemini 模型協助撰寫每張的一句話（若您按「AI 幫我寫」），口白文字傳送給配音模型，影片本身在本服務的伺服器上製作。</li>
             <li><strong>邁笙 AI 影音創作平台（lk888）／MiniMax 海螺語音</strong>：專業版「我的聲音」（您勾選同意後錄的一段聲音，會經由該平台傳送給 MiniMax 複製成配音用的聲音，原始錄音不保存）；之後用這個聲音念遊記口白或「我的故事集」的故事時，要念的文字會傳送給該平台合成，做好的錄音存放在本服務的儲存空間，並標示為 AI 合成。</li>
+            <li><strong>邁笙 AI 影音創作平台（lk888）／Suno</strong>：製作遊記 MV 時處理歌詞和音樂風格，產生歌曲。</li>
             <li><strong>Vercel</strong>：網站託管。</li>
             <li><strong>Apple 推播服務（APNs）、瀏覽器的推播服務</strong>：把通知送到您的 iPhone 或瀏覽器（只傳送通知的標題與內容）。</li>
             <li><strong>Resend</strong>：電子郵件寄送（如使用 Email 登入）。</li>

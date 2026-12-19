@@ -1,3 +1,4 @@
+import { blockedPeers } from "@/lib/content-safety";
 // ────────────────────────────────────────────────
 // 家人看長輩的故事（已接受的連結、而且那篇有給家人看）
 // GET → { elders: [{ elder_id, name, stories }] }
@@ -11,12 +12,13 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "未登入" }, { status: 401 });
   const admin = createSupabaseAdmin();
+  const hidden = await blockedPeers(admin, user.id);
   const { data: links } = await admin
     .from("family_links")
     .select("owner_id, family_name")
     .eq("family_user_id", user.id)
     .eq("status", "accepted");
-  const owners = [...new Set(((links ?? []) as { owner_id: string }[]).map((l) => l.owner_id))];
+  const owners = [...new Set(((links ?? []) as { owner_id: string }[]).map((l) => l.owner_id).filter(id => !hidden.has(id)))];
   if (owners.length === 0) return NextResponse.json({ elders: [] });
 
   const [{ data: profiles }, { data: rows, error }] = await Promise.all([

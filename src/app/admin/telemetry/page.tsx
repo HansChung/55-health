@@ -185,6 +185,21 @@ export default function TelemetryPage() {
               這段時間的記錄太多，只算了最近的 2 萬筆；請選短一點的區間。
             </div>
           )}
+          {data.reports === null && <p role="alert">檢舉清單暫時無法載入</p>}
+          {!!data.reports?.length && <section style={{ ...card, marginBottom: 16, overflowWrap: "anywhere" }}>
+            <h2>待處理檢舉（最早 50 件）</h2>
+            {data.reports.map(r => <p key={r.id}>
+              {new Date(r.created_at).toLocaleString("zh-TW")} · {r.kind === "video" ? "影片" : "故事"} {r.work_id}
+              {r.target_id !== r.work_id && <> · 留言 {r.target_id}</>}
+              <button className="btn-ghost" onClick={async () => {
+                if (!window.confirm("已查核內容並完成必要處理？這只會將檢舉結案。")) return;
+                const res = await fetch("/api/admin/telemetry", { method: "PATCH", headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id: r.id }) }).catch(() => null);
+                if (!res?.ok) return window.alert("結案失敗，請稍後再試");
+                setData(d => d && ({ ...d, reports: d.reports?.filter(x => x.id !== r.id) }));
+              }}>標記已處理</button>
+            </p>)}
+          </section>}
           {/* 數字卡 */}
           <div className="adm-stats" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
             <div style={stat}>

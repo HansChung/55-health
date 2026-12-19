@@ -57,6 +57,7 @@ function SharedVideoCard({ shared }: { shared: SharedVideo }) {
             style={{ width: "100%", maxHeight: "70dvh", borderRadius: "var(--r-md)", background: "#000", display: "block" }}
           />
         )}
+        {!shared.viewer && <a style={{ color: "var(--ink-2)", padding: 8 }} href={`mailto:sunboy1120@gmail.com?subject=${encodeURIComponent("檢舉暖暖影片 " + v.id)}`}>透過電子郵件檢舉影片</a>}
         {v.video_url && <SaveToPhoneButton url={v.video_url} mime="video/mp4" name={`暖暖-${videoSaveName(v)}`} where="share_page" />}
         <div>
           <h1 style={{ fontSize: "var(--fs-xl, 24px)", fontWeight: 800, margin: 0, lineHeight: 1.4 }}>
