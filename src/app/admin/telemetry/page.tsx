@@ -200,6 +200,12 @@ export default function TelemetryPage() {
               }}>標記已處理</button>
             </p>)}
           </section>}
+          {data.lineLogins && <section style={{ ...card, marginBottom: 16, lineHeight: 1.8 }}>
+            <h2 style={{ fontSize: 18, margin: 0 }}>LINE 網頁登入</h2>
+            <div>開始 {data.lineLogins.starts} 次　成功 {data.lineLogins.ok} 次（新帳號 {data.lineLogins.fresh} 次）　失敗 {data.lineLogins.failed} 次</div>
+            <div>未帶回登入憑證 {data.lineLogins.missing} 次　啟用備援後成功 {data.lineLogins.recovered} 次</div>
+            <small>有回傳結果的成功率 {pct(data.lineLogins.ok, data.lineLogins.ok + data.lineLogins.failed)}。依次數計算，含管理員和取消，不含原生 App、帳號綁定及未回傳的嘗試。備援成功從本次更新起記錄。</small>
+          </section>}
           {/* 數字卡 */}
           <div className="adm-stats" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
             <div style={stat}>

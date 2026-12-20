@@ -59,3 +59,23 @@ export function productMetrics(events: ClickEventRow[], admins: string[], profil
     picked: totals.meal_photo_selected ?? 0, analyzed: totals.photo_analyze ?? 0,
     saved: totals.meal_saved ?? 0, reused: totals.meal_reused ?? 0 };
 }
+
+// LINE 授權可能跨瀏覽器，開始與回傳不能逐筆配對。只用已有明確結果的網頁登入計算。
+export function lineLoginMetrics(rows: Pick<ClickEventRow, "name" | "detail">[]) {
+  let starts = 0, ok = 0, fresh = 0, failed = 0, missing = 0, recovered = 0;
+  for (const { name, detail } of rows) {
+    const d = detail as Record<string, unknown> | null;
+    if (d?.mode !== "login" || d.native) continue;
+    if (name === "line_login_start") starts++;
+    if (name === "line_login_ok") {
+      ok++;
+      if (d.new_account === true) fresh++;
+      if (d.retry === true) recovered++;
+    }
+    if (name === "line_login_failed") {
+      failed++;
+      if (d.code === "other_browser") missing++;
+    }
+  }
+  return { starts, ok, fresh, failed, missing, recovered };
+}

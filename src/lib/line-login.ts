@@ -10,6 +10,8 @@ export const LINE_API_BASE = "https://api.line.me";
 
 /** 記住這次登入的 state、nonce（httpOnly，10 分鐘） */
 export const LINE_STATE_COOKIE = "nuan_line_oauth";
+// 只記暫時使用網頁登入的偏好，絕不能用它代替 OAuth state 或 nonce。
+export const LINE_WEB_RETRY = "nuan_line_web_retry";
 export const LINE_STATE_MAX_AGE = 10 * 60;
 
 /** 沒有 Email 的 LINE 帳號用這個網域當帳號 Email（不會寄信；Email 驗證碼登入也用不了，只能用 LINE 登入） */
@@ -135,7 +137,7 @@ export function placeholderLoginLabel(email: string | null | undefined): string 
 export const LINE_ERRORS = {
   cancelled: "沒有完成 LINE 登入，可以再試一次。",
   expired: "登入時間太久了，請再按一次「用 LINE 登入」。",
-  other_browser: "LINE 登入沒有接上：LINE 可能把你帶到了另一個瀏覽器。請回到原本打開暖暖的地方再按一次「用 LINE 登入」，或改用 Email 登入。",
+  other_browser: "LINE 可能開了另一個瀏覽器。請在這裡重新登入。",
   failed: "LINE 登入沒有成功，請再試一次，或改用 Email 登入。",
   not_configured: "LINE 登入還沒開放，請先用 Email 或 Google 登入。",
   need_login: "要先登入暖暖，才能連結 LINE。",
@@ -147,7 +149,7 @@ export const LINE_ERRORS = {
 export type LineErrorCode = keyof typeof LINE_ERRORS;
 
 export function lineErrorMessage(code: unknown): string | null {
-  return typeof code === "string" && code in LINE_ERRORS ? LINE_ERRORS[code as LineErrorCode] : null;
+  return typeof code === "string" && Object.prototype.hasOwnProperty.call(LINE_ERRORS, code) ? LINE_ERRORS[code as LineErrorCode] : null;
 }
 
 /**

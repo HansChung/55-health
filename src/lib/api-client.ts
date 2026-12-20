@@ -1138,6 +1138,7 @@ export interface BrandRow {
 export interface AdminTelemetry {
   product?: ReturnType<typeof import("./product-metrics").productMetrics> | null;
   reports?: { id: string; kind: string; work_id: string; target_id: string; created_at: string }[] | null;
+  lineLogins?: ReturnType<typeof import("./product-metrics").lineLoginMetrics> | null;
   stages?: number[] | null;
   health?: Awaited<ReturnType<typeof import("./ai/model-health").modelHealth>>;
   montage?: ReturnType<typeof import("./ai/model-health").montageHealth> | null;

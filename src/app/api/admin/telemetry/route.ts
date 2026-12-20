@@ -1,7 +1,7 @@
 // 管理員：使用分析 + 錯誤總覽
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
-import { productMetrics } from "@/lib/product-metrics";
+import { productMetrics, lineLoginMetrics } from "@/lib/product-metrics";
 import { modelHealth, montageHealth } from "@/lib/ai/model-health";
 import { requireAdmin } from "@/lib/admin-guard";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
@@ -113,6 +113,7 @@ export async function GET(req: NextRequest) {
     top_errors: topErrors,
     recent_errors: recentErrors,
     truncated,
+    lineLogins: truncated ? null : lineLoginMetrics(all),
     product: !truncated && members.data && members.data.length < 1000
       ? productMetrics(all, adminIds, members.data, new Date(until)) : null,
     health,

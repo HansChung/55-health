@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { publicAppOrigin } from "@/lib/study-tours";
-import { LINE_STATE_COOKIE, browserKind, lineConfig, lineMode, safeNext, type LineErrorCode } from "@/lib/line-login";
+import { LINE_WEB_RETRY, LINE_STATE_MAX_AGE, LINE_STATE_COOKIE, browserKind, lineConfig, lineMode, safeNext, type LineErrorCode } from "@/lib/line-login";
 import {
   LineLoginError,
   createLineUser,
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const origin = publicAppOrigin(process.env.NEXT_PUBLIC_APP_URL, url.origin);
   const raw = req.cookies.get(LINE_STATE_COOKIE)?.value;
-  let saved: { state?: string; nonce?: string; mode?: string; next?: string } = {};
+  let saved: { state?: string; nonce?: string; mode?: string; next?: string; web?: boolean; retry?: boolean } = {};
   try {
     saved = raw ? JSON.parse(raw) : {};
   } catch { /* 壞掉的 cookie 當作沒有 */ }
@@ -40,11 +40,21 @@ export async function GET(req: NextRequest) {
   const finish = (code: LineErrorCode | null, reason: string | null = null, userId: string | null = null, isNew = false) => {
     const target = code ? withParam(next, "line_error", code) : mode === "link" ? withParam(next, "line", "linked") : next;
     const res = NextResponse.redirect(`${origin}${target}`);
-    res.cookies.set(LINE_STATE_COOKIE, "", { path: "/api/auth/line", maxAge: 0 });
+    res.headers.set("Cache-Control", "no-store");
+    // 較早分頁回來的舊 state 不應清掉另一個仍在授權中的請求。
+    if (saved.state && saved.state === url.searchParams.get("state")) {
+      res.cookies.set(LINE_STATE_COOKIE, "", { path: "/api/auth/line", maxAge: 0 });
+    }
+    if (code === "other_browser" || code === "expired" || !code) {
+      res.cookies.set(LINE_WEB_RETRY, code ? "1" : "", {
+        path: "/api/auth/line", maxAge: code ? LINE_STATE_MAX_AGE : 0, httpOnly: true,
+        sameSite: "lax", secure: origin.startsWith("https://"),
+      });
+    }
     after(() =>
       code
         ? recordLineEvent("line_login_failed", { code, reason: reason?.slice(0, 200) ?? null, mode, browser })
-        : recordLineEvent("line_login_ok", { mode, browser, new_account: isNew }, userId)
+        : recordLineEvent("line_login_ok", { mode, browser, new_account: isNew, web: !!saved.web, retry: !!saved.retry }, userId)
     );
     return res;
   };

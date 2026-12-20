@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mascot } from "@/components/mascot";
 import { Icon } from "@/components/icons";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
@@ -41,13 +41,31 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
 
   // iPhone 主畫面的暖暖等：LINE 自動登入會跳到別的瀏覽器、接不回來 → 關掉自動登入，先告訴他要輸入 LINE 帳密
   const [lineNoAuto, setLineNoAuto] = useState(false);
+  const [retryLine, setRetryLine] = useState(false);
+  const lineLeaving = useRef(false);
+  const emailField = useRef<HTMLInputElement>(null);
+  const recovery = retryLine && !iosApp;
+
+  useEffect(() => {
+    const onReturn = (event: PageTransitionEvent) => {
+      if (!event.persisted || !lineLeaving.current) return;
+      lineLeaving.current = false;
+      setLoading(false);
+      setRetryLine(true);
+    };
+    window.addEventListener("pageshow", onReturn);
+    return () => window.removeEventListener("pageshow", onReturn);
+  }, []);
 
   useEffect(() => {
     setInApp(inAppBrowser(navigator.userAgent));
     setLineNoAuto(lineAutoLoginLeavesThisBrowser());
     fetch("/api/auth/line", { credentials: "same-origin" })
       .then((r) => r.json())
-      .then((d: { configured?: boolean }) => setLineEnabled(Boolean(d.configured)))
+      .then((d: { configured?: boolean; retry?: boolean }) => {
+        if (d.retry) setRetryLine(true);
+        setLineEnabled(Boolean(d.configured));
+      })
       .catch(() => setLineEnabled(false));
     fetch("/api/auth/apple", { credentials: "same-origin" })
       .then((r) => r.json())
@@ -59,9 +77,11 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
       .catch(() => setGoogleDirect(false));
     // LINE／Google 登入沒成功轉回來：顯示原因，網址上的代碼拿掉
     const url = new URL(window.location.href);
-    const lineErr = lineErrorMessage(url.searchParams.get("line_error"));
+    const code = url.searchParams.get("line_error");
+    const lineErr = lineErrorMessage(code);
+    if (code === "other_browser" || code === "expired") setRetryLine(true);
     const authErr = url.searchParams.get("auth_error");
-    if (lineErr) setError(lineErr);
+    if (lineErr && code !== "other_browser" && code !== "expired") setError(lineErr);
     else if (authErr) {
       setError(authErrorMessage(authErr) ?? "");
       // 舊的 Supabase 流程失敗：伺服器沒記，這裡記（google_ 開頭的是新流程，伺服器已經記了）
@@ -94,7 +114,9 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
       void nativeLineLogin("login").then(finishNative);
       return;
     }
-    window.location.href = lineStartPath("login", "/", lineAutoLoginLeavesThisBrowser());
+    if (lineLeaving.current) return;
+    lineLeaving.current = true;
+    window.location.href = lineStartPath("login", "/", recovery || lineAutoLoginLeavesThisBrowser());
   };
 
   const signInWithApple = () => {
@@ -189,12 +211,12 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
             justifyContent: "center", alignItems: "center",
             padding: "32px 32px 0", textAlign: "center",
           }}>
-            <Mascot size={120} mood="happy" />
+            <Mascot size={recovery ? 66 : 120} mood="happy" />
             <h1 style={{ fontSize: "var(--fs-2xl)", fontWeight: 800, margin: "20px 0 8px" }}>
-              歡迎使用{brand.app_name}
+              {recovery ? "繼續登入" : `歡迎使用${brand.app_name}`}
             </h1>
             <p style={{ fontSize: "var(--fs-base)", color: "var(--ink-2)", margin: 0, lineHeight: 1.5, maxWidth: 320 }}>
-              第一次使用會自動建立帳號
+              {recovery ? "這次留在網頁登入，不用切換 App。" : "第一次使用會自動建立帳號"}
             </p>
 
             {error && (
@@ -228,13 +250,22 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
                   <path fill="#fff" d="M12 3C6.48 3 2 6.58 2 11c0 3.95 3.56 7.26 8.37 7.88.33.07.77.22.88.5.1.25.07.65.03.9l-.14.86c-.04.25-.2.99.87.54 1.07-.45 5.77-3.4 7.87-5.82C21.32 14.27 22 12.72 22 11c0-4.42-4.48-8-10-8z" />
                   <path fill="#06C755" d="M7.2 13.2H5.6V8.9h.9v3.5h.7zm1.7 0H8V8.9h.9zm3.9 0h-.8l-1.6-2.3v2.3h-.9V8.9h.8l1.6 2.3V8.9h.9zm3 0h-2.4V8.9h2.4v.8h-1.5v.9h1.5v.8h-1.5v.9h1.5z" />
                 </svg>
-                {loading ? "登入中…" : "用 LINE 登入"}
+                {loading ? "登入中…" : recovery ? "改用 LINE 網頁登入" : "用 LINE 登入"}
               </button>
             )}
-            {showLine && lineNoAuto && !iosApp && (
+            {showLine && (lineNoAuto || recovery) && !iosApp && (
               <p style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
-                在這裡用 LINE 登入，LINE 會請你輸入 LINE 的 Email 和密碼。記不得的話，請改用下面的 Email 登入。
+                LINE 可能會請您輸入帳號和密碼。請只在 LINE 的網頁輸入。
               </p>
+            )}
+            {recovery && (
+              <div style={{ textAlign: "center", lineHeight: 1.6, fontSize: "var(--fs-sm)" }}>
+                <button type="button" className="btn-ghost" disabled={loading} style={{ width: "100%", minHeight: 48 }}
+                  onClick={() => { emailField.current?.focus(); emailField.current?.scrollIntoView({ block: "center" }); }}>
+                  改用 Email 登入
+                </button>
+                <p style={{ margin: "6px 0 0" }}>以前只用 LINE 的話，請繼續用 LINE，才找得到原本的紀錄。</p>
+              </div>
             )}
             {showLine && (
               <p style={{ fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", margin: "-4px 0 0", lineHeight: 1.5 }}>
@@ -314,6 +345,7 @@ export function LoginScreen({ onDone }: LoginScreenProps) {
 
             {/* Email 輸入 */}
             <input
+              ref={emailField}
               type="email"
               inputMode="email"
               autoComplete="email"
