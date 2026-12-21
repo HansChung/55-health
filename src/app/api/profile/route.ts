@@ -3,6 +3,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { z } from "zod";
 import { MedicationListSchema } from "@/lib/medication-schema";
 import { mergeEmergencyPatch } from "@/lib/emergency-card";
+import { mergeNotificationSettings } from "@/lib/notification-settings-merge";
 import { AlertThresholdsSchema } from "@/lib/alert-thresholds-schema";
 
 const PatchSchema = z.object({
@@ -52,12 +53,18 @@ export async function PATCH(req: NextRequest) {
   }
 
   const patch: Record<string, unknown> = { ...body };
-  if (body.emergency_contact !== undefined) {
-    // 舊版程式只送 { name, phone }：只換第一位聯絡人，血型、過敏照舊（要先讀現在的）
-    const { data: current, error: readError } = await supabase.from("profiles").select("emergency_contact").eq("id", user.id).maybeSingle();
-    // 讀不到就不存：把「讀失敗」當成「原本是空的」會把血型、過敏洗掉
+  if (body.emergency_contact !== undefined || body.notification_settings !== undefined) {
+    // 兩個欄位都要跟現在存的合併，先讀（讀不到就不存：把「讀失敗」當成「原本是空的」會把資料洗掉）
+    const { data: current, error: readError } = await supabase.from("profiles").select("emergency_contact, notification_settings").eq("id", user.id).maybeSingle();
     if (readError) { console.error("[api] DB error:", readError); return NextResponse.json({ error: "伺服器忙線中，請稍後再試" }, { status: 500 }); }
-    patch.emergency_contact = mergeEmergencyPatch(current?.emergency_contact ?? null, body.emergency_contact);
+    // 舊版程式只送 { name, phone }：只換第一位聯絡人，血型、過敏照舊
+    if (body.emergency_contact !== undefined) {
+      patch.emergency_contact = mergeEmergencyPatch(current?.emergency_contact ?? null, body.emergency_contact);
+    }
+    // 通知設定只換送來的項目：拿著舊資料的畫面存一個開關，不會把別處剛開的報平安、天氣洗掉
+    if (body.notification_settings !== undefined) {
+      patch.notification_settings = mergeNotificationSettings(current?.notification_settings ?? null, body.notification_settings);
+    }
   }
 
   const { data, error } = await supabase

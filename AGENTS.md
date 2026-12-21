@@ -188,6 +188,9 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   that sees a token in its last 90 s rotates the refresh token itself; the new cookie only arrives with that response,
   so a slow AI/video request (or an aborted one) leaves the phone holding the old token, its own refresh >10 s later
   hits 「Already Used」 and Supabase revokes the whole session → the elder is logged out (reported 2026-10-29).
+- **`notification_settings` is merged per key** (`mergeNotificationSettings`, `PATCH /api/profile`): each key sent
+  replaces that key, keys not sent are kept. Send only the keys you change — the 提醒通知 screen used to send the
+  whole object it loaded on open, which wiped a 報平安 setting saved elsewhere (production, 2026-12-18).
 - **Push on a shared phone**: `/api/push/subscribe` upserts with the service role so the device's endpoint moves to
   whoever is logged in; the app re-posts the existing subscription on login (`syncWebPushSubscription`) and
   `signOut` deletes it first (`releaseWebPushSubscription`). Endpoints must be public https URLs.
