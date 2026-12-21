@@ -10,6 +10,7 @@
  */
 
 import { LINE_OFFICIAL_URL } from "@/lib/line-official";
+import { PAYMENTS_ENABLED } from "@/lib/payments";
 
 export type FaqBlock =
   | { kind: "p"; text: string }
@@ -24,6 +25,10 @@ export type FaqItem = {
   q: string;
   a: FaqBlock[];
   ios?: FaqBlock[] | null;
+  /** 網站不收費時（payments.ts，預設）的網頁版文字；`null` = 不顯示這題，沒寫 = 和 `a` 一樣 */
+  noPay?: FaqBlock[] | null;
+  /** 網站不收費時的題目文字（沒寫 = 和 `q` 一樣） */
+  noPayQ?: string;
 };
 
 export type FaqSection = {
@@ -31,6 +36,8 @@ export type FaqSection = {
   title: string;
   items: FaqItem[];
   iosHidden?: boolean;
+  /** 網站不收費時的節名稱 */
+  noPayTitle?: string;
 };
 
 const p = (text: string): FaqBlock => ({ kind: "p", text });
@@ -303,11 +310,13 @@ export const FAQ_SECTIONS: FaqSection[] = [
   {
     id: "plans",
     title: "方案與付款",
+    noPayTitle: "方案",
     iosHidden: true,
     items: [
       {
         id: "prices",
         q: "有哪些方案？多少錢？",
+        noPayQ: "有哪些方案？要付錢嗎？",
         a: [
           {
             kind: "table",
@@ -320,26 +329,42 @@ export const FAQ_SECTIONS: FaqSection[] = [
           p("目前是測試版：測試期間大部分功能都免費開放，方案內容和價格之後可能會調整，調整前會先通知大家。"),
           p("每個方案的次數在「拍照記餐與問暖暖」和「回憶影片與故事」兩節。用到專業版的功能時，暖暖會告訴你。"),
         ],
+        noPay: [
+          {
+            kind: "table",
+            head: ["方案", "可以用的功能"],
+            rows: [
+              ["免費版", "問暖暖、跟暖暖聊聊（語音）、拍照記餐、拍藥袋、用藥提醒、報平安、家人連結、每週報告、緊急聯絡卡、防詐騙、故事集、遊記、祝福影片、在地好康…大部分功能都能用"],
+              ["專業版", "再加上出遊回憶影片、遊記 MV、用自己的聲音念故事，而且每樣的次數最多"],
+            ],
+          },
+          p("暖暖不收費，也沒有付費訂閱。專業版是我們在活動（例如研學團）時開放給參加的會員，開放後在「我的 → 目前方案」就會看到。"),
+          { kind: "link", text: "每樣可以用幾次，看這一頁：", label: "方案與使用次數", href: "/pricing" },
+        ],
       },
       {
         id: "pay",
         q: "怎麼付款？",
+        noPay: null,
         a: [p("到「我的 → 訂閱方案 → 目前方案」，選好方案後用信用卡付款，支援 Apple Pay 和 Google Pay。每個月自動續訂。")],
       },
       {
         id: "cancel",
         q: "怎麼換方案或取消？",
+        noPay: null,
         a: [p("同樣到「我的 → 目前方案」，按「管理我的訂閱」，可以改成另一個方案、更換信用卡或取消。取消後，已經付費的這個月還能繼續用，到期後才變回免費版，資料不會不見。")],
       },
       {
         id: "iphone-pay",
         q: "為什麼 iPhone App 裡不能付款？",
+        noPay: null,
         a: [p("Apple 規定 App 裡不能引導到外部付款，所以 iPhone App 裡看不到付款按鈕。請用手機或電腦的瀏覽器打開暖暖網站、用同一個帳號登入後訂閱，訂好後 iPhone App 裡也會變成新方案。")],
       },
       {
         id: "redeem",
         q: "我拿到一組兌換碼，要在哪裡輸入？",
         a: [p("「我的 → 訂閱方案 → 輸入兌換碼」。兌換碼通常是參加活動拿到的，輸入後就能先用一段時間的高一級方案。")],
+        noPay: [p("「我的 → 方案 → 輸入兌換碼」。兌換碼通常是參加活動（例如研學團）拿到的，輸入後就能先用一段時間的專業版。")],
       },
     ],
   },
@@ -368,6 +393,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "我想刪掉帳號。",
         a: [p("到「我的」最下面按「刪除帳號」。刪除後資料無法復原，有訂閱的話請先取消。")],
         ios: [p("到「我的」最下面按「刪除帳號」。刪除後資料無法復原。")],
+        noPay: [p("到「我的」最下面按「刪除帳號」。刪除後資料無法復原。")],
       },
     ],
   },
@@ -402,9 +428,21 @@ export const FAQ_SECTIONS: FaqSection[] = [
   },
 ];
 
-/** 依「是不是在 iPhone App 裡」挑出要顯示的節和題目（App 版用 ios 文字、拿掉不能顯示的題目） */
-export function faqFor(iosApp: boolean): FaqSection[] {
-  if (!iosApp) return FAQ_SECTIONS;
+/**
+ * 依「是不是在 iPhone App 裡」和「網站收不收費」挑出要顯示的節和題目：
+ * App 版用 ios 文字、拿掉不能顯示的題目；網頁版不收費時用 noPay 文字（拿掉價格和付款，兌換碼留著）。
+ */
+export function faqFor(iosApp: boolean, payments: boolean = PAYMENTS_ENABLED): FaqSection[] {
+  if (!iosApp) {
+    if (payments) return FAQ_SECTIONS;
+    return FAQ_SECTIONS.map((s) => ({
+      ...s,
+      title: s.noPayTitle ?? s.title,
+      items: s.items
+        .filter((item) => item.noPay !== null)
+        .map((item) => ({ ...item, q: item.noPayQ ?? item.q, a: item.noPay ?? item.a })),
+    })).filter((s) => s.items.length > 0);
+  }
   return FAQ_SECTIONS.filter((s) => !s.iosHidden)
     .map((s) => ({
       ...s,

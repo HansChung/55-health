@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAQ_SECTIONS, faqFor, faqItemText } from "./faq";
 
-const all = (iosApp: boolean) => faqFor(iosApp).flatMap((s) => [s.title, ...s.items.map(faqItemText)]).join("\n");
+const all = (iosApp: boolean, payments = true) => faqFor(iosApp, payments).flatMap((s) => [s.title, ...s.items.map(faqItemText)]).join("\n");
 
 describe("常見問題", () => {
   it("每節、每題的錨點都不重複（登入畫面會連到 /faq#otp）", () => {
@@ -11,8 +11,8 @@ describe("常見問題", () => {
     expect(ids).toContain("otp");
   });
 
-  it("網頁版就是完整內容", () => {
-    expect(faqFor(false)).toBe(FAQ_SECTIONS);
+  it("網頁版（有收費時）就是完整內容", () => {
+    expect(faqFor(false, true)).toBe(FAQ_SECTIONS);
     expect(all(false)).toMatch(/NT\$399/);
     expect(all(false)).not.toMatch(/標準版|NT\$199/);
   });
@@ -22,6 +22,18 @@ describe("常見問題", () => {
     for (const word of ["升級", "專業版", "標準版", "基本版", "免費版", "方案", "訂閱", "付費", "付款", "NT$", "兌換碼", "LINE 登入", "Google"]) {
       expect(text, word).not.toContain(word);
     }
+  });
+
+  it("網頁版不收費時不提價格、付款，兌換碼留著", () => {
+    const text = all(false, false);
+    for (const word of ["NT$", "付款", "付費方案", "訂閱方案", "管理我的訂閱", "信用卡", "Apple Pay"]) {
+      expect(text, word).not.toContain(word);
+    }
+    expect(text).toContain("兌換碼");
+    expect(text).toContain("不收費");
+    const titles = faqFor(false, false).map((s) => s.title);
+    expect(titles).toContain("方案");
+    expect(titles).not.toContain("方案與付款");
   });
 
   it("iPhone App 版還是有主要的幾節", () => {

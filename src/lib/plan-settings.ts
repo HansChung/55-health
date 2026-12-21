@@ -194,6 +194,41 @@ export function featureBlockMessage(settings: PlanSettings, feature: FeatureKey,
   return `「${label}」是${tierLabel(settings.features[feature].min_tier)}功能，升級後就可以使用`;
 }
 
+/** 只有免費版看這個上限；更高的方案改用每月拍照次數（LIMIT_DEFS 的 note） */
+const PHOTO_SHARED_LIMITS: LimitKey[] = ["photo_ask_free_daily", "clinic_report_free_daily"];
+
+export interface UsageRow {
+  key: LimitKey;
+  label: string;
+  /** 每天／每月／每年／每 30 天 */
+  period: string;
+  note?: string;
+  /** 每個方案顯示的字：「20 次」「不限」「沒有」「算在拍照次數裡」 */
+  values: Record<SubscriptionTier, string>;
+}
+
+/**
+ * 方案頁（不收費時是「方案與使用次數」）的次數表：照後台目前的開關和次數。
+ * 停用的功能不列；某方案不能用或次數是 0 就寫「沒有」。
+ */
+export function usageRows(settings: PlanSettings, tiers: SubscriptionTier[] = ["free", "pro"]): UsageRow[] {
+  const rows: UsageRow[] = [];
+  for (const def of LIMIT_DEFS) {
+    const feature = def.feature as FeatureKey;
+    if (!settings.features[feature].enabled) continue;
+    const values = {} as Record<SubscriptionTier, string>;
+    for (const tier of TIERS) {
+      const n = settings.limits[def.key][tier];
+      if (tier !== "free" && PHOTO_SHARED_LIMITS.includes(def.key)) values[tier] = "算在拍照次數裡";
+      else if (featureBlock(settings, tier, feature) !== null || n <= 0) values[tier] = "沒有";
+      else values[tier] = n >= LIMIT_MAX ? "不限" : `${n.toLocaleString("en-US")} 次`;
+    }
+    if (tiers.every((t) => values[t] === "沒有")) continue;
+    rows.push({ key: def.key, label: def.label.replace(/（[^）]*）$/, ""), period: def.period, ...("note" in def ? { note: def.note } : {}), values });
+  }
+  return rows;
+}
+
 /** 方案頁每個方案列出的項目（照目前的開關與次數，免得後台改了方案頁還是舊數字） */
 export function pricingFeatures(settings: PlanSettings, tier: SubscriptionTier): string[] {
   const can = (f: FeatureKey) => featureBlock(settings, tier, f) === null;

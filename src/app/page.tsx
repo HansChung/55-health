@@ -20,7 +20,7 @@ import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { saveGreetingSeed } from "@/lib/greeting-video";
 import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
 import { clearPendingRedeem, peekPendingRedeem, savePendingRedeem } from "@/lib/promo-codes";
-import { IOS_PLAN_LIMIT_MESSAGE, isIosApp, useIsIosApp } from "@/lib/native-app";
+import { IOS_PLAN_LIMIT_MESSAGE, isIosApp, paymentsHidden, useIsIosApp } from "@/lib/native-app";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
@@ -452,8 +452,8 @@ export default function Page() {
       toast.info("這個功能暫時停用，請稍後再試。");
       return;
     }
-    // iPhone App 裡不能提升級、不能帶去付款頁（App Store 3.1.1）
-    if (isIosApp()) {
+    // 不收費（預設）或 iPhone App 裡（App Store 3.1.1）：不提升級、不帶去付款頁
+    if (paymentsHidden()) {
       toast.info(IOS_PLAN_LIMIT_MESSAGE);
       return;
     }
@@ -829,7 +829,7 @@ export default function Page() {
       console.error("[handleFileUpload] error:", err);
       const status = (err as { status?: number })?.status;
       trackEvent("meal_analysis_failed", { status: status ?? 0 });
-      if (status === 429) toast.info(isIosApp() ? "這個月的拍照次數用完了。" : "這個月的拍照次數用完了，升級方案就能繼續用。");
+      if (status === 429) toast.info(paymentsHidden() ? "這個月的拍照次數用完了。" : "這個月的拍照次數用完了，升級方案就能繼續用。");
       else if (status === 401) toast.error("請先登入再使用喔。");
       else toast.error("照片看不太清楚，換一張光線好一點的再試試。");
     }
