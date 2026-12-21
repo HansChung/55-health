@@ -9,7 +9,7 @@ import { trackEvent } from "@/lib/telemetry";
 import { api } from "@/lib/api-client";
 import type { FoodAnalysisResult } from "@/lib/ai/gemini";
 import type { ChapterIntentHint } from "@/lib/chapter-opening";
-import { isIosApp } from "@/lib/native-app";
+import { paymentsHidden } from "@/lib/native-app";
 
 interface CameraScreenProps {
   onClose: () => void;
@@ -146,7 +146,7 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
       const status = (err as { status?: number })?.status;
       trackEvent("meal_analysis_failed", { status: status ?? 0 });
       if (status === 401) setErrorMsg("請先登入");
-      else if (status === 429) setErrorMsg(isIosApp() ? "本月拍照次數已用完" : "本月拍照次數已用完，請升級方案");
+      else if (status === 429) setErrorMsg(paymentsHidden() ? "本月拍照次數已用完" : "本月拍照次數已用完，請升級方案");
       else setErrorMsg(msg);
       setStage("error");
     }

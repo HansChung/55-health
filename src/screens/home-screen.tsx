@@ -24,7 +24,7 @@ import { FamilyVoiceHomeCard } from "@/components/family-voice";
 import { hasFeature, type SubscriptionTier } from "@/lib/feature-gates";
 import { COMPASS_CENTER, COMPASS_DIRECTIONS, categoryItems, searchMenu, type MenuActions, type MenuId } from "@/lib/feature-menu";
 import type { CategoryView } from "@/screens/category-screen";
-import { useIsIosApp } from "@/lib/native-app";
+import { usePaymentsHidden } from "@/lib/native-app";
 import { dailyHighlight } from "@/lib/partner-deals";
 import { LineOfficialCard } from "@/components/line-official-card";
 
@@ -86,7 +86,7 @@ export function HomeScreen({
   partnerCampaigns = [], onDeals, onClinic, onBirthdays, onVoiceNotes, voiceRefreshKey = "", caregiver = null, onCaregiver,
   notificationSettings, onProfileUpdated, onMealPhoto, onReviewDay,
 }: HomeScreenProps) {
-  const iosApp = useIsIosApp();
+  const noPay = usePaymentsHidden();
   const dealHighlight = dailyHighlight(partnerCampaigns);
   const [query, setQuery] = useState("");
   const [allMeds, setAllMeds] = useState(false);
@@ -304,7 +304,7 @@ export function HomeScreen({
       {onProfileUpdated && <DailyCheckinCard only="offer" settings={notificationSettings} onSaved={onProfileUpdated} />}
       {onProfileUpdated && <DailyWeatherCard settings={notificationSettings} onSaved={onProfileUpdated} />}
 
-      {!iosApp && !hasFeature(subscriptionTier, "medication_reminders") && (
+      {!noPay && !hasFeature(subscriptionTier, "medication_reminders") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="medication_reminders"
@@ -350,7 +350,7 @@ export function HomeScreen({
         </div>
       )}
 
-      {!iosApp && !hasFeature(subscriptionTier, "health_alerts") && (
+      {!noPay && !hasFeature(subscriptionTier, "health_alerts") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="health_alerts"
@@ -405,7 +405,7 @@ export function HomeScreen({
         <LineOfficialCard from="home" dismissible />
       </div>
 
-      {!iosApp && !hasFeature(subscriptionTier, "partner_offers") && (
+      {!noPay && !hasFeature(subscriptionTier, "partner_offers") && (
         <div style={{ padding: "18px 24px 0" }}>
           <LockedFeatureCard
             feature="partner_offers"

@@ -1301,6 +1301,13 @@ stack works well for auth + meal/diary CRUD:
   falls through to the next source (recording → voice reading → phone speech), skipped only when none is left. Every async step re-checks the play token so a pause/skip meanwhile wins. Auto-advances, prev/next, 0.8／1／1.2 speed, Media Session metadata for the lock screen.
 
 ### 方案與次數（後台 `/admin/plans`, needs `supabase/add-plan-settings.sql`）
+- **No payments by default (2026-12-21, owner: 「App 不要收費、收費的頁面拿掉」; nobody had a Stripe subscription)**:
+  `src/lib/payments.ts` `PAYMENTS_ENABLED` = `NEXT_PUBLIC_PAYMENTS_ENABLED === "1"` (unset in production). Off → the web
+  behaves like the iPhone App for money: `/pricing` shows only 回首頁, `/api/stripe/checkout` answers 403, no upgrade
+  buttons／cards／「升級後…」 text (`paymentsHidden()` / `usePaymentsHidden()` in `native-app.ts` = off **or** iPhone App —
+  use these, not `isIosApp()`, for anything about paying), /faq uses each item's `noPay` text, /terms §5 says it's free,
+  the sitemap drops /pricing. Tiers stay: 專業版 is given by admins (個人功能開通 in /admin/plans, or 兌換碼 — redeem stays on
+  the web, e.g. for 研學團 participants). To sell again: set the env var to 1 and redeploy (build-time variable).
 - **Two tiers for members since 2026-12-15 (owner: 「會員分成兩階、盡量廣收會員、測試期間盡量給會員用」)**: 免費版 and
   專業版 NT$399. `/pricing` shows only those two plus a 「🧪 目前是測試版」 box, `/api/stripe/checkout` only sells `pro`,
   /faq and /terms list two plans. Defaults: everything is `free` except the costly ones — `travel_video` (~1 算力 each),

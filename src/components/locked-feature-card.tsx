@@ -2,7 +2,7 @@
 
 import { FeatureKey, requiredTierLabel } from "@/lib/feature-gates";
 import { Icon } from "./icons";
-import { IOS_PLAN_LIMIT_MESSAGE, useIsIosApp } from "@/lib/native-app";
+import { IOS_PLAN_LIMIT_MESSAGE, usePaymentsHidden } from "@/lib/native-app";
 
 interface LockedFeatureCardProps {
   feature: FeatureKey;
@@ -12,8 +12,8 @@ interface LockedFeatureCardProps {
 }
 
 export function LockedFeatureCard({ feature, title, description, compact = false }: LockedFeatureCardProps) {
-  // iPhone App 裡不能提升級、不能放付款按鈕（App Store 3.1.1）
-  const iosApp = useIsIosApp();
+  // 不收費（預設）或 iPhone App 裡（App Store 3.1.1）：不提升級、不放付款按鈕
+  const noPay = usePaymentsHidden();
   return (
     <div style={{
       padding: compact ? 14 : 18,
@@ -36,9 +36,9 @@ export function LockedFeatureCard({ feature, title, description, compact = false
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: "var(--fs-base)", fontWeight: 800, color: "var(--ink-1)" }}>{title}</div>
         <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5, marginTop: 4 }}>
-          {iosApp ? IOS_PLAN_LIMIT_MESSAGE : description}
+          {noPay ? IOS_PLAN_LIMIT_MESSAGE : description}
         </div>
-        {!iosApp && <button
+        {!noPay && <button
           onClick={() => { window.location.href = "/pricing"; }}
           style={{
             marginTop: 10,

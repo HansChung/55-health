@@ -28,7 +28,7 @@ import type {
   StudyTourStampResult,
   StudyTourView,
 } from "./study-tours";
-import { isIosApp, scrubUpgradeText } from "./native-app";
+import { paymentsHidden, scrubUpgradeText } from "./native-app";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -74,7 +74,7 @@ export class ApiError extends Error {
   isNetwork: boolean;
   constructor(message: string, opts: { status?: number; data?: unknown; isNetwork?: boolean } = {}) {
     // iPhone App 裡不能叫人去升級（App Store 3.1.1）：伺服器訊息裡講升級的句子拿掉
-    super(isIosApp() ? scrubUpgradeText(message) : message);
+    super(paymentsHidden() ? scrubUpgradeText(message) : message);
     this.name = "ApiError";
     this.status = opts.status ?? 0;
     this.data = opts.data ?? null;

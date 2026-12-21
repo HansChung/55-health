@@ -8,7 +8,7 @@ import { tierLabel } from "@/lib/feature-gates";
 import { promoUntilLabel } from "@/lib/promo-codes";
 import { lineAutoLoginLeavesThisBrowser, lineStartPath, placeholderLoginLabel } from "@/lib/line-login";
 import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginResult } from "@/lib/native-auth";
-import { useIsIosApp } from "@/lib/native-app";
+import { useIsIosApp, usePaymentsHidden } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
 import { api, type LinkedDevice } from "@/lib/api-client";
 import {
@@ -86,6 +86,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
   const { user, profile, signOut } = useAuth();
   // iPhone App 裡：不放付款頁、兌換碼、LINE 連結（App Store 3.1.1／4.8）
   const iosApp = useIsIosApp();
+  const noPay = usePaymentsHidden();
   const [deleting, setDeleting] = useState(false);
 
   const name = profile?.display_name ?? user?.email?.split("@")[0] ?? "用戶";
@@ -156,8 +157,8 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
 
       <LinkedDevicesSection />
 
-      <Section title="訂閱方案">
-        <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!iosApp} onClick={iosApp ? undefined : () => window.location.href = "/pricing"} />
+      <Section title={noPay ? "方案" : "訂閱方案"}>
+        <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!noPay} onClick={noPay ? undefined : () => window.location.href = "/pricing"} />
         {onRedeem && !iosApp && <Row icon="gift" iconColor="var(--berry)" label="輸入兌換碼" value="參加活動拿到的碼" arrow onClick={onRedeem} />}
       </Section>
 
