@@ -7,21 +7,30 @@ import { api, type AiSuggestion } from "@/lib/api-client";
 interface SuggestionSheetProps {
   onClose: () => void;
   initial?: AiSuggestion | null;
+  /** 首頁拿到 initial 時，伺服器說今天的次數已經用完 */
+  initialLimited?: boolean;
+  /** 次數用完與否有變：告訴首頁，下次打開視窗還記得 */
+  onLimited?: (limited: boolean) => void;
 }
 
-export function SuggestionSheet({ onClose, initial }: SuggestionSheetProps) {
+export function SuggestionSheet({ onClose, initial, initialLimited = false, onLimited }: SuggestionSheetProps) {
   const [suggestion, setSuggestion] = useState<AiSuggestion | null>(initial ?? null);
   const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState("");
   /** 今天「換個建議」的次數用完了：伺服器給的是今天最後一則 */
-  const [limited, setLimited] = useState(false);
+  const [limited, setLimited] = useState(Boolean(initial) && initialLimited);
 
   useEffect(() => {
     if (initial) return;
     api.getSuggestion()
-      .then(({ suggestion }) => setSuggestion(suggestion))
+      .then(({ suggestion, limited }) => {
+        setSuggestion(suggestion);
+        setLimited(Boolean(limited));
+        onLimited?.(Boolean(limited));
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 只在打開時抓一次
   }, [initial]);
 
   const regenerate = async () => {
@@ -31,6 +40,7 @@ export function SuggestionSheet({ onClose, initial }: SuggestionSheetProps) {
       const { suggestion, limited } = await api.getSuggestion({ fresh: true });
       setSuggestion(suggestion);
       setLimited(Boolean(limited));
+      onLimited?.(Boolean(limited));
       // 同時清掉首頁的快取，下次刷新會抓新的
       if (typeof window !== "undefined") {
         try { localStorage.removeItem("nuannuan_suggestion_v1"); } catch {}

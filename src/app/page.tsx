@@ -166,6 +166,8 @@ export default function Page() {
   const [selectedMeal, setSelectedMeal] = useState<MealRecord | null>(null);
   const [suggestion, setSuggestion] = useState<AiSuggestion | null>(null);
   const [suggestionLoading, setSuggestionLoading] = useState(false);
+  /** 今天 AI 建議的次數用完了（伺服器回的是今天最後一則）：建議視窗不再讓人按「換個建議」 */
+  const [suggestionLimited, setSuggestionLimited] = useState(false);
   const [showPhotoSource, setShowPhotoSource] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const pendingOpenRef = useRef<string | null>(null);
@@ -729,8 +731,9 @@ export default function Page() {
 
     setSuggestionLoading(true);
     try {
-      const { suggestion } = await api.getSuggestion();
+      const { suggestion, limited } = await api.getSuggestion();
       setSuggestion(suggestion);
+      setSuggestionLimited(Boolean(limited));
       if (typeof window !== "undefined") {
         localStorage.setItem(SUGGEST_CACHE_KEY, JSON.stringify({
           suggestion, ts: Date.now(), userId: user.id,
@@ -1332,7 +1335,12 @@ export default function Page() {
         />
       )}
       {modal === "suggestion" && (
-        <SuggestionSheet onClose={() => setModal(null)} initial={suggestion} />
+        <SuggestionSheet
+          onClose={() => setModal(null)}
+          initial={suggestion}
+          initialLimited={suggestionLimited}
+          onLimited={setSuggestionLimited}
+        />
       )}
 
       {selectedMeal && (
