@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { DELETE_ACCOUNT_CONFIRM_WORD } from "@/lib/account-deletion";
+import { usePaymentsHidden } from "@/lib/native-app";
 
 export function DeleteAccountSheet({ onClose, onDeleted }: {
   onClose: () => void;
@@ -16,6 +17,8 @@ export function DeleteAccountSheet({ onClose, onDeleted }: {
   onDeleted: () => void;
 }) {
   const [word, setWord] = useState("");
+  // 不收費（或 iPhone App）時不提訂閱：App Store 審查看到「付費訂閱」會以為 App 有收費
+  const noPay = usePaymentsHidden();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const ready = word.trim() === DELETE_ACCOUNT_CONFIRM_WORD;
@@ -59,7 +62,7 @@ export function DeleteAccountSheet({ onClose, onDeleted }: {
         <div className="card" style={{ fontSize: "var(--fs-base)", lineHeight: 1.7 }}>
           刪除後，<b>這個帳號的所有資料都會清掉，而且救不回來</b>：
           <br />飲食紀錄、血壓血糖、用藥、故事、影片、照片、名片、家人連結……都會一起刪除。
-          <br />有付費訂閱的話會一併停止，之後不會再扣款。
+          {!noPay && <><br />有付費訂閱的話會一併停止，之後不會再扣款。</>}
         </div>
         <label style={{ fontSize: "var(--fs-base)", lineHeight: 1.6 }}>
           確定要刪除，請在下面打「<b>{DELETE_ACCOUNT_CONFIRM_WORD}</b>」兩個字：
