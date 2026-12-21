@@ -5,10 +5,11 @@ import { compressImage } from "@/lib/image-utils";
 import { photoPayload } from "@/lib/direct-upload";
 import { Icon } from "@/components/icons";
 import { Mascot } from "@/components/mascot";
+import { trackEvent } from "@/lib/telemetry";
 import { api } from "@/lib/api-client";
 import type { FoodAnalysisResult } from "@/lib/ai/gemini";
 import type { ChapterIntentHint } from "@/lib/chapter-opening";
-import { isIosApp } from "@/lib/native-app";
+import { paymentsHidden } from "@/lib/native-app";
 
 interface CameraScreenProps {
   onClose: () => void;
@@ -23,6 +24,7 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
   const [errorMsg, setErrorMsg] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const [tipIdx, setTipIdx] = useState(0);
+  const [restart, setRestart] = useState(0);
   const [cameraReady, setCameraReady] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -55,10 +57,13 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
           videoRef.current.srcObject = stream;
           await videoRef.current.play();
         }
+        if (!mounted) return;
+        trackEvent("meal_camera_ready");
         setCameraReady(true);
         setStage("ready");
       } catch (err: unknown) {
         if (!mounted) return;
+        trackEvent("meal_camera_unavailable", { denied: err instanceof Error && err.name === "NotAllowedError" });
         const msg = err instanceof Error ? err.message : String(err);
         // 用戶拒絕、無攝影機等
         setErrorMsg(msg.includes("Permission") || msg.includes("NotAllowed")
@@ -74,7 +79,7 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
       mounted = false;
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
-  }, []);
+  }, [restart]);
 
   // Tips 輪播
   useEffect(() => {
@@ -113,12 +118,15 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
       return;
     }
 
+    trackEvent("meal_photo_selected", { source: "camera" });
     await analyzePhoto(dataUrl);
   };
 
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = "";
+    trackEvent("meal_photo_selected", { source: "album" });
     // 相簿的照片可能很大（好幾 MB、HEIC）：先壓成 1280px JPEG
     const dataUrl = await compressImage(file, { maxSide: 1280, quality: 0.85 }).catch(() => fileToDataUrl(file));
     await analyzePhoto(dataUrl);
@@ -136,8 +144,9 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "辨識失敗";
       const status = (err as { status?: number })?.status;
+      trackEvent("meal_analysis_failed", { status: status ?? 0 });
       if (status === 401) setErrorMsg("請先登入");
-      else if (status === 429) setErrorMsg(isIosApp() ? "本月拍照次數已用完" : "本月拍照次數已用完，請升級方案");
+      else if (status === 429) setErrorMsg(paymentsHidden() ? "本月拍照次數已用完" : "本月拍照次數已用完，請升級方案");
       else setErrorMsg(msg);
       setStage("error");
     }
@@ -148,7 +157,8 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
     setPhotoDataUrl(null);
     setErrorMsg("");
     // 重新啟動相機
-    window.location.reload();
+    setCameraReady(false);
+    setRestart(n => n + 1);
   };
 
   return (
@@ -309,8 +319,11 @@ export function CameraScreen({ onClose, onCapture, chapterIntent }: CameraScreen
             <div style={{ fontSize: 64 }}>😔</div>
             <h2 style={{ color: "#fff", fontSize: "var(--fs-xl)", margin: 0 }}>辨識失敗</h2>
             <p style={{ color: "rgba(255,255,255,0.8)", margin: 0 }}>{errorMsg}</p>
-            <button className="btn-primary" onClick={retake} style={{ marginTop: 12 }}>
-              再試一次
+            {photoDataUrl && <button className="btn-primary" onClick={() => analyzePhoto(photoDataUrl)}>
+              用這張再辨識
+            </button>}
+            <button className="btn-ghost" onClick={retake}>
+              重新拍照
             </button>
           </div>
         )}

@@ -20,11 +20,15 @@ import type { MenuActions, MenuId } from "@/lib/feature-menu";
 import { saveGreetingSeed } from "@/lib/greeting-video";
 import { hasPendingCardSave, savePendingCardSave } from "@/lib/card-holder";
 import { clearPendingRedeem, peekPendingRedeem, savePendingRedeem } from "@/lib/promo-codes";
-import { IOS_PLAN_LIMIT_MESSAGE, isIosApp, useIsIosApp } from "@/lib/native-app";
+import { IOS_PLAN_LIMIT_MESSAGE, isIosApp, paymentsHidden, useIsIosApp } from "@/lib/native-app";
 import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
 import { lineErrorMessage } from "@/lib/line-login";
+import { useAppleHealthAutoSync } from "@/lib/apple-health-client";
+import { useDeviceLink } from "@/lib/device-link";
+import { useNativeMedicationReminders } from "@/lib/native-reminders";
+import { useWatchEventsSync } from "@/lib/watch-events-client";
 import { StampResultSheet, type StampSheetState } from "@/components/stamp-result-sheet";
 import { PhotoSourceSheet } from "@/components/photo-source-sheet";
 import type { MealRecord, AiSuggestion, ProfileMedication, HealthMetric, FavoriteMeal, PartnerCampaign, AchievementsResponse } from "@/lib/api-client";
@@ -114,6 +118,14 @@ async function loadChapterHint(from: string | null, open: string | null): Promis
 
 export default function Page() {
   const { user, profile, loading, refreshProfile, setProfileDirectly } = useAuth();
+  // iPhone App 連接了 Apple 健康的帳號：打開 App、回到前景時自動匯入新的血壓血糖體重和步數
+  useAppleHealthAutoSync(user?.id);
+  // iPhone App：主畫面小工具、Siri 用的裝置權杖（登入就連、換人就換，見 device-link.ts）
+  useDeviceLink(user?.id);
+  // iPhone App：吃藥提醒由手機自己排（本機通知，附「已吃」按鈕）
+  useNativeMedicationReminders(user?.id, profile?.medications);
+  // iPhone App：手錶記到跌倒、心跳異常時通知長輩同意的家人（連了 Apple 健康、家人開關打開才讀）
+  useWatchEventsSync(user?.id);
   const signedIn = Boolean(user);
   const toast = useToast();
 
@@ -440,8 +452,8 @@ export default function Page() {
       toast.info("這個功能暫時停用，請稍後再試。");
       return;
     }
-    // iPhone App 裡不能提升級、不能帶去付款頁（App Store 3.1.1）
-    if (isIosApp()) {
+    // 不收費（預設）或 iPhone App 裡（App Store 3.1.1）：不提升級、不帶去付款頁
+    if (paymentsHidden()) {
       toast.info(IOS_PLAN_LIMIT_MESSAGE);
       return;
     }
@@ -592,6 +604,7 @@ export default function Page() {
         photo_url: source.photo_url ?? undefined,
         eaten_at: now.toISOString(),
       });
+      trackEvent("meal_reused", { source: "yesterday" });
       await reloadMeals();
       loadSuggestion(true).catch(console.error);
     } catch (e) {
@@ -683,6 +696,7 @@ export default function Page() {
         fat_g: favorite.fat_g,
         eaten_at: new Date().toISOString(),
       });
+      trackEvent("meal_reused", { source: "favorite" });
       setFavoritePickerMealType(null);
       await reloadMeals();
       loadSuggestion(true).catch(console.error);
@@ -734,16 +748,24 @@ export default function Page() {
     loadSuggestion();
   }, [user]);
 
+  // iPhone App：按了通知就打開通知裡的那一頁（網頁推播由 sw.js 處理）
+  useEffect(() => {
+    import("@/lib/push/native")
+      .then((m) => m.listenForNotificationTaps())
+      .catch((e) => console.warn("[push] tap listener:", e));
+  }, []);
+
   // 這台裝置的推播訂閱綁到現在登入的人（同一支手機換人登入時，通知跟著人走）
   const userId = user?.id;
   useEffect(() => {
     if (!userId) return;
     import("@/lib/push/client")
-      .then((m) => m.syncWebPushSubscription())
+      .then((m) => m.syncPushSubscription())
       .catch((e) => console.warn("[push] sync:", e));
   }, [userId]);
 
   // 第一次打開的帶路：每個帳號在這台裝置自動出現一次（在首頁、沒開別的畫面時才出來）
+  const [replaying, setReplaying] = useState(false);
   const [tour, setTour] = useState(false);
   const homeIdle = tab === "home" && !category && !modal && !subpage && !showPhotoSource && !analyzing
     && !stampSheet && redeemCode === null && celebration.length === 0;
@@ -790,6 +812,7 @@ export default function Page() {
   // 從相簿選的檔案 → 直接呼叫 AI 分析（不開相機畫面）
   const handleFileUpload = async (file: File) => {
     setShowPhotoSource(false);
+    trackEvent("meal_photo_selected", { source: "album" });
     setAnalyzing(true);
     try {
       // 壓縮成 1280px 邊長 + JPEG 85%（避免大圖造成 data URL 過大、無法顯示）
@@ -798,7 +821,6 @@ export default function Page() {
 
       // 照片直傳 Supabase（不經過 Vercel），API 只帶路徑；直傳失敗才用舊方式
       const { result } = await api.analyzeFood(await photoPayload(dataUrl));
-      trackEvent("photo_analyze", { items: result.items?.length ?? 0 });
       // 先關掉 analyzing overlay 再開 result 視窗
       setAnalyzing(false);
       handleCapture(result, dataUrl);
@@ -806,13 +828,15 @@ export default function Page() {
       setAnalyzing(false);
       console.error("[handleFileUpload] error:", err);
       const status = (err as { status?: number })?.status;
-      if (status === 429) toast.info(isIosApp() ? "這個月的拍照次數用完了。" : "這個月的拍照次數用完了，升級方案就能繼續用。");
+      trackEvent("meal_analysis_failed", { status: status ?? 0 });
+      if (status === 429) toast.info(paymentsHidden() ? "這個月的拍照次數用完了。" : "這個月的拍照次數用完了，升級方案就能繼續用。");
       else if (status === 401) toast.error("請先登入再使用喔。");
       else toast.error("照片看不太清楚，換一張光線好一點的再試試。");
     }
   };
 
   const handleCapture = (result: FoodAnalysisResult, photoDataUrl: string) => {
+    trackEvent("photo_analyze", { items: result.items.length });
     const foodResult: FoodResult = {
       cal: result.total.cal,
       protein: result.total.protein,
@@ -902,12 +926,18 @@ export default function Page() {
       reloadMeals().catch(console.error);
       loadSuggestion(true).catch(console.error);
     } catch (e) {
+      trackEvent("meal_save_failed");
       console.error("Save meal failed:", e);
       // 真 rollback：把樂觀更新的那張卡還原回送出前的狀態，
       // 避免長者以為已記錄成功（資料正確性）
       setMeals(mealsSnapshot);
       toast.error("餐點沒存成功，網路穩定後請再記錄一次。");
     }
+  };
+
+  const openMealCamera = () => {
+    trackEvent("meal_camera_open");
+    requireFeature("ai_photo", () => setShowPhotoSource(true));
   };
 
   if (loading) {
@@ -973,7 +1003,7 @@ export default function Page() {
   };
 
   // 打開功能、選類別、換分頁都記一筆（只記點了哪一個，看大家找不找得到）
-  const openMenu = (id: MenuId, from: MenuSource | "nav" | "home") => {
+  const openMenu = (id: MenuId, from: MenuSource | "nav" | "home" | "tour") => {
     trackEvent("menu_open", { id, from, ...(from === "category" || from === "all" ? { category } : {}) });
     menuActions[id]?.();
   };
@@ -989,10 +1019,12 @@ export default function Page() {
   /** 「我的 → 重新看教學」：回首頁再帶一次 */
   const replayTour = () => {
     changeTab("home");
+    setReplaying(true);
     trackEvent("tour_start", { from: "profile" });
     setTour(true);
   };
   const closeTour = () => {
+    setReplaying(false);
     setTour(false);
     if (userId) markTourSeen(userId);
     // 帶完停在羅盤：「現在按一個大按鈕試試看」
@@ -1019,6 +1051,8 @@ export default function Page() {
             onProfileUpdated={(updated) => setProfileDirectly(updated as AppProfile)}
             subscriptionTier={tier}
             menuActions={menuActions}
+            onMealPhoto={hasFeature(gateTier, "ai_photo") ? openMealCamera : undefined}
+            onReviewDay={() => changeTab("diet")}
             onOpen={openMenu}
             onCategory={pickCategory}
             medicationReminders={medicationReminders}
@@ -1046,7 +1080,7 @@ export default function Page() {
             suggestion={suggestion}
             suggestionLoading={suggestionLoading}
             subscriptionTier={tier}
-            onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
+            onCamera={openMealCamera}
             onMeal={(mealType) => openMealDetail(mealType)}
             onHistoryMeal={(meal) => setSelectedMeal(meal)}
             onSuggestion={() => setModal("suggestion")}
@@ -1105,7 +1139,7 @@ export default function Page() {
         <BottomNav
           tab={tab}
           setTab={changeTab}
-          onCamera={() => requireFeature("ai_photo", () => setShowPhotoSource(true))}
+          onCamera={openMealCamera}
           onAsk={menuActions.ask ? () => openMenu("ask", "nav") : undefined}
           onAllFeatures={() => { setTab("home"); pickCategory("all"); }}
         />
@@ -1259,7 +1293,16 @@ export default function Page() {
       {modal === "login" && <LoginScreen onDone={() => setModal(null)} />}
       {/* 其他視窗（兌換、集章、成就…）跳出來時先收起來，關掉後從頭再帶 */}
       {tour && homeIdle && (
-        <FirstTour hide={hasFeature(gateTier, "ai_photo") ? [] : ["camera"]} onClose={closeTour} />
+        <FirstTour hide={hasFeature(gateTier, "ai_photo") ? [] : ["camera"]} onClose={closeTour}
+          tasks={replaying ? [] : [
+            ...(menuActions.ask && hasFeature(gateTier, "ask") ? [{ label: "💬 問暖暖一句", start: () => openMenu("ask", "tour") }] : []),
+            ...(menuActions.travel_video && hasFeature(gateTier, "travel_montage") ? [{ label: "📷 用照片做遊記", start: () => {
+              setTravelVideoMode("montage");
+              openMenu("travel_video", "tour");
+            } }] : []),
+            ...(menuActions.brain_game && hasFeature(gateTier, "brain_game") ? [{ label: "🧩 玩每日一題", start: () => openMenu("brain_game", "tour") }] : []),
+          ]}
+        />
       )}
       {modal === "camera" && (
         <CameraScreen

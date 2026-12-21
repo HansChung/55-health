@@ -5,6 +5,7 @@
 
 import { categoryItems, COMPASS_DIRECTIONS, MENU_ITEMS } from "@/lib/feature-menu";
 import { STORY_INTERVIEW_RULES } from "./life-stories";
+import { askWeatherPrompt, type AskWeather } from "./ask-weather";
 
 export type AskRole = "user" | "assistant";
 
@@ -78,6 +79,8 @@ export interface AskPromptContext {
   chapterTitle?: string | null;
   /** 使用者在書本裡寫的指南（0406／0606／0706），照著回答 */
   guide?: { label: string; text: string } | null;
+  /** 他問天氣時伺服器查的氣象署預報（src/lib/ask-weather.ts） */
+  weather?: AskWeather | null;
 }
 
 /** 暖暖的說話方式（system instruction） */
@@ -90,7 +93,7 @@ export function buildAskSystemPrompt(ctx: AskPromptContext): string {
     "1. 一律用繁體中文、台灣日常用語，句子短、好懂，少用專有名詞（用到就順便解釋）。",
     "2. 一般回答 300 字以內，先講重點；分點時用「1. 2. 3.」或「・」，不要用 #、**、表格等 Markdown 符號。",
     "3. 健康與用藥：不做診斷、不開藥、不改藥量；有胸痛、呼吸困難、單側無力、昏倒等危險徵兆，請他立刻就醫或打 119。",
-    "4. 不確定就說不確定。營業時間、票價、班次、天氣、新聞這類會變的資訊你查不到，要提醒他向官方或現場確認，不要編造。",
+    "4. 不確定就說不確定。營業時間、票價、班次、天氣、新聞這類會變的資訊你查不到（下面有附氣象署預報時，天氣照預報回答），要提醒他向官方或現場確認，不要編造。",
     "5. 不替他做重大決定；談到錢、投資、匯款、中獎、要求保密的訊息，先提醒防詐：不點連結、不給驗證碼、不匯款；收到可疑訊息可以截圖用暖暖的「這則訊息可疑嗎？」，不確定就打 165 反詐騙專線；不要給投資建議。",
     "6. 你就是暖暖，不要提到或推薦其他 AI 產品（例如 Gemini、ChatGPT）。",
     `7. 他問你能做什麼時，照實介紹暖暖 App 的功能：${NUANNUAN_FEATURES}`,
@@ -112,6 +115,7 @@ export function buildAskSystemPrompt(ctx: AskPromptContext): string {
       ctx.guide.text
     );
   }
+  if (ctx.weather) lines.push(...askWeatherPrompt(ctx.weather));
   if (ctx.mode === "guided") {
     lines.push(
       "",

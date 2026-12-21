@@ -7,6 +7,7 @@
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
 import { placeholderEmail, type LineConfig, type LineErrorCode } from "@/lib/line-login";
 import { recordLoginEvent } from "@/lib/login-events-server";
+import { signInUserId } from "@/lib/external-login-server";
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 type ServerClient = Awaited<ReturnType<typeof createSupabaseServer>>;
@@ -183,21 +184,9 @@ async function adoptPlaceholderUser(admin: Admin, profile: LineProfile, email: s
   return owner;
 }
 
-/** 讓瀏覽器以這個帳號登入：產生一次性登入連結，在伺服器上換成 session（寫進 cookie），不寄信 */
+/** 讓瀏覽器以這個帳號登入（寫進 cookie，不寄信），再更新 LINE 的名稱、頭貼 */
 export async function signInAsUser(admin: Admin, server: ServerClient, userId: string, profile: LineProfile): Promise<void> {
-  const { data: u, error: getErr } = await admin.auth.admin.getUserById(userId);
-  const email = u?.user?.email as string | undefined;
-  if (getErr || !email) throw new Error(`load user for line login failed: ${getErr?.message ?? "no email"}`);
-  // 同一個帳號同時登入（長輩連點兩下、兩支手機）：新產生的登入碼會讓舊的失效，失效的那邊稍等再產生一次
-  for (let attempt = 0; ; attempt++) {
-    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "magiclink", email });
-    const tokenHash = link?.properties?.hashed_token as string | undefined;
-    if (linkErr || !tokenHash) throw new Error(`generate login link failed: ${linkErr?.message ?? "no token"}`);
-    const { error } = await server.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
-    if (!error) break;
-    if (attempt >= 4 || !/invalid|expired/i.test(error.message)) throw new Error(`line session failed: ${error.message}`);
-    await new Promise((r) => setTimeout(r, 150 + Math.random() * 450));
-  }
+  await signInUserId(admin, server, userId);
   await touchLineAccount(admin, profile);
 }
 

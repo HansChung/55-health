@@ -3,16 +3,16 @@
 // GET → { configured, linked, name, picture, canUnlink }（沒登入也可以問 configured：登入畫面決定要不要顯示 LINE 按鈕）
 // DELETE → 解除連結（只用 LINE 登入、沒有真的 Email 的帳號不能解除，不然就登不進來了）
 // ────────────────────────────────────────────────
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
-import { isPlaceholderEmail, lineConfig } from "@/lib/line-login";
+import { LINE_WEB_RETRY, isPlaceholderEmail, lineConfig } from "@/lib/line-login";
 import { lineAccountOf } from "@/lib/line-login-server";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const configured = Boolean(lineConfig());
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ configured, linked: false });
+  if (!user) return NextResponse.json({ configured, linked: false, retry: req.cookies.get(LINE_WEB_RETRY)?.value === "1" }, { headers: { "Cache-Control": "private, no-store" } });
   try {
     const account = await lineAccountOf(createSupabaseAdmin(), user.id);
     return NextResponse.json({

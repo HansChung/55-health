@@ -50,10 +50,12 @@ function voiceOn(): boolean {
 
 export function FirstTour({
   hide = [],
+  tasks = [],
   onClose,
 }: {
   /** 這次不要講的目標（例如這個方案不能用的拍餐點） */
   hide?: TourTarget[];
+  tasks?: { label: string; start: () => void }[];
   onClose: (finished: boolean) => void;
 }) {
   const [steps, setSteps] = useState<TourStep[] | null>(null);
@@ -179,13 +181,15 @@ export function FirstTour({
     try {
       localStorage.setItem(TOUR_VOICE_KEY, on ? "on" : "off");
     } catch { /* 無痕模式 */ }
-    if (on) say(step, true);
+    if (on && index === 0 && tasks.length) speakGuideParagraphs(["先試一件事", ...tasks.map(t => t.label), "或先自己逛逛"]);
+    else if (on) say(step, true);
     else stopGuideSpeech();
   };
 
   const centered = !spot;
   const place = spot ? placeCard(spot, cardHeight, viewport) : null;
-  const primaryLabel = index === 0 ? "好，開始" : last ? "知道了" : "下一步";
+  const choosing = index === 0 && tasks.length > 0;
+  const primaryLabel = index === 0 ? (tasks.length ? "帶我看完整教學" : "好，開始") : last ? "知道了" : "下一步";
 
   return createPortal(
     <div
@@ -241,14 +245,26 @@ export function FirstTour({
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
           {centered && <Mascot size={64} mood={last ? "excited" : "happy"} />}
           <h2 id="first-tour-title" style={{ margin: 0, fontSize: centered ? "var(--fs-xl)" : "var(--fs-lg)", fontWeight: 800, lineHeight: 1.3 }}>
-            {step.title}
+            {index === 0 && tasks.length ? "先試一件事" : step.title}
           </h2>
         </div>
-        <p id="first-tour-body" style={{ margin: "0 0 12px", fontSize: centered ? "var(--fs-lg)" : "var(--fs-base)", lineHeight: 1.55, color: "var(--ink-1)" }}>
-          {step.body}
+        <p id="first-tour-body" style={{ margin: "0 0 12px", fontSize: choosing ? "var(--fs-base)" : centered ? "var(--fs-lg)" : "var(--fs-base)", lineHeight: 1.55, color: "var(--ink-1)" }}>
+          {index === 0 && tasks.length ? "選一個想做的，或先自己逛逛。" : step.body}
         </p>
 
-        <div aria-hidden="true" style={{ display: "flex", justifyContent: "center", gap: 6, marginBottom: 10 }}>
+        {index === 0 && tasks.length > 0 && (
+          <div style={{ display: "grid", gap: 10, marginBottom: 12 }}>
+            {tasks.map(task => <button key={task.label} className="btn-ghost" style={{
+              padding: "10px 8px", fontSize: "var(--fs-base)", minHeight: 56, fontWeight: 800,
+              background: "var(--surface-warm)", borderColor: "var(--primary)", borderRadius: 16,
+            }} onClick={() => {
+              stopGuideSpeech();
+              onClose(false);
+              task.start();
+            }}>{task.label}</button>)}
+          </div>
+        )}
+        <div aria-hidden="true" style={{ display: choosing ? "none" : "flex", justifyContent: "center", gap: 6, marginBottom: 10 }}>
           {steps.map((s, i) => (
             <span key={s.id} style={{
               width: i === index ? 22 : 8, height: 8, borderRadius: 4,
@@ -257,7 +273,7 @@ export function FirstTour({
           ))}
         </div>
 
-        <button ref={primaryRef} className="btn-primary" style={{ width: "100%" }} onClick={next}>
+        <button ref={primaryRef} className={index === 0 && tasks.length ? "btn-ghost" : "btn-primary"} style={{ width: "100%", ...(choosing ? { padding: "8px 4px", fontSize: "var(--fs-sm)" } : {}) }} onClick={next}>
           {primaryLabel}
         </button>
 
@@ -266,17 +282,17 @@ export function FirstTour({
             <button
               onClick={toggleVoice}
               aria-pressed={speak}
-              style={{ minHeight: 48, padding: "0 6px", fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)" }}
+              style={{ minHeight: 48, padding: "0 4px", fontSize: choosing ? "var(--fs-sm)" : "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)" }}
             >
-              {speak ? "🔊 念給我聽" : "🔇 不念"}
+              {choosing ? (speak ? "🔊 語音開" : "🔇 語音關") : speak ? "🔊 念給我聽" : "🔇 不念"}
             </button>
           ) : <span />}
           {!last && (
             <button
               onClick={() => close(false)}
-              style={{ minHeight: 48, padding: "0 6px", fontSize: "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)", textDecoration: "underline" }}
+              style={{ minHeight: 48, padding: "0 4px", fontSize: choosing ? "var(--fs-sm)" : "var(--fs-base)", fontWeight: 700, color: "var(--ink-2)", textDecoration: "underline" }}
             >
-              {index === 0 ? "先不用" : "跳過"}
+              {index === 0 ? (tasks.length ? "自己逛逛" : "先不用") : "跳過"}
             </button>
           )}
         </div>

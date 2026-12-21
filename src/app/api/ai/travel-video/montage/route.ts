@@ -12,6 +12,7 @@ import { checkUserQuota } from "@/lib/ai/usage-tracker";
 import { isVideoProviderConfigured } from "@/lib/ai/lk888-video";
 import { TRAVEL_VIDEO_BUCKET, toClientVideo, type TravelVideoRow } from "@/lib/ai/travel-video-server";
 import { MONTAGE_STALE_MS, montagePhotoPath, syncMontage } from "@/lib/ai/travel-montage-server";
+import { prepareRetry } from "@/lib/ai/montage-retry";
 import { montageSize } from "@/lib/ai/montage-compose";
 import { resolveSpeaker } from "@/lib/ai/voice-clone-server";
 import {
@@ -57,10 +58,61 @@ const PostSchema = z
   }, "length mismatch")
   .refine((b) => (b.images ?? []).reduce((n, s) => n + s.length, 0) <= MONTAGE_MAX_TOTAL_CHARS, "too large");
 
+const Retry = z.object({
+  id: z.string().uuid(), version: z.string().datetime({ offset: true }),
+  mode: z.enum(["voice", "captions", "restore"]),
+}).strict();
+
+async function retryMontage(req: NextRequest, userId: string, input: unknown) {
+  const parsed = Retry.safeParse(input);
+  if (!parsed.success) return NextResponse.json({ error: "請重新整理影片清單" }, { status: 400 });
+  const { id, version, mode } = parsed.data;
+  const admin = createSupabaseAdmin();
+  const conflict = () => NextResponse.json({ error: "影片狀態已變更，請查看最新進度" }, { status: 409 });
+  const { data, error } = await admin.from("travel_videos").select("*")
+    .eq("id", id).eq("user_id", userId).eq("kind", "montage").is("deleted_at", null).maybeSingle();
+  if (error || !data) return NextResponse.json({ error: "找不到這支遊記" }, { status: 404 });
+  const row = data as TravelVideoRow;
+  const now = new Date().toISOString();
+  const state = prepareRetry(row, userId, version, mode, now);
+  if (!state) return conflict();
+  const quota = await checkUserQuota(userId, "montage");
+  const blocked = blockedResponse(quota.access, "travel_montage");
+  if (blocked) return blocked;
+  if (mode !== "restore" && !quota.allowed) return NextResponse.json({ error: "本月遊記次數已用完" }, { status: 429 });
+  if (mode !== "captions") {
+    if (!isVideoProviderConfigured()) return NextResponse.json({ error: "配音暫時無法使用" }, { status: 503 });
+    const voice = z.enum(NARRATION_VOICE_CHOICES).safeParse(row.narration_voice);
+    if (!voice.success || (voice.data === MY_VOICE && !state.voice_clone_id)) {
+      return NextResponse.json({ error: "原本的聲音已無法使用" }, { status: 410 });
+    }
+    const speaker = await resolveSpeaker(admin, { userId, voice: voice.data, access: quota.access, cloneId: state.voice_clone_id });
+    if (!speaker.ok) return NextResponse.json({ error: speaker.error }, { status: speaker.status });
+  }
+  const files = await Promise.all(state.photos.map(p => admin.storage.from(TRAVEL_VIDEO_BUCKET).exists(p.path)));
+  if (files.some(f => !f.data || f.error)) {
+    return NextResponse.json({ error: "讀不到原本的照片，請稍後再試或重新選照片" }, { status: 410 });
+  }
+  // 補配音保留原影片和原計次月份。失敗作品重新排隊時才按本月額度計算。
+  const { data: queued, error: updateError } = await admin.from("travel_videos").update({
+    status: "queued", montage: state, updated_at: now, lease_until: null, error_message: null,
+    ...(mode === "restore" ? {} : { created_at: now, completed_at: null }),
+  }).eq("id", id).eq("user_id", userId).eq("updated_at", version).eq("status", row.status)
+    .is("deleted_at", null).or(`lease_until.is.null,lease_until.lt.${now}`).select("*").maybeSingle();
+  if (updateError?.code === "23505") return NextResponse.json({ error: PENDING_MESSAGE }, { status: 409 });
+  if (updateError || !queued) return conflict();
+  const origin = new URL(req.url).origin;
+  after(async () => { await syncMontage(queued as TravelVideoRow, { origin }); });
+  return NextResponse.json({ video: toClientVideo(admin, queued as TravelVideoRow) });
+}
+
 export async function POST(req: NextRequest) {
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "未登入" }, { status: 401 });
+
+  const input = await req.json().catch(() => null);
+  if (input?.retry) return retryMontage(req, user.id, input.retry);
 
   // 配音走邁笙：沒設金鑰就做不了
   if (!isVideoProviderConfigured()) {
@@ -78,7 +130,7 @@ export async function POST(req: NextRequest) {
     .in("status", ["queued", "running"])
     .is("deleted_at", null);
   for (const r of (pendingRows ?? []) as TravelVideoRow[]) {
-    const current = Date.now() - new Date(r.created_at).getTime() > MONTAGE_STALE_MS ? await syncMontage(r).catch(() => r) : r;
+    const current = Date.now() - new Date(r.montage?.restarted_at ?? r.created_at).getTime() > MONTAGE_STALE_MS ? await syncMontage(r).catch(() => r) : r;
     if (isTravelVideoPending(current.status)) return NextResponse.json({ error: PENDING_MESSAGE }, { status: 409 });
   }
 
@@ -98,7 +150,7 @@ export async function POST(req: NextRequest) {
 
   let body: z.infer<typeof PostSchema>;
   try {
-    body = PostSchema.parse(await req.json());
+    body = PostSchema.parse(input);
   } catch {
     return NextResponse.json({ error: `請選 ${MONTAGE_MIN_PHOTOS}～${MONTAGE_MAX_PHOTOS} 張照片，每張寫一句話` }, { status: 400 });
   }

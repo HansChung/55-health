@@ -6,9 +6,23 @@ import { Subpage } from "@/lib/types";
 import { useAuth } from "@/hooks/use-auth";
 import { tierLabel } from "@/lib/feature-gates";
 import { promoUntilLabel } from "@/lib/promo-codes";
-import { isPlaceholderEmail, lineAutoLoginLeavesThisBrowser, lineStartPath } from "@/lib/line-login";
-import { useIsIosApp } from "@/lib/native-app";
+import { lineAutoLoginLeavesThisBrowser, lineStartPath, placeholderLoginLabel } from "@/lib/line-login";
+import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginResult } from "@/lib/native-auth";
+import { useIsIosApp, usePaymentsHidden } from "@/lib/native-app";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
+import { api, type LinkedDevice } from "@/lib/api-client";
+import {
+  deviceLinkTurnedOff,
+  forgetThisDevice,
+  forgetThisWatch,
+  isDeviceLinkAvailable,
+  syncDeviceLink,
+  syncWatchLink,
+  thisDeviceTokenId,
+  watchLinkTurnedOff,
+  watchState,
+  type WatchState,
+} from "@/lib/device-link";
 import { LineOfficialCard } from "@/components/line-official-card";
 
 interface ProfileScreenProps {
@@ -72,6 +86,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
   const { user, profile, signOut } = useAuth();
   // iPhone App 裡：不放付款頁、兌換碼、LINE 連結（App Store 3.1.1／4.8）
   const iosApp = useIsIosApp();
+  const noPay = usePaymentsHidden();
   const [deleting, setDeleting] = useState(false);
 
   const name = profile?.display_name ?? user?.email?.split("@")[0] ?? "用戶";
@@ -119,7 +134,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: "var(--fs-lg)", fontWeight: 700 }}>{name}</div>
             <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {isPlaceholderEmail(user?.email) ? "用 LINE 登入" : user?.email}
+              {placeholderLoginLabel(user?.email) ?? user?.email}
             </div>
             <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
               {subtitle || "尚未設定個人資料"}　·　已使用 {memberDays} 天
@@ -138,9 +153,11 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
         <Row icon="book" iconColor="var(--primary-deep)" label="每週健康報告" value="查看本週摘要" arrow onClick={() => onSubpage("weekly-report")} />
       </Section>
 
-      {!iosApp && <LineLinkSection />}
+      <LoginMethodsSection iosApp={iosApp} />
 
-      <Section title="訂閱方案">
+      <LinkedDevicesSection />
+
+      <Section title={noPay ? "方案" : "訂閱方案"}>
         <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!iosApp} onClick={iosApp ? undefined : () => window.location.href = "/pricing"} />
         {onRedeem && !iosApp && <Row icon="gift" iconColor="var(--berry)" label="輸入兌換碼" value="參加活動拿到的碼" arrow onClick={onRedeem} />}
       </Section>
@@ -204,55 +221,223 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
   );
 }
 
-/** 登入方式：連結 LINE 之後就能直接用 LINE 登入（LINE 登入還沒設定好就不顯示） */
-function LineLinkSection() {
-  const [status, setStatus] = useState<{ configured: boolean; linked: boolean; name?: string | null; canUnlink?: boolean } | null>(null);
+/**
+ * 登入方式：連結 LINE／Apple 之後就能直接用它登入（沒設定好的不顯示）。
+ * iPhone App 裡用原生登入（LINE App、Face ID）；舊版 App 沒有原生外掛就整段不顯示。
+ * 網頁版沒有「用 Apple 登入」，只在已經連結時顯示（可以解除）
+ */
+function LoginMethodsSection({ iosApp }: { iosApp: boolean }) {
+  const nativeAuth = useHasNativeAuth();
+  const [line, setLine] = useState<{ configured: boolean; linked: boolean; name?: string | null; canUnlink?: boolean } | null>(null);
+  const [apple, setApple] = useState<{ configured: boolean; linked: boolean; email?: string | null; canUnlink?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () =>
+  const load = () => {
     fetch("/api/auth/line", { credentials: "same-origin" })
       .then((r) => r.json())
-      .then(setStatus)
-      .catch(() => setStatus(null));
+      .then(setLine)
+      .catch(() => setLine(null));
+    fetch("/api/auth/apple", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then(setApple)
+      .catch(() => setApple(null));
+  };
 
   useEffect(() => {
     load();
   }, []);
 
-  if (!status?.configured) return null;
+  const native = iosApp && nativeAuth;
+  // App 裡有 LINE 就一定要有 Apple（App Store 4.8）
+  const appleAvailable = native && Boolean(apple?.configured);
+  const showLine = Boolean(line?.configured) && (!iosApp || appleAvailable);
+  const showApple = appleAvailable || Boolean(apple?.linked);
+  if (!showLine && !showApple) return null;
 
-  const onClick = async () => {
-    if (busy) return;
-    if (!status.linked) {
-      window.location.href = lineStartPath("link", "/", lineAutoLoginLeavesThisBrowser());
+  const afterNative = async (r: NativeLoginResult, what: string) => {
+    if (r.ok) alert(`連好了！之後可以直接${what}。`);
+    else if (!r.cancelled) alert(r.message);
+    load();
+    setBusy(false);
+  };
+
+  const onLine = async () => {
+    if (busy || !line) return;
+    if (!line.linked) {
+      if (native) {
+        setBusy(true);
+        await afterNative(await nativeLineLogin("link"), "用 LINE 登入");
+      } else {
+        window.location.href = lineStartPath("link", "/", lineAutoLoginLeavesThisBrowser());
+      }
       return;
     }
-    if (!status.canUnlink) {
+    if (!line.canUnlink) {
       alert("這個帳號是用 LINE 登入的，所以不能解除連結。");
       return;
     }
-    if (!confirm("要解除和 LINE 的連結嗎？之後就要用 Email 或 Google 登入。")) return;
+    if (!confirm("要解除和 LINE 的連結嗎？之後就要用其他方式登入。")) return;
     setBusy(true);
     const res = await fetch("/api/auth/line", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
     if (!res?.ok) alert("沒有解除成功，請再試一次。");
-    await load();
+    load();
+    setBusy(false);
+  };
+
+  const onApple = async () => {
+    if (busy || !apple) return;
+    if (!apple.linked) {
+      if (!native) return;
+      setBusy(true);
+      await afterNative(await nativeAppleLogin("link"), "用 Apple 登入");
+      return;
+    }
+    if (!apple.canUnlink) {
+      alert("這個帳號是用 Apple 登入的，所以不能解除連結。");
+      return;
+    }
+    if (!confirm("要解除和 Apple 的連結嗎？之後就要用其他方式登入。")) return;
+    setBusy(true);
+    const res = await fetch("/api/auth/apple", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
+    if (!res?.ok) alert("沒有解除成功，請再試一次。");
+    load();
     setBusy(false);
   };
 
   return (
     <Section title="登入方式">
-      <Row
-        icon="user"
-        iconColor="#06C755"
-        label="LINE 帳號"
-        value={
-          status.linked
-            ? `已連結${status.name ? `：${status.name}` : ""}${status.canUnlink ? "（按這裡可以解除）" : ""}`
-            : "還沒連結，連好之後就能用 LINE 登入"
-        }
-        arrow
-        onClick={onClick}
-      />
+      {showLine && line && (
+        <Row
+          icon="user"
+          iconColor="#06C755"
+          label="LINE 帳號"
+          value={
+            line.linked
+              ? `已連結${line.name ? `：${line.name}` : ""}${line.canUnlink ? "（按這裡可以解除）" : ""}`
+              : "還沒連結，連好之後就能用 LINE 登入"
+          }
+          arrow
+          onClick={onLine}
+        />
+      )}
+      {showApple && apple && (
+        <Row
+          icon="user"
+          iconColor="#000"
+          label="Apple ID"
+          value={
+            apple.linked
+              ? `已連結${apple.email ? `：${apple.email}` : ""}${apple.canUnlink ? "（按這裡可以解除）" : ""}`
+              : "還沒連結，連好之後就能用 Apple 登入"
+          }
+          arrow
+          onClick={onApple}
+        />
+      )}
+    </Section>
+  );
+}
+
+/**
+ * 已連結的裝置：iPhone 主畫面小工具、Siri、Apple Watch 用的裝置權杖，一個一個取消。
+ * 只放資料和設定，不放功能入口。沒有任何裝置、也不在 iPhone App 裡就整段不顯示。
+ */
+function LinkedDevicesSection() {
+  const { user } = useAuth();
+  const [devices, setDevices] = useState<LinkedDevice[] | null>(null);
+  const [thisId, setThisId] = useState<string | null>(null);
+  const [watch, setWatch] = useState<WatchState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const canLink = isDeviceLinkAvailable();
+
+  const load = async () => {
+    const [list, mine, w] = await Promise.all([
+      api.linkedDevices().then((r) => r.devices).catch(() => null),
+      thisDeviceTokenId(),
+      watchState(),
+    ]);
+    setDevices(list);
+    setThisId(mine);
+    setWatch(w);
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  if (!user || devices === null) return null; // 還沒跑 SQL、讀不到：不顯示
+  const offHere = canLink && !thisId && deviceLinkTurnedOff(user.id);
+  // 這支 iPhone 配對的手錶有裝暖暖，但被取消了（之後不會自動連）
+  const watchOff = Boolean(watch?.paired && watch.installed && !watch.linked && watchLinkTurnedOff(user.id));
+  const myWatchId = watch?.linked && watch.userId === user.id ? watch.tokenId ?? null : null;
+  if (devices.length === 0 && !offHere && !watchOff) return null;
+
+  const onCancel = async (d: LinkedDevice) => {
+    if (busy) return;
+    const here = d.id === thisId;
+    const what = d.kind === "watch" ? "這支手錶" : here ? "這支 iPhone 的小工具和 Siri" : `「${d.label}」`;
+    if (!confirm(`要取消${what}的連結嗎？取消之後它就看不到你的資料，也不能幫你報平安、記吃藥。`)) return;
+    setBusy(true);
+    try {
+      await api.unlinkDevice(d.id);
+      if (here) await forgetThisDevice(user.id);
+      if (d.id === myWatchId) await forgetThisWatch(user.id);
+    } catch {
+      alert("沒有取消成功，請再試一次。");
+    }
+    await load();
+    setBusy(false);
+  };
+
+  const onRelink = async () => {
+    if (busy) return;
+    setBusy(true);
+    await syncDeviceLink(user.id, true);
+    await load();
+    setBusy(false);
+  };
+
+  const onRelinkWatch = async () => {
+    if (busy) return;
+    setBusy(true);
+    await syncWatchLink(user.id, true);
+    await load();
+    setBusy(false);
+  };
+
+  return (
+    <Section title="已連結的裝置">
+      {devices.map((d) => (
+        <Row
+          key={d.id}
+          icon={d.kind === "watch" ? "bell" : "phone"}
+          iconColor="var(--ink-2)"
+          label={d.id === thisId ? `${d.label}（這支手機）` : d.id === myWatchId ? `${d.label}（這支手機的手錶）` : d.label}
+          value={`上次用：${new Date(d.lastUsedAt).toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric" })}　按這裡可以取消`}
+          arrow
+          onClick={() => onCancel(d)}
+        />
+      ))}
+      {offHere && (
+        <Row
+          icon="phone"
+          iconColor="var(--primary)"
+          label="這支 iPhone 的小工具和 Siri"
+          value="目前沒有連結，按這裡讓它們能用"
+          arrow
+          onClick={onRelink}
+        />
+      )}
+      {watchOff && (
+        <Row
+          icon="bell"
+          iconColor="var(--primary)"
+          label="Apple Watch"
+          value="目前沒有連結，按這裡讓手錶能用"
+          arrow
+          onClick={onRelinkWatch}
+        />
+      )}
     </Section>
   );
 }

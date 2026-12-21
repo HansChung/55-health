@@ -12,6 +12,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { isIosAppUserAgent } from "./ios-app-ua";
+import { PAYMENTS_ENABLED } from "./payments";
 
 export { IOS_APP_UA_MARKER, isIosAppUserAgent } from "./ios-app-ua";
 
@@ -31,6 +32,19 @@ const noop = () => () => {};
  */
 export function useIsIosApp(): boolean {
   return useSyncExternalStore(noop, isIosApp, () => false);
+}
+
+/**
+ * 不能提付費／升級的時候：iPhone App 裡（App Store 3.1.1），或網站整個不收費（payments.ts，預設）。
+ * 升級按鈕、/pricing 連結、「升級後…」的字都看這個，不要直接看 isIosApp()。
+ */
+export function paymentsHidden(): boolean {
+  return !PAYMENTS_ENABLED || isIosApp();
+}
+
+/** React 元件用的 paymentsHidden()（伺服器端：不收費就是 true） */
+export function usePaymentsHidden(): boolean {
+  return useSyncExternalStore(noop, paymentsHidden, () => !PAYMENTS_ENABLED);
 }
 
 /** 在 iPhone App 裡，方案不夠時只說「目前的方案不能用」，不提升級、不給連結 */

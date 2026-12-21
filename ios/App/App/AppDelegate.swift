@@ -7,7 +7,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // 通知上的「報平安」「已吃」：一啟動就要能接（可能只在背景被叫醒，不會載入畫面）
+        NuanNotificationDelegate.shared.installEarly()
+        // Apple Watch：交權杖、手錶按了「已吃」回報
+        WatchLink.shared.activate()
+        // 手錶健康事件：「健康」的背景傳送會在 App 沒開時把它叫醒，observer 要在啟動時就掛好
+        HealthEvents.shared.startIfEnabled()
         return true
     }
 
@@ -31,6 +36,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+    }
+
+    // Apple 推播：拿到／拿不到 device token 都轉給 Capacitor 的 PushNotifications 外掛（網頁端 src/lib/push/native.ts 在等）
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
     }
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {

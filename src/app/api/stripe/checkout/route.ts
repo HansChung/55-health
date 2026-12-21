@@ -9,6 +9,7 @@ import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server
 import { appUrl, findLiveSubscription, portalUrl } from "@/lib/stripe-portal-server";
 import { syncSubscription } from "@/lib/stripe-subscription-server";
 import { isIosAppUserAgent } from "@/lib/ios-app-ua";
+import { PAYMENTS_ENABLED } from "@/lib/payments";
 
 // 只賣專業版（2026-12-15 起會員只分免費版、專業版兩階；標準版不再販售）
 const PLAN_PRICE: Record<string, string | undefined> = {
@@ -19,6 +20,10 @@ export async function POST(req: NextRequest) {
   // iPhone App 裡不能用 App Store 以外的方式付款（3.1.1）：畫面已經藏起來，這裡再擋一次
   if (isIosAppUserAgent(req.headers.get("user-agent"))) {
     return NextResponse.json({ error: "App 裡不能變更方案" }, { status: 403 });
+  }
+  // 網站不收費時（payments.ts，預設）也不能結帳
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: "目前不開放付費訂閱" }, { status: 403 });
   }
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();

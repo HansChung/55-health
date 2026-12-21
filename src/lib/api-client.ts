@@ -28,7 +28,7 @@ import type {
   StudyTourStampResult,
   StudyTourView,
 } from "./study-tours";
-import { isIosApp, scrubUpgradeText } from "./native-app";
+import { paymentsHidden, scrubUpgradeText } from "./native-app";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -40,6 +40,33 @@ interface FetchOptions extends RequestInit {
   retries?: number;
 }
 
+
+/** iPhone App 裡報平安、按「已吃」之後叫主畫面小工具重讀（網頁版什麼都不做） */
+function refreshWidgets<T>(result: T): T {
+  if (typeof window !== "undefined") {
+    import("./device-link").then((m) => m.reloadWidgets()).catch(() => undefined);
+  }
+  return result;
+}
+
+/** 這支手機在「今天天氣」選過的縣市（weather-screen 的 nuannuan_weather_county）；沒有就 null */
+function deviceWeatherCounty(): string | null {
+  try {
+    return typeof window !== "undefined" ? localStorage.getItem("nuannuan_weather_county") : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 「我的 → 已連結的裝置」的一列 */
+export interface LinkedDevice {
+  id: string;
+  kind: "iphone" | "watch";
+  label: string;
+  createdAt: string;
+  lastUsedAt: string;
+}
+
 export class ApiError extends Error {
   status: number;
   data: unknown;
@@ -47,7 +74,7 @@ export class ApiError extends Error {
   isNetwork: boolean;
   constructor(message: string, opts: { status?: number; data?: unknown; isNetwork?: boolean } = {}) {
     // iPhone App 裡不能叫人去升級（App Store 3.1.1）：伺服器訊息裡講升級的句子拿掉
-    super(isIosApp() ? scrubUpgradeText(message) : message);
+    super(paymentsHidden() ? scrubUpgradeText(message) : message);
     this.name = "ApiError";
     this.status = opts.status ?? 0;
     this.data = opts.data ?? null;
@@ -259,6 +286,11 @@ export const api = {
   createMvAltVersion: (mvId: string) =>
     apiFetch<{ video: TravelVideo }>(`/api/ai/travel-video/${mvId}/mv/alt`, { method: "POST", timeoutMs: 70000 }),
 
+  retryMontage: (id: string, version: string, mode: "voice" | "captions" | "restore") =>
+    apiFetch<{ video: TravelVideo }>("/api/ai/travel-video/montage", {
+      method: "POST", json: { retry: { id, version, mode } },
+    }),
+
   deleteTravelVideo: (id: string) =>
     apiFetch<{ ok: true }>(`/api/ai/travel-video/${id}`, { method: "DELETE" }),
 
@@ -323,6 +355,9 @@ export const api = {
   shareScamCheck: (id: string) =>
     apiFetch<{ family: number; pushed: number; already?: boolean }>(`/api/scam-check/${id}/share`, { method: "POST" }),
   deleteScamCheck: (id: string) => apiFetch<{ ok: true }>(`/api/scam-check/${id}`, { method: "DELETE" }),
+  // 長輩手錶最近記到的跌倒、心跳比較快／慢、心律不規則（長輩同意通知的家人才有）
+  familyWatchEvents: () =>
+    apiFetch<{ elders: { elder_id: string; name: string; events: import("@/app/api/family/watch-events/route").FamilyWatchEvent[] }[] }>("/api/family/watch-events"),
   familyScamChecks: () =>
     apiFetch<{ elders: { elder_id: string; name: string; checks: import("./scam-check").ScamCheck[] }[] }>("/api/family/scam-checks"),
 
@@ -374,7 +409,8 @@ export const api = {
   }) =>
     apiFetch<{ reply: string; quota: { used: number; limit: number } }>("/api/ai/chat", {
       method: "POST",
-      json: input,
+      // 問天氣時用這支手機「今天天氣」選過的縣市（伺服器只在問天氣時才用）
+      json: { ...input, weatherCounty: deviceWeatherCounty() },
       timeoutMs: 60000,
     }),
 
@@ -545,6 +581,10 @@ export const api = {
   createMetric: (input: Partial<HealthMetric>) =>
     apiFetch<{ metric: HealthMetric }>("/api/health-metrics", { method: "POST", json: input }),
 
+  /** iPhone App 從 Apple 健康同步來的每天步數、安靜心率、睡眠（新的在前；沒有的是 null） */
+  appleSteps: (days = 7) =>
+    apiFetch<{ steps: AppleDailyRow[]; ready?: boolean }>(`/api/health-metrics/apple?days=${days}`),
+
   familyMetrics: (elderId: string, type: "weight" | "blood_pressure" | "blood_glucose", days: number) =>
     apiFetch<{ metrics: HealthMetric[] }>(`/api/family/health-metrics?${new URLSearchParams({ elder: elderId, type, days: String(days) })}`),
 
@@ -572,7 +612,7 @@ export const api = {
   takeMedication: (med: { name: string; added_at?: string }, time?: string) =>
     apiFetch<{ profile: ProfileData }>("/api/profile/medications", {
       method: "POST", json: { action: "take", name: med.name, added_at: med.added_at, time },
-    }),
+    }).then(refreshWidgets),
 
   /** 把新的藥接在清單後面（拍藥袋） */
   addMedications: (medications: ProfileMedication[]) =>
@@ -587,15 +627,28 @@ export const api = {
       { retries: 0 }
     ),
 
+  // iPhone 主畫面小工具、Siri 的裝置權杖（「我的 → 已連結的裝置」）
+  linkedDevices: () =>
+    apiFetch<{ devices: LinkedDevice[] }>("/api/device-tokens", { retries: 0 }),
+  unlinkDevice: (id: string) =>
+    apiFetch<{ ok: true }>(`/api/device-tokens/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
   // 每日平安打卡
   checkinToday: () => apiFetch<{ checkedAt: string | null }>("/api/checkin"),
-  checkin: () => apiFetch<{ checkedAt: string; first: boolean }>("/api/checkin", { method: "POST" }),
+  checkin: () => apiFetch<{ checkedAt: string; first: boolean }>("/api/checkin", { method: "POST" }).then(refreshWidgets),
   /** 暫停報平安到 until（最後一天，YYYY-MM-DD）；null＝恢復 */
   checkinPause: (until: string | null) =>
     apiFetch<{ daily_checkin: { on: boolean; deadline: number; pause_until?: string } }>("/api/checkin/pause", { method: "POST", json: { until } }),
 
   getVapidPublicKey: () =>
     apiFetch<{ configured: boolean; publicKey: string | null }>("/api/push/vapid-public-key"),
+
+  // iPhone App 的 Apple 推播
+  nativePushStatus: () => apiFetch<{ configured: boolean }>("/api/push/native"),
+  registerNativePush: (token: string) =>
+    apiFetch<{ ok: true }>("/api/push/native", { method: "POST", json: { token } }),
+  unregisterNativePush: (token: string) =>
+    apiFetch<{ ok: true }>("/api/push/native", { method: "DELETE", json: { token } }),
 
   subscribePush: (input: {
     endpoint: string;
@@ -997,6 +1050,8 @@ export interface FamilyPermissions {
   trips?: boolean;
   /** 出遊影片：家人看得到、可以按讚留言（沒設定＝看得到） */
   videos?: boolean;
+  /** 手錶記到跌倒、心跳太快／太慢、心律不規則時通知（長輩同意才開，預設關；健康警示也要開著） */
+  watch?: boolean;
   /** 讓這位家人幫忙設定用藥、回診、緊急聯絡卡、報平安（沒設定＝不行，見 family-setup.ts） */
   setup?: boolean;
 }
@@ -1081,6 +1136,12 @@ export interface BrandRow {
 
 /** 管理員遙測總覽 */
 export interface AdminTelemetry {
+  product?: ReturnType<typeof import("./product-metrics").productMetrics> | null;
+  reports?: { id: string; kind: string; work_id: string; target_id: string; created_at: string }[] | null;
+  lineLogins?: ReturnType<typeof import("./product-metrics").lineLoginMetrics> | null;
+  stages?: number[] | null;
+  health?: Awaited<ReturnType<typeof import("./ai/model-health").modelHealth>>;
+  montage?: ReturnType<typeof import("./ai/model-health").montageHealth> | null;
   days: number;
   total_events: number;
   active_users: number;
@@ -1182,6 +1243,17 @@ export interface HealthMetric {
   glucose_mg_dl: number | null;
   glucose_context: "fasting" | "before_meal" | "after_meal" | "bedtime" | null;
   notes: string | null;
+  /** "apple_health" = 從 iPhone 的「健康」App 匯入；手動記的是 null（舊資料沒有這欄） */
+  source?: string | null;
+}
+
+/** daily_steps 的一列（從 Apple 健康同步來的） */
+export interface AppleDailyRow {
+  day: string;
+  steps: number | null;
+  resting_hr?: number | null;
+  sleep_minutes?: number | null;
+  updated_at: string;
 }
 
 export interface WeeklyReport {

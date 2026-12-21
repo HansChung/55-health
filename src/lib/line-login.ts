@@ -10,6 +10,8 @@ export const LINE_API_BASE = "https://api.line.me";
 
 /** 記住這次登入的 state、nonce（httpOnly，10 分鐘） */
 export const LINE_STATE_COOKIE = "nuan_line_oauth";
+// 只記暫時使用網頁登入的偏好，絕不能用它代替 OAuth state 或 nonce。
+export const LINE_WEB_RETRY = "nuan_line_web_retry";
 export const LINE_STATE_MAX_AGE = 10 * 60;
 
 /** 沒有 Email 的 LINE 帳號用這個網域當帳號 Email（不會寄信；Email 驗證碼登入也用不了，只能用 LINE 登入） */
@@ -113,16 +115,29 @@ export function placeholderEmail(lineUserId: string): string {
   return `line-${lineUserId.toLowerCase().replace(/[^a-z0-9]/g, "")}@${LINE_PLACEHOLDER_DOMAIN}`;
 }
 
-/** 只用 LINE 登入的帳號（沒有真的 Email）：不寄信、不能解除 LINE 連結 */
+/** Apple 登入沒有 Email 時用的網域（apple-login.ts 的 APPLE_PLACEHOLDER_DOMAIN；寫在這裡免得互相 import） */
+const APPLE_PLACEHOLDER = "apple-login.invalid";
+
+/** 只用 LINE（或 Apple）登入、沒有真的 Email 的帳號：不寄信、不能解除連結 */
 export function isPlaceholderEmail(email: string | null | undefined): boolean {
-  return Boolean(email && email.toLowerCase().endsWith(`@${LINE_PLACEHOLDER_DOMAIN}`));
+  const e = email?.toLowerCase() ?? "";
+  return Boolean(e && (e.endsWith(`@${LINE_PLACEHOLDER_DOMAIN}`) || e.endsWith(`@${APPLE_PLACEHOLDER}`)));
+}
+
+/** 「我的」最上面顯示的登入方式：沒有真的 Email 的帳號顯示「用 LINE 登入」／「用 Apple 登入」 */
+export function placeholderLoginLabel(email: string | null | undefined): string | null {
+  const e = email?.toLowerCase() ?? "";
+  if (e.endsWith(`@${LINE_PLACEHOLDER_DOMAIN}`)) return "用 LINE 登入";
+  // Apple 的轉寄地址照樣顯示：在電腦上要用 Email 驗證碼登入時，得知道這個地址
+  if (e.endsWith(`@${APPLE_PLACEHOLDER}`)) return "用 Apple 登入";
+  return null;
 }
 
 /** 失敗時帶回網址的代碼 → 給長輩看的話 */
 export const LINE_ERRORS = {
   cancelled: "沒有完成 LINE 登入，可以再試一次。",
   expired: "登入時間太久了，請再按一次「用 LINE 登入」。",
-  other_browser: "LINE 登入沒有接上：LINE 可能把你帶到了另一個瀏覽器。請回到原本打開暖暖的地方再按一次「用 LINE 登入」，或改用 Email 登入。",
+  other_browser: "LINE 可能開了另一個瀏覽器。請在這裡重新登入。",
   failed: "LINE 登入沒有成功，請再試一次，或改用 Email 登入。",
   not_configured: "LINE 登入還沒開放，請先用 Email 或 Google 登入。",
   need_login: "要先登入暖暖，才能連結 LINE。",
@@ -134,7 +149,7 @@ export const LINE_ERRORS = {
 export type LineErrorCode = keyof typeof LINE_ERRORS;
 
 export function lineErrorMessage(code: unknown): string | null {
-  return typeof code === "string" && code in LINE_ERRORS ? LINE_ERRORS[code as LineErrorCode] : null;
+  return typeof code === "string" && Object.prototype.hasOwnProperty.call(LINE_ERRORS, code) ? LINE_ERRORS[code as LineErrorCode] : null;
 }
 
 /**

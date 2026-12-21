@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Apple 推播。上傳 App Store 時 Xcode 會自動換成 production -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- 讀「健康」App 的步數、血壓、血糖、體重（只讀） -->
+	<key>com.apple.developer.healthkit</key>
+	<true/>
+	<key>com.apple.developer.healthkit.access</key>
+	<array/>
+	<!-- 手錶記到跌倒、心跳異常：「健康」有新資料時在背景叫醒 App，通知長輩同意的家人 -->
+	<key>com.apple.developer.healthkit.background-delivery</key>
+	<true/>
+	<!-- 用 Apple 登入（App Store 4.8：有 LINE 登入就要一起給） -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<!-- 主畫面小工具、Siri：跟小工具共用快取的摘要（App Group）和裝置權杖（Keychain 共用群組） -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.nuan55.app</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.nuan55.app.shared</string>
+	</array>
+</dict>
+</plist>

@@ -339,24 +339,37 @@ export function StoriesScreen({ onBack, initialAudio = false }: { onBack: () => 
           }}>
             <Mascot size={60} mood="happy" />
             <div style={{ flex: 1, fontSize: "var(--fs-sm)", lineHeight: 1.6 }}>
-              把人生故事<strong>說給暖暖聽</strong>，暖暖一題一題陪你回想，再幫你<strong>整理成文章</strong>，慢慢收成一本回憶錄。
+              <strong>說一段回憶</strong>，暖暖一次問一題，幫你整理成文章。
             </div>
           </div>
 
           <button
             type="button"
             className="btn-primary"
-            style={{ width: "100%", marginTop: 16, minHeight: 56 }}
-            onClick={() => setView(work.draft ? "draft" : "interview")}
+            style={{ width: "100%", marginTop: 16, minHeight: 56, paddingInline: 10, fontSize: "var(--fs-base)" }}
+            onClick={() => {
+              trackEvent(inProgress ? "story_resume" : "story_interview_open");
+              setView(work.draft ? "draft" : "interview");
+            }}
           >
             {inProgress ? "✍️ 繼續剛剛的故事" : "🎙 說一個新故事"}
           </button>
+          {!inProgress && stories?.length === 0 && (
+            <div className="card" style={{ padding: 16, marginTop: 12, lineHeight: 1.6 }}>
+              <strong>小時候，家門口有什麼？</strong>
+              <p style={{ margin: "6px 0 12px" }}>說一兩句就好，暖暖會接著問。</p>
+              <button className="btn-ghost" style={{ width: "100%" }} onClick={() => {
+                setView("interview");
+                startTopic("小時候住的家，請先問我家門口有什麼");
+              }}>從這題開始（用 1 題）</button>
+            </div>
+          )}
           {inProgress && (
             <button type="button" onClick={() => { resetWork(); setView("interview"); }} style={{ ...smallBtn, display: "block", margin: "10px auto 0" }}>
               不要了，重新開始
             </button>
           )}
-          <button type="button" className="btn-ghost" style={{ width: "100%", marginTop: 12, minHeight: 56 }} onClick={() => setView("audio")}>
+          <button type="button" className="btn-ghost" style={{ width: "100%", marginTop: 12, minHeight: 56 }} onClick={() => { trackEvent("story_audio_open"); setView("audio"); }}>
             🎧 用自己的聲音說（錄音或上傳錄音檔）
           </button>
 
@@ -384,7 +397,7 @@ export function StoriesScreen({ onBack, initialAudio = false }: { onBack: () => 
             <div style={{ color: "var(--ink-2)", textAlign: "center", padding: 20 }}>載入中…</div>
           ) : stories.length === 0 ? (
             <div style={{ color: "var(--ink-2)", textAlign: "center", padding: 20, border: "1px dashed var(--line-strong)", borderRadius: "var(--r-lg)" }}>
-              還沒有故事。從「小時候住的家」開始也很好。
+              儲存後，故事就會出現在這裡。
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -392,7 +405,7 @@ export function StoriesScreen({ onBack, initialAudio = false }: { onBack: () => 
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => openStory(s)}
+                  onClick={() => { trackEvent("story_read"); openStory(s); }}
                   className="card"
                   style={{ display: "flex", gap: 12, alignItems: "center", padding: 12, textAlign: "left", width: "100%", cursor: "pointer", border: "1px solid var(--line)" }}
                 >

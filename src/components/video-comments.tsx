@@ -188,6 +188,34 @@ export function VideoComments({
     }
   };
 
+  const moderate = async (action: "block" | "report", comment?: string) => {
+    const message = action === "block"
+      ? "封鎖後，雙方的家人影片、故事、留言與相關通知會互相隱藏。健康共享不變，已分享的公開連結仍可開啟。確定封鎖並重新整理？"
+      : "將這項內容的編號交給暖暖管理員審查，確定檢舉？";
+    if (busy || !window.confirm(message)) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/content-safety", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, kind, id: videoId, comment }),
+      });
+      if (!response.ok) throw new Error();
+      if (action === "block") { stopAll(); window.location.reload(); }
+      else toast.success("已收到檢舉，謝謝您");
+    } catch { toast.error("尚未完成，請稍後再試或聯絡客服"); }
+    finally { setBusy(false); }
+  };
+  const controls = (comment?: string) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+      <button type="button" style={smallButton} disabled={busy} onClick={() => moderate("report", comment)}>
+        檢舉{comment ? "留言" : kind === "story" ? "故事" : "影片"}
+      </button>
+      <button type="button" style={smallButton} disabled={busy} onClick={() => moderate("block", comment)}>
+        封鎖{comment ? "留言者" : "作者"}
+      </button>
+    </div>
+  );
+
   const counts = new Map(view.reactions.map((r) => [r.emoji, r]));
   const quick =
     kind === "story"
@@ -203,6 +231,7 @@ export function VideoComments({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {viewer === "family" && controls()}
       {/* 按讚 */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }} role="group" aria-label="按讚">
         {VIDEO_REACTIONS.map((emoji) => {
@@ -277,6 +306,7 @@ export function VideoComments({
                       </button>
                     )}
                   </div>
+                  {!c.author.is_me && controls(c.id)}
                   {c.audio_url ? (
                     <button
                       onClick={() => play(c)}

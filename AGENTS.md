@@ -153,7 +153,7 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   60) per run, most recently active first — Resend's free plan stops at 100 emails/day (OTP, alerts and weekly
   reports share it). **lk888 channel strategy**: a key on 「综合最优」 fails over to pricier groups for every
   model (minimax-h3 0.095 → 0.792 /s; gem-3.8-flash up to ~43×). Use 「自定义」 and pick groups for **every** model
-  the app calls (gem-3.8-flash, gem-3.5-flash-lite, gem-3.1-tts, speech-2.8, suno-v4.5, minimax-h3) — a model with
+  the app calls (gem-3.8-flash, gem-3.5-flash-lite, doubao-seed-tts-3.0, speech-2.8, suno-v4.5, minimax-h3) — a model with
   no groups returns 403. minimax-h3 must use a group that supports 首尾帧 (`mode=shouweizhen`); MC-H3特价 does not.
   Check with the free `GET /v1/skills/models/{model}/pricing` (`key_channel_strategy`, `in_key_whitelist`).
   **Some channels (AM-cli for gem-3.8-flash) return the model's thinking as an extra `thought: true` part** —
@@ -163,8 +163,11 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   day): `getGeminiModel` retries a failed lk888 **vision** call once with `LK888_VISION_FALLBACK_MODEL` (default
   `gem-3.5-flash-lite`, which reads photos fine — tested ~2 s, valid JSON; `none` disables) on 403/408/429/5xx/network
   errors (`shouldFallBack`; not 400/401), and sets `config.model` to the model that answered — so callers must record
-  usage from the `config` returned by `getGeminiModel`, not a separate `resolveGeminiConfig()`. Text tasks have no
-  fallback. Still tick a second group for gem-3.8-flash in the lk888 console; the fallback is only a safety net.
+  usage from the `config` returned by `getGeminiModel`, not a separate `resolveGeminiConfig()`. **Text fallback**
+  (2026-12-17: gem-3.5-flash-lite answered 429 `upstream_saturated` → 問暖暖 and the home AI suggestion failed): text
+  tasks retry the same way with `LK888_TEXT_FALLBACK_MODEL` (default `gem-3.8-flash`, a different channel group; pricier,
+  only used on failure; `none` disables) — `lk888FallbackModel`. Still tick a second group for both models in the lk888
+  console; the fallback is only a safety net.
 
 - **Database privileges** (`supabase/fix-privilege-escalation.sql`, needs `add-stripe-customer.sql` first): the anon
   key is public, so anything enforced only in an API route can be bypassed with PostgREST + the user's own JWT.
@@ -234,8 +237,16 @@ stack works well for auth + meal/diary CRUD:
   `GET /api/ai/travel-video` every 10s, which queries `/v1/skills/task-status` and, on success, copies
   the mp4 into the public `travel-videos` bucket. Videos commonly take 5–60 min; >2h = failed (not counted).
 - lk888 success is `body.code === 200` (not 0); `data.task_id` is a number. Failed tasks are auto-refunded.
+- 2026-12-19: lk888 removed gem-3.1-tts (404). Presets now use doubao-seed-tts-3.0 with separate
+  instructions and plain text. Keep the official channel enabled. The DB service label gemini_tts is the legacy
+  preset category, check model for actual usage. A preset montage rejected with 403/404 renders with subtitles
+  and the selected music, requiring a working subtitle font. Cloned voices never switch to a preset.
+- Preset TTS retries rejected creation (403/404/429) once with doubao-tts-2.0 unless LK888_TTS_FALLBACK_MODEL=none.
+  Never switch cloned voices. Admin telemetry checks pricing availability on page load. Montage retries use the
+  original owner's photos and a conditional updated_at match. Keep retry generations separate, preserve playback
+  during revoice, and respect the per-record limits (3 failed-work retries, 2 revoice attempts).
 - Optional 口白＋字幕: the screen previews narration via `POST /api/ai/travel-video/narration` (lk888
-  `gem-3.1-tts`, voices Sulafat=female / Achird=male, WAV stored at `travel-videos/{user}/narrations/{id}.wav`);
+  `doubao-seed-tts-3.0`, preset voices via DOUBAO_VOICES, WAV stored at `travel-videos/{user}/narrations/{id}.wav`);
   `/api/ai/travel-video/script` lets AI write the line from the photo. The video length follows the
   narration (`videoSecondsForNarration`, 4–15 s). When H3 finishes, `syncTravelVideo` runs ffmpeg
   (`ffmpeg-static`, traced into the functions via `outputFileTracingIncludes` in `next.config.ts`) to mix the
@@ -273,7 +284,7 @@ stack works well for auth + meal/diary CRUD:
   (~0.01 算力 per line). The Linux ffmpeg has every filter used (verified in Docker amazonlinux).
 - **口音與「我的聲音」** (needs `supabase/add-narration-voices.sql`): the four AI voices take an accent
   (`NARRATION_ACCENTS`: 台灣口音 default / 台灣國語 / 客家腔 / 廣東腔 / 四川腔 / 山東腔) — still Mandarin, just
-  accented, via the gem-3.1-tts prompt (`buildTtsPrompt`); the default prompt is the original tested one, the
+  accented, via the doubao-seed-tts-3.0 instructions (`buildTtsStyle`); the default prompt is the original tested one, the
   others demand "exact words only" (the model otherwise adds 齁／捏／啊 and the burned subtitle stops matching).
   Tested 2026-09-30: an AI judge couldn't reliably tell these accents apart — they need human ears.
   `voice="mine"` (Pro, `voice_clone` feature) uses the elder's own cloned voice: `/api/ai/voice-clone` takes an
@@ -439,22 +450,187 @@ stack works well for auth + meal/diary CRUD:
   `ios-app-ua.ts`, never `native-app.ts`** (it imports a React hook → module build error in route handlers). In the app:
   no `/pricing` link, upgrade button or "升級後…" text (3.1.1 — `LockedFeatureCard` shows `IOS_PLAN_LIMIT_MESSAGE`, home upgrade
   cards are hidden, `requireFeature` only toasts, `ApiError` messages go through `scrubUpgradeText`), no 兌換碼 (also 3.1.1),
-  no LINE / Google login (4.8 would require Sign in with Apple; Google blocks embedded web views). `/api/stripe/checkout` and
+  no Google login (Google blocks embedded web views; LINE + Apple are native, see below). `/api/stripe/checkout` and
   `/api/promo/redeem` answer 403 to the app's User-Agent. New upgrade prompts must check `isIosApp()` too.
 - **刪除帳號** (5.1.1(v), every platform): 我的 → bottom 「刪除帳號」 → `DeleteAccountSheet` (type 「刪除」) →
   `POST /api/account/delete`: admins refused (403); ① cancel Stripe subscriptions (profile `stripe_customer_id` + customers
   found by email; failure → 502, nothing deleted) ② remove the user's files (`USER_PREFIX_BUCKETS` listed recursively under
   `{uid}/`, plus `study_tour_photos` paths and the user's voice comments on **other people's** videos, which live under the
   video owner's prefix — `travel_video_comments.audio_path` by `author_id`; best effort) ③ `auth.admin.deleteUser` — every table references `auth.users` with
-  `on delete cascade`／`set null`. Not run end to end yet (only against a dev server; no throwaway production account was deleted).
+  `on delete cascade`／`set null`. Before ③ (and in the admin user delete) `revokeAppleForUser` asks Apple to revoke the stored
+  refresh token (Apple requires it for Sign in with Apple; failure only logs). Run end to end on production 2026-12-15 with a throwaway free account (before the Apple revoke step existed): the auth user,
+  profile, meals, storage files and `ai_usage` rows were all gone afterwards.
 - **審查員登入**: `APP_REVIEW_EMAIL` + `APP_REVIEW_CODE` (6–8 digits). The login screen tries the normal OTP first; if that
   fails it posts to `/api/auth/review-login`, which (only on an exact match, timing-safe) creates the confirmed user if needed and
   signs in like LINE login (`generateLink` → `verifyOtp(token_hash)`). Not configured → always 404. Brute-force guard (security
   review on PR 118): a wrong email returns 404 without counting; with the right email every attempt counts against one **global**
   `review` rate-limit bucket (10/hour, not per IP); and it only signs in to a user it created itself
   (`app_metadata.app_review = true`, `isReviewAccount`) — pointing `APP_REVIEW_EMAIL` at a real member/admin can't take it over.
-- Web Push does not exist in WKWebView (`isWebPushSupported()` is false, so the push offers just stay hidden) — native APNs push
-  is not built yet.
+- **Apple 推播（APNs）** (needs `supabase/add-native-push-tokens.sql` — applied to production 2026-12-14 — and `APNS_KEY_ID`,
+  `APNS_TEAM_ID`, `APNS_PRIVATE_KEY` (.p8 contents; `\n` escapes are fine), optional `APNS_BUNDLE_ID`): WKWebView has no Web Push,
+  so the app uses `@capacitor/push-notifications`. **Screens must use the generic functions in `src/lib/push/client.ts`**
+  (`isPushSupported`, `pushUnavailable`, `canOfferPush`, `pushServerReady`, `enablePush`, `hasPushSubscription`, `disablePush`,
+  `syncPushSubscription`, `releasePushSubscription`) — never `Notification.permission` (undefined in the app) or the `*WebPush`
+  ones; they pick `native.ts` when `isNativePushAvailable()` (iOS + plugin present; older app builds without it stay web-only).
+  The token goes to `POST /api/push/native` (service role upsert by token, like web push on a shared phone; `DELETE` on sign-out /
+  turning off), table `native_push_tokens` (server-only RLS). `sendPushToUser` sends to both channels; crons check
+  `isPushConfigured()` and `usersWithPush()` (both tables) instead of `push_subscriptions` alone. `src/lib/push/apns.ts` talks
+  HTTP/2 to Apple with an ES256 JWT (node `http2` + `crypto`, cached 40 min): a token without a known environment is tried on
+  production first, `BadDeviceToken` → sandbox (Xcode-installed builds), the one that works is stored; 410 / unknown on both →
+  row deleted. Payload `{aps:{alert}, url}`; tapping calls `listenForNotificationTaps` (page.tsx) → `location.assign(url)` for
+  same-site paths only. `AppDelegate.swift` forwards the device token to Capacitor; `App.entitlements` has `aps-environment`.
+  Simulator test: `xcrun simctl push <udid> com.nuan55.app file.apns` (tested 2026-12-14: permission prompt, 160-hex simulator
+  token, banner, tap → `data.url`). Real delivery through Apple is not tested yet (needs the developer account's key).
+  `capacitor.config.ts` has `android.includePlugins: []` so this plugin (needs Firebase on Android) never lands in the Android
+  project — add names there if Android ever gets an npm plugin.
+- **LINE 登入 + 透過 Apple 登入 in the iPhone app** (decided 2026-12-15 so the 17 LINE-only accounts can use the app; 4.8 needs
+  Apple next to LINE). Native plugin `ios/App/App/NativeAuthPlugin.swift` (jsName `NativeAuth`, registered in
+  `MainViewController`; JS side `src/lib/native-auth.ts`) only fetches an ID token; the WebView then POSTs it, so the server's
+  session cookies land in the WebView (no Safari hop, no hand-off code). Both start with `GET …/native`, which sets a 10-minute
+  httpOnly nonce cookie (`nuan_line_native` / `nuan_apple_native`) that the token must carry; the POST clears it.
+  **LINE**: official LINE SDK (`line-sdk-ios-swift`, a remote SPM package added to `App.xcodeproj` itself — `CapApp-SPM/Package.swift`
+  is regenerated by `cap sync`). LINE installed → LINE app → back via `line3rdp.<bundle id>://` (Info.plist URL type +
+  `LSApplicationQueriesSchemes lineauth2`; `SceneDelegate.openURL` hands it to `LoginManager` first); otherwise the SDK shows LINE's
+  web login in-app. `POST /api/auth/line/native {idToken, mode}` → the same `verifyLineIdToken` / `createLineUser` /
+  `linkLineAccount` rules as the web callback. The LINE channel must list iOS bundle ID `com.nuan55.app` (owner step).
+  **Apple**: AuthenticationServices; entitlement `com.apple.developer.applesignin`. `POST /api/auth/apple/native` verifies the
+  identity token ourselves (`apple-login-server.ts`: Apple JWKS RS256, iss, aud ∈ `APPLE_LOGIN_CLIENT_IDS` (default
+  `com.nuan55.app`), exp, nonce) — **not** Supabase's Apple provider, whose `signInWithIdToken` auto-links accounts with the same
+  email; we keep LINE's rule (real email already registered → `email_exists`, sign in by email and link in 我的). Relay
+  (`@privaterelay.appleid.com`) or missing email (`apple-<sub>@apple-login.invalid`, counted by `isPlaceholderEmail`) can only be
+  this Apple ID's own half-created account → re-linked. Table `apple_accounts` (server-only RLS; `supabase/add-apple-login.sql`,
+  applied to production 2026-12-15). The authorization code is exchanged for a refresh token when a key is set
+  (`APPLE_TEAM_ID`/`APPLE_SIGNIN_KEY_ID`/`APPLE_SIGNIN_PRIVATE_KEY`, falling back to the `APNS_*` values — one .p8 can do both)
+  so delete / unlink can revoke it. Shared sign-in core: `signInUserId` (`external-login-server.ts`). 我的 → 登入方式
+  (`LoginMethodsSection`) links/unlinks both in the app; the web shows the Apple row only when already linked. No web Apple
+  button yet (needs a Services ID). Login screen: LINE in the app only when Apple is shown too (`showLine = lineEnabled && (!iosApp
+  || showApple)`); older app builds without the plugin keep Email only. Route tests mock Supabase
+  (`src/app/api/auth/*/native/route.test.ts`). Not tested on a device: the LINE app round trip (needs the bundle ID registered at
+  LINE) and Apple sign-in (needs a signed build / Apple ID).
+- **iPhone 存到「照片」**: `ios/App/App/GallerySaverPlugin.swift` (same JS name/API as the Android plugin; add-only photo permission,
+  downloads the URL, `PHAssetCreationRequest`; no 「暖暖」 album — that would need full library access) registered in
+  `MainViewController.capacitorDidLoad` (Main.storyboard's class). `saveMode()` returns `native` on iOS only when
+  `Capacitor.isPluginAvailable("GallerySaver")`, so older app builds keep the share-sheet path. Tested in the simulator.
+- **連接 Apple 健康（HealthKit, iPhone app only; needs `supabase/add-apple-health.sql` — applied to production 2026-12-15）**:
+  `ios/App/App/AppleHealthPlugin.swift` (`AppleHealth`, read-only: entitlement `com.apple.developer.healthkit`,
+  `NSHealthShareUsageDescription`; we never write, but App Store Connect rejects an upload without `NSHealthUpdateUsageDescription` once the HealthKit entitlement is there (2026-12-19), so it exists and says 「只讀取，不會寫入」). Blood pressure (correlation), glucose
+  (mg/dL; `HKMetadataKeyBloodGlucoseMealTime` 1/2 → before_meal/after_meal), weight use **`HKAnchoredObjectQuery`** with a 30-day
+  floor — anchors (base64 `NSKeyedArchiver`) are kept by the web side in `localStorage nuannuan_apple_health:<uid>` and only
+  advanced **after the server accepted the batch**, so late writes from a BP-cuff app are picked up. A reading deleted in 暖暖
+  (`DELETE /api/health-metrics/[id]`) also stores its `source_id` in `health_import_skips` (server-only), and the import skips those —
+  so it doesn't come back after reconnecting, a new phone or lost anchors (「取消連接＋也刪掉」 does not add skips). ≤1000 per type per read, `more` → up to 5 rounds. Steps = `HKStatisticsCollectionQuery` daily sums (30 days the
+  first time, then 7; HealthKit de-duplicates iPhone + Watch); resting heart rate = daily `discreteAverage`; sleep = the asleep
+  samples (category raw values 1/3/4/5 — not in-bed/awake) from one day before the window. The phone turns them into one row per
+  phone-local day (`buildAppleDays`; `sleepMinutesByDay` merges overlapping iPhone + Watch + stage spans so a minute counts once and
+  files each night under the wake-up day, end + 6 h) → `daily_steps` (`steps`, `resting_hr`, `sleep_minutes`, each nullable; one
+  row per user/day, all three overwritten together; server-only RLS). Only minutes per night are stored, never bed/wake times.
+  Client: `src/lib/apple-health-client.ts` — `AppleHealthCard` at the top of 血壓血糖 (`HealthMetricsScreen`), shown only when
+  `Capacitor.isPluginAvailable("AppleHealth")`; `useAppleHealthAutoSync` in `page.tsx` syncs on launch and on `visibilitychange`
+  (≥10 min apart) for accounts connected **on this device** (state is per device × user, so a shared phone never imports someone
+  else's Health data). HealthKit never says whether read access was denied (queries just return nothing) → the card says 「沒有讀到
+  資料」 + the Settings path. `POST /api/health-metrics/apple` (`normalizeAppleImport`, same ranges as manual entry) writes
+  `health_metrics` with `source='apple_health'`, `source_id` = HealthKit UUID, `upsert(onConflict user_id,source_id,
+  ignoreDuplicates)` → the unique index makes re-sends no-ops (manual rows have null `source_id`, never conflict); a reading the elder
+  also typed in by hand (same type + value, ±15 min, `isManualDuplicate`) is skipped. `DELETE` (「取消連接」 + 「也刪掉」) removes only
+  imported rows + steps. Rows show 「來自 Apple 健康」. Trends, family trends, weekly report and clinic summaries read them like manual
+  ones; **check-anomalies ignores imported readings measured >48 h ago** (`alertableReading`; manual rows unchanged) so the first
+  30-day import can't flood family with alerts — those queries use `select("*")` so they still work where the SQL hasn't run.
+  Steps show on 運動記錄 (`StepsCard`, `GET /api/health-metrics/apple`); 血壓血糖 shows `AppleDailyCard` (last 7 days of steps /
+  sleep / resting HR, only when sleep or HR exists). Family can't see steps, sleep or HR yet. Never send HealthKit data to an AI model (5.1.3; privacy
+  policy `#apple-health` promises it). A continuous glucose monitor writing to Health could add hundreds of readings a day — not
+  filtered yet.
+  Checked in the iOS 26 simulator (2026-12-15): a read before authorization, or with every type switched off, returns empty and
+  still hands back anchors — reading with those anchors after access is (re)granted **still returns the existing samples**, so no
+  special anchor handling is needed. iOS also asks how much history to share (「過去 30 天」 or 「所有」); 30 days matches our floor.
+  The Settings path on iOS 26 is 設定 → App → 健康 → 資料權限與裝置 → 暖暖 (older iOS: 設定 → 健康 → 資料取用權限與裝置).
+- **主畫面小工具＋Siri（裝置權杖, needs `supabase/add-device-tokens.sql` — applied to production 2026-12-15）**: widget extension
+  `NuanWidgetExtension` (`ios/App/NuanWidget/`, bundle `com.nuan55.app.widget`, **iOS 17+** for interactive `Button(intent:)`;
+  the app stays iOS 15 and weak-links AppIntents via `OTHER_LDFLAGS -weak_framework AppIntents`) and App Intents in
+  `ios/App/Shared/` (compiled into both targets). Widget = 今天報平安了沒 (👋 button), up to 2 untaken doses with 「已吃」, and a
+  today/tomorrow 回診. Lock-screen sizes (`accessory*`) show **counts only, never medicine names**. Refresh: every 30 min, at
+  Taipei midnight, and `WidgetCenter.reloadAllTimelines()` when the app goes to the background or after 已吃／報平安 in the app
+  (`refreshWidgets` in `api-client.ts`); on a network error the last summary from the App Group cache is shown.
+  **Siri / 捷徑**: `NuanShortcuts.swift` (AppShortcutsProvider). Every phrase must contain `\(.applicationName)`, so 「我吃藥了」 is
+  「跟暖暖說我吃藥了」／「暖暖我吃藥了」, 「跟暖暖報平安」; Chinese phrases in `App/zh-Hant.lproj/AppShortcuts.strings`. 「我吃藥了」 without a
+  medicine marks **every dose that is due now** (time ≤ now, Taipei) and otherwise answers 「現在還不到吃藥的時間，下一次是…」 —
+  it never marks a future dose.
+  **Auth = a device token, never the Supabase session** (the refresh token stays in the WebView): `POST /api/device-tokens`
+  (logged in) returns `nd1_…` once; the server stores only its sha256 (`device_tokens`, server-only RLS). The plugin
+  `DeviceLinkPlugin.swift` (`DeviceLink`; JS `src/lib/device-link.ts`) writes it to the **Keychain** (group
+  `$(AppIdentifierPrefix)com.nuan55.app.shared`, `AfterFirstUnlockThisDeviceOnly`) and never hands it back to JS. Device routes
+  (`Authorization: Bearer`, `authenticateDevice`) can only: `GET /api/device/summary` (`buildDeviceSummary`), `POST
+  /api/device/checkin` (same `recordCheckin` + 「報平安了」 push as the app), `POST /api/device/medications/take` (same
+  `applyMedicationAction` as `/api/profile/medications`), `DELETE /api/device` (self-revoke). Expires after **90 days unused**
+  (`last_used_at` touched at most hourly), ≤10 active per user (oldest revoked). `useDeviceLink` (page.tsx) links on login /
+  foreground; an account switch unlinks the old user's token first; sign-out revokes it (raced with push release, 3 s). A 401
+  makes the widget clear the Keychain and show 「打開暖暖 App 登入就能用」. 我的 → 「已連結的裝置」 lists tokens (`GET /api/device-tokens`)
+  and cancels one (`DELETE /api/device-tokens/[id]`); cancelling **this** phone sets `localStorage nuannuan_device_link_off:<uid>`
+  so it isn't re-linked automatically, and a 「按這裡讓它們能用」 row turns it back on. Privacy policy `#widget`.
+  Apple Developer setup the owner does by hand (App Group `group.com.nuan55.app`, widget App ID, Keychain Sharing): `docs/iPhone-App上架步驟.md` §2-2.
+  **Simulator test (2026-12-15, iOS 27 simulator, fake API server via a temporary `NuanAPIBase`)**: gallery shows 「暖暖今天」;
+  medium + small widgets render live data; 已吃 and 👋 update the server and the widget at once; the 我吃藥了 / 報平安 shortcuts run
+  from the 捷徑 app (second 我吃藥了 → 「還不到吃藥的時間」); a server-side revoke and sign-out both turn the widget into the 「打開暖暖
+  App」 state and clear the Keychain. **Not testable without a device / signed build**: spoken Siri, real provisioning of the App
+  Group + Keychain group, and iOS's widget refresh budget (the 30-min timeline is a request, not a promise).
+- **Apple Watch＋通知上的按鈕＋本機吃藥提醒（no SQL; uses the device tokens above）**:
+  **Notification buttons**: categories `NUAN_CHECKIN` (action 「👋 報平安」) and `NUAN_MED` (「✅ 已吃」), registered on iPhone and
+  watch (`ios/App/Shared/NuanNotifications.swift`, `NuanNotify`). Both run in the background with the device token
+  (`NuanAPI.checkin` / `NuanAPI.take`) and post a 「✅ …」 result notification (`nuan.result.*`). The server only adds
+  `aps.category` (`PushPayload.category` → `buildApnsPayload`); today only the check-in reminder sets it
+  (`checkinReminderPush()` → `CHECKIN_PUSH_CATEGORY`). Web Push ignores it. Capacitor's bridge owns the
+  `UNUserNotificationCenter` delegate, so `NuanNotificationDelegate.swift` wraps `bridge.notificationRouter`: our categories /
+  `nuan.med.*` / `nuan.result.*` are handled natively, everything else is forwarded (so push taps still reach
+  `@capacitor/push-notifications`). It is installed early in `AppDelegate` (an action can launch the app in the background before
+  the web view exists; responses before the router is known are queued) and again in `MainViewController`.
+  **吃藥提醒 = local notifications planned by the iPhone, no server push** (decided 2026-12-15): `planMedicationReminders`
+  (`src/lib/medication-reminders.ts`, pure + tested) turns `profile.medications` into ≤60 reminders over 7 Taipei days (iOS keeps 64
+  pending; the rest is for others), skipping `reminder_enabled: false`, past times and today's doses already taken
+  (`isDoseTaken`). Ids `nuan.med.<day>.<HH:MM>.<medicineKey>`; `medicineKey` = FNV-1a hex of `name|added_at`, computed the same way
+  in `MedicationReminders.key` (Swift) — keep them identical (test vector `"a|"` → `4f2508f0`). `useNativeMedicationReminders`
+  (page.tsx) calls `NuanReminders.schedule` (`NuanRemindersPlugin.swift`: removes our pending requests, adds the new ones;
+  needs notification permission, otherwise schedules nothing) whenever the list or `taken_times` change and when the app comes back
+  to the foreground; sign-out calls `clear`. A dose taken from a notification, the widget, Siri or the watch is written to
+  `TakenLocally` (App Group, today only) and its reminder removed, so a stale web profile can't bring it back before the next
+  reload. 「已吃」 on a reminder checks the reminder is for today and for the linked user. Reminders show the medicine name
+  (like the home widget). **iPhone notifications appear on the watch automatically while the iPhone is locked**, with the same
+  buttons — the watch app registers the same categories and handles the actions itself.
+  **watchOS app** `NuanWatch` (`ios/App/NuanWatch/`, single-target watch app, bundle `com.nuan55.app.watchkitapp`, watchOS 10+,
+  embedded in App via 「Embed Watch Content」) + complications `NuanWatchWidgetExtension` (`ios/App/NuanWatchWidget/`, bundle
+  `…watchkitapp.widget`, accessoryCircular/Rectangular/Inline/Corner — counts only, never medicine names; tapping opens the app).
+  The app: big 「👋 我今天很好」 / 「報過平安了」, today's untaken doses with 「✅ 已吃」, today/tomorrow 回診, haptic on success; not
+  linked → 「請在 iPhone 打開暖暖 App」. It calls the same `/api/device/*` routes as the widget with **its own token**
+  (`kind: "watch"`), handed over by the iPhone: `syncWatchLink` (device-link.ts, after the iPhone link) → `DeviceLink.watchStatus`
+  (paired + app installed) → `POST /api/device-tokens {kind:"watch", label:"Apple Watch"}` → `linkWatch` → `WatchLink.swift`
+  (`WCSession.updateApplicationContext({link:{token, tokenId, userId}, at})` — delivered even if the watch app is closed) → the
+  watch stores it in its own Keychain (`PhoneLink` in `NuanWatchApp.swift`). Unlink (`{unlink, at}`; sign-out, account switch,
+  「我的 → 已連結的裝置」 cancel) → the watch self-revokes with `DELETE /api/device` and clears; the iPhone also revokes by id, so
+  either side alone is enough. A 401 on the watch clears it and tells the iPhone (`{unlinked}`), which re-issues on the next app
+  foreground. 已吃 on the watch tells the iPhone (`{took}` → `TakenLocally` + remove that reminder + reload widgets). Cancelling the
+  watch row sets `nuannuan_watch_link_off:<uid>`; the 「Apple Watch — 按這裡讓手錶能用」 row turns it back on.
+  Owner's Apple Developer steps: `docs/iPhone-App上架步驟.md` §2-3. Privacy policy `#widget` covers the watch and reminders.
+- **手錶健康事件通知家人（iPhone reads, never the watch; needs `supabase/add-watch-health-events.sql`, applied to production
+  2026-12-15）**: Apple Watch writes falls (`numberOfTimesFallen`), `highHeartRateEvent`, `lowHeartRateEvent` and
+  `irregularHeartRhythmEvent` into the iPhone's Health app. `HealthEvents.swift` (iPhone app only) keeps one `HKObserverQuery` per
+  type + `enableBackgroundDelivery(.immediate)` (entitlement `com.apple.developer.healthkit.background-delivery`; observers are
+  re-attached in `AppDelegate` because delivery can launch the app in the background), reads new samples with
+  `HKAnchoredObjectQuery` (anchors in the app's UserDefaults, first run looks back 7 days) and posts them with **the iPhone's device
+  token** to `POST /api/device/health-events` (watch tokens get 403). Anchors move only after a 2xx; a run whose Keychain link belongs
+  to another user sends nothing. The server (`watch-health-events.ts` pure + tested, `…-server.ts`) normalises (4 kinds, UUID,
+  ≤30 days old, ≤50 per call), stores `watch_health_events` (unique `user_id, source_uuid`, server-only RLS, deleted after 90 days
+  by `cleanup-uploads`) and, for new rows **≤24 h old**, claims `notified_at` then pushes one neutral message
+  (`watchEventPush`: 「王美玉的手錶記錄到心跳比較快」／「…今天下午 2:05，沒在活動時心跳超過每分鐘 120 下，可以打個電話關心一下。」,
+  times in Taipei, no diagnosis, falls add 「這不是緊急求救；真的緊急請打 119」, deep link `/?open=caregiver`) to family with
+  `permissions.watch === true` **and** `permissions.alerts !== false` (`familySeesWatchEvents` / `watchEventTargets`; missing `watch` =
+  off). 家人狀況 shows 「⌚ 手錶最近的紀錄」 (`FamilyWatchEvents`, `GET /api/family/watch-events`, last 14 days incl. old ones that
+  were only recorded; same permission rule; missing table → empty). Opt-in per family member,
+  default off: the 家人共享 card has 「手錶記到跌倒、心跳異常時通知」, and `WatchEventsConsent` (inside the Apple Health card) asks once
+  after connecting Apple Health. The web side only tells the phone to start/stop (`watch-events-client.ts`: `alignWatchEvents` on
+  login/foreground/permission change; the HealthKit sheet for the 4 types appears only when the elder turns it on in the app — automatic
+  alignment only enables phones already asked). Sign-out and 「取消連接 Apple 健康」 call `disableWatchEvents`.
+  **Limits**: Health data is encrypted while the iPhone is locked, so events go out after the next unlock (can be tens of minutes); iOS
+  only delivers in the background when 「背景 App 重新整理」 is on; Apple's own fall detection is what calls 119. The simulator can write
+  a fall but not heart events (Apple-only types) — tested 2026-12-15 with a temporary write method: the observer posted within 30 ms,
+  re-reading sent nothing twice, a missing/other-user link sent nothing and resent after relinking, `disable` stopped it.
 
 ### 後台（/admin）手機版
 - Admin pages keep their desktop styles inline; below 768px `src/app/admin/admin.css` overrides them via
@@ -1059,6 +1235,14 @@ stack works well for auth + meal/diary CRUD:
   server adds 暖暖's instructions (`buildAskSystemPrompt`: Traditional Chinese, short, no Markdown, no diagnosis,
   no invented live info, anti-fraud, never recommends other AI products, describes 暖暖's real features) via
   Gemini `systemInstruction`; text model = `gem-3.5-flash-lite` through lk888 (~0.004 算力 per reply).
+- **問天氣** (2026-12-17, owner: 「問暖暖沒辦法問天氣，會說他不知道」 — rule 4 forbids inventing live info): when the latest
+  user message asks about the weather (`isWeatherQuestion`), or the previous one did and this one names a county,
+  `/api/ai/chat` (mode `chat` only) fetches the same CWA forecast + AQI as 今天天氣 (`countyForecast` / `countiesAir`, cached,
+  no AI cost) and puts it in the system prompt (`askWeatherPrompt`, `src/lib/ask-weather.ts`). County = one named in the
+  question > this phone's 今天天氣 county (the client sends `weatherCounty` from `localStorage nuannuan_weather_county`) >
+  the morning-push county; none → the model asks which county; CWA down → it says try later. Never lets the model guess.
+  Skipped when `weather` is switched off or `CWA_API_KEY` is missing. `ai_usage.metadata.weather` = forecast｜no_county｜
+  unavailable. 跟暖暖聊聊 (voice) doesn't get it yet — the question is audio, so the server can't see the words first.
 - Book context: `chapterTitle`, plus the user's own guide from browser storage (`buildGuideContext`: 0407←0406
   日常飲食指南, 0607←0606 動能指南, 0707←0706 活動參與指南). `mode: "guided"` (0801, 0805) makes 暖暖 ask one
   question at a time; `mode: "summary"` summarises the thread, which is saved to
@@ -1133,6 +1317,13 @@ stack works well for auth + meal/diary CRUD:
   falls through to the next source (recording → voice reading → phone speech), skipped only when none is left. Every async step re-checks the play token so a pause/skip meanwhile wins. Auto-advances, prev/next, 0.8／1／1.2 speed, Media Session metadata for the lock screen.
 
 ### 方案與次數（後台 `/admin/plans`, needs `supabase/add-plan-settings.sql`）
+- **No payments by default (2026-12-21, owner: 「App 不要收費、收費的頁面拿掉」; nobody had a Stripe subscription)**:
+  `src/lib/payments.ts` `PAYMENTS_ENABLED` = `NEXT_PUBLIC_PAYMENTS_ENABLED === "1"` (unset in production). Off → the web
+  behaves like the iPhone App for money: `/pricing` becomes 「方案與使用次數」 (`usage-plans.tsx`: free explanation + every
+  limit per tier from `usageRows`, no prices; the iPhone App still sees only 回首頁), `/api/stripe/checkout` answers 403, no upgrade
+  buttons／cards／「升級後…」 text (`paymentsHidden()` / `usePaymentsHidden()` in `native-app.ts` = off **or** iPhone App —
+  use these, not `isIosApp()`, for anything about paying), /faq uses each item's `noPay` text, /terms §5 says it's free. Tiers stay: 專業版 is given by admins (個人功能開通 in /admin/plans, or 兌換碼 — redeem stays on
+  the web, e.g. for 研學團 participants). To sell again: set the env var to 1 and redeploy (build-time variable).
 - **Two tiers for members since 2026-12-15 (owner: 「會員分成兩階、盡量廣收會員、測試期間盡量給會員用」)**: 免費版 and
   專業版 NT$399. `/pricing` shows only those two plus a 「🧪 目前是測試版」 box, `/api/stripe/checkout` only sells `pro`,
   /faq and /terms list two plans. Defaults: everything is `free` except the costly ones — `travel_video` (~1 算力 each),

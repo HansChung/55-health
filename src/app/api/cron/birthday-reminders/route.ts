@@ -6,7 +6,7 @@
 // ────────────────────────────────────────────────
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
-import { isWebPushConfigured, sendPushToUser } from "@/lib/push/send";
+import { isPushConfigured, sendPushToUser } from "@/lib/push/send";
 import { BIRTHDAY_AHEAD_DAYS, birthdayKeysFor, birthdayPush, nextBirthday, type BirthdayCalendar } from "@/lib/birthdays";
 import { BIRTHDAY_COLUMNS, toClientBirthday } from "@/lib/birthdays-server";
 import { taipeiDate } from "@/lib/clinic-appointments";
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!isWebPushConfigured()) return NextResponse.json({ ok: true, skipped: "VAPID 金鑰沒設定" });
+  if (!isPushConfigured()) return NextResponse.json({ ok: true, skipped: "推播金鑰（VAPID／APNs）沒設定" });
 
   const admin = createSupabaseAdmin();
   const today = taipeiDate();

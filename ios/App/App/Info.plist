@@ -6,6 +6,11 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hant</string>
+	<!-- 主畫面小工具、Siri 用的伺服器和 Keychain 群組（Shared/NuanShared.swift） -->
+	<key>NuanAPIBase</key>
+	<string>https://nuan55.com</string>
+	<key>NuanKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.nuan55.app.shared</string>
 	<key>CFBundleDisplayName</key>
 	<string>暖暖</string>
 	<key>CFBundleExecutable</key>
@@ -24,14 +29,35 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>line-login</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>line3rdp.$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>lineauth2</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>拍餐點、藥袋、照片問暖暖和做影片時，需要用相機拍照。</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>讀取「健康」App 裡的步數、睡眠、安靜心率、血壓、血糖和體重，自動記到暖暖，不用再自己打一次；你同意的話，手錶記到跌倒、心跳太快太慢或心律不規則時通知你選的家人。只讀不改，也不會拿去做廣告。</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>暖暖只讀取「健康」App 的資料，不會寫入或修改任何健康資料。</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>用說的輸入文字、跟暖暖聊天、錄語音留言和錄自己的故事時，需要用麥克風。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

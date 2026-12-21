@@ -1,3 +1,4 @@
+import { blockedPeers } from "@/lib/content-safety";
 // ────────────────────────────────────────────────
 // 出遊影片的按讚、留言：權限、讀寫、推播（只在 API route 用；service role）
 // 看得到＝影片本人，或已接受的家人且長輩沒關掉「出遊影片」權限
@@ -66,6 +67,7 @@ export async function loadVideoAccess(admin: Admin, videoId: string, userId: str
   if (!v || v.deleted_at || v.status !== "succeeded") return null;
   const info = { id: v.id, user_id: v.user_id, place: v.place, kind: v.kind };
   if (v.user_id === userId) return { video: info, isOwner: true };
+  if ((await blockedPeers(admin, userId)).has(v.user_id)) return null;
   const { data: links } = await admin
     .from("family_links")
     .select("permissions")
@@ -112,6 +114,7 @@ export async function loadCommentsViews(
     ...r,
     audio_url: r.audio_path ? bucket.getPublicUrl(r.audio_path).data.publicUrl : null,
   }));
+  const hidden = await blockedPeers(admin, viewerId);
   const owners = [...new Set(videos.map((v) => v.user_id))];
   const [dirs, views] = await Promise.all([
     Promise.all(owners.map(async (o) => [o, await authorDirectory(admin, o)] as const)).then((d) => new Map(d)),
@@ -121,11 +124,11 @@ export async function loadCommentsViews(
     result.set(
       v.id,
       buildCommentsView({
-        rows: rows.filter((r) => r.video_id === v.id),
+        rows: rows.filter((r) => !hidden.has(r.author_id) && r.video_id === v.id),
         viewerId,
         ownerId: v.user_id,
         directory: dirs.get(v.user_id) ?? new Map(),
-        views: v.user_id === viewerId ? views.filter((r) => r.video_id === v.id) : undefined,
+        views: v.user_id === viewerId ? views.filter((r) => !hidden.has(r.viewer_id) && r.video_id === v.id) : undefined,
       })
     );
   }
@@ -294,6 +297,8 @@ export async function notifyVideoComment(
   what: { emoji?: VideoReaction; body?: string; voiceSeconds?: number; commentId?: string }
 ): Promise<void> {
   const ownerId = access.video.user_id;
+  const blocked = await blockedPeers(admin, ownerId);
+  if (blocked.has(authorId)) return;
   const dir = await authorDirectory(admin, ownerId);
   if (!access.isOwner) {
     const a = dir.get(authorId);
@@ -328,7 +333,7 @@ export async function notifyVideoComment(
     .filter((l) => familyCanSeeVideos(l.permissions))
     .map((l) => l.family_user_id);
   const msg = commentPushForFamily({ elderName: dir.get(ownerId)?.name ?? "長輩", body: what.body, voiceSeconds: what.voiceSeconds });
-  await push(targets, msg, FAMILY_VIDEOS_LINK, `video-comment-${what.commentId ?? access.video.id}`);
+  await push(targets.filter(id => !blocked.has(id)), msg, FAMILY_VIDEOS_LINK, `video-comment-${what.commentId ?? access.video.id}`);
 }
 
 /** 影片做好了 → 也告訴看得到影片的家人（失敗不影響本人的通知） */
@@ -350,7 +355,8 @@ export async function notifyFamilyNewVideo(row: { id: string; user_id: string; p
       elderName, place: row.place, montage: row.kind === "montage", mv: row.kind === "mv", yearly: row.kind === "yearly", tour: row.kind === "tour",
       greeting: row.kind === "greeting", greetingTitle: row.kind === "greeting" ? row.yearly?.title ?? null : null,
     });
-    await push(targets, msg, FAMILY_VIDEOS_LINK, `family-new-video-${row.id}`);
+    const blocked = await blockedPeers(admin, row.user_id);
+    await push(targets.filter(id => !blocked.has(id)), msg, FAMILY_VIDEOS_LINK, `family-new-video-${row.id}`);
   } catch (e) {
     console.warn("[video-comments] family new-video push failed:", e);
   }

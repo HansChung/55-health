@@ -1,10 +1,13 @@
+import { PAYMENTS_ENABLED } from "@/lib/payments";
+
 export const metadata = {
   title: "服務條款 · 暖暖",
   description: "暖暖 App 服務條款",
 };
 
 export default function TermsPage() {
-  const updated = "2026 年 5 月 26 日";
+  // 不收費版本的第 5 條是 2026-12-21 改的
+  const updated = PAYMENTS_ENABLED ? "2026 年 5 月 26 日" : "2026 年 12 月 21 日";
 
   return (
     <div style={{
@@ -61,6 +64,7 @@ export default function TermsPage() {
           </p>
         </Section>
 
+        {PAYMENTS_ENABLED ? (
         <Section title="5. 訂閱與付款">
           <p>
             本服務提供免費版與付費訂閱版（專業版 NT$399/月）。目前為測試版，方案內容與價格可能調整，調整前會先通知。
@@ -71,6 +75,17 @@ export default function TermsPage() {
             如有特殊情況請來信討論。
           </p>
         </Section>
+        ) : (
+        <Section title="5. 費用">
+          <p>
+            本服務目前不收取任何費用，也不提供付費訂閱。部分使用成本較高的功能（專業版），由我們依活動（例如研學團）
+            開放給特定會員使用，開放的範圍與期間以本服務公告為準。
+          </p>
+          <p>
+            日後如開始收費，我們會先修改本條款並透過 Email 或 App 內通知告知您，不會在您未同意的情況下收取任何費用。
+          </p>
+        </Section>
+        )}
 
         <Section title="6. 服務變更與中止">
           <p>

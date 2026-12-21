@@ -110,8 +110,11 @@ export function checkinState(setting: DailyCheckinSetting, checkedAt: string | n
   return hour >= setting.deadline ? "late" : "waiting";
 }
 
-export function checkinReminderPush(): { title: string; body: string } {
-  return { title: "👋 今天還沒報平安喔", body: "打開暖暖按一下「我今天很好」，讓家人放心" };
+/** iPhone App 通知上的「👋 報平安」按鈕（ios/App/Shared/NuanNotifications.swift 登記同名的類別；手錶也有） */
+export const CHECKIN_PUSH_CATEGORY = "NUAN_CHECKIN";
+
+export function checkinReminderPush(): { title: string; body: string; category: string } {
+  return { title: "👋 今天還沒報平安喔", body: "打開暖暖按一下「我今天很好」，讓家人放心", category: CHECKIN_PUSH_CATEGORY };
 }
 
 export function checkinFamilyAlertPush(opts: { elderName: string; deadline: number }): { title: string; body: string } {

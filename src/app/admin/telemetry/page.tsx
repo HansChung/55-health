@@ -13,7 +13,12 @@ const USAGE_LABEL: Record<string, string> = {
   home_category: "點羅盤類別",
   menu_open: "打開功能",
   nav_tab: "換下面的分頁",
-  ask_sent: "問暖暖",
+  ask_sent: "問暖暖收到回答",
+  ask_open: "打開問暖暖", ask_example: "選擇範例", ask_submit: "送出問題", ask_failed: "回答失敗",
+  story_read: "閱讀故事", story_audio_open: "打開錄音", story_resume: "續寫故事", story_interview_open: "開啟訪談",
+  meal_camera_open: "點拍餐點", meal_photo_selected: "拍好或選好餐點照片", meal_camera_ready: "相機可用",
+  meal_camera_unavailable: "相機無法開啟", meal_analysis_failed: "餐點辨識失敗", meal_save_failed: "餐點儲存失敗",
+  meal_reused: "沿用昨天或常吃餐點", montage_retry: "遊記重新製作",
   photo_ask: "拍照問暖暖",
   daily_checkin: "報平安",
   greeting_card_share: "祝福卡片傳給家人",
@@ -167,7 +172,7 @@ export default function TelemetryPage() {
           background: "#1e293b", color: "#fff", border: "1px solid #334155",
           padding: "8px 12px", borderRadius: 6, fontSize: 14,
         }}>
-          <option value={1}>今天</option>
+          <option value={1}>過去 24 小時</option>
           <option value={7}>過去 7 天</option>
           <option value={30}>過去 30 天</option>
         </select>
@@ -180,6 +185,27 @@ export default function TelemetryPage() {
               這段時間的記錄太多，只算了最近的 2 萬筆；請選短一點的區間。
             </div>
           )}
+          {data.reports === null && <p role="alert">檢舉清單暫時無法載入</p>}
+          {!!data.reports?.length && <section style={{ ...card, marginBottom: 16, overflowWrap: "anywhere" }}>
+            <h2>待處理檢舉（最早 50 件）</h2>
+            {data.reports.map(r => <p key={r.id}>
+              {new Date(r.created_at).toLocaleString("zh-TW")} · {r.kind === "video" ? "影片" : "故事"} {r.work_id}
+              {r.target_id !== r.work_id && <> · 留言 {r.target_id}</>}
+              <button className="btn-ghost" onClick={async () => {
+                if (!window.confirm("已查核內容並完成必要處理？這只會將檢舉結案。")) return;
+                const res = await fetch("/api/admin/telemetry", { method: "PATCH", headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id: r.id }) }).catch(() => null);
+                if (!res?.ok) return window.alert("結案失敗，請稍後再試");
+                setData(d => d && ({ ...d, reports: d.reports?.filter(x => x.id !== r.id) }));
+              }}>標記已處理</button>
+            </p>)}
+          </section>}
+          {data.lineLogins && <section style={{ ...card, marginBottom: 16, lineHeight: 1.8 }}>
+            <h2 style={{ fontSize: 18, margin: 0 }}>LINE 網頁登入</h2>
+            <div>開始 {data.lineLogins.starts} 次　成功 {data.lineLogins.ok} 次（新帳號 {data.lineLogins.fresh} 次）　失敗 {data.lineLogins.failed} 次</div>
+            <div>未帶回登入憑證 {data.lineLogins.missing} 次　啟用備援後成功 {data.lineLogins.recovered} 次</div>
+            <small>有回傳結果的成功率 {pct(data.lineLogins.ok, data.lineLogins.ok + data.lineLogins.failed)}。依次數計算，含管理員和取消，不含原生 App、帳號綁定及未回傳的嘗試。備援成功從本次更新起記錄。</small>
+          </section>}
           {/* 數字卡 */}
           <div className="adm-stats" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
             <div style={stat}>
@@ -196,6 +222,34 @@ export default function TelemetryPage() {
             </div>
           </div>
 
+          <section style={{ ...card, marginBottom: 20, lineHeight: 1.8, overflowWrap: "anywhere" }}>
+            <h2 style={{ fontSize: 18, margin: 0 }}>AI 服務檢查</h2>
+            <small>開啟這頁時查詢邁笙渠道狀態，未實際生成內容。</small>
+            {data.health?.map(h => (
+              <div key={h.label} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 6, borderBottom: "1px solid #334155", padding: "6px 0" }}>
+                <span>{h.label} · {h.model}</span>
+                <strong style={{ color: h.status === "可用" ? "#86efac" : "#fbbf24" }}>{h.status !== "可用" && "⚠ "}{h.status}</strong>
+              </div>
+            ))}
+            <h3 style={{ fontSize: 16 }}>遊記配音 · 期間內最近 1,000 筆（含管理員）</h3>
+            {data.stages && <p>新版尚未修復的遊記（含補配音失敗，最多 1,000 支） · 配音 {data.stages[0]} · 製作片段 {data.stages[1]} · 合成 {data.stages[2]}</p>}
+            {data.montage?.map(g => <p key={g.model}>{g.model} · {g.points} 算力 · {g.affected} 支曾有配音失敗
+              <br />最後成功　{g.lastSuccess ? new Date(g.lastSuccess).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }) : "期間內無紀錄"}</p>)}
+            {!data.montage?.length && <p>{data.montage ? "期間內沒有配音紀錄" : "暫時讀不到配音紀錄"}</p>}
+            <a href="/admin/costs" style={{ color: "#7dd3fc" }}>查看每月成本 →</a>
+          </section>
+          {data.product ? <section style={{ ...card, marginBottom: 20, lineHeight: 1.8 }}>
+            <h2 style={{ fontSize: 18, margin: 0 }}>使用者完成了什麼？</h2>
+            <small>排除管理員。從選單開啟後 10 分鐘內完成的人數，每人每項只算一次。拍餐點從點擊拍照入口起算。</small>
+            {data.product.flows.map(f => <div key={f.label} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", borderBottom: "1px solid #334155", padding: "8px 0" }}>
+              <span>{f.label}</span><strong>{f.completed} / {f.started} 人　{pct(f.completed, f.started)}</strong>
+            </div>)}
+            <p>註冊後 10 分鐘內完成上列任一操作　{data.product.activated} / {data.product.observed} 人<br />
+            註冊隔天至第 7 天曾回訪　{data.product.returned} / {data.product.eligible} 人</p>
+            <small>新會員只計入已滿觀察期者。看七日回訪請選 30 天。下列為事件次數，新增事件從更新後開始記錄。</small>
+            <div>提問送出 {data.product.submitted} 次 · 回答失敗 {data.product.failed} 次</div>
+            <div>選好照片 {data.product.picked} 次 · 辨識成功 {data.product.analyzed} 次 · 存餐 {data.product.saved} 次 · 沿用餐點 {data.product.reused} 次</div>
+          </section> : <p>會員或事件資料不完整，暫不顯示完成率。</p>}
           {data.clicks && <ClickSection clicks={data.clicks} card={card} />}
 
           {/* 功能使用排行 */}

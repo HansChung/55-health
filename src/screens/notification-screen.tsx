@@ -6,7 +6,8 @@ import { SubPage } from "@/components/sub-page";
 import { Toggle } from "@/components/toggle";
 import { api, type NotificationSettings } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
-import { enableWebPush, unsubscribeWebPush } from "@/lib/push/client";
+import { disablePush, enablePush, pushServerReady } from "@/lib/push/client";
+import { useIsIosApp } from "@/lib/native-app";
 import { TAIWAN_COUNTIES } from "@/lib/weather";
 import { DAILY_WEATHER_HOUR } from "@/lib/daily-weather";
 import { dailyWeatherAvailable, saveDailyWeather } from "@/lib/daily-weather-client";
@@ -36,6 +37,7 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
   const [saving, setSaving] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushConfigured, setPushConfigured] = useState(false);
+  const iosApp = useIsIosApp();
   const [weatherAvailable, setWeatherAvailable] = useState(false);
   const [weatherBusy, setWeatherBusy] = useState(false);
   const [weatherPicking, setWeatherPicking] = useState(false);
@@ -45,13 +47,13 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
   useEffect(() => {
     Promise.all([
       api.getProfile(),
-      api.getVapidPublicKey().catch(() => ({ configured: false, publicKey: null })),
+      pushServerReady().catch(() => false),
     ])
-      .then(([{ profile }, vapid]) => {
+      .then(([{ profile }, ready]) => {
         if (profile.notification_settings) {
           setSettings({ ...DEFAULT_SETTINGS, ...profile.notification_settings });
         }
-        setPushConfigured(Boolean(vapid.configured && vapid.publicKey));
+        setPushConfigured(ready);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -131,14 +133,9 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
     if (!on) {
       setPushBusy(true);
       try {
-        const reg = await navigator.serviceWorker?.getRegistration();
-        const sub = await reg?.pushManager.getSubscription();
-        if (sub) {
-          await api.unsubscribePush(sub.endpoint).catch(() => undefined);
-          await unsubscribeWebPush();
-        }
+        await disablePush().catch(() => undefined);
         await updateSetting("web_push", { on: false });
-        toast.success("已關閉瀏覽器推播。");
+        toast.success(iosApp ? "已關閉這支手機的通知。" : "已關閉瀏覽器推播。");
       } catch (e) {
         console.error(e);
         toast.error("關閉推播失敗，請再試一次。");
@@ -148,15 +145,15 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
     }
 
     if (!pushConfigured) {
-      toast.info("伺服器尚未設定推播金鑰，請管理員設定 VAPID。");
+      toast.info(iosApp ? "通知功能還在準備中，請過幾天再試。" : "伺服器尚未設定推播金鑰，請管理員設定 VAPID。");
       return;
     }
 
     setPushBusy(true);
     try {
-      await enableWebPush();
+      await enablePush();
       await updateSetting("web_push", { on: true });
-      toast.success("已開啟瀏覽器推播。異常時會即時通知您。");
+      toast.success(iosApp ? "已開啟通知。有事會直接通知這支手機。" : "已開啟瀏覽器推播。異常時會即時通知您。");
     } catch (e) {
       console.error(e);
       const msg = e instanceof Error ? e.message : "開啟推播失敗";
@@ -331,13 +328,13 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
             />
             <NotifRow
               icon="📲"
-              label="瀏覽器即時推播"
+              label={iosApp ? "通知這支手機" : "瀏覽器即時推播"}
               time={
                 pushBusy
                   ? "處理中…"
                   : pushConfigured
                     ? "異常預警可推到此裝置（需允許通知）"
-                    : "伺服器尚未設定推播金鑰"
+                    : iosApp ? "通知功能還在準備中" : "伺服器尚未設定推播金鑰"
               }
               on={settings.web_push?.on ?? false}
               onChange={toggleWebPush}
@@ -350,8 +347,9 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
             background: "var(--surface-warm)", borderRadius: 12,
             fontSize: "var(--fs-xs)", color: "var(--ink-3)", textAlign: "center", lineHeight: 1.55,
           }}>
-            瀏覽器推播需允許通知權限；關閉分頁後仍可能收到（依瀏覽器而定）。
-            用餐／喝水等定時提醒在原生 App 背景排程較穩定。
+            {iosApp
+              ? "要先允許通知；之後可以在 iPhone 的「設定 → 暖暖 → 通知」改。"
+              : "瀏覽器推播需允許通知權限；關閉分頁後仍可能收到（依瀏覽器而定）。用餐／喝水等定時提醒在原生 App 背景排程較穩定。"}
           </div>
 
           <div style={{ height: 24 }} />

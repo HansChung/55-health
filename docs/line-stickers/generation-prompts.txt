@@ -1,0 +1,13 @@
+Generated using the built-in image_gen tool, with 01-早安.png as the primary style reference and mascot-ref.png as supporting character identity reference. transparent_background=true.
+
+Use case: illustration-story. Generate exactly ONE new LINE sticker, same set as reference image 1 (01-早安.png); reference image 2 is supporting character identity only, DO NOT use its beige tile/background. Most important: clone drawing style, proportions, stroke widths, face, leaf, and chunky rounded Traditional Chinese lettering from 01. Nuannuan is a round orange mascot, orange #E8845A, dark orange outline, a green #7BA877 leaf at top, dark brown #3D2E20 round eyes with white highlights, peach pink cheeks, tiny rounded arms and feet. Simple warm flat cartoon with very subtle texture like reference 01, no realistic orange skin. Large dark brown hand-lettered ultra-bold rounded Traditional Chinese characters, thick white outline closely following each character as in reference 01. White outline only on lettering, no white blob or tile behind whole sticker. Composition should be wide 370:320 ratio, entire artwork inside central 90% with generous transparent margin on all sides, mascot upper/left, large readable text lower/right or lower band, text must not cover face. Actual transparent alpha background, no color background, no checkerboard painted in, no frame, no watermark. Keep sticker simple, clear at phone size. No text besides requested text and specifically requested Zzz.
+
+02 謝謝: Warm grateful smile, slightly bowing, both hands pressed together in front of chest, a few small pink hearts.
+03 好的: Thumbs-up, one eye winking, joyful confident smile.
+04 加油: Both clenched fists raised, energetic open smile, small golden stars.
+05 晚安: Closed eyes asleep, blue sleeping cap with green leaf visible, pillow, crescent moon, Zzz.
+06 我今天很好: Happy wave and finger heart, cheerful reassuring smile. Text in two lines 我今天 / 很好.
+07 記得吃藥喔: Gentle smile, clear cup of water, one capsule. Text in two lines 記得 / 吃藥喔.
+08 想你喔: Hugging large pink-red heart, shy tender smile, extra rosy cheeks, slightly tilted.
+
+Final delivery: crop around visible artwork (alpha >=16 bounds, padded by 4 source pixels to preserve antialiasing), fit proportionally within 350x300 using Lanczos, center on transparent 370x320 RGBA canvas. Preserve generated alpha within crop. Minimum 10px transparent margin.

@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { publicAppOrigin } from "@/lib/study-tours";
 import {
+  LINE_WEB_RETRY,
   LINE_STATE_COOKIE,
   LINE_STATE_MAX_AGE,
   browserKind,
@@ -33,8 +34,9 @@ export async function GET(req: NextRequest) {
 
   // 記「開始」：跟 callback 的成功／失敗筆數比，就知道有多少人卡在 LINE 那邊沒回來（例如頻道還在開發中）
   const browser = browserKind(req.headers.get("user-agent"));
-  const disableAutoLogin = url.searchParams.get("auto") === "0";
-  after(() => recordLineEvent("line_login_start", { mode, browser, auto_login: !disableAutoLogin }));
+  const retry = req.cookies.get(LINE_WEB_RETRY)?.value === "1";
+  const disableAutoLogin = retry || url.searchParams.get("auto") === "0";
+  after(() => recordLineEvent("line_login_start", { mode, browser, auto_login: !disableAutoLogin, retry }));
 
   const state = randomToken();
   const nonce = randomToken();
@@ -47,7 +49,8 @@ export async function GET(req: NextRequest) {
       disableAutoLogin,
     })
   );
-  res.cookies.set(LINE_STATE_COOKIE, JSON.stringify({ state, nonce, mode, next }), {
+  res.headers.set("Cache-Control", "no-store");
+  res.cookies.set(LINE_STATE_COOKIE, JSON.stringify({ state, nonce, mode, next, web: disableAutoLogin, retry }), {
     httpOnly: true,
     secure: origin.startsWith("https://"),
     // LINE 轉回來是一般的網頁跳轉，lax 會帶 cookie

@@ -8,6 +8,7 @@ import { Toggle } from "@/components/toggle";
 import { LockedFeatureCard } from "@/components/locked-feature-card";
 import { selfBackend, type AlertThresholdSettings, type ProfileBackend, type ProfileMedication } from "@/lib/api-client";
 import { useToast } from "@/hooks/use-toast";
+import { paymentsHidden } from "@/lib/native-app";
 import { hasFeature, type SubscriptionTier } from "@/lib/feature-gates";
 import { inferMedicationReminderTimes, isTakenToday, markDoseTaken } from "@/lib/medication-utils";
 import { useAuth, type AppProfile } from "@/hooks/use-auth";
@@ -353,8 +354,8 @@ export function ChronicDiseaseScreen({ onBack, onScanPrescription, tier, backend
                 <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--line)" }}>
                   {!canUseMedicationReminders ? (
                     <div style={{ fontSize: "var(--fs-sm)", color: "var(--ink-2)" }}>
-                      {/* 家人模式（含 iPhone App）不出現升級字樣 */}
-                      {elder ? "這個方案還沒有用藥提醒。" : "用藥提醒需升級專業版後使用。"}
+                      {/* 家人模式、不收費時、iPhone App 裡都不出現升級字樣 */}
+                      {elder || paymentsHidden() ? "這個方案還沒有用藥提醒。" : "用藥提醒需升級專業版後使用。"}
                     </div>
                   ) : (
                     <>

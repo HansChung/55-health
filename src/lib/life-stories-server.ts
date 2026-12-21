@@ -1,3 +1,4 @@
+import { blockedPeers } from "@/lib/content-safety";
 // ────────────────────────────────────────────────
 // 我的故事集（只在 API route 用；service role）：照片簽名網址、誰看得到、按讚留言、推播
 // 看得到＝本人，或已接受的家人且這篇有勾「給家人看」
@@ -110,7 +111,7 @@ export async function loadStoryAccess(admin: Admin, storyId: string, userId: str
   const story = data as StoryRow | null;
   if (!story) return null;
   if (story.user_id === userId) return { story, isOwner: true };
-  if (!story.share_with_family) return null;
+  if (!story.share_with_family || (await blockedPeers(admin, userId)).has(story.user_id)) return null;
   const { data: links } = await admin
     .from("family_links")
     .select("id")
@@ -143,13 +144,14 @@ export async function loadStoryCommentsViews(
     ...r,
     video_id: r.story_id,
   }));
+  const hidden = await blockedPeers(admin, viewerId);
   const owners = [...new Set(stories.map((s) => s.user_id))];
   const dirs = new Map(await Promise.all(owners.map(async (o) => [o, await authorDirectory(admin, o)] as const)));
   for (const s of stories) {
     result.set(
       s.id,
       buildCommentsView({
-        rows: rows.filter((r) => r.story_id === s.id),
+        rows: rows.filter((r) => !hidden.has(r.author_id) && r.story_id === s.id),
         viewerId,
         ownerId: s.user_id,
         directory: dirs.get(s.user_id) ?? new Map(),
@@ -248,6 +250,8 @@ export async function notifyStoryComment(
   what: { emoji?: VideoReaction; body?: string; commentId?: string }
 ): Promise<void> {
   const ownerId = access.story.user_id;
+  const blocked = await blockedPeers(admin, ownerId);
+  if (blocked.has(authorId)) return;
   const dir = await authorDirectory(admin, ownerId);
   if (!access.isOwner) {
     const a = dir.get(authorId);
@@ -273,7 +277,7 @@ export async function notifyStoryComment(
   const targets = [...new Set(((rows ?? []) as { author_id: string }[]).map((r) => r.author_id))].filter((id) => family.has(id));
   if (targets.length === 0) return;
   const msg = storyCommentPushForFamily({ elderName: dir.get(ownerId)?.name ?? "長輩", body: what.body });
-  await push(targets, msg, FAMILY_STORIES_LINK, `story-comment-${what.commentId ?? access.story.id}`);
+  await push(targets.filter(id => !blocked.has(id)), msg, FAMILY_STORIES_LINK, `story-comment-${what.commentId ?? access.story.id}`);
 }
 
 /** 新故事給家人看 → 通知家人（失敗不影響存檔） */
@@ -284,7 +288,8 @@ export async function notifyFamilyNewStory(admin: Admin, row: StoryRow): Promise
     if (targets.length === 0) return;
     const { data: profile } = await admin.from("profiles").select("display_name").eq("id", row.user_id).maybeSingle();
     const elderName = (profile as { display_name: string | null } | null)?.display_name?.trim() || "長輩";
-    await push(targets, newStoryPushForFamily({ elderName, title: row.title }), FAMILY_STORIES_LINK, `family-new-story-${row.id}`);
+    const blocked = await blockedPeers(admin, row.user_id);
+    await push(targets.filter(id => !blocked.has(id)), newStoryPushForFamily({ elderName, title: row.title }), FAMILY_STORIES_LINK, `family-new-story-${row.id}`);
   } catch (e) {
     console.warn("[stories] family new-story push failed:", e);
   }

@@ -128,8 +128,9 @@ export async function checkUserQuota(
     .neq("status", "failed")
     .gte("created_at", since);
   if (service === "mv") q = q.is("mv->>variant_of", null); // 「另一個版本」不扣次數
-  const { count } = await q;
-  const used = count ?? 0;
+  const { count, error: countError } = await q;
+  if (countError || count === null) throw new Error("影片次數暫時讀不到");
+  const used = count;
   return { allowed: used < limit, used, limit, tier, access };
 }
 

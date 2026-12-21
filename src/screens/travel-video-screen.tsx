@@ -13,7 +13,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { compressImage } from "@/lib/image-utils";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
-import { enableWebPush, hasWebPushSubscription, isWebPushSupported } from "@/lib/push/client";
+import { canOfferPush, enablePush, hasPushSubscription } from "@/lib/push/client";
 import { TravelMontageForm } from "@/components/travel-montage-form";
 import { VideoComments } from "@/components/video-comments";
 import { MvComposerSheet } from "@/components/mv-composer-sheet";
@@ -51,7 +51,7 @@ import {
   type TravelVideoStyleId,
 } from "@/lib/travel-video";
 import { SaveToPhoneButton } from "@/components/save-to-phone-button";
-import { isIosApp } from "@/lib/native-app";
+import { paymentsHidden } from "@/lib/native-app";
 
 const POLL_MS = 10_000;
 
@@ -177,7 +177,7 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
                 : v.kind === "mv"
                 ? "MV 做好了！可以播放、分享給家人"
                 : montage
-                  ? "遊記影片做好了！可以播放、分享給家人"
+                  ? v.subtitles_only ? "目前是字幕版，沒有旁白，仍可播放" : "遊記影片做好了！可以播放、分享給家人"
                   : "影片做好了！可以播放、分享給家人"
             );
           }
@@ -243,11 +243,10 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
 
   // 這台裝置還沒開推播 → 提供「做好時通知我」
   useEffect(() => {
-    if (!isWebPushSupported() || Notification.permission === "denied") return;
     let cancelled = false;
-    Promise.all([api.getVapidPublicKey(), hasWebPushSubscription()])
-      .then(([vapid, subscribed]) => {
-        if (!cancelled) setPushOffer(Boolean(vapid.configured && vapid.publicKey) && !subscribed);
+    Promise.all([canOfferPush(), hasPushSubscription()])
+      .then(([canOffer, subscribed]) => {
+        if (!cancelled) setPushOffer(canOffer && !subscribed);
       })
       .catch(() => { /* 查不到就不顯示 */ });
     return () => { cancelled = true; };
@@ -262,7 +261,7 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
   const montageBlocked = !enabled
     ? "遊記影片還在準備中，請稍後再來"
     : montageQuota && montageQuota.limit === 0
-      ? (isIosApp() ? "你目前的方案還不能做遊記影片" : "升級方案就可以做遊記影片喔")
+      ? (paymentsHidden() ? "你目前的方案還不能做遊記影片" : "升級方案就可以做遊記影片喔")
       : montageRemaining === 0 && !montageUnlimited
         ? "本月的遊記影片次數用完了，下個月再來做吧"
         : montagePending
@@ -410,7 +409,7 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
   const handleEnablePush = async () => {
     setPushBusy(true);
     try {
-      await enableWebPush();
+      await enablePush();
       setPushOffer(false);
       trackEvent("travel_video_push_enabled");
       toast.success("已開啟通知，影片做好會提醒你");
@@ -472,6 +471,25 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
     }
   };
 
+  const [retrying, setRetrying] = useState<string | null>(null);
+  const retry = async (video: TravelVideo, mode: "voice" | "captions" | "restore") => {
+    if (!video.retry_version || retrying || deletingId) return;
+    setRetrying(video.id);
+    try {
+      const res = await api.retryMontage(video.id, video.retry_version, mode);
+      lastStatus.current[video.id] = res.video.status;
+      setVideos(prev => prev.map(v => v.id === video.id ? res.video : v));
+      trackEvent("montage_retry", { mode });
+      toast.success(mode === "restore" ? "正在補配音，原影片仍可播放" : "已用原照片開始製作，不用再送一次");
+    } catch (e) {
+      const latest = (await reload())?.find(v => v.id === video.id);
+      if (latest && isTravelVideoPending(latest.status)) toast.info("已在製作中");
+      else toast.error(friendlyError(e, "請重新整理，確認影片進度"));
+    } finally {
+      setRetrying(null);
+    }
+  };
+
   const handleDelete = async (v: TravelVideo) => {
     if (!confirm("確定要刪除這支影片？刪除後就找不回來了")) return;
     setDeletingId(v.id);
@@ -517,7 +535,7 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
           {mode === "mv" && mvQuota && (
             <div style={{ marginTop: 6, fontWeight: 700, color: "var(--primary-deep)" }}>
               {mvQuota.limit === 0
-                ? (isIosApp() ? "你目前的方案還不能做 MV" : `${requiredTierLabel("travel_mv")}功能，升級後就可以做`)
+                ? (paymentsHidden() ? "你目前的方案還不能做 MV" : `${requiredTierLabel("travel_mv")}功能，升級後就可以做`)
                 : mvQuota.limit >= 9999
                   ? "管理員不限次數"
                   : `本月還可以做 ${Math.max(0, mvQuota.limit - mvQuota.used)} 首（共 ${mvQuota.limit} 首）`}
@@ -826,6 +844,8 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
               key={v.id}
               video={v}
               deleting={deletingId === v.id}
+              retryBlocked={Boolean(retrying || deletingId || videos.some(x => x.kind === "montage" && isTravelVideoPending(x.status)))}
+              onRetry={mode => retry(v, mode)}
               onShare={() => handleShare(v)}
               onDelete={() => handleDelete(v)}
               onMakeMv={() => setMvFor(v)}
@@ -862,10 +882,12 @@ export function TravelVideoScreen({ onBack, initialMode }: TravelVideoScreenProp
 }
 
 function VideoCard({
-  video: v, deleting, onShare, onDelete, onMakeMv, onAltVersion, altBusy, altBlocked,
+  video: v, deleting, retryBlocked, onRetry, onShare, onDelete, onMakeMv, onAltVersion, altBusy, altBlocked,
 }: {
   video: TravelVideo;
   deleting: boolean;
+  retryBlocked: boolean;
+  onRetry: (mode: "voice" | "captions" | "restore") => void;
   onShare: () => void;
   onDelete: () => void;
   /** 做好的遊記：做成 MV（打開做 MV 的畫面） */
@@ -888,7 +910,7 @@ function VideoCard({
 
   return (
     <div className="card" style={{ padding: 14 }}>
-      {v.status === "succeeded" && v.video_url ? (
+      {(v.status === "succeeded" || (pending && montage)) && v.video_url ? (
         <video
           src={v.video_url}
           poster={v.photo_url ?? undefined}
@@ -947,7 +969,7 @@ function VideoCard({
               <div role="status">
                 {yearly ? `${greeting ? "祝福影片" : tour ? "研學團遊記" : "年度回憶影片"}沒做成功（不會扣次數）` : mv ? "這支 MV 沒做成功（不會扣次數）" : montage ? "這支遊記沒做成功（不會扣次數）" : "這支沒做成功（不會扣次數）"}
                 <br />
-                {mv || montage || yearly ? "請再做一次" : "換張照片再試試"}
+                {montage && v.retry_version ? (v.retry_stage === "voice" ? "配音未完成" : "影片合成未完成") : mv || montage || yearly ? "請再做一次" : "換張照片再試試"}
               </div>
             )}
           </div>
@@ -974,6 +996,21 @@ function VideoCard({
         </span>
         <span style={{ marginLeft: "auto", fontSize: "var(--fs-xs)" }}>{formatWhen(v.created_at)}</span>
       </div>
+      {montage && pending && v.video_url && <p role="status">正在補配音，仍可播放原影片。</p>}
+      {montage && v.status === "failed" && v.retry_version && (
+        <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
+          <button className="btn-primary" style={{ paddingInline: 8, fontSize: "var(--fs-base)" }} disabled={retryBlocked} onClick={() => onRetry("voice")}>用原照片重試</button>
+          <button className="btn-ghost" style={{ paddingInline: 8 }} disabled={retryBlocked} onClick={() => onRetry("captions")}>只做字幕版</button>
+          <small style={{ lineHeight: 1.6 }}>沿用原文字和配樂設定。做好才計一次，配音停用時改做字幕版。</small>
+        </div>
+      )}
+      {v.subtitles_only && v.status === "succeeded" && (
+        <div style={{ marginTop: 12 }}>
+          <p>這是字幕版，沒有旁白。</p>
+          {v.retry_version && <button className="btn-ghost" style={{ width: "100%" }} disabled={retryBlocked}
+            onClick={() => onRetry("restore")}>補上旁白（不另扣次數）</button>}
+        </div>
+      )}
       {mv && v.mv ? (
         <div style={{ marginTop: 6 }}>
           <button
@@ -1036,7 +1073,7 @@ function VideoCard({
       {!pending && (
         <button
           onClick={onDelete}
-          disabled={deleting}
+          disabled={deleting || (montage && retryBlocked)}
           style={{
             display: "block", margin: "12px auto 0", padding: "8px 16px", minHeight: 44,
             background: "transparent", border: "none", color: "var(--ink-3)",
