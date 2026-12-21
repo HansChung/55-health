@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { defaultPlanSettings, pricingFeatures, type PlanSettings, type SubscriptionTier } from "@/lib/plan-settings";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { usePaymentsHidden } from "@/lib/native-app";
+import { useIsIosApp, usePaymentsHidden } from "@/lib/native-app";
+import { UsagePlans } from "./usage-plans";
 
 // 每個方案列的項目照後台「方案與次數」（載入前先用預設值）
 // 2026-12-15 起只有兩階：免費版、專業版（標準版不再販售）
@@ -16,15 +17,23 @@ const PLANS: { id: SubscriptionTier; name: string; price: number; color: string;
 export default function PricingPage() {
   const [loading, setLoading] = useState<string | null>(null);
   const [settings, setSettings] = useState<PlanSettings>(defaultPlanSettings);
+  const [me, setMe] = useState<{ tier: SubscriptionTier | "admin" | null; promoUntil: string | null; signedIn: boolean }>({ tier: null, promoUntil: null, signedIn: false });
+  const supabase = createSupabaseBrowser();
   useEffect(() => {
     fetch("/api/plan-settings", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { settings?: PlanSettings } | null) => { if (d?.settings) setSettings(d.settings); })
+      .then((d: { settings?: PlanSettings; tier?: SubscriptionTier | "admin"; promoUntil?: string | null } | null) => {
+        if (d?.settings) setSettings(d.settings);
+        if (d?.tier) setMe((m) => ({ ...m, tier: d.tier ?? null, promoUntil: d.promoUntil ?? null }));
+      })
       .catch(() => undefined);
+    supabase.auth.getUser().then(({ data }) => setMe((m) => ({ ...m, signedIn: Boolean(data.user) }))).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const supabase = createSupabaseBrowser();
   const toast = useToast();
-  // 網站不收費（payments.ts，預設）或 iPhone App 裡（App Store 3.1.1）：有人點到舊連結就只給「回首頁」
+  // iPhone App 裡（App Store 3.1.1）：有人點到舊連結就只給「回首頁」
+  // 網站不收費（payments.ts，預設）：改成「方案與使用次數」說明，沒有價格、沒有付款按鈕
+  const iosApp = useIsIosApp();
   const noPay = usePaymentsHidden();
 
   const subscribe = async (plan: string) => {
@@ -51,10 +60,14 @@ export default function PricingPage() {
     }
   };
 
+  if (noPay && !iosApp) {
+    return <UsagePlans settings={settings} tier={me.tier} promoUntil={me.promoUntil} signedIn={me.signedIn} />;
+  }
+
   if (noPay) {
     return (
       <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, padding: 32, textAlign: "center", background: "var(--bg)" }}>
-        <div style={{ fontSize: "var(--fs-lg)", color: "var(--ink-2)", lineHeight: 1.6 }}>目前不開放付費訂閱，這一頁看不到了。</div>
+        <div style={{ fontSize: "var(--fs-lg)", color: "var(--ink-2)", lineHeight: 1.6 }}>這一頁在 App 裡看不到。</div>
         <a href="/" className="btn-primary" style={{ textDecoration: "none", minWidth: 200 }}>回首頁</a>
       </div>
     );

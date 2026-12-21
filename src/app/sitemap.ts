@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { PAYMENTS_ENABLED } from "@/lib/payments";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://nuan55.com";
 
@@ -8,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 只列公開、可被索引的頁面（不含登入後的 App 內容與後台）
   return [
     "",
-    ...(PAYMENTS_ENABLED ? ["/pricing"] : []),
+    "/pricing",
     "/faq",
     "/privacy",
     "/terms",

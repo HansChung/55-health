@@ -158,7 +158,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
       <LinkedDevicesSection />
 
       <Section title={noPay ? "方案" : "訂閱方案"}>
-        <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!noPay} onClick={noPay ? undefined : () => window.location.href = "/pricing"} />
+        <Row icon="sparkle" iconColor="var(--primary)" label="目前方案" value={currentTierLabel} arrow={!iosApp} onClick={iosApp ? undefined : () => window.location.href = "/pricing"} />
         {onRedeem && !iosApp && <Row icon="gift" iconColor="var(--berry)" label="輸入兌換碼" value="參加活動拿到的碼" arrow onClick={onRedeem} />}
       </Section>
 

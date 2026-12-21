@@ -8,6 +8,7 @@ import {
   limitFor,
   normalizePlanSettings,
   pricingFeatures,
+  usageRows,
 } from "./plan-settings";
 
 describe("normalizePlanSettings", () => {
@@ -84,5 +85,36 @@ describe("pricingFeatures", () => {
     expect(pricingFeatures(split, "pro")).toContain("用藥提醒、健康提醒");
     expect(pricingFeatures(split, "pro").some((x) => x.includes("家人摘要"))).toBe(false);
     expect(pricingFeatures(s, "pro")).toContain("每天問暖暖 不限（打字或用說的）");
+  });
+});
+
+describe("usageRows", () => {
+  it("照後台的次數和方案列出，不能用的寫「沒有」", () => {
+    const s = defaultPlanSettings();
+    const rows = usageRows(s);
+    const ask = rows.find((r) => r.key === "ask_daily")!;
+    expect(ask.period).toBe("每天");
+    expect(ask.values.free).toBe(`${s.limits.ask_daily.free} 次`);
+    expect(ask.values.pro).toBe(`${s.limits.ask_daily.pro} 次`);
+    const mv = rows.find((r) => r.key === "mv_monthly")!;
+    expect(mv.values.free).toBe("沒有");
+    expect(rows.find((r) => r.key === "photo_ask_free_daily")!.values.pro).toBe("算在拍照次數裡");
+    expect(rows.find((r) => r.key === "photo_ask_free_daily")!.label).toBe("拍照問暖暖");
+    expect(rows.find((r) => r.key === "dictation_daily")!.label).toBe("用說的打字");
+  });
+
+  it("停用的功能不列，兩個方案都沒有的也不列", () => {
+    const s = defaultPlanSettings();
+    s.features.travel_mv.enabled = false;
+    s.limits.video_monthly = { free: 0, basic: 0, pro: 0 };
+    const keys = usageRows(s).map((r) => r.key);
+    expect(keys).not.toContain("mv_monthly");
+    expect(keys).not.toContain("video_monthly");
+  });
+
+  it("很大的數字寫「不限」", () => {
+    const s = defaultPlanSettings();
+    s.limits.ask_daily.pro = 99999;
+    expect(usageRows(s).find((r) => r.key === "ask_daily")!.values.pro).toBe("不限");
   });
 });
