@@ -117,11 +117,12 @@ export function NotificationScreen({ onBack }: NotificationScreenProps) {
   const weatherOn = Boolean(settings.daily_weather?.on && weatherCounty);
 
   const updateSetting = async (key: keyof NotificationSettings, value: unknown) => {
-    const newSettings = { ...settings, [key]: value };
-    setSettings(newSettings);
+    setSettings((prev) => ({ ...prev, [key]: value }));
     setSaving(true);
     try {
-      await api.updateProfile({ notification_settings: newSettings });
+      // 只送改到的這一項（伺服器會跟現在存的合併）：整包送會用這頁打開時的舊資料蓋掉別處剛存的報平安、天氣
+      const { profile } = await api.updateProfile({ notification_settings: { [key]: value } as NotificationSettings });
+      setSettings({ ...DEFAULT_SETTINGS, ...(profile.notification_settings ?? {}) });
     } catch (e) {
       console.error("儲存通知設定失敗:", e);
       toast.error("沒存成功，請再試一次。");
