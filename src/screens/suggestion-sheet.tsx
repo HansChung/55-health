@@ -13,6 +13,8 @@ export function SuggestionSheet({ onClose, initial }: SuggestionSheetProps) {
   const [suggestion, setSuggestion] = useState<AiSuggestion | null>(initial ?? null);
   const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState("");
+  /** 今天「換個建議」的次數用完了：伺服器給的是今天最後一則 */
+  const [limited, setLimited] = useState(false);
 
   useEffect(() => {
     if (initial) return;
@@ -26,8 +28,9 @@ export function SuggestionSheet({ onClose, initial }: SuggestionSheetProps) {
     setLoading(true);
     setError("");
     try {
-      const { suggestion } = await api.getSuggestion({ fresh: true });
+      const { suggestion, limited } = await api.getSuggestion({ fresh: true });
       setSuggestion(suggestion);
+      setLimited(Boolean(limited));
       // 同時清掉首頁的快取，下次刷新會抓新的
       if (typeof window !== "undefined") {
         try { localStorage.removeItem("nuannuan_suggestion_v1"); } catch {}
@@ -136,10 +139,20 @@ export function SuggestionSheet({ onClose, initial }: SuggestionSheetProps) {
               </>
             )}
 
+            {limited && (
+              <div style={{
+                padding: "12px 16px", marginBottom: 14, borderRadius: 12,
+                background: "var(--surface)", border: "1px solid var(--line)",
+                fontSize: "var(--fs-sm)", color: "var(--ink-2)", lineHeight: 1.5,
+              }}>
+                今天的建議換很多次了，明天再來看新的喔
+              </div>
+            )}
+
             <div style={{ display: "flex", gap: 10 }}>
               <button
                 onClick={regenerate}
-                disabled={loading}
+                disabled={loading || limited}
                 style={{
                   flex: 1, padding: "16px",
                   background: "var(--surface)",
@@ -147,7 +160,7 @@ export function SuggestionSheet({ onClose, initial }: SuggestionSheetProps) {
                   borderRadius: 999,
                   fontSize: "var(--fs-base)", fontWeight: 700,
                   color: "var(--ink-1)",
-                  opacity: loading ? 0.5 : 1,
+                  opacity: loading || limited ? 0.5 : 1,
                 }}
               >
                 🔄 換個建議

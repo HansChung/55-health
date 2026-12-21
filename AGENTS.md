@@ -146,7 +146,9 @@ and Stripe. Capacitor/Android is only a packaging target and is not needed for w
   `metadata.cache_key` + `suggestion`; the key (`suggestionCacheKey`) is the Taipei day + today's meals + profile, so
   reopening the app or another device never re-calls the model; only a new/deleted meal or a profile change does (two
   requests that miss the cache at the same instant may both call it — ~0.004 算力, not worth a lock table), and
-  「換一個建議」 sends `?fresh=1`. The route uses Taipei time (`taipeiClock`, `taipeiDayStartIso`) — Vercel runs in UTC.
+  「換一個建議」 sends `?fresh=1`. Generating is capped per Taipei day with `reserveDailySlot` and the plan limit `suggest_daily`
+  (後台「方案與次數」, default 20 for every tier, admins unlimited; cache hits don't count); over the cap the route returns
+  the day's latest suggestion with `limited: true` (no AI call) and the sheet greys out 「換個建議」 with a note. The route uses Taipei time (`taipeiClock`, `taipeiDayStartIso`) — Vercel runs in UTC.
   Cron `daily-care` (`0 0 * * *` = 08:00 Taipei, after daily-weather's 07:00 hour) pushes instead of emailing when the
   user has a push subscription, skips users whose weather push actually went out today (`daily_weather_sent_on` =
   today; daily-weather clears its claim when no push was delivered), and only emails the rest, at most `DAILY_CARE_EMAIL_MAX` (default
