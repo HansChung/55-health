@@ -9,6 +9,7 @@ import { promoUntilLabel } from "@/lib/promo-codes";
 import { lineAutoLoginLeavesThisBrowser, lineStartPath, placeholderLoginLabel } from "@/lib/line-login";
 import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginResult } from "@/lib/native-auth";
 import { useIsIosApp, usePaymentsHidden } from "@/lib/native-app";
+import { isAppleHealthConnected, useHasAppleHealth } from "@/lib/apple-health-client";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
 import { api, type LinkedDevice } from "@/lib/api-client";
 import {
@@ -87,6 +88,8 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
   // iPhone App 裡：不放付款頁、兌換碼、LINE 連結（App Store 3.1.1／4.8）
   const iosApp = useIsIosApp();
   const noPay = usePaymentsHidden();
+  // 有 Apple 健康外掛的 iPhone App 才有「Apple 健康」這一列（App 審查 2.5.1：畫面上要找得到 HealthKit 功能）
+  const appleHealth = useHasAppleHealth();
   const [deleting, setDeleting] = useState(false);
 
   const name = profile?.display_name ?? user?.email?.split("@")[0] ?? "用戶";
@@ -166,6 +169,9 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
         <Row icon="sun" iconColor="var(--gold)" label="字級大小" value={profile?.font_scale === "lg" ? "超大" : "加大"} arrow onClick={() => onSubpage("font")} />
         <Row icon="bell" iconColor="var(--primary)" label="提醒通知" value="設定提醒" arrow onClick={() => onSubpage("notif")} />
         <Row icon="user" iconColor="var(--sage)" label="家人共享" value="邀請家人" arrow onClick={() => onSubpage("family")} />
+        {appleHealth && (
+          <Row icon="heart" iconColor="#E0475B" label="Apple 健康" value={isAppleHealthConnected(user?.id) ? "已連接・血壓、步數、睡眠" : "連接 iPhone「健康」App"} arrow onClick={() => onSubpage("health-metrics")} />
+        )}
         <Row icon="book" iconColor="var(--gold)" label="重新看教學" value="熟悉新功能" arrow onClick={onOnboarding} />
         <Row icon="chat" iconColor="var(--sage)" label="常見問題" value="怎麼用、找不到的時候" arrow onClick={() => window.location.href = "/faq"} />
         {profile?.is_admin && (

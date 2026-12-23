@@ -526,6 +526,10 @@ stack works well for auth + meal/diary CRUD:
   sleep / resting HR, only when sleep or HR exists). Family can't see steps, sleep or HR yet. Never send HealthKit data to an AI model (5.1.3; privacy
   policy `#apple-health` promises it). A continuous glucose monitor writing to Health could add hundreds of readings a day — not
   filtered yet.
+  **App Review 2.5.1 (rejected 2026-12-22: 「does not clearly identify the HealthKit functionality」)**: the card was only at the top
+  of 血壓血糖, so it now has its own menu entry `apple_health` (健康平安, label 「Apple 健康」, action only when `useHasAppleHealth()`;
+  left out of the 問暖暖 prompt because the web has no such entry), a 我的 → 使用設定 row, and the card says in words that 暖暖 uses
+  Apple 健康（HealthKit）, read-only, never sent to AI. Keep all three when changing these screens.
   Checked in the iOS 26 simulator (2026-12-15): a read before authorization, or with every type switched off, returns empty and
   still hands back anchors — reading with those anchors after access is (re)granted **still returns the existing samples**, so no
   special anchor handling is needed. iOS also asks how much history to share (「過去 30 天」 or 「所有」); 30 days matches our floor.
