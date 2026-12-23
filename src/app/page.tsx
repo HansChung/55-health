@@ -25,7 +25,7 @@ import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
 import { lineErrorMessage } from "@/lib/line-login";
-import { useAppleHealthAutoSync } from "@/lib/apple-health-client";
+import { useAppleHealthAutoSync, useHasAppleHealth } from "@/lib/apple-health-client";
 import { useDeviceLink } from "@/lib/device-link";
 import { useNativeMedicationReminders } from "@/lib/native-reminders";
 import { useWatchEventsSync } from "@/lib/watch-events-client";
@@ -390,6 +390,7 @@ export default function Page() {
   // 輸入兌換碼：null＝關著；字串＝打開（兌換連結帶來的碼先填好，空字串＝自己打）
   const [redeemCode, setRedeemCode] = useState<string | null>(null);
   const iosApp = useIsIosApp();
+  const appleHealth = useHasAppleHealth();
   const [planReload, setPlanReload] = useState(0);
   const [planVersion, setPlanVersion] = useState(0);
   // 今天天氣要氣象署金鑰：伺服器說有設才顯示入口
@@ -961,6 +962,8 @@ export default function Page() {
   const menuActions: MenuActions = {
     clinic: openClinic,
     health_metrics: () => setSubpage("health-metrics"),
+    // Apple 健康的卡片在血壓血糖頁最上面；只有 iPhone App（有外掛）才有這個入口
+    apple_health: appleHealth ? () => setSubpage("health-metrics") : undefined,
     chronic: () => setSubpage("chronic"),
     exercise: () => setSubpage("exercise"),
     weekly_report: featureEnabled("weekly_report") ? () => requireFeature("weekly_report", () => setSubpage("weekly-report")) : undefined,

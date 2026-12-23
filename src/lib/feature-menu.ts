@@ -9,7 +9,7 @@ import { blueprintDim } from "@/lib/smart-blueprint";
 import type { SmartDimension } from "@/lib/smart";
 
 export type MenuId =
-  | "clinic" | "health_metrics" | "chronic" | "exercise" | "weekly_report"
+  | "clinic" | "health_metrics" | "apple_health" | "chronic" | "exercise" | "weekly_report"
   | "ask" | "voice" | "photo_ask"
   | "travel_video" | "greeting_video" | "greeting_card" | "stories" | "travel_map"
   | "weather" | "deals" | "study_tours" | "study_passport" | "blueprint" | "book"
@@ -27,7 +27,9 @@ export interface MenuItem {
 
 export const MENU_ITEMS: Record<MenuId, MenuItem> = {
   clinic: { label: "看診小幫手", emoji: "🩺", desc: "回診提醒、看懂報告", keywords: ["看醫生", "醫院", "回診", "掛號", "檢驗", "報告"] },
-  health_metrics: { label: "血壓血糖", emoji: "📈", desc: "記錄和看趨勢", keywords: ["量血壓", "血糖", "體重", "趨勢", "Apple 健康", "健康App"] },
+  health_metrics: { label: "血壓血糖", emoji: "📈", desc: "記錄和看趨勢", keywords: ["量血壓", "血糖", "體重", "趨勢"] },
+  // 只在 iPhone App 出現（page.tsx 只在有 Apple 健康外掛時給動作）；App 審查 2.5.1 要求畫面上清楚標出 HealthKit 功能
+  apple_health: { label: "Apple 健康", emoji: "💗", desc: "連接 iPhone「健康」App", keywords: ["HealthKit", "健康App", "健康 App", "iPhone 健康", "手錶", "Apple Watch", "睡眠", "心跳"] },
   chronic: { label: "慢性病用藥", emoji: "💊", desc: "病史、藥物時間", keywords: ["吃藥", "藥", "用藥", "高血壓", "糖尿病"] },
   exercise: { label: "運動記錄", emoji: "🚶", desc: "散步、太極", keywords: ["走路", "散步", "運動", "步數", "走幾步"] },
   weekly_report: { label: "每週報告", emoji: "📊", desc: "這週吃得怎樣", keywords: ["飲食", "吃飯", "報告"] },
@@ -94,7 +96,7 @@ export const COMPASS_DIRECTIONS: MenuCategory[] = [
   direction("S", "💞", "家人朋友", "跟家人朋友聯絡、分享", ["caregiver", "voice_notes", "birthdays", "family", "greeting_video"], ["business_card", "greeting_card"]),
   direction("M", "🎞️", "回憶故事", "留下故事、照片和影片", ["stories", "travel_video", "travel_map", "blueprint", "smart"]),
   direction("A", "👟", "出門運動", "看天氣、走出門、動一動", ["weather", "exercise", "study_tours", "deals", "achievements"], ["study_passport"]),
-  direction("R", "❤️", "健康平安", "顧身體、防詐騙", ["health_metrics", "chronic", "clinic", "scam_check", "emergency_card"], ["weekly_report", "iot"]),
+  direction("R", "❤️", "健康平安", "顧身體、防詐騙", ["health_metrics", "apple_health", "chronic", "clinic", "scam_check"], ["emergency_card", "weekly_report", "iot"]),
   direction("T", "💡", "學新東西", "練習用手機、動動腦", ["book", "brain_game"]),
 ];
 
