@@ -91,6 +91,8 @@ export function buildClipArgs(opts: {
   seconds: number;
   variant: number;
   outPath: string;
+  /** 整支影片的第一段：不淡入，第一幀就是照片（手機相簿拿第一幀當封面，黑的會被當成壞掉） */
+  opening?: boolean;
 }): string[] {
   const { width: W, height: H } = opts.size;
   const frames = montageFrames(opts.seconds);
@@ -105,7 +107,7 @@ export function buildClipArgs(opts: {
     `[bgsrc]scale=${bw}:${bh}:force_original_aspect_ratio=increase,crop=${bw}:${bh},boxblur=8:1,scale=${W * 2}:${H * 2},setsar=1[bg]`,
     `[fgsrc]scale=${W * 2}:${H * 2}:force_original_aspect_ratio=decrease,setsar=1[fg]`,
     `[bg][fg]overlay=(main_w-overlay_w)/2:(main_h-overlay_h)/2,${kenBurns(opts.variant, frames, opts.size)},` +
-      `fade=t=in:st=0:d=${MONTAGE_FADE_SECONDS},fade=t=out:st=${fadeOutStart}:d=${MONTAGE_FADE_SECONDS}` +
+      `${opts.opening ? "" : `fade=t=in:st=0:d=${MONTAGE_FADE_SECONDS},`}fade=t=out:st=${fadeOutStart}:d=${MONTAGE_FADE_SECONDS}` +
       `${subtitles},format=yuv420p[v]`,
   ].join(";");
   return [
@@ -230,6 +232,8 @@ export async function renderMontageClip(opts: {
   deadline: number;
   /** MV：片段長度照分段計畫（不是依口白長度） */
   seconds?: number;
+  /** 整支影片的第一段（不淡入） */
+  opening?: boolean;
 }): Promise<{ clip: Buffer; seconds: number }> {
   const left = () => opts.deadline - Date.now();
   if (left() < MIN_CLIP_BUDGET_MS) throw new ComposeBudgetError();
@@ -262,7 +266,7 @@ export async function renderMontageClip(opts: {
     await writeFile(fontconfigFile, buildFontconfig(fontsDir, path.join(dir, "fc-cache")), "utf8");
 
     const result = await runFfmpeg(
-      buildClipArgs({ photoPath, assPath, fontsDir, size: opts.size, seconds, variant: opts.variant, outPath }),
+      buildClipArgs({ photoPath, assPath, fontsDir, size: opts.size, seconds, variant: opts.variant, outPath, opening: opts.opening }),
       Math.min(CLIP_TIMEOUT_MS, left()),
       { ...process.env, FONTCONFIG_FILE: fontconfigFile }
     );
