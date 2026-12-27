@@ -80,6 +80,13 @@ describe("遊記影片：ffmpeg 參數", () => {
     expect(args.slice(args.indexOf("-frames:v"), args.indexOf("-frames:v") + 2)).toEqual(["-frames:v", "113"]);
   });
 
+  it("整支影片的第一段不淡入：第一幀就是照片，不是黑的（相簿封面）", () => {
+    const args = buildClipArgs({ photoPath: "p", assPath: null, fontsDir: "f", size, seconds: 4.5, variant: 0, outPath: "o", opening: true });
+    const graph = args[args.indexOf("-filter_complex") + 1];
+    expect(graph).not.toContain("fade=t=in");
+    expect(graph).toContain("fade=t=out:st=4.00:d=0.5");
+  });
+
   it("照片是使用者上傳的：只准本機檔案、只准圖片格式（防 SSRF）", () => {
     const args = buildClipArgs({ photoPath: "/t/p.jpg", assPath: null, fontsDir: "f", size, seconds: 4, variant: 1, outPath: "o" });
     const i = args.indexOf("-i");

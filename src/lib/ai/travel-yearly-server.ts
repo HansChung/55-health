@@ -324,6 +324,7 @@ async function runClips(admin: Admin, row: TravelVideoRow, state: YearlyState, d
       narrationSeconds: Math.max(1, seg.seconds - 1.2),
       size: next.size,
       variant: i,
+      opening: i === 0,
       font: lines[i] ? font : null,
       deadline,
       seconds: seg.seconds,
