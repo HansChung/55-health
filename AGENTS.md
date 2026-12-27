@@ -267,7 +267,9 @@ stack works well for auth + meal/diary CRUD:
   ffmpeg killed at the step deadline counts as "out of time", not a failure; (3) Vercel answers a self-call
   chain with **508 Loop Detected** after ~4 hops, so `montage-step` runs `maxDuration = 300` (Hobby + Fluid
   max) with a 240 s budget and a matching lease (`leaseMsFor`) — an MV finishes in 2–3 hops. Needs
-  `supabase/add-travel-video-montage.sql`. Separate monthly quota (`montage_monthly` in 方案與次數), costs only TTS
+  `supabase/add-travel-video-montage.sql`. **The first clip of a video never fades in** (`opening: i === 0` →
+  `buildClipArgs`): phone galleries use frame 0 as the cover, and a black cover made elders think the download was
+  broken (2026-12-27). Separate monthly quota (`montage_monthly` in 方案與次數), costs only TTS
   (~0.01 算力 per line). The Linux ffmpeg has every filter used (verified in Docker amazonlinux).
 - **口音與「我的聲音」** (needs `supabase/add-narration-voices.sql`): the four AI voices take an accent
   (`NARRATION_ACCENTS`: 台灣口音 default / 台灣國語 / 客家腔 / 廣東腔 / 四川腔 / 山東腔) — still Mandarin, just
