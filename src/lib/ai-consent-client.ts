@@ -31,11 +31,31 @@ function writeCache(id: string, value: boolean) {
   } catch {}
 }
 
+/** 取消同意還沒存到伺服器（存檔失敗）：在存成功之前，伺服器上舊的「已同意」不算數 */
+const withdrawKey = (id: string) => `nuannuan_ai_consent_withdraw:${id}`;
+function pendingWithdraw(id: string): boolean {
+  try {
+    return localStorage.getItem(withdrawKey(id)) === "1";
+  } catch {
+    return false;
+  }
+}
+function setPendingWithdraw(id: string, on: boolean) {
+  try {
+    if (on) localStorage.setItem(withdrawKey(id), "1");
+    else localStorage.removeItem(withdrawKey(id));
+  } catch {}
+}
+
+/** 有人告訴過我們現在是誰登入（page.tsx）。沒有的頁面（分享頁…）要自己去問伺服器 */
+let synced = false;
+
 /**
  * 登入的人或個人資料變了就呼叫。setting：undefined＝個人資料還沒載入（先用這台裝置記的），
  * 其他＝profiles.notification_settings.ai_consent（沒有就是 null）
  */
 export function syncAiConsent(userId: string | null, setting: unknown) {
+  synced = true;
   if (userId !== uid) {
     uid = userId;
     agreed = null;
@@ -45,7 +65,12 @@ export function syncAiConsent(userId: string | null, setting: unknown) {
     }
   }
   if (!userId) agreed = null;
-  else if (setting === undefined) agreed = agreed ?? readCache(userId);
+  else if (pendingWithdraw(userId)) {
+    // 上次取消同意沒存成功：照使用者最後的意思（不同意），並再存一次
+    agreed = false;
+    if (setting !== undefined && hasAiConsent(setting)) void save(false);
+    else if (setting !== undefined) setPendingWithdraw(userId, false);
+  } else if (setting === undefined) agreed = agreed ?? readCache(userId);
   else {
     agreed = hasAiConsent(setting);
     writeCache(userId, agreed);
@@ -53,21 +78,51 @@ export function syncAiConsent(userId: string | null, setting: unknown) {
   emit();
 }
 
+/** 沒有掛 page.tsx 的頁面：問伺服器現在是誰、同意過沒。沒登入 → uid 維持 null */
+async function loadFromServer(): Promise<void> {
+  try {
+    const res = await fetch("/api/profile", { credentials: "include" });
+    if (res.status === 401) return syncAiConsent(null, null);
+    if (!res.ok) return;
+    const data = (await res.json()) as { profile?: { id?: string; notification_settings?: { ai_consent?: unknown } | null } | null };
+    const id = data.profile?.id;
+    if (typeof id === "string") syncAiConsent(id, data.profile?.notification_settings?.ai_consent ?? null);
+  } catch (e) {
+    console.warn("[ai-consent] load failed:", e);
+  }
+}
+
+async function patchConsent(value: boolean): Promise<boolean> {
+  // 409＝同時有別的設定在存（伺服器用 updated_at 樂觀鎖）→ 再試
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notification_settings: { ai_consent: aiConsentSetting(value) } }),
+      });
+      if (res.ok) return true;
+      if (res.status === 401) return false;
+    } catch (e) {
+      console.warn("[ai-consent] save failed:", e);
+    }
+    await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+  }
+  return false;
+}
+
 async function save(value: boolean): Promise<void> {
   const id = uid;
   agreed = value;
-  if (id) writeCache(id, value);
-  emit();
-  try {
-    await fetch("/api/profile", {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ notification_settings: { ai_consent: aiConsentSetting(value) } }),
-    });
-  } catch (e) {
-    console.warn("[ai-consent] save failed:", e);
+  if (id) {
+    writeCache(id, value);
+    // 取消同意：先記在這台裝置，存成功才拿掉（存失敗時，伺服器上舊的「已同意」不能把它蓋回去）
+    setPendingWithdraw(id, !value);
   }
+  emit();
+  const ok = await patchConsent(value);
+  if (ok && id && !value) setPendingWithdraw(id, false);
 }
 
 function confirmText(): string {
@@ -78,6 +133,10 @@ function confirmText(): string {
 /** 同意了才回 true。silent＝自動載入的東西（首頁 AI 建議）：沒同意就不問、直接回 false */
 export async function ensureAiConsent(opts: { silent?: boolean } = {}): Promise<boolean> {
   if (typeof window === "undefined") return true;
+  // 這一頁沒有人告訴我們是誰登入（分享頁、故事書…）：先問伺服器，不能當成沒登入就放行
+  if (!synced) await loadFromServer();
+  // 問不到（斷線、伺服器錯誤）：不知道同意過沒，不送
+  if (!synced) return false;
   // 沒登入：API 自己會回 401，不用問
   if (!uid) return true;
   if (agreed) return true;
