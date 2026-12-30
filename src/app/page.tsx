@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { markTourSeen, tourSeen } from "@/lib/first-tour";
+import { syncAiConsent, useAiConsentState } from "@/lib/ai-consent-client";
+import { AiConsentSheet } from "@/components/ai-consent-sheet";
 import { trackEvent } from "@/lib/telemetry";
 import { Tab, Modal, Subpage, Meal, FoodResult, MealType } from "@/lib/types";
 import { MOCK_RESULT } from "@/lib/mock-data";
@@ -25,7 +27,7 @@ import { photoPayload } from "@/lib/direct-upload";
 import { takeAskSeed, type AskSeed } from "@/lib/ask";
 import { takePhotoAskSeed } from "@/lib/photo-ask";
 import { lineErrorMessage } from "@/lib/line-login";
-import { useAppleHealthAutoSync } from "@/lib/apple-health-client";
+import { useAppleHealthAutoSync, useHasAppleHealth } from "@/lib/apple-health-client";
 import { useDeviceLink } from "@/lib/device-link";
 import { useNativeMedicationReminders } from "@/lib/native-reminders";
 import { useWatchEventsSync } from "@/lib/watch-events-client";
@@ -392,6 +394,7 @@ export default function Page() {
   // 輸入兌換碼：null＝關著；字串＝打開（兌換連結帶來的碼先填好，空字串＝自己打）
   const [redeemCode, setRedeemCode] = useState<string | null>(null);
   const iosApp = useIsIosApp();
+  const appleHealth = useHasAppleHealth();
   const [planReload, setPlanReload] = useState(0);
   const [planVersion, setPlanVersion] = useState(0);
   // 今天天氣要氣象署金鑰：伺服器說有設才顯示入口
@@ -731,7 +734,7 @@ export default function Page() {
 
     setSuggestionLoading(true);
     try {
-      const { suggestion, limited } = await api.getSuggestion();
+      const { suggestion, limited } = await api.getSuggestion({ auto: true });
       setSuggestion(suggestion);
       setSuggestionLimited(Boolean(limited));
       if (typeof window !== "undefined") {
@@ -746,10 +749,17 @@ export default function Page() {
     setSuggestionLoading(false);
   };
 
+  // 使用 AI 功能前的同意：記在個人資料裡，載入後告訴 apiFetch（還沒載入時先用這台裝置記的）
+  const aiAgreed = useAiConsentState().agreed;
+  useEffect(() => {
+    syncAiConsent(user?.id ?? null, profile ? profile.notification_settings?.ai_consent ?? null : undefined);
+  }, [user?.id, profile]);
+
+  // 還沒同意時不會去要 AI 建議；同意之後補載入
   useEffect(() => {
     if (!user) return;
     loadSuggestion();
-  }, [user]);
+  }, [user, aiAgreed]);
 
   // iPhone App：按了通知就打開通知裡的那一頁（網頁推播由 sw.js 處理）
   useEffect(() => {
@@ -964,6 +974,8 @@ export default function Page() {
   const menuActions: MenuActions = {
     clinic: openClinic,
     health_metrics: () => setSubpage("health-metrics"),
+    // Apple 健康的卡片在血壓血糖頁最上面；只有 iPhone App（有外掛）才有這個入口
+    apple_health: appleHealth ? () => setSubpage("health-metrics") : undefined,
     chronic: () => setSubpage("chronic"),
     exercise: () => setSubpage("exercise"),
     weekly_report: featureEnabled("weekly_report") ? () => requireFeature("weekly_report", () => setSubpage("weekly-report")) : undefined,
@@ -1295,6 +1307,8 @@ export default function Page() {
 
       {modal === "login" && <LoginScreen onDone={() => setModal(null)} />}
       {/* 其他視窗（兌換、集章、成就…）跳出來時先收起來，關掉後從頭再帶 */}
+      {/* 第一次用 AI 功能前的同意畫面（apiFetch 會叫它出來） */}
+      <AiConsentSheet />
       {tour && homeIdle && (
         <FirstTour hide={hasFeature(gateTier, "ai_photo") ? [] : ["camera"]} onClose={closeTour}
           tasks={replaying ? [] : [

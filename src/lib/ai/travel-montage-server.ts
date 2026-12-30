@@ -350,6 +350,7 @@ async function runClips(
       narrationSeconds: Number(photo.narration_seconds ?? 0),
       size: next.size,
       variant: i,
+      opening: i === 0,
       font,
       deadline,
     });

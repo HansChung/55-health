@@ -164,6 +164,7 @@ async function runClips(
       narrationSeconds: title ? TITLE_SECONDS : 0,
       size: next.size,
       variant: i,
+      opening: i === 0,
       font: title ? font : null,
       deadline,
       seconds: seg.seconds,

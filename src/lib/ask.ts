@@ -65,8 +65,9 @@ const NUANNUAN_FEATURES =
   "出遊照片做成影片、遊記、MV；我的故事集（把人生故事說給暖暖聽，整理成回憶錄；也可以用自己的聲音錄成聲音故事）；家人共享，讓家人關心你；每天早上報天氣。";
 
 /** 功能在 App 的哪裡（照功能目錄產生，分類改了這裡跟著變）：暖暖回答「○○ 在哪裡」時照這個說 */
+// Apple 健康只在 iPhone App 裡有，網頁版沒有這一格，所以不跟暖暖說（免得叫網頁的人去找）
 const NUANNUAN_WHERE = COMPASS_DIRECTIONS
-  .map((c) => `「${c.label}」（${categoryItems(c).map((id) => MENU_ITEMS[id].label).join("、")}）`)
+  .map((c) => `「${c.label}」（${categoryItems(c).filter((id) => id !== "apple_health").map((id) => MENU_ITEMS[id].label).join("、")}）`)
   .join("；");
 
 export interface AskPromptContext {

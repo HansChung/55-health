@@ -12,7 +12,7 @@
  * HealthKit 不會告訴 App 使用者有沒有拒絕讀取（拒絕的話只是讀不到東西），所以畫面只能說
  * 「沒有讀到資料，如果剛剛按了不允許，可以到設定打開」。
  */
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { buildAppleDays, type AppleDay } from "@/lib/apple-health";
 
@@ -101,6 +101,13 @@ export function hasAppleHealth(): boolean {
   } catch {
     return false;
   }
+}
+
+const noopSubscribe = () => () => {};
+
+/** 畫面用：伺服器和第一次畫都是 false（不會 hydration 對不上），之後才看外掛在不在 */
+export function useHasAppleHealth(): boolean {
+  return useSyncExternalStore(noopSubscribe, hasAppleHealth, () => false);
 }
 
 export function isAppleHealthConnected(userId: string | null | undefined): boolean {

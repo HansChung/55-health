@@ -3,6 +3,8 @@
  * 在 Capacitor 環境用 NEXT_PUBLIC_API_URL 指向後端
  */
 
+import { AI_CONSENT_DECLINED, needsAiConsent } from "./ai-consent";
+import { ensureAiConsent } from "./ai-consent-client";
 import type { BookSettings, ChapterOverrides } from "./chapter-content";
 import type { VideoCommentsView, VideoReaction } from "./video-comments";
 import type {
@@ -38,6 +40,8 @@ interface FetchOptions extends RequestInit {
   timeoutMs?: number;
   /** 額外重試次數（僅對 GET 生效），預設 GET=2、其他=0。重試只發生在網路錯誤/逾時/5xx，不重試 4xx */
   retries?: number;
+  /** 這個請求會把資料交給 AI 而且是畫面自己載入的（不是使用者按的）：還沒同意就不跳出來問，直接當作失敗 */
+  aiConsentSilent?: boolean;
 }
 
 
@@ -85,8 +89,12 @@ export class ApiError extends Error {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
-  const { json, headers, timeoutMs = 15000, retries, ...rest } = options;
+  const { json, headers, timeoutMs = 15000, retries, aiConsentSilent, ...rest } = options;
   const method = (rest.method ?? "GET").toUpperCase();
+  // 會把資料交給第三方 AI 的請求：先確定使用者同意過（App Store 5.1.2(i)），沒同意就不送出
+  if (needsAiConsent(path, method) && !(await ensureAiConsent({ silent: aiConsentSilent }))) {
+    throw new ApiError(AI_CONSENT_DECLINED, { status: 403, data: { aiConsent: true } });
+  }
   // 預設：只有 GET 自動重試（POST/PATCH/DELETE 重試可能造成重複寫入，不安全）
   const maxRetries = retries ?? (method === "GET" ? 2 : 0);
 
@@ -155,8 +163,8 @@ export const api = {
     }>("/api/ai/analyze-food", { method: "POST", json: photo, timeoutMs: 45000 }),
 
   /** fresh＝「換一個建議」：伺服器不用快取、一定重新產生 */
-  getSuggestion: (opts: { fresh?: boolean } = {}) =>
-    apiFetch<{ suggestion: AiSuggestion; limited?: boolean }>(opts.fresh ? "/api/ai/suggest?fresh=1" : "/api/ai/suggest"),
+  getSuggestion: (opts: { fresh?: boolean; auto?: boolean } = {}) =>
+    apiFetch<{ suggestion: AiSuggestion; limited?: boolean }>(opts.fresh ? "/api/ai/suggest?fresh=1" : "/api/ai/suggest", { aiConsentSilent: opts.auto }),
 
   // 出遊回憶影片（MiniMax）；列表會順便同步進行中的影片，做好時要轉存影片 → 給長一點的逾時
   listTravelVideos: () =>
@@ -1033,6 +1041,8 @@ export interface NotificationSettings {
   daily_weather?: { on: boolean; county: string | null };
   /** 每日平安打卡：到 deadline 點（台北時間）還沒按「我今天很好」→ 提醒自己，兩小時後通知家人 */
   daily_checkin?: { on: boolean; deadline: number; pause_until?: string };
+  /** 使用 AI 功能前的同意（ai-consent.ts） */
+  ai_consent?: import("./ai-consent").AiConsentSetting;
 }
 
 export interface AiSuggestion {

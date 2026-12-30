@@ -269,7 +269,9 @@ stack works well for auth + meal/diary CRUD:
   ffmpeg killed at the step deadline counts as "out of time", not a failure; (3) Vercel answers a self-call
   chain with **508 Loop Detected** after ~4 hops, so `montage-step` runs `maxDuration = 300` (Hobby + Fluid
   max) with a 240 s budget and a matching lease (`leaseMsFor`) — an MV finishes in 2–3 hops. Needs
-  `supabase/add-travel-video-montage.sql`. Separate monthly quota (`montage_monthly` in 方案與次數), costs only TTS
+  `supabase/add-travel-video-montage.sql`. **The first clip of a video never fades in** (`opening: i === 0` →
+  `buildClipArgs`): phone galleries use frame 0 as the cover, and a black cover made elders think the download was
+  broken (2026-12-27). Separate monthly quota (`montage_monthly` in 方案與次數), costs only TTS
   (~0.01 算力 per line). The Linux ffmpeg has every filter used (verified in Docker amazonlinux).
 - **口音與「我的聲音」** (needs `supabase/add-narration-voices.sql`): the four AI voices take an accent
   (`NARRATION_ACCENTS`: 台灣口音 default / 台灣國語 / 客家腔 / 廣東腔 / 四川腔 / 山東腔) — still Mandarin, just
@@ -528,6 +530,10 @@ stack works well for auth + meal/diary CRUD:
   sleep / resting HR, only when sleep or HR exists). Family can't see steps, sleep or HR yet. Never send HealthKit data to an AI model (5.1.3; privacy
   policy `#apple-health` promises it). A continuous glucose monitor writing to Health could add hundreds of readings a day — not
   filtered yet.
+  **App Review 2.5.1 (rejected 2026-12-22: 「does not clearly identify the HealthKit functionality」)**: the card was only at the top
+  of 血壓血糖, so it now has its own menu entry `apple_health` (健康平安, label 「Apple 健康」, action only when `useHasAppleHealth()`;
+  left out of the 問暖暖 prompt because the web has no such entry), a 我的 → 使用設定 row, and the card says in words that 暖暖 uses
+  Apple 健康（HealthKit）, read-only, never sent to AI. Keep all three when changing these screens.
   Checked in the iOS 26 simulator (2026-12-15): a read before authorization, or with every type switched off, returns empty and
   still hands back anchors — reading with those anchors after access is (re)granted **still returns the existing samples**, so no
   special anchor handling is needed. iOS also asks how much history to share (「過去 30 天」 or 「所有」); 30 days matches our floor.
@@ -1214,6 +1220,26 @@ stack works well for auth + meal/diary CRUD:
   `external-ai.ts` is gone. Text examples use 「✍️ 打字問暖暖」 (`AskNuannuanRow` / the `example` block's
   `onTryAsk`) → `saveAskSeed` (sessionStorage, survives login) → `/?open=ask&from=chapterXXXX`. Photo examples
   use 「📷 拍照問暖暖」 (`PhotoAskRow` → `savePhotoAskSeed` → `/?open=photo-ask`). 0102 teaches only how to open 暖暖.
+
+### 使用 AI 功能前的同意（App Store 5.1.2(i), 2026-12-30; no SQL）
+- Why: App Review (12/29, Guideline 2.1) asked whether the app uses third-party AI, what it sends, and for a screenshot of the consent
+  prompt — the privacy policy listed the AI providers but nothing in the app asked. Applies on every platform, not only the iPhone app.
+- `apiFetch` (`api-client.ts`) calls `ensureAiConsent()` before any request for which `needsAiConsent(path, method)` is true
+  (`src/lib/ai-consent.ts`: the list of routes that send the user's text／photos／recordings／profile to an AI provider; a test walks
+  `src/app/api/ai` and fails when a new route is neither in that list nor in the test's "no AI" set). Not agreed → `<AiConsentSheet>`
+  (mounted once in `page.tsx`; pages without it — `/v/<id>`, … — first ask `GET /api/profile` who is logged in, then fall back to
+  `window.confirm`; never treat "nobody told us the user" as logged out) → 「同意，開始使用」 sends the request, 「先不要」 throws
+  `ApiError` 403 `AI_CONSENT_DECLINED` and **nothing is sent**. Requests the screen makes by itself (home AI 建議:
+  `api.getSuggestion({ auto: true })` → `aiConsentSilent`) never open the sheet; they just fail until the user has agreed, then
+  `page.tsx` reloads the suggestion.
+- Stored in `profiles.notification_settings.ai_consent = { agreed, at, version }` (PATCH merges per key) + a per-user localStorage cache
+  (`nuannuan_ai_consent:<uid>`) used until the profile has loaded. Bump `AI_CONSENT_VERSION` when a provider or a kind of data is
+  added — everyone is asked again. A withdrawal whose PATCH failed stays in `nuannuan_ai_consent_withdraw:<uid>` and wins over the
+  server's old "agreed" until it is saved. 我的 → 使用設定 → 「AI 功能的資料」 shows the same text and 「取消同意」. Text = `AI_CONSENT_COPY`
+  (keep it in step with /privacy §3). Events: `ai_consent_shown {mode}`, `ai_consent_answer {mode, answer}`.
+- Enforcement is in the client only (the server routes don't check); browser dictation (`SpeechRecognition`) goes to Apple／Google, not
+  through us, and isn't gated. Tested on a scratch page with a fake user at 320×640 + large font (prompt, agree → request sent,
+  decline → 403 without a request, withdraw); **not** tested logged in on a phone.
 
 ### 打字問暖暖（text chat, `subpage "ask"`）
 - Home 「問暖暖」, the voice screen's 「改用打字問暖暖」 and book examples open `AskScreen`. Typed or dictated

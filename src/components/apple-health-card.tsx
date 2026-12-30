@@ -2,7 +2,7 @@
 
 // 健康紀錄頁最上面的「連接 Apple 健康」卡片：只在 iPhone App（有 AppleHealth 外掛的版本）出現。
 // 連接後 App 每次打開、回到前景都會自動同步（useAppleHealthAutoSync），這裡也可以按「現在同步」。
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -10,9 +10,9 @@ import {
   AppleHealthError,
   connectAppleHealth,
   disconnectAppleHealth,
-  hasAppleHealth,
   isAppleHealthConnected,
   syncAppleHealth,
+  useHasAppleHealth,
   type AppleSyncResult,
 } from "@/lib/apple-health-client";
 import { formatSleep, formatSteps } from "@/lib/apple-health";
@@ -20,7 +20,6 @@ import { api, type AppleDailyRow } from "@/lib/api-client";
 import { trackEvent } from "@/lib/telemetry";
 import { WatchEventsConsent } from "@/components/watch-events-consent";
 
-const noop = () => () => {};
 
 const SETTINGS_HINT = "如果剛剛按了「不允許」，請到手機的「設定」→「App」→「健康」→「資料權限與裝置」→「暖暖」，把要分享的項目打開（舊一點的 iPhone 沒有「App」這一層）。";
 
@@ -41,7 +40,7 @@ const btn = (primary: boolean): React.CSSProperties => ({
 export function AppleHealthCard() {
   const { user } = useAuth();
   const toast = useToast();
-  const available = useSyncExternalStore(noop, hasAppleHealth, () => false);
+  const available = useHasAppleHealth();
   const userId = user?.id ?? null;
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState<"connect" | "sync" | "disconnect" | null>(null);
@@ -123,9 +122,13 @@ export function AppleHealthCard() {
         <span aria-hidden="true">❤️</span>
         {connected ? "已連接 Apple 健康" : "連接 Apple 健康"}
       </div>
+      {/* App 審查 2.5.1：畫面上要清楚寫出用了 Apple 健康（HealthKit）、讀什麼 */}
+      <p style={{ margin: 0, fontSize: "var(--fs-sm)", lineHeight: 1.6, color: "var(--ink-2)" }}>
+        暖暖使用 Apple 健康（HealthKit）：只讀取血壓、血糖、體重、步數、睡眠、安靜心跳，不會寫入，也不會拿去給 AI。
+      </p>
       {!connected ? (
         <p style={{ margin: 0, fontSize: "var(--fs-base)", lineHeight: 1.6, color: "var(--ink-1)" }}>
-          血壓計、體重計、手錶記在 iPhone「健康」App 的血壓、血糖、體重，還有步數、睡眠、安靜時的心跳，會自動記到暖暖，不用再自己打一次。只讀不改。
+          血壓計、體重計、手錶記在 iPhone「健康」App 的血壓、血糖、體重，還有步數、睡眠、安靜時的心跳，會自動記到暖暖，不用再自己打一次。
         </p>
       ) : (
         <p style={{ margin: 0, fontSize: "var(--fs-base)", lineHeight: 1.6, color: "var(--ink-1)" }}>
