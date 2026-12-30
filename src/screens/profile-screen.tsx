@@ -10,6 +10,7 @@ import { lineAutoLoginLeavesThisBrowser, lineStartPath, placeholderLoginLabel } 
 import { nativeAppleLogin, nativeLineLogin, useHasNativeAuth, type NativeLoginResult } from "@/lib/native-auth";
 import { useIsIosApp, usePaymentsHidden } from "@/lib/native-app";
 import { isAppleHealthConnected, useHasAppleHealth } from "@/lib/apple-health-client";
+import { openAiConsentManager, useAiConsentState } from "@/lib/ai-consent-client";
 import { DeleteAccountSheet } from "@/components/delete-account-sheet";
 import { api, type LinkedDevice } from "@/lib/api-client";
 import {
@@ -84,6 +85,7 @@ function Row({ icon, iconColor, label, value, arrow, onClick }: {
 }
 
 export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, promoUntil, onRedeem }: ProfileScreenProps) {
+  const aiAgreed = useAiConsentState().agreed;
   const { user, profile, signOut } = useAuth();
   // iPhone App 裡：不放付款頁、兌換碼、LINE 連結（App Store 3.1.1／4.8）
   const iosApp = useIsIosApp();
@@ -172,6 +174,7 @@ export function ProfileScreen({ onSubpage, onOnboarding, tier: effectiveTier, pr
         {appleHealth && (
           <Row icon="heart" iconColor="#E0475B" label="Apple 健康" value={isAppleHealthConnected(user?.id) ? "已連接・血壓、步數、睡眠" : "連接 iPhone「健康」App"} arrow onClick={() => onSubpage("health-metrics")} />
         )}
+        <Row icon="sparkle" iconColor="var(--primary)" label="AI 功能的資料" value={aiAgreed ? "已同意・可以取消" : "還沒同意・看說明"} arrow onClick={openAiConsentManager} />
         <Row icon="book" iconColor="var(--gold)" label="重新看教學" value="熟悉新功能" arrow onClick={onOnboarding} />
         <Row icon="chat" iconColor="var(--sage)" label="常見問題" value="怎麼用、找不到的時候" arrow onClick={() => window.location.href = "/faq"} />
         {profile?.is_admin && (

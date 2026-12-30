@@ -94,6 +94,10 @@ export default function PrivacyPage() {
 
         <Section title="3. 第三方服務">
           <p>本服務使用以下第三方供應商處理資料：</p>
+          <p id="ai-consent">
+            <strong>AI 功能要您同意才會啟用</strong>：第一次使用任何 AI 功能前，App 會先說明會傳送哪些資料、交給哪些 AI 服務，
+            您按「同意，開始使用」之後才會送出；沒有同意就不會把您的資料傳給下列 AI 服務。之後可以隨時到「我的 → 使用設定 → AI 功能的資料」取消同意。
+          </p>
           <ul>
             <li><strong>Supabase</strong>：資料庫與認證服務（資料儲存於亞洲區域）。</li>
             <li><strong>LY Corporation（LINE）</strong>：LINE 登入（僅在您選擇用 LINE 登入或連結時，由 LINE 驗證您的身分）。</li>
