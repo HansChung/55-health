@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { markTourSeen, tourSeen } from "@/lib/first-tour";
+import { syncAiConsent, useAiConsentState } from "@/lib/ai-consent-client";
+import { AiConsentSheet } from "@/components/ai-consent-sheet";
 import { trackEvent } from "@/lib/telemetry";
 import { Tab, Modal, Subpage, Meal, FoodResult, MealType } from "@/lib/types";
 import { MOCK_RESULT } from "@/lib/mock-data";
@@ -730,7 +732,7 @@ export default function Page() {
 
     setSuggestionLoading(true);
     try {
-      const { suggestion } = await api.getSuggestion();
+      const { suggestion } = await api.getSuggestion({ auto: true });
       setSuggestion(suggestion);
       if (typeof window !== "undefined") {
         localStorage.setItem(SUGGEST_CACHE_KEY, JSON.stringify({
@@ -744,10 +746,17 @@ export default function Page() {
     setSuggestionLoading(false);
   };
 
+  // 使用 AI 功能前的同意：記在個人資料裡，載入後告訴 apiFetch（還沒載入時先用這台裝置記的）
+  const aiAgreed = useAiConsentState().agreed;
+  useEffect(() => {
+    syncAiConsent(user?.id ?? null, profile ? profile.notification_settings?.ai_consent ?? null : undefined);
+  }, [user?.id, profile]);
+
+  // 還沒同意時不會去要 AI 建議；同意之後補載入
   useEffect(() => {
     if (!user) return;
     loadSuggestion();
-  }, [user]);
+  }, [user, aiAgreed]);
 
   // iPhone App：按了通知就打開通知裡的那一頁（網頁推播由 sw.js 處理）
   useEffect(() => {
@@ -1295,6 +1304,8 @@ export default function Page() {
 
       {modal === "login" && <LoginScreen onDone={() => setModal(null)} />}
       {/* 其他視窗（兌換、集章、成就…）跳出來時先收起來，關掉後從頭再帶 */}
+      {/* 第一次用 AI 功能前的同意畫面（apiFetch 會叫它出來） */}
+      <AiConsentSheet />
       {tour && homeIdle && (
         <FirstTour hide={hasFeature(gateTier, "ai_photo") ? [] : ["camera"]} onClose={closeTour}
           tasks={replaying ? [] : [
