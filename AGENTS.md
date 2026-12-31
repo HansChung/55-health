@@ -726,6 +726,12 @@ stack works well for auth + meal/diary CRUD:
   good on that device after 「＋ 加好友」 or 「不用了」 (`localStorage nuannuan_line_official_done`; it renders nothing until
   that is read, so no flash); events `line_official_click {from: home}` / `line_official_dismiss`.
 
+### 首頁新年賀卡（2027, no SQL, temporary）
+- `NewYearCard` (rules in `src/lib/new-year-card.ts`, tested): the 55plus.ai greeting image (`public/greetings/newyear-2027.jpg`) + text + 「知道了」
+  (`localStorage nuannuan_newyear_2027_done`). Shown on the **web only** until 2027-01-07 Taipei; hidden in the iPhone App (owner, 2026-12-31:
+  App Review is in progress and the card's brand is 55plus.ai, not the app name). Sits below the compass, urgent items and search.
+  Events `new_year_card_shown` / `new_year_card_dismiss`. Safe to delete the component, lib, image and this note after 1/7.
+
 ### 常見問題（`/faq`, no SQL, no AI）
 - Public page (no login — people stuck at login can read it; family can pass the link around), written for elders and
   family. Content lives in `src/lib/faq.ts` (`FAQ_SECTIONS`; blocks `p` / `steps` / `table`); tables with more than two
