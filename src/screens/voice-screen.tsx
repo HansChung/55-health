@@ -3,6 +3,7 @@
 // 跟暖暖聊聊：按一下說話、再按一下送出 → 暖暖（lk888 的 Gemini）聽懂並回答 → 手機念出來
 // 一句一句來（不是即時通話），次數和「問暖暖」共用每天的題數
 
+import { ensureAiConsent } from "@/lib/ai-consent-client";
 import { useState, useEffect, useRef } from "react";
 import { TranscriptMessage, VoiceTone } from "@/lib/types";
 import { Icon } from "@/components/icons";
@@ -158,6 +159,9 @@ export function VoiceScreen({ onClose, voiceTone = "warm", chapterIntent, onType
     speechIdRef.current++;
     stopGuideSpeech();
     setErrorMsg("");
+    // 錄音會交給 AI：還沒同意過就先問，同意了才開麥克風
+    if (!(await ensureAiConsent())) return;
+    if (closedRef.current) return;
     const err = await recorder.start();
     if (err) {
       setErrorMsg(err === "unsupported" ? "這支手機的瀏覽器不能錄音，請改用打字問暖暖" : "要先允許使用麥克風，暖暖才聽得到");

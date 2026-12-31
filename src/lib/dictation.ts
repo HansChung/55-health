@@ -60,3 +60,15 @@ export function cleanTranscript(text: string | null | undefined): string {
 export function isSpeaking(rms: number, threshold = 0.02): boolean {
   return rms >= threshold;
 }
+
+export type DictationMode = "native" | "record";
+
+/**
+ * 用哪一種：有內建辨識就用它，沒有就錄音給伺服器聽寫，都不行就不顯示按鈕。
+ * iPhone App 例外：WKWebView 有 webkitSpeechRecognition，但 App 沒有「語音辨識」的系統權限說明，
+ * 一開始聽就回錯誤（App 審查 2026-12-31 在 iPad 上遇到）→ App 裡一律用錄音，那只需要麥克風權限。
+ */
+export function pickDictationMode(env: { iosApp: boolean; native: boolean; record: boolean }): DictationMode | null {
+  if (env.iosApp) return env.record ? "record" : null;
+  return env.native ? "native" : env.record ? "record" : null;
+}

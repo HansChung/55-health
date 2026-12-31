@@ -70,3 +70,17 @@ describe("cleanTranscript：引號", () => {
     expect(cleanTranscript("他說：「好」")).toBe("他說：「好」");
   });
 });
+
+describe("pickDictationMode", () => {
+  it("一般瀏覽器：有內建辨識就用，沒有才錄音", async () => {
+    const { pickDictationMode } = await import("./dictation");
+    expect(pickDictationMode({ iosApp: false, native: true, record: true })).toBe("native");
+    expect(pickDictationMode({ iosApp: false, native: false, record: true })).toBe("record");
+    expect(pickDictationMode({ iosApp: false, native: false, record: false })).toBeNull();
+  });
+  it("iPhone App：就算有內建辨識也用錄音（內建的在 App 裡會出錯）", async () => {
+    const { pickDictationMode } = await import("./dictation");
+    expect(pickDictationMode({ iosApp: true, native: true, record: true })).toBe("record");
+    expect(pickDictationMode({ iosApp: true, native: true, record: false })).toBeNull();
+  });
+});

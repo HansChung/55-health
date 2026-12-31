@@ -7,6 +7,7 @@ import { useDictation } from "@/hooks/use-dictation";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
 import { dictationErrorMessage } from "@/lib/dictation";
+import { ensureAiConsent } from "@/lib/ai-consent-client";
 
 export function DictationButton({
   onText,
@@ -26,9 +27,11 @@ export function DictationButton({
   const { supported, mode, listening, transcribing, interim, listen, stop } = useDictation(where);
   if (!supported) return null;
 
-  const toggle = () => {
+  const toggle = async () => {
     if (transcribing) return;
     if (listening) return stop();
+    // 錄音會交給 AI 聽寫：還沒同意過就先問，同意了才開麥克風（內建辨識不經過我們的 AI，不用問）
+    if (mode === "record" && !(await ensureAiConsent())) return;
     trackEvent("dictation_start", { where, mode });
     listen(
       (text) => {
@@ -38,6 +41,7 @@ export function DictationButton({
       (code, message) => {
         // 伺服器有說原因（方案不夠、次數用完、功能關掉）就照它說；否則用代碼對應的話
         const msg = code === "no-speech" || code === "network" ? dictationErrorMessage(code) : message || dictationErrorMessage(code);
+        if (code !== "aborted") trackEvent("dictation_error", { where, mode, code });
         if (msg) toast.error(msg);
       }
     );
@@ -47,7 +51,7 @@ export function DictationButton({
     <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: 4, minWidth: 0 }}>
       <button
         type="button"
-        onClick={toggle}
+        onClick={() => void toggle()}
         disabled={(disabled && !listening) || transcribing}
         aria-pressed={listening}
         aria-busy={transcribing}

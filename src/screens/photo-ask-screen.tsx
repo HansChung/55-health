@@ -6,6 +6,7 @@
 // ────────────────────────────────────────────────
 
 import { useEffect, useRef, useState } from "react";
+import { ensureAiConsent } from "@/lib/ai-consent-client";
 import { photoPayload } from "@/lib/direct-upload";
 import { SubPage } from "@/components/sub-page";
 import { Mascot } from "@/components/mascot";
@@ -89,6 +90,8 @@ export function PhotoAskScreen({ onBack, initialPlace, initialQuestion, chapter 
   const photoVersion = useRef(0);
 
   useEffect(() => () => stopGuideSpeech(), []);
+  // 一進來就先問 AI 同意（還沒同意過的人），不要等選完照片才跳出來
+  useEffect(() => { void ensureAiConsent(); }, []);
 
   useEffect(() => {
     if (answers.length > 0 || asking) bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
