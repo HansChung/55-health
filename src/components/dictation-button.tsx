@@ -3,6 +3,7 @@
 // 「🗣️ 用說的」：按一下說話，說完自動變成文字
 // 有瀏覽器內建辨識就用它；App（Android WebView）、Firefox 改成錄一句 → 伺服器聽寫（都不能錄音才不顯示）
 
+import { useEffect, useRef } from "react";
 import { useDictation } from "@/hooks/use-dictation";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
@@ -25,6 +26,11 @@ export function DictationButton({
 }) {
   const toast = useToast();
   const { supported, mode, listening, transcribing, interim, listen, stop } = useDictation(where);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   if (!supported) return null;
 
   const toggle = async () => {
@@ -32,6 +38,8 @@ export function DictationButton({
     if (listening) return stop();
     // 錄音會交給 AI 聽寫：還沒同意過就先問，同意了才開麥克風（內建辨識不經過我們的 AI，不用問）
     if (mode === "record" && !(await ensureAiConsent())) return;
+    // 等同意的時候已經離開這一頁：不要在看不到按鈕的地方開麥克風
+    if (!mounted.current) return;
     trackEvent("dictation_start", { where, mode });
     listen(
       (text) => {
