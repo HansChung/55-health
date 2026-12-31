@@ -3,14 +3,15 @@
 // ────────────────────────────────────────────────
 // 說話變文字，兩種做法（同一頁同時只會有一個在聽）：
 // ・native：瀏覽器內建語音辨識（SpeechRecognition／webkitSpeechRecognition，台灣中文），免費，說完一句自動停
-// ・record：沒有內建辨識的地方（App 的 Android WebView、Firefox）→ 錄一句話（開口後安靜一下就自動停）
+// ・record：沒有內建辨識的地方（App 的 Android WebView、Firefox），還有 iPhone App（內建辨識在 App 裡一按就出錯）→ 錄一句話（開口後安靜一下就自動停）
 //   → 傳到伺服器 /api/ai/transcribe，平台的 Gemini 聽寫成文字（每句約 0.001 算力，每天有上限）
 // ────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api-client";
 import { audioPayload } from "@/lib/direct-upload";
-import { DICTATION_END_SILENCE_MS, DICTATION_MAX_SECONDS, DICTATION_NO_SPEECH_MS, isSpeaking } from "@/lib/dictation";
+import { isIosApp } from "@/lib/native-app";
+import { DICTATION_END_SILENCE_MS, DICTATION_MAX_SECONDS, DICTATION_NO_SPEECH_MS, isSpeaking, pickDictationMode, type DictationMode } from "@/lib/dictation";
 
 interface RecognitionResultList {
   length: number;
@@ -45,7 +46,7 @@ function pickMimeType(): string {
   return types.find((t) => MediaRecorder.isTypeSupported?.(t)) ?? "";
 }
 
-export type DictationMode = "native" | "record";
+export type { DictationMode } from "@/lib/dictation";
 
 /** 正在聽的那一個（整頁只讓一個欄位在聽：按了另一個麥克風，前一個就停） */
 let active: { abort(): void } | null = null;
@@ -61,7 +62,7 @@ export function useDictation(where = "") {
   const abortRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    setMode(recognitionCtor() ? "native" : canRecord() ? "record" : null);
+    setMode(pickDictationMode({ iosApp: isIosApp(), native: Boolean(recognitionCtor()), record: canRecord() }));
     return () => abortRef.current?.();
   }, []);
 

@@ -6,6 +6,7 @@
 // 回答用手機內建語音念（不花錢）；每送出一則算一題，每天有題數
 // ────────────────────────────────────────────────
 
+import { ensureAiConsent } from "@/lib/ai-consent-client";
 import { useEffect, useRef, useState } from "react";
 import { SubPage } from "@/components/sub-page";
 import { Mascot } from "@/components/mascot";
@@ -111,6 +112,8 @@ export function AskScreen({ onBack, seed, actions, onOpenFeature }: AskScreenPro
   useEffect(() => {
     if (!userId) return;
     trackEvent("ask_open");
+    // 一進來就先問 AI 同意（還沒同意過的人）：不要等到打完字、錄完音才跳出來
+    void ensureAiConsent();
     if (seed) {
       const prompt = [...seed.prompt].slice(0, ASK_MESSAGE_MAX).join("");
       const next: Thread = {

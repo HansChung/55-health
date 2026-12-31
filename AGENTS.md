@@ -296,6 +296,12 @@ stack works well for auth + meal/diary CRUD:
   is missing (the Capacitor Android WebView, Firefox) the hook records one sentence with MediaRecorder (an
   AnalyserNode stops it 1.4 s after the voice ends, 7 s with no voice, 30 s max) → `audioPayload` →
   `POST /api/ai/transcribe` → ffmpeg mp3 → lk888 Gemini (`TRANSCRIBE_PROMPT`, ~0.0007 算力, ~1.3 s; measured 2026-10-13).
+  **The iPhone App always uses record mode** (`pickDictationMode`): WKWebView exposes `webkitSpeechRecognition`, but the app has no
+  `NSSpeechRecognitionUsageDescription`, so it errors as soon as it starts — App Review hit this on an iPad on 2026-12-31 (2.1(a))
+  and, because nothing was ever sent, never saw the AI consent screen (5.1.1(i)／5.1.2(i)). The iOS simulator's speech recognition is
+  a mock that answers 「Test」, so it can't reproduce this; getUserMedia + MediaRecorder were checked in the simulator's WKWebView.
+  Record mode asks for AI consent **before the microphone opens** (`DictationButton`), 跟暖暖聊聊 does the same, and 問暖暖／拍照問暖暖／
+  拍餐點 ask as soon as they open — don't move the prompt back to "only when the request is sent". Errors are logged as `dictation_error {where, mode, code}`.
   Feature `dictation` + daily limit `dictation_daily` in 方案與次數; silence / "no voice" answers aren't counted.
   The Android app needs `RECORD_AUDIO` + `MODIFY_AUDIO_SETTINGS` in `AndroidManifest.xml` (Capacitor's
   `BridgeWebChromeClient` asks for the runtime permission when the page calls getUserMedia) — that also makes

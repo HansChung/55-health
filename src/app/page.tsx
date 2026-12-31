@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { markTourSeen, tourSeen } from "@/lib/first-tour";
-import { syncAiConsent, useAiConsentState } from "@/lib/ai-consent-client";
+import { ensureAiConsent, syncAiConsent, useAiConsentState } from "@/lib/ai-consent-client";
 import { AiConsentSheet } from "@/components/ai-consent-sheet";
 import { trackEvent } from "@/lib/telemetry";
 import { Tab, Modal, Subpage, Meal, FoodResult, MealType } from "@/lib/types";
@@ -947,7 +947,8 @@ export default function Page() {
 
   const openMealCamera = () => {
     trackEvent("meal_camera_open");
-    requireFeature("ai_photo", () => setShowPhotoSource(true));
+    // 拍餐點會把照片交給 AI：還沒同意過就先問
+    requireFeature("ai_photo", () => void ensureAiConsent().then((ok) => { if (ok) setShowPhotoSource(true); }));
   };
 
   if (loading) {

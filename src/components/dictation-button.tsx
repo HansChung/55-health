@@ -3,10 +3,12 @@
 // 「🗣️ 用說的」：按一下說話，說完自動變成文字
 // 有瀏覽器內建辨識就用它；App（Android WebView）、Firefox 改成錄一句 → 伺服器聽寫（都不能錄音才不顯示）
 
+import { useEffect, useRef } from "react";
 import { useDictation } from "@/hooks/use-dictation";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/telemetry";
 import { dictationErrorMessage } from "@/lib/dictation";
+import { ensureAiConsent } from "@/lib/ai-consent-client";
 
 export function DictationButton({
   onText,
@@ -24,11 +26,20 @@ export function DictationButton({
 }) {
   const toast = useToast();
   const { supported, mode, listening, transcribing, interim, listen, stop } = useDictation(where);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   if (!supported) return null;
 
-  const toggle = () => {
+  const toggle = async () => {
     if (transcribing) return;
     if (listening) return stop();
+    // 錄音會交給 AI 聽寫：還沒同意過就先問，同意了才開麥克風（內建辨識不經過我們的 AI，不用問）
+    if (mode === "record" && !(await ensureAiConsent())) return;
+    // 等同意的時候已經離開這一頁：不要在看不到按鈕的地方開麥克風
+    if (!mounted.current) return;
     trackEvent("dictation_start", { where, mode });
     listen(
       (text) => {
@@ -38,6 +49,7 @@ export function DictationButton({
       (code, message) => {
         // 伺服器有說原因（方案不夠、次數用完、功能關掉）就照它說；否則用代碼對應的話
         const msg = code === "no-speech" || code === "network" ? dictationErrorMessage(code) : message || dictationErrorMessage(code);
+        if (code !== "aborted") trackEvent("dictation_error", { where, mode, code });
         if (msg) toast.error(msg);
       }
     );
@@ -47,7 +59,7 @@ export function DictationButton({
     <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: 4, minWidth: 0 }}>
       <button
         type="button"
-        onClick={toggle}
+        onClick={() => void toggle()}
         disabled={(disabled && !listening) || transcribing}
         aria-pressed={listening}
         aria-busy={transcribing}
