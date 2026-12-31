@@ -26,6 +26,7 @@ import { COMPASS_CENTER, COMPASS_DIRECTIONS, categoryItems, searchMenu, type Men
 import type { CategoryView } from "@/screens/category-screen";
 import { usePaymentsHidden } from "@/lib/native-app";
 import { dailyHighlight } from "@/lib/partner-deals";
+import { NewYearCard } from "@/components/new-year-card";
 import { LineOfficialCard } from "@/components/line-official-card";
 
 /** 從哪裡打開功能的（記錄用） */
@@ -300,6 +301,8 @@ export function HomeScreen({
         </button>
       </section>
 
+      {/* 新年賀卡（到 2027/1/7，網頁版限定）：在羅盤、今天要緊的事和搜尋下面，不把吃藥／回診擠下去 */}
+      <NewYearCard />
       {/* 只問一次的詢問卡：報平安、每天早上天氣 */}
       {onProfileUpdated && <DailyCheckinCard only="offer" settings={notificationSettings} onSaved={onProfileUpdated} />}
       {onProfileUpdated && <DailyWeatherCard settings={notificationSettings} onSaved={onProfileUpdated} />}
