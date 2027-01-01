@@ -496,7 +496,8 @@ stack works well for auth + meal/diary CRUD:
   this Apple ID's own half-created account → re-linked. Table `apple_accounts` (server-only RLS; `supabase/add-apple-login.sql`,
   applied to production 2026-12-15). The authorization code is exchanged for a refresh token when a key is set
   (`APPLE_TEAM_ID`/`APPLE_SIGNIN_KEY_ID`/`APPLE_SIGNIN_PRIVATE_KEY`, falling back to the `APNS_*` values — one .p8 can do both)
-  so delete / unlink can revoke it. Shared sign-in core: `signInUserId` (`external-login-server.ts`). 我的 → 登入方式
+  so delete / unlink can revoke it. **Never revoke on login** (`touchAppleAccount` only replaces the stored token): Apple's `/auth/revoke` ends the user's whole
+  authorization for the app — it emailed the user 「已撤銷你的『使用 Apple 登入』帳號」 on every second login and killed the new token too (2027-01-01). Shared sign-in core: `signInUserId` (`external-login-server.ts`). 我的 → 登入方式
   (`LoginMethodsSection`) links/unlinks both in the app; the web shows the Apple row only when already linked. No web Apple
   button yet (needs a Services ID). Login screen: LINE in the app only when Apple is shown too (`showLine = lineEnabled && (!iosApp
   || showApple)`); older app builds without the plugin keep Email only. Route tests mock Supabase

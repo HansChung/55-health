@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     const refreshToken = parsed.data.authorizationCode
       ? await exchangeAppleCode(cfg, profile.clientId, parsed.data.authorizationCode)
       : null;
-    await touchAppleAccount(admin, cfg, profile, refreshToken);
+    await touchAppleAccount(admin, profile, refreshToken);
     return finish(null, null, userId, isNew);
   } catch (e) {
     if (e instanceof AppleLoginError) {
