@@ -13,6 +13,7 @@ import {
   type SmartSpark,
 } from "@/lib/smart-blueprint";
 import { isSparkSource } from "@/lib/chapter-opening";
+import { isCheckViolation, isMissingTable } from "@/lib/supabase-errors";
 
 const checklistIds = CHECKLIST_ITEMS.map((c) => c.id) as [string, ...string[]];
 
@@ -83,12 +84,17 @@ export async function POST(req: NextRequest) {
 
   if (error) {
     console.error("[api] smart_sparks POST:", error);
-    // 表尚未建立時給可理解提示
-    if (error.message?.includes("smart_sparks") || error.code === "42P01") {
+    // 只有表真的不存在才請管理員執行 SQL。check constraint 違反（23514）的訊息也帶表名，
+    // 2026-12-08 正式站就因舊的 source 限制被誤報成「尚未啟用」。
+    if (isMissingTable(error, "smart_sparks")) {
       return NextResponse.json(
         { error: "光點功能尚未啟用，請管理員先在資料庫執行 add-smart-sparks.sql" },
         { status: 503 }
       );
+    }
+    if (isCheckViolation(error)) {
+      // 輸入已經過 zod 檢查，這裡失敗代表資料庫的限制跟程式不一致（例如 source 清單沒更新）
+      console.error("[api] smart_sparks POST check constraint（資料庫限制與程式不一致）:", error.message);
     }
     return NextResponse.json({ error: "伺服器忙線中，請稍後再試" }, { status: 500 });
   }
