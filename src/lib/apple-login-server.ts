@@ -192,21 +192,19 @@ function insertAppleAccount(admin: Admin, userId: string, profile: AppleProfile)
   });
 }
 
-/** 登入成功後：記下最後登入時間；有新的 refresh token 就換掉（舊的先撤銷，免得留著一堆有效的授權） */
-export async function touchAppleAccount(admin: Admin, cfg: AppleConfig, profile: AppleProfile, refreshToken: string | null): Promise<void> {
+/**
+ * 登入成功後：記下最後登入時間；有新的 refresh token 就換掉。
+ * 舊的不能撤銷：Apple 的 /auth/revoke 撤的是「這個人對這個 App 的整個授權」，不是單一 token——
+ * 會寄「已撤銷你的『使用 Apple 登入』帳號」給使用者、下次登入要重新同意，連剛拿到的新 token 也一起失效（2027-01-01 正式站）。
+ * 撤銷只留給刪除帳號和取消連結（revokeAppleForUser）。
+ */
+export async function touchAppleAccount(admin: Admin, profile: AppleProfile, refreshToken: string | null): Promise<void> {
   const patch: Record<string, unknown> = { last_login_at: new Date().toISOString(), client_id: profile.clientId };
   if (profile.email) {
     patch.email = profile.email;
     patch.is_private_email = profile.isPrivateEmail;
   }
-  if (refreshToken) {
-    const { data } = await admin.from("apple_accounts").select("refresh_token, client_id").eq("apple_user_id", profile.sub).maybeSingle();
-    const old = data as { refresh_token: string | null; client_id: string | null } | null;
-    if (old?.refresh_token && old.refresh_token !== refreshToken) {
-      await revokeAppleToken(cfg, old.client_id || profile.clientId, old.refresh_token).catch(() => false);
-    }
-    patch.refresh_token = refreshToken;
-  }
+  if (refreshToken) patch.refresh_token = refreshToken;
   await admin.from("apple_accounts").update(patch).eq("apple_user_id", profile.sub);
 }
 
